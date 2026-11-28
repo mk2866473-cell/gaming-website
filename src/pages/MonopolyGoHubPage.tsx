@@ -93,7 +93,7 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
   ];
 
   return (
-    <div className="space-y-8 font-sans text-slate-100">
+    <div className="space-y-8 font-sans text-[var(--text)]">
       <SEOHead
         title="Monopoly GO Tools Hub 2026 – Free Dice Links, Sticker Tracker & Trade Matcher"
         description="Comprehensive suite of 6 Monopoly GO tools: Album Sticker & Duplicate Vault Tracker, Safe Exchange Trade Matcher, Verified Daily Free Dice Links, Flash Event Timers, Shield Finder, and Board Upgrade Cost Planner."
@@ -131,9 +131,9 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
 
             <button
               onClick={handleShare}
-              className="inline-flex items-center gap-2 self-start md:self-center px-4 py-2.5 rounded-xl bg-[var(--surface-raised)] hover:bg-zinc-700 text-[var(--text)] font-medium text-xs transition-colors border border-[var(--border)] shrink-0"
+              className="inline-flex items-center gap-2 self-start md:self-center px-4 py-2.5 rounded-xl bg-[var(--surface-raised)] hover:bg-[var(--border)] text-[var(--text)] font-medium text-xs transition-colors border border-[var(--border)] shrink-0"
             >
-              {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
+              {copiedLink ? <Check className="w-4 h-4 text-[var(--primary-light)]" /> : <Share2 className="w-4 h-4" />}
               <span>{copiedLink ? 'Link Copied!' : 'Share Hub'}</span>
             </button>
           </div>
@@ -142,36 +142,36 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[var(--border)]">
             <div className="bg-[var(--surface-raised)] p-3 rounded-xl border border-[var(--border)]">
               <div className="text-xs text-[var(--muted)]">Daily Free Dice</div>
-              <div className="text-lg font-bold text-red-400">50–100 Rolls</div>
+              <div className="text-lg font-bold text-[var(--primary-light)]">50–100 Rolls</div>
             </div>
             <div className="bg-[var(--surface-raised)] p-3 rounded-xl border border-[var(--border)]">
               <div className="text-xs text-[var(--muted)]">Wild Sticker Vault</div>
-              <div className="text-lg font-bold text-amber-400">800 Stars</div>
+              <div className="text-lg font-bold text-[var(--primary-light)]">800 Stars</div>
             </div>
             <div className="bg-[var(--surface-raised)] p-3 rounded-xl border border-[var(--border)]">
               <div className="text-xs text-[var(--muted)]">Trade Security</div>
-              <div className="text-lg font-bold text-emerald-400">Safe Exchange</div>
+              <div className="text-lg font-bold text-[var(--primary-light)]">Safe Exchange</div>
             </div>
             <div className="bg-[var(--surface-raised)] p-3 rounded-xl border border-[var(--border)]">
               <div className="text-xs text-[var(--muted)]">Update Status</div>
-              <div className="text-lg font-bold text-red-300">Live & Tested</div>
+              <div className="text-lg font-bold text-[var(--primary-light)]">Live & Tested</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+      <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               aria-label="Search Monopoly GO tools"
               placeholder="Search Monopoly GO tools (e.g. Free Dice, Sticker Tracker, Trade Matcher, High Roller)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[var(--muted)] focus:outline-none focus:border-red-500 transition-colors"
+              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[var(--muted)] focus:outline-none focus:border-[var(--primary)] transition-colors"
             />
           </div>
 
@@ -180,8 +180,8 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
               onClick={() => setSelectedCategory('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                 selectedCategory === 'all'
-                  ? 'bg-red-500 text-white font-bold'
-                  : 'bg-zinc-950 text-zinc-400 hover:text-white border border-zinc-800'
+                  ? 'bg-[var(--primary)] text-white font-bold'
+                  : 'bg-[var(--bg)] text-[var(--muted)] hover:text-white border border-[var(--border)]'
               }`}
             >
               All Tools ({mogoTools.length})
@@ -190,8 +190,8 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
               onClick={() => setSelectedCategory('trackers')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                 selectedCategory === 'trackers'
-                  ? 'bg-red-500 text-white font-bold'
-                  : 'bg-zinc-950 text-zinc-400 hover:text-white border border-zinc-800'
+                  ? 'bg-[var(--primary)] text-white font-bold'
+                  : 'bg-[var(--bg)] text-[var(--muted)] hover:text-white border border-[var(--border)]'
               }`}
             >
               Trackers & Links
@@ -200,8 +200,8 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
               onClick={() => setSelectedCategory('calculators')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                 selectedCategory === 'calculators'
-                  ? 'bg-red-500 text-white font-bold'
-                  : 'bg-zinc-950 text-zinc-400 hover:text-white border border-zinc-800'
+                  ? 'bg-[var(--primary)] text-white font-bold'
+                  : 'bg-[var(--bg)] text-[var(--muted)] hover:text-white border border-[var(--border)]'
               }`}
             >
               Calculators
@@ -212,9 +212,10 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
 
       {/* Tools Grid */}
       <div>
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-stretch gap-3 mb-4">
+          <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-red-400" />
+            <Sparkles className="w-5 h-5 text-[var(--primary-light)]" />
             Monopoly GO Tools ({filteredTools.length})
           </h2>
         </div>
@@ -232,24 +233,24 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-zinc-900/40 border border-zinc-800 rounded-2xl">
+          <div className="text-center py-12 bg-[rgba(12,18,46,0.4)] border border-[var(--border)] rounded-2xl">
             <Info className="w-8 h-8 text-[var(--muted)] mx-auto mb-3" />
-            <p className="text-zinc-400 text-sm">No Monopoly GO tools match your search filter.</p>
+            <p className="text-[var(--muted)] text-sm">No Monopoly GO tools match your search filter.</p>
           </div>
         )}
       </div>
 
       {/* Strategy Guide */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-red-400" />
+          <BookOpen className="w-5 h-5 text-[var(--primary-light)]" />
           Monopoly GO High-Multiplier Strategy Guide
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-zinc-300 leading-relaxed">
-          <div className="bg-zinc-950/60 p-5 rounded-xl border border-zinc-800 space-y-2">
-            <h3 className="text-sm font-bold text-red-300 flex items-center gap-1.5">
-              <Gift className="w-4 h-4 text-red-400" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-[var(--text-soft)] leading-relaxed">
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="text-sm font-bold text-[var(--primary-light)] flex items-center gap-1.5">
+              <Gift className="w-4 h-4 text-[var(--primary-light)]" />
               1. Daily Free Dice Link Redemption
             </h3>
             <p>
@@ -257,9 +258,9 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
             </p>
           </div>
 
-          <div className="bg-zinc-950/60 p-5 rounded-xl border border-zinc-800 space-y-2">
-            <h3 className="text-sm font-bold text-red-300 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-red-400" />
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="text-sm font-bold text-[var(--primary-light)] flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-[var(--primary-light)]" />
               2. Flash Event Stacking (Wheel Boost + High Roller)
             </h3>
             <p>
@@ -267,9 +268,9 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
             </p>
           </div>
 
-          <div className="bg-zinc-950/60 p-5 rounded-xl border border-zinc-800 space-y-2">
-            <h3 className="text-sm font-bold text-red-300 flex items-center gap-1.5">
-              <Calculator className="w-4 h-4 text-red-400" />
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="text-sm font-bold text-[var(--primary-light)] flex items-center gap-1.5">
+              <Calculator className="w-4 h-4 text-[var(--primary-light)]" />
               3. Builder's Bash & Board Upgrades
             </h3>
             <p>
@@ -277,9 +278,9 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
             </p>
           </div>
 
-          <div className="bg-zinc-950/60 p-5 rounded-xl border border-zinc-800 space-y-2">
-            <h3 className="text-sm font-bold text-red-300 flex items-center gap-1.5">
-              <Shield className="w-4 h-4 text-red-400" />
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="text-sm font-bold text-[var(--primary-light)] flex items-center gap-1.5">
+              <Shield className="w-4 h-4 text-[var(--primary-light)]" />
               4. Safe Exchange Sticker Trading
             </h3>
             <p>
@@ -290,9 +291,9 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
       </div>
 
       {/* FAQ Accordion */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-red-400" />
+          <HelpCircle className="w-5 h-5 text-[var(--primary-light)]" />
           Frequently Asked Questions
         </h2>
 
@@ -300,7 +301,7 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
           {faqs.map((faq, idx) => (
             <div
               key={idx}
-              className="bg-zinc-950/60 border border-zinc-800 rounded-xl overflow-hidden transition-colors"
+              className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl overflow-hidden transition-colors"
             >
               <button
                 onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
@@ -308,13 +309,13 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
               >
                 <span>{faq.question}</span>
                 {openFaqIndex === idx ? (
-                  <ChevronUp className="w-4 h-4 text-red-400 shrink-0" />
+                  <ChevronUp className="w-4 h-4 text-[var(--primary-light)] shrink-0" />
                 ) : (
                   <ChevronDown className="w-4 h-4 text-[var(--muted)] shrink-0" />
                 )}
               </button>
               {openFaqIndex === idx && (
-                <div className="px-4 pb-4 pt-1 text-xs text-zinc-300 border-t border-zinc-800/80 leading-relaxed">
+                <div className="px-4 pb-4 pt-1 text-xs text-[var(--text-soft)] border-t border-[var(--border)] leading-relaxed">
                   {faq.answer}
                 </div>
               )}

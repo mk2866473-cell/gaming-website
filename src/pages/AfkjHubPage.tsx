@@ -94,7 +94,7 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
   ];
 
   return (
-    <div className="space-y-8 font-sans text-slate-100">
+    <div className="space-y-8 font-sans text-[var(--text)]">
       <SEOHead
         title="AFK Journey Tools Hub 2026 – Dream Realm Boss Planner, Ascension & Team Builder"
         description="Comprehensive suite of 6 AFK Journey tactical tools: Dream Realm Daily Boss Planner, Hero Ascension & Acorn Calculator, Hero Essence Dust Planner, Wishlist Summon Calculator, 5v5 Tactical Grid Team Builder, and Season Tracker."
@@ -132,9 +132,9 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
 
             <button
               onClick={handleShare}
-              className="inline-flex items-center gap-2 self-start md:self-center px-4 py-2.5 rounded-xl bg-[var(--surface-raised)] hover:bg-zinc-700 text-[var(--text)] font-medium text-xs transition-colors border border-[var(--border)] shrink-0"
+              className="inline-flex items-center gap-2 self-start md:self-center px-4 py-2.5 rounded-xl bg-[var(--surface-raised)] hover:bg-[var(--border)] text-[var(--text)] font-medium text-xs transition-colors border border-[var(--border)] shrink-0"
             >
-              {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
+              {copiedLink ? <Check className="w-4 h-4 text-[var(--primary-light)]" /> : <Share2 className="w-4 h-4" />}
               <span>{copiedLink ? 'Link Copied!' : 'Share Hub'}</span>
             </button>
           </div>
@@ -143,36 +143,36 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[var(--border)]">
             <div className="bg-[var(--surface-raised)] p-3 rounded-xl border border-[var(--border)]">
               <div className="text-xs text-[var(--muted)]">Supported Heroes</div>
-              <div className="text-lg font-bold text-purple-400">60+ Heroes</div>
+              <div className="text-lg font-bold text-[var(--primary-light)]">60+ Heroes</div>
             </div>
             <div className="bg-[var(--surface-raised)] p-3 rounded-xl border border-[var(--border)]">
               <div className="text-xs text-[var(--muted)]">Max Ascension</div>
-              <div className="text-lg font-bold text-purple-400">Supreme+ / Paragon</div>
+              <div className="text-lg font-bold text-[var(--primary-light)]">Supreme+ / Paragon</div>
             </div>
             <div className="bg-[var(--surface-raised)] p-3 rounded-xl border border-[var(--border)]">
               <div className="text-xs text-[var(--muted)]">Gacha Hard Pity</div>
-              <div className="text-lg font-bold text-emerald-400">40 Pulls</div>
+              <div className="text-lg font-bold text-[var(--primary-light)]">40 Pulls</div>
             </div>
             <div className="bg-[var(--surface-raised)] p-3 rounded-xl border border-[var(--border)]">
               <div className="text-xs text-[var(--muted)]">Active Season</div>
-              <div className="text-lg font-bold text-amber-300">Song of Strife</div>
+              <div className="text-lg font-bold text-[var(--primary-light)]">Song of Strife</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+      <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               aria-label="Search AFK Journey tools"
               placeholder="Search AFK Journey tools (e.g. Dream Realm, Ascension, Dust, Wishlist, Grid)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[var(--muted)] focus:outline-none focus:border-purple-500 transition-colors"
+              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[var(--muted)] focus:outline-none focus:border-[var(--primary)] transition-colors"
             />
           </div>
 
@@ -181,8 +181,8 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
               onClick={() => setSelectedCategory('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                 selectedCategory === 'all'
-                  ? 'bg-purple-500 text-zinc-950 font-bold'
-                  : 'bg-zinc-950 text-zinc-400 hover:text-white border border-zinc-800'
+                  ? 'bg-[var(--primary)] text-white font-bold'
+                  : 'bg-[var(--bg)] text-[var(--muted)] hover:text-white border border-[var(--border)]'
               }`}
             >
               All Tools ({afkjTools.length})
@@ -191,8 +191,8 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
               onClick={() => setSelectedCategory('generators')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                 selectedCategory === 'generators'
-                  ? 'bg-purple-500 text-zinc-950 font-bold'
-                  : 'bg-zinc-950 text-zinc-400 hover:text-white border border-zinc-800'
+                  ? 'bg-[var(--primary)] text-white font-bold'
+                  : 'bg-[var(--bg)] text-[var(--muted)] hover:text-white border border-[var(--border)]'
               }`}
             >
               Comps & Generators
@@ -201,8 +201,8 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
               onClick={() => setSelectedCategory('calculators')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                 selectedCategory === 'calculators'
-                  ? 'bg-purple-500 text-zinc-950 font-bold'
-                  : 'bg-zinc-950 text-zinc-400 hover:text-white border border-zinc-800'
+                  ? 'bg-[var(--primary)] text-white font-bold'
+                  : 'bg-[var(--bg)] text-[var(--muted)] hover:text-white border border-[var(--border)]'
               }`}
             >
               Calculators
@@ -211,8 +211,8 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
               onClick={() => setSelectedCategory('trackers')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                 selectedCategory === 'trackers'
-                  ? 'bg-purple-500 text-zinc-950 font-bold'
-                  : 'bg-zinc-950 text-zinc-400 hover:text-white border border-zinc-800'
+                  ? 'bg-[var(--primary)] text-white font-bold'
+                  : 'bg-[var(--bg)] text-[var(--muted)] hover:text-white border border-[var(--border)]'
               }`}
             >
               Trackers
@@ -223,9 +223,10 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
 
       {/* Tools Grid */}
       <div>
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-stretch gap-3 mb-4">
+          <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-purple-400" />
+            <Sparkles className="w-5 h-5 text-[var(--primary-light)]" />
             AFK Journey Tools ({filteredTools.length})
           </h2>
         </div>
@@ -243,24 +244,24 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-zinc-900/40 border border-zinc-800 rounded-2xl">
+          <div className="text-center py-12 bg-[rgba(12,18,46,0.4)] border border-[var(--border)] rounded-2xl">
             <Info className="w-8 h-8 text-[var(--muted)] mx-auto mb-3" />
-            <p className="text-zinc-400 text-sm">No AFK Journey tools match your search filter.</p>
+            <p className="text-[var(--muted)] text-sm">No AFK Journey tools match your search filter.</p>
           </div>
         )}
       </div>
 
       {/* Strategy Guide */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-purple-400" />
+          <BookOpen className="w-5 h-5 text-[var(--primary-light)]" />
           AFK Journey Core Mechanics & Progression Guide
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-zinc-300 leading-relaxed">
-          <div className="bg-zinc-950/60 p-5 rounded-xl border border-zinc-800 space-y-2">
-            <h3 className="text-sm font-bold text-purple-300 flex items-center gap-1.5">
-              <Swords className="w-4 h-4 text-purple-400" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-[var(--text-soft)] leading-relaxed">
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="text-sm font-bold text-[var(--primary-light)] flex items-center gap-1.5">
+              <Swords className="w-4 h-4 text-[var(--primary-light)]" />
               1. Dream Realm Meta & Execute Strategy
             </h3>
             <p>
@@ -268,9 +269,9 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
             </p>
           </div>
 
-          <div className="bg-zinc-950/60 p-5 rounded-xl border border-zinc-800 space-y-2">
-            <h3 className="text-sm font-bold text-purple-300 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-purple-400" />
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="text-sm font-bold text-[var(--primary-light)] flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-[var(--primary-light)]" />
               2. Faction Acorn Management
             </h3>
             <p>
@@ -278,9 +279,9 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
             </p>
           </div>
 
-          <div className="bg-zinc-950/60 p-5 rounded-xl border border-zinc-800 space-y-2">
-            <h3 className="text-sm font-bold text-purple-300 flex items-center gap-1.5">
-              <Calculator className="w-4 h-4 text-purple-400" />
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="text-sm font-bold text-[var(--primary-light)] flex items-center gap-1.5">
+              <Calculator className="w-4 h-4 text-[var(--primary-light)]" />
               3. Hero Essence (Dust) Walls
             </h3>
             <p>
@@ -288,9 +289,9 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
             </p>
           </div>
 
-          <div className="bg-zinc-950/60 p-5 rounded-xl border border-zinc-800 space-y-2">
-            <h3 className="text-sm font-bold text-purple-300 flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-purple-400" />
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="text-sm font-bold text-[var(--primary-light)] flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-[var(--primary-light)]" />
               4. 5v5 Grid Positioning & Faction Buffs
             </h3>
             <p>
@@ -301,9 +302,9 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
       </div>
 
       {/* FAQ Accordion */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-purple-400" />
+          <HelpCircle className="w-5 h-5 text-[var(--primary-light)]" />
           Frequently Asked Questions
         </h2>
 
@@ -311,7 +312,7 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
           {faqs.map((faq, idx) => (
             <div
               key={idx}
-              className="bg-zinc-950/60 border border-zinc-800 rounded-xl overflow-hidden transition-colors"
+              className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl overflow-hidden transition-colors"
             >
               <button
                 onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
@@ -319,13 +320,13 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
               >
                 <span>{faq.question}</span>
                 {openFaqIndex === idx ? (
-                  <ChevronUp className="w-4 h-4 text-purple-400 shrink-0" />
+                  <ChevronUp className="w-4 h-4 text-[var(--primary-light)] shrink-0" />
                 ) : (
                   <ChevronDown className="w-4 h-4 text-[var(--muted)] shrink-0" />
                 )}
               </button>
               {openFaqIndex === idx && (
-                <div className="px-4 pb-4 pt-1 text-xs text-zinc-300 border-t border-zinc-800/80 leading-relaxed">
+                <div className="px-4 pb-4 pt-1 text-xs text-[var(--text-soft)] border-t border-[var(--border)] leading-relaxed">
                   {faq.answer}
                 </div>
               )}

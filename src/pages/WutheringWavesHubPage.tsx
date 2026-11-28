@@ -108,7 +108,7 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="flex items-start gap-4 max-w-3xl">
                 <div className="w-12 h-12 rounded-[12px] bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center shrink-0">
-                  <WuwaIcon className="w-7 h-7 text-teal-400" />
+                  <WuwaIcon className="w-7 h-7 text-[var(--primary-light)]" />
                 </div>
                 <div className="space-y-2 min-w-0">
                   <h1 className="text-2xl sm:text-4xl font-bold text-[var(--text)] tracking-tight leading-tight">
@@ -127,12 +127,12 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
               <div className="grid grid-cols-2 gap-3 w-full lg:w-auto shrink-0">
                 <div className="bg-[var(--bg)] p-3 rounded-xl border border-[var(--border)] text-center">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-soft)] block">Weapon Banner</span>
-                  <span className="text-xl font-bold text-amber-400 font-mono">100% Pity</span>
+                  <span className="text-xl font-bold text-[var(--primary-light)] font-mono">100% Pity</span>
                   <span className="text-[10px] text-[var(--muted)] block mt-0.5">Zero 50/50 Loss</span>
                 </div>
                 <div className="bg-[var(--bg)] p-3 rounded-xl border border-[var(--border)] text-center">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-soft)] block">Echo Setup</span>
-                  <span className="text-xl font-bold text-emerald-400 font-mono">4-3-3-1-1</span>
+                  <span className="text-xl font-bold text-[var(--primary-light)] font-mono">4-3-3-1-1</span>
                   <span className="text-[10px] text-[var(--muted)] block mt-0.5">5-Pc Sonata</span>
                 </div>
               </div>
@@ -159,7 +159,7 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
               />
             </div>
 
-            <div className="text-xs text-slate-400 flex items-center gap-1.5 self-center sm:self-auto">
+            <div className="text-xs text-[var(--muted)] flex items-center gap-1.5 self-center sm:self-auto">
               <span>Showing <strong>{filteredTools.length}</strong> of <strong>{wuwaTools.length}</strong> tools</span>
             </div>
           </div>
@@ -172,8 +172,8 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
                 onClick={() => setSelectedCategory(category.id)}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
                   selectedCategory === category.id
-                    ? 'bg-cyan-500 text-slate-950 font-bold border-cyan-400 shadow-md shadow-cyan-500/10'
-                    : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
+                    ? 'bg-[var(--accent)] text-white font-bold border-[var(--accent)] shadow-md '
+                    : 'bg-[rgba(12,18,46,0.8)] text-[var(--muted)] border-[var(--border)] hover:border-[var(--primary)] hover:text-[var(--text)]'
                 }`}
               >
                 {category.name}
@@ -184,9 +184,10 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
 
         {/* Tools Grid */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-stretch gap-3">
+            <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
             <h2 className="text-xl font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-cyan-400" />
+              <Sparkles className="w-5 h-5 text-[var(--accent)]" />
               Available Wuthering Waves Calculators & Guides
             </h2>
           </div>
@@ -204,12 +205,12 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
               ))}
             </div>
           ) : (
-            <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-12 text-center space-y-3">
-              <Zap className="w-10 h-10 text-cyan-500/40 mx-auto" />
-              <p className="text-base text-slate-300 font-semibold">No Wuthering Waves tools match your search.</p>
+            <div className="bg-[rgba(12,18,46,0.4)] border border-[var(--border)] rounded-2xl p-12 text-center space-y-3">
+              <Zap className="w-10 h-10 text-[rgba(34,211,238,0.4)] mx-auto" />
+              <p className="text-base text-[var(--text-soft)] font-semibold">No Wuthering Waves tools match your search.</p>
               <button
                 onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded-xl text-xs font-bold transition-colors"
+                className="px-4 py-2 bg-[var(--surface-raised)] hover:bg-[var(--border)] text-[var(--accent)] rounded-xl text-xs font-bold transition-colors"
               >
                 Clear Search & Filters
               </button>
@@ -218,82 +219,82 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
         </div>
 
         {/* Comprehensive Guide & Mechanics Deep-Dive */}
-        <div className="bg-slate-900/40 border border-slate-800 rounded-3xl p-6 sm:p-10 space-y-8">
-          <div className="space-y-2 border-b border-slate-800 pb-6">
-            <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
+        <div className="bg-[rgba(12,18,46,0.4)] border border-[var(--border)] rounded-3xl p-6 sm:p-10 space-y-8">
+          <div className="space-y-2 border-b border-[var(--border)] pb-6">
+            <span className="text-xs font-bold text-[var(--accent)] uppercase tracking-wider flex items-center gap-1.5">
               <Lightbulb className="w-4 h-4" /> Wuthering Waves Mechanics & Theorycrafting
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
               Endgame Mastery Guide: Echoes, Concerto & Energy Economy
             </h2>
-            <p className="text-sm text-slate-400 max-w-3xl">
+            <p className="text-sm text-[var(--muted)] max-w-3xl">
               Essential mechanical principles to dominate Tower of Adversity (Hazard Zone) and maximize your account progression efficiency.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-sm text-slate-300">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-sm text-[var(--text-soft)]">
             {/* Guide Card 1 */}
-            <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="w-8 h-8 rounded-lg bg-cyan-950 border border-cyan-800 flex items-center justify-center text-cyan-400 font-black">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+              <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--accent)] font-black">
                 1
               </div>
               <h3 className="font-bold text-white text-base">The 4-3-3-1-1 Echo Structure</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Echo costs total 12 maximum capacity. Run one 4-Cost Overlord (Crit Rate or Crit DMG), two 3-Cost Elites (matching Elemental DMG Bonus), and two 1-Cost Commons (ATK%). Never break your 5-piece Sonata effect!
               </p>
             </div>
 
             {/* Guide Card 2 */}
-            <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="w-8 h-8 rounded-lg bg-blue-950 border border-blue-800 flex items-center justify-center text-blue-400 font-black">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+              <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--primary-light)] font-black">
                 2
               </div>
               <h3 className="font-bold text-white text-base">Multiplicative Outro Deepen</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Unlike additive ATK% and Elemental DMG%, Outro Deepen buffs (e.g. Mortefi +38% Heavy Deepen, Sanhua +38% Basic Deepen) form a distinct multiplicative damage layer that multiplies your entire hypercarry burst.
               </p>
             </div>
 
             {/* Guide Card 3 */}
-            <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-950 border border-emerald-800 flex items-center justify-center text-emerald-400 font-black">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+              <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--primary-light)] font-black">
                 3
               </div>
               <h3 className="font-bold text-white text-base">The 100% Guaranteed Weapon Banner</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Wuthering Waves has eliminated the 50/50 on the Weapon Event Convene. Pulling signature 5-star weapons at 80 pity is completely risk-free and often provides higher account value than chasing duplicate sequence copies.
               </p>
             </div>
 
             {/* Guide Card 4 */}
-            <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="w-8 h-8 rounded-lg bg-amber-950 border border-amber-800 flex items-center justify-center text-amber-400 font-black">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+              <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--primary-light)] font-black">
                 4
               </div>
               <h3 className="font-bold text-white text-base">The Level 80 / Forte 8 Stopping Rule</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Pushing from 80 to 90 and upgrading Forte skills from 8 to 10 eats over 52% of your Shell Credits and Waveplates for a mere 8–11% DPS increase. Park sub-DPS and support resonators at 80 to fund two full teams!
               </p>
             </div>
 
             {/* Guide Card 5 */}
-            <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="w-8 h-8 rounded-lg bg-purple-950 border border-purple-800 flex items-center justify-center text-purple-400 font-black">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+              <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--primary-light)] font-black">
                 5
               </div>
               <h3 className="font-bold text-white text-base">Afterglow Coral Shop Strategy</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Save 270 Afterglow Corals from lost 50/50s and 4-star duplicate pulls to purchase up to 2 featured sequence wavebands in the shop, securing vital early spikes like Jinhsi S1 or Changli S2 without spending Astrite.
               </p>
             </div>
 
             {/* Guide Card 6 */}
-            <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="w-8 h-8 rounded-lg bg-rose-950 border border-rose-800 flex items-center justify-center text-rose-400 font-black">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+              <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--primary-light)] font-black">
                 6
               </div>
               <h3 className="font-bold text-white text-base">Tuning Refund Recycling Strategy</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Tune an Echo only to +5 or +10 first. If neither of the initial two rolls yields Crit Rate or Crit DMG, stop and recycle the piece into the next candidate to recoup 70% of invested Echo XP and save hundreds of Tuners!
               </p>
             </div>
@@ -301,8 +302,8 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
         </div>
 
         {/* FAQs Accordion */}
-        <div className="bg-slate-900/40 border border-slate-800 rounded-3xl p-6 sm:p-10 space-y-6">
-          <div className="flex items-center gap-2 text-cyan-400">
+        <div className="bg-[rgba(12,18,46,0.4)] border border-[var(--border)] rounded-3xl p-6 sm:p-10 space-y-6">
+          <div className="flex items-center gap-2 text-[var(--accent)]">
             <HelpCircle className="w-5 h-5" />
             <h2 className="text-xl sm:text-2xl font-bold text-white">Frequently Asked Questions</h2>
           </div>
@@ -313,21 +314,21 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
               return (
                 <div
                   key={index}
-                  className="bg-slate-950/60 border border-slate-800 rounded-xl overflow-hidden transition-colors"
+                  className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl overflow-hidden transition-colors"
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                    className="w-full flex items-center justify-between p-4 text-left font-semibold text-slate-200 hover:text-cyan-300 transition-colors"
+                    className="w-full flex items-center justify-between p-4 text-left font-semibold text-[var(--text)] hover:text-[var(--accent)] transition-colors"
                   >
                     <span className="text-sm sm:text-base">{faq.question}</span>
                     {isOpen ? (
-                      <ChevronUp className="w-4 h-4 text-cyan-400 shrink-0 ml-2" />
+                      <ChevronUp className="w-4 h-4 text-[var(--accent)] shrink-0 ml-2" />
                     ) : (
                       <ChevronDown className="w-4 h-4 text-[var(--muted)] shrink-0 ml-2" />
                     )}
                   </button>
                   {isOpen && (
-                    <div className="p-4 pt-0 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/40">
+                    <div className="p-4 pt-0 text-xs sm:text-sm text-[var(--muted)] leading-relaxed border-t border-[var(--border)]">
                       {faq.answer}
                     </div>
                   )}
@@ -340,41 +341,41 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
         {/* Related Game Hubs */}
         <div className="space-y-4">
           <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Compass className="w-5 h-5 text-cyan-400" />
+            <Compass className="w-5 h-5 text-[var(--accent)]" />
             Explore More Action & Gacha Game Hubs
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div 
               onClick={() => onNavigate('/the-first-descendant')}
-              className="bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-4 cursor-pointer transition-all group"
+              className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] hover:border-[rgba(34,211,238,0.5)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-white text-sm group-hover:text-cyan-300 transition-colors">The First Descendant Hub</span>
-                <ArrowRight className="w-4 h-4 text-[var(--muted)] group-hover:text-cyan-400 transition-colors" />
+                <span className="font-bold text-white text-sm group-hover:text-[var(--accent)] transition-colors">The First Descendant Hub</span>
+                <ArrowRight className="w-4 h-4 text-[var(--muted)] group-hover:text-[var(--accent)] transition-colors" />
               </div>
-              <p className="text-xs text-slate-400 mt-1">Weapon Module DPS, Reactor Rolls, Void Shards & Boss loot.</p>
+              <p className="text-xs text-[var(--muted)] mt-1">Weapon Module DPS, Reactor Rolls, Void Shards & Boss loot.</p>
             </div>
 
             <div 
               onClick={() => onNavigate('/once-human')}
-              className="bg-slate-900/60 border border-slate-800 hover:border-purple-500/50 rounded-2xl p-4 cursor-pointer transition-all group"
+              className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] hover:border-[rgba(139,92,246,0.5)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-white text-sm group-hover:text-purple-300 transition-colors">Once Human Hub</span>
-                <ArrowRight className="w-4 h-4 text-[var(--muted)] group-hover:text-purple-400 transition-colors" />
+                <span className="font-bold text-white text-sm group-hover:text-[var(--primary-light)] transition-colors">Once Human Hub</span>
+                <ArrowRight className="w-4 h-4 text-[var(--muted)] group-hover:text-[var(--primary-light)] transition-colors" />
               </div>
-              <p className="text-xs text-slate-400 mt-1">Blueprint Stars, Acid Farm, Cradle Planner & Tactical Map.</p>
+              <p className="text-xs text-[var(--muted)] mt-1">Blueprint Stars, Acid Farm, Cradle Planner & Tactical Map.</p>
             </div>
 
             <div 
               onClick={() => onNavigate('/genshin')}
-              className="bg-slate-900/60 border border-slate-800 hover:border-blue-500/50 rounded-2xl p-4 cursor-pointer transition-all group"
+              className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] hover:border-[rgba(139,92,246,0.5)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-white text-sm group-hover:text-blue-300 transition-colors">Genshin Impact Hub</span>
-                <ArrowRight className="w-4 h-4 text-[var(--muted)] group-hover:text-blue-400 transition-colors" />
+                <span className="font-bold text-white text-sm group-hover:text-[var(--primary-light)] transition-colors">Genshin Impact Hub</span>
+                <ArrowRight className="w-4 h-4 text-[var(--muted)] group-hover:text-[var(--primary-light)] transition-colors" />
               </div>
-              <p className="text-xs text-slate-400 mt-1">Wish Pity, Resin Timers, Artifact CV & Ascension Planners.</p>
+              <p className="text-xs text-[var(--muted)] mt-1">Wish Pity, Resin Timers, Artifact CV & Ascension Planners.</p>
             </div>
           </div>
         </div>

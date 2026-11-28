@@ -124,8 +124,8 @@ export default function MinecraftHubPage({ onNavigate }: MinecraftHubPageProps) 
               onClick={() => setSelectedSubCategory(cat.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                 selectedSubCategory === cat.id
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/60 shadow-lg shadow-emerald-950/30 font-bold'
-                  : 'bg-zinc-900 border border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white'
+                  ? 'bg-[rgba(139,92,246,0.2)] text-[var(--primary-light)] border border-[rgba(139,92,246,0.6)] shadow-lg font-bold'
+                  : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary)] hover:text-white'
               }`}
             >
               {cat.name}
@@ -136,10 +136,13 @@ export default function MinecraftHubPage({ onNavigate }: MinecraftHubPageProps) 
         {/* Minecraft Tools Grid */}
         <div>
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-white">
-              Available Minecraft Utilities ({filteredTools.length})
-            </h2>
-            <span className="text-xs font-mono text-zinc-400">
+            <div className="flex items-stretch gap-3">
+              <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
+              <h2 className="text-xl font-bold text-white">
+                Available Minecraft Utilities ({filteredTools.length})
+              </h2>
+            </div>
+            <span className="text-xs font-mono text-[var(--muted)]">
               100% Client-Side Engine
             </span>
           </div>
@@ -158,37 +161,37 @@ export default function MinecraftHubPage({ onNavigate }: MinecraftHubPageProps) 
         </div>
 
         {/* Java vs Bedrock Mechanics Highlight Section */}
-        <section className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-800">
-            <ShieldCheck className="w-5 h-5 text-emerald-400" />
+        <section className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+            <ShieldCheck className="w-5 h-5 text-[var(--primary-light)]" />
             <h3 className="text-lg font-bold text-white">
               Java vs. Bedrock Edition Mechanics Handled
             </h3>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs leading-relaxed">
-            <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl space-y-2">
-              <span className="font-bold text-emerald-400 text-sm block">Java Edition Standards</span>
-              <p className="text-zinc-400">
+            <div className="bg-[var(--bg)] border border-[var(--border)] p-4 rounded-xl space-y-2">
+              <span className="font-bold text-[var(--primary-light)] text-sm block">Java Edition Standards</span>
+              <p className="text-[var(--muted)]">
                 • <strong>Combat:</strong> Attack weapon recharge cooldowns, axe shield disabling (5s), and 1.5× jump critical damage multiplier.
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>Redstone:</strong> Quasi-connectivity, 1-tick piston block spitting, and deterministic sub-tick execution.
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>Nether Roof:</strong> Build limit extends to Y=256 above the bedrock ceiling (Y=128).
               </p>
             </div>
 
-            <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl space-y-2">
-              <span className="font-bold text-cyan-400 text-sm block">Bedrock Edition Standards</span>
-              <p className="text-zinc-400">
+            <div className="bg-[var(--bg)] border border-[var(--border)] p-4 rounded-xl space-y-2">
+              <span className="font-bold text-[var(--accent)] text-sm block">Bedrock Edition Standards</span>
+              <p className="text-[var(--muted)]">
                 • <strong>Combat:</strong> Spam clicking supported without cooldown delay; Sharpness enchantment adds +1.25 damage/lvl.
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>Redstone:</strong> Soft-inversion, non-deterministic random tick order for simultaneous components, pistons push tile entities.
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>Nether Roof:</strong> Hard build limit at Y=128; portals must link below bedrock.
               </p>
             </div>

@@ -58,7 +58,7 @@ export default function SevenKnightsHubPage({ onNavigate }: SevenKnightsHubPageP
   ];
 
   return (
-    <div className="space-y-8 font-sans text-slate-100">
+    <div className="space-y-8 font-sans text-[var(--text)]">
       <SEOHead
         title="Seven Knights Re:BIRTH Tools Hub 2026 – Damage Calc, Team Builder & Gacha Planner"
         description="Suite of 6 Seven Knights Re:BIRTH interactive tactical tools: Damage Calculator, Gear Sell/Keep Valuator, 5v5 Team Builder, Ruby Income Planner, Shop Bundle Optimizer, and Gacha Pity Simulator."
@@ -96,14 +96,14 @@ export default function SevenKnightsHubPage({ onNavigate }: SevenKnightsHubPageP
       {/* Search & Tool Directory */}
       <div className="space-y-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             aria-label="Search Seven Knights Re:BIRTH tools"
             placeholder="Search Seven Knights damage calculator, team builder, gear manager, ruby planner..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-zinc-900/80 border border-zinc-800 rounded-xl pl-10 pr-4 py-3 text-xs text-white placeholder-[var(--muted)] focus:outline-none focus:border-blue-500 transition-colors"
+            className="w-full bg-[rgba(12,18,46,0.8)] border border-[var(--border)] rounded-xl pl-10 pr-4 py-3 text-xs text-white placeholder-[var(--muted)] focus:outline-none focus:border-[var(--primary)] transition-colors"
           />
         </div>
 
@@ -120,31 +120,31 @@ export default function SevenKnightsHubPage({ onNavigate }: SevenKnightsHubPageP
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 text-[var(--muted)] bg-zinc-900/40 border border-zinc-800 rounded-xl">
+          <div className="text-center py-12 text-[var(--muted)] bg-[rgba(12,18,46,0.4)] border border-[var(--border)] rounded-xl">
             No Seven Knights tools found matching your query.
           </div>
         )}
       </div>
 
       {/* Verified Strategy FAQ */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-4">
-        <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
-          <HelpCircle className="w-5 h-5 text-blue-400" />
+      <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
+        <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
+          <HelpCircle className="w-5 h-5 text-[var(--primary-light)]" />
           <h2 className="text-lg font-bold text-white">Seven Knights Re:BIRTH Strategy FAQs</h2>
         </div>
 
         <div className="space-y-3">
           {faqs.map((faq, idx) => (
-            <div key={idx} className="border border-zinc-800/80 rounded-xl overflow-hidden bg-zinc-950/60">
+            <div key={idx} className="border border-[var(--border)] rounded-xl overflow-hidden bg-[rgba(7,11,25,0.6)]">
               <button
                 onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
-                className="w-full p-4 text-left flex items-center justify-between text-xs sm:text-sm font-bold text-zinc-200 hover:text-white cursor-pointer"
+                className="w-full p-4 text-left flex items-center justify-between text-xs sm:text-sm font-bold text-[var(--text)] hover:text-white cursor-pointer"
               >
                 <span>{faq.q}</span>
-                {openFaqIndex === idx ? <ChevronUp className="w-4 h-4 text-blue-400" /> : <ChevronDown className="w-4 h-4 text-[var(--muted)]" />}
+                {openFaqIndex === idx ? <ChevronUp className="w-4 h-4 text-[var(--primary-light)]" /> : <ChevronDown className="w-4 h-4 text-[var(--muted)]" />}
               </button>
               {openFaqIndex === idx && (
-                <div className="px-4 pb-4 text-xs text-zinc-400 leading-relaxed border-t border-zinc-800/60 pt-3">
+                <div className="px-4 pb-4 text-xs text-[var(--muted)] leading-relaxed border-t border-[var(--border)] pt-3">
                   {faq.a}
                 </div>
               )}

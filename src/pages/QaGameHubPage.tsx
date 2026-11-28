@@ -77,9 +77,9 @@ export default function QaGameHubPage({ gameSlug, onNavigate }: QaGameHubPagePro
 
         {/* Question Cards Grid */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between border-b border-indigo-950/80 pb-3">
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
             <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-violet-400" />
+              <HelpCircle className="w-5 h-5 text-[var(--primary-light)]" />
               <span>{gameName} Q&A Articles ({entries.length})</span>
             </h2>
           </div>
@@ -91,19 +91,20 @@ export default function QaGameHubPage({ gameSlug, onNavigate }: QaGameHubPagePro
                   key={entry.slug}
                   type="button"
                   onClick={() => onNavigate(`/qa/${gameSlug}/${entry.slug}`)}
-                  className="p-5 rounded-2xl bg-[#0c122e] hover:bg-[#121c45] border border-indigo-900/60 hover:border-violet-500/50 text-left transition-all group flex flex-col justify-between shadow-sm cursor-pointer"
+                  className="relative overflow-hidden p-5 rounded-2xl bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[rgba(139,92,246,0.5)] text-left transition-all group flex flex-col justify-between shadow-sm cursor-pointer"
                 >
+                  <span className="brand-edge" aria-hidden="true" />
                   <div className="space-y-3">
-                    <h3 className="text-base font-bold text-white group-hover:text-violet-300 transition-colors leading-snug">
+                    <h3 className="text-base font-bold text-white group-hover:text-[var(--primary-light)] transition-colors leading-snug">
                       {entry.question}
                     </h3>
 
-                    <div className="bg-[#070b19] border border-indigo-950/80 p-3.5 rounded-xl text-xs text-slate-300 leading-relaxed">
+                    <div className="bg-[var(--bg)] border border-[var(--border)] p-3.5 rounded-xl text-xs text-[var(--text-soft)] leading-relaxed">
                       {entry.shortAnswer}
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-violet-400 group-hover:text-cyan-300 pt-2 border-t border-indigo-950/60">
+                  <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-[var(--primary-light)] group-hover:text-[var(--accent)] pt-2 border-t border-[var(--border)]">
                     <span>Read Full Explanation & Worked Example</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -111,11 +112,11 @@ export default function QaGameHubPage({ gameSlug, onNavigate }: QaGameHubPagePro
               ))}
             </div>
           ) : (
-            <div className="bg-[#0c122e] border border-indigo-900/60 rounded-2xl p-8 text-center space-y-2">
-              <div className="text-sm font-bold text-slate-200">
+            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-8 text-center space-y-2">
+              <div className="text-sm font-bold text-[var(--text)]">
                 No questions found for {gameName} yet.
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--muted)]">
                 Check back soon as new questions are added daily.
               </p>
             </div>

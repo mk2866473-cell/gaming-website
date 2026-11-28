@@ -94,7 +94,7 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
   ];
 
   return (
-    <div className="space-y-8 font-sans text-slate-100">
+    <div className="space-y-8 font-sans text-[var(--text)]">
       <SEOHead
         title="Enshrouded Tools Hub 2026 – Flame Altar, Building Blocks, Skill Tree & Rested Buff Calculators"
         description="Comprehensive suite of 6 Enshrouded tools: Flame Altar Upgrade Cost Calculator, Building Block Material Requirements, Survivor Recipe Finder, Comfort Rested Buff Timer, Skill Tree Planner, and Glider Tier Upgrader."
@@ -128,11 +128,11 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
 
           <div className="flex flex-wrap gap-3 bg-[var(--surface-raised)] border border-[var(--border)] rounded-xl p-3.5 shrink-0">
             <div className="text-center px-3 py-1 border-r border-[var(--border)] font-mono">
-              <div className="text-lg font-bold text-amber-400">Lvl 6</div>
+              <div className="text-lg font-bold text-[var(--primary-light)]">Lvl 6</div>
               <div className="text-[11px] text-[var(--muted)] uppercase">Flame Altar</div>
             </div>
             <div className="text-center px-3 py-1 font-mono">
-              <div className="text-lg font-bold text-purple-400">59 Pts</div>
+              <div className="text-lg font-bold text-[var(--primary-light)]">59 Pts</div>
               <div className="text-[11px] text-[var(--muted)] uppercase">Skill Cap</div>
             </div>
           </div>
@@ -140,17 +140,17 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-4">
+      <div className="bg-[rgba(12,18,46,0.9)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="relative w-full sm:w-96">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               aria-label="Search Enshrouded tools"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search tools (e.g., flame altar, blocks, survivor, comfort, skill tree, glider)..."
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-[var(--muted)] focus:outline-none focus:border-amber-500 font-sans"
+              className="w-full pl-9 pr-4 py-2 bg-[var(--bg)] border border-[var(--border)] rounded-lg text-xs text-white placeholder-[var(--muted)] focus:outline-none focus:border-[var(--primary)] font-sans"
             />
           </div>
 
@@ -167,8 +167,8 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition ${
                   selectedCategory === cat.id
-                    ? 'bg-amber-500 border-amber-400 text-slate-950 font-bold'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-[var(--primary)] border-[var(--primary-light)] text-white font-bold'
+                    : 'bg-[var(--bg)] border-[var(--border)] text-[var(--muted)] hover:text-white'
                 }`}
               >
                 {cat.label}
@@ -189,17 +189,17 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
       </div>
 
       {/* Mechanics Overview */}
-      <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
-          <BookOpen className="w-5 h-5 text-amber-400" />
+      <section className="bg-[rgba(12,18,46,0.9)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+          <BookOpen className="w-5 h-5 text-[var(--primary-light)]" />
           <h2 className="text-lg sm:text-xl font-bold text-white">
             Enshrouded Survival & Crafting Mechanics Overview
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-300 font-sans leading-relaxed">
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80 space-y-2">
-            <h3 className="font-bold text-amber-400 text-sm flex items-center gap-2 font-mono">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-[var(--text-soft)] font-sans leading-relaxed">
+          <div className="bg-[var(--bg)] p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="font-bold text-[var(--primary-light)] text-sm flex items-center gap-2 font-mono">
               <Flame className="w-4 h-4" /> Flame Altar Passage Levels
             </h3>
             <p>
@@ -207,8 +207,8 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
             </p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80 space-y-2">
-            <h3 className="font-bold text-emerald-400 text-sm flex items-center gap-2 font-mono">
+          <div className="bg-[var(--bg)] p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="font-bold text-[var(--primary-light)] text-sm flex items-center gap-2 font-mono">
               <Bed className="w-4 h-4" /> House Comfort & Rested Buffs
             </h3>
             <p>
@@ -216,8 +216,8 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
             </p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80 space-y-2">
-            <h3 className="font-bold text-cyan-400 text-sm flex items-center gap-2 font-mono">
+          <div className="bg-[var(--bg)] p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="font-bold text-[var(--accent)] text-sm flex items-center gap-2 font-mono">
               <Sparkles className="w-4 h-4" /> Circular Skill Tree & Shroud Roots
             </h3>
             <p>
@@ -225,8 +225,8 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
             </p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80 space-y-2">
-            <h3 className="font-bold text-purple-400 text-sm flex items-center gap-2 font-mono">
+          <div className="bg-[var(--bg)] p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 className="font-bold text-[var(--primary-light)] text-sm flex items-center gap-2 font-mono">
               <Wind className="w-4 h-4" /> Glider & Grappling Hook Upgrades
             </h3>
             <p>
@@ -237,9 +237,9 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
       </section>
 
       {/* FAQ Accordion */}
-      <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
-        <div className="flex items-center gap-2.5 pb-2 border-b border-slate-800">
-          <HelpCircle className="w-5 h-5 text-amber-400" />
+      <section className="bg-[rgba(12,18,46,0.9)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
+        <div className="flex items-center gap-2.5 pb-2 border-b border-[var(--border)]">
+          <HelpCircle className="w-5 h-5 text-[var(--primary-light)]" />
           <h2 className="text-lg sm:text-xl font-bold text-white">Frequently Asked Questions</h2>
         </div>
 
@@ -247,24 +247,24 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
           {faqs.map((faq, idx) => {
             const isOpen = openFaqIndex === idx;
             return (
-              <div key={idx} className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/60">
+              <div key={idx} className="border border-[var(--border)] rounded-xl overflow-hidden bg-[rgba(7,11,25,0.6)]">
                 <button
                   onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                  className="w-full p-4 text-left flex items-center justify-between gap-4 hover:bg-slate-900/80 transition"
+                  className="w-full p-4 text-left flex items-center justify-between gap-4 hover:bg-[rgba(12,18,46,0.8)] transition"
                 >
-                  <span className="font-semibold text-xs sm:text-sm text-slate-200 flex items-center gap-2">
-                    <span className="text-amber-400 font-bold font-mono">Q{idx + 1}.</span>
+                  <span className="font-semibold text-xs sm:text-sm text-[var(--text)] flex items-center gap-2">
+                    <span className="text-[var(--primary-light)] font-bold font-mono">Q{idx + 1}.</span>
                     {faq.question}
                   </span>
                   {isOpen ? (
-                    <ChevronUp className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                    <ChevronUp className="w-4 h-4 text-[var(--primary-light)] flex-shrink-0" />
                   ) : (
                     <ChevronDown className="w-4 h-4 text-[var(--muted)] flex-shrink-0" />
                   )}
                 </button>
 
                 {isOpen && (
-                  <div className="p-4 pt-1 border-t border-slate-800/80 text-xs sm:text-sm text-slate-400 leading-relaxed font-sans bg-slate-900/30">
+                  <div className="p-4 pt-1 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted)] leading-relaxed font-sans bg-[rgba(12,18,46,0.3)]">
                     {faq.answer}
                   </div>
                 )}

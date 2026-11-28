@@ -105,7 +105,7 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius)] p-6 sm:p-8 space-y-5">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-[12px] bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center shrink-0">
-                <OnceHumanIcon className="w-7 h-7 text-purple-400" />
+                <OnceHumanIcon className="w-7 h-7 text-[var(--primary-light)]" />
               </div>
               <div className="space-y-2 min-w-0">
                 <h1 className="text-2xl sm:text-4xl font-bold text-[var(--text)] tracking-tight leading-tight">
@@ -123,19 +123,19 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
             {/* Quick Metrics Bar */}
             <div className="flex flex-wrap gap-3 text-xs font-mono">
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
-                <span className="w-2 h-2 rounded-full bg-amber-400" />
+                <span className="w-2 h-2 rounded-full bg-[var(--primary-light)]" />
                 <span className="text-[var(--text-soft)]">Max Blueprint XP:</span>
-                <span className="text-amber-300 font-bold">29,600 XP</span>
+                <span className="text-[var(--primary-light)] font-bold">29,600 XP</span>
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
-                <span className="w-2 h-2 rounded-full bg-purple-400" />
+                <span className="w-2 h-2 rounded-full bg-[var(--primary-light)]" />
                 <span className="text-[var(--text-soft)]">Same-Name Bonus:</span>
-                <span className="text-purple-300 font-bold">160 XP (2x)</span>
+                <span className="text-[var(--primary-light)] font-bold">160 XP (2x)</span>
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                <span className="w-2 h-2 rounded-full bg-[var(--primary-light)]" />
                 <span className="text-[var(--text-soft)]">Active Cradle Nodes:</span>
-                <span className="text-emerald-300 font-bold">8 Slots</span>
+                <span className="text-[var(--primary-light)] font-bold">8 Slots</span>
               </div>
             </div>
           </div>
@@ -160,8 +160,8 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
               />
             </div>
 
-            <div className="text-xs text-slate-400 font-mono self-end sm:self-center">
-              Showing <span className="text-purple-400 font-bold">{filteredTools.length}</span> of {onceHumanTools.length} Once Human tools
+            <div className="text-xs text-[var(--muted)] font-mono self-end sm:self-center">
+              Showing <span className="text-[var(--primary-light)] font-bold">{filteredTools.length}</span> of {onceHumanTools.length} Once Human tools
             </div>
           </div>
 
@@ -173,8 +173,8 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                   selectedCategory === cat.id
-                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/50'
-                    : 'bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                    ? 'bg-[var(--primary)] text-white shadow-lg '
+                    : 'bg-[rgba(12,18,46,0.8)] border border-[var(--border)] text-[var(--muted)] hover:text-white hover:border-[var(--primary)]'
                 }`}
               >
                 {cat.name}
@@ -198,14 +198,14 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
           </div>
 
           {filteredTools.length === 0 && (
-            <div className="text-center py-12 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-3">
-              <div className="text-slate-400 text-sm">No Once Human tools match your filter.</div>
+            <div className="text-center py-12 rounded-2xl bg-[rgba(12,18,46,0.4)] border border-[var(--border)] space-y-3">
+              <div className="text-[var(--muted)] text-sm">No Once Human tools match your filter.</div>
               <button
                 onClick={() => {
                   setSearchQuery('');
                   setSelectedCategory('all');
                 }}
-                className="text-xs text-purple-400 hover:text-purple-300 font-semibold underline underline-offset-4"
+                className="text-xs text-[var(--primary-light)] hover:text-[var(--primary-light)] font-semibold underline underline-offset-4"
               >
                 Reset filters
               </button>
@@ -214,48 +214,48 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
         </div>
 
         {/* Deep Dive & Mechanics Guide */}
-        <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 space-y-6">
+        <div className="rounded-3xl bg-[rgba(12,18,46,0.8)] border border-[var(--border)] p-6 sm:p-8 space-y-6">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-400">
+            <div className="p-2.5 rounded-xl bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.3)] text-[var(--primary-light)]">
               <Lightbulb className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white">
                 Once Human Mechanics & Meta Guide (2026)
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--muted)]">
                 Key progression mechanics, Starchrom priority, and territory automation best practices
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-            <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-2.5">
-              <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+            <div className="p-4 rounded-2xl bg-[rgba(7,11,25,0.6)] border border-[var(--border)] space-y-2.5">
+              <div className="flex items-center gap-2 text-[var(--primary-light)] font-bold text-sm">
                 <Coins className="w-4 h-4" />
                 <span>Blueprint Star Upgrades</span>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-[var(--text-soft)] leading-relaxed">
                 Upgrading blueprints from 1★ to 5★ requires 29,600 XP total. Prioritize using Same-Name fragments for their 2x double XP value (160 XP). Unlocked blueprints and stars never wipe during seasonal resets.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-2.5">
-              <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+            <div className="p-4 rounded-2xl bg-[rgba(7,11,25,0.6)] border border-[var(--border)] space-y-2.5">
+              <div className="flex items-center gap-2 text-[var(--primary-light)] font-bold text-sm">
                 <Droplet className="w-4 h-4" />
                 <span>Passive Acid Farming</span>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-[var(--text-soft)] leading-relaxed">
                 Settle in High-Pollution areas (Blackfell border). Run 8–16 Water Pumps into Reverse Osmosis Purifiers (1 Polluted Water → 0.5 Impure Acid), and ferment into Pure Acid with Brewing Barrels. Sell surplus Acid on vending machines for millions of Energy Links.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-2.5">
-              <div className="flex items-center gap-2 text-cyan-400 font-bold text-sm">
+            <div className="p-4 rounded-2xl bg-[rgba(7,11,25,0.6)] border border-[var(--border)] space-y-2.5">
+              <div className="flex items-center gap-2 text-[var(--accent)] font-bold text-sm">
                 <Zap className="w-4 h-4" />
                 <span>Cradle Synergy & Prime Wars</span>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-[var(--text-soft)] leading-relaxed">
                 Match your 8 Cradle Overrides to your weapon Key Word (e.g., Transient Impact for Power Surge, Shrapnel Souvenir for AWM). For Prime Wars, bring Biomass Missiles to break the boss Silver Calamity Shield before firing conventional rounds.
               </p>
             </div>
@@ -263,16 +263,16 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
         </div>
 
         {/* FAQ Accordion Section */}
-        <div className="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 sm:p-8 space-y-6">
+        <div className="rounded-3xl bg-[rgba(12,18,46,0.6)] border border-[var(--border)] p-6 sm:p-8 space-y-6">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
+            <div className="p-2.5 rounded-xl bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.3)] text-[var(--primary-light)]">
               <HelpCircle className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white">
                 Frequently Asked Questions
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--muted)]">
                 Verified answers to the most common Once Human questions
               </p>
             </div>
@@ -284,22 +284,22 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
               return (
                 <div
                   key={index}
-                  className="rounded-2xl border border-slate-800 bg-slate-950/40 overflow-hidden transition-colors"
+                  className="rounded-2xl border border-[var(--border)] bg-[rgba(7,11,25,0.4)] overflow-hidden transition-colors"
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                    className="w-full flex items-center justify-between p-4 text-left hover:bg-slate-900/50 transition-colors"
+                    className="w-full flex items-center justify-between p-4 text-left hover:bg-[rgba(12,18,46,0.5)] transition-colors"
                   >
                     <span className="text-sm font-semibold text-white pr-4">
                       {faq.question}
                     </span>
-                    <span className="p-1 rounded-lg bg-slate-800 text-slate-400 shrink-0">
+                    <span className="p-1 rounded-lg bg-[var(--surface-raised)] text-[var(--muted)] shrink-0">
                       {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </span>
                   </button>
 
                   {isOpen && (
-                    <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800/60">
+                    <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed border-t border-[var(--border)]">
                       {faq.answer}
                     </div>
                   )}

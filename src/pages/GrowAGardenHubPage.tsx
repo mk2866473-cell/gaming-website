@@ -57,7 +57,7 @@ export default function GrowAGardenHubPage({ onNavigate }: GrowAGardenHubPagePro
   ];
 
   return (
-    <div className="space-y-8 font-sans text-slate-100">
+    <div className="space-y-8 font-sans text-[var(--text)]">
       <SEOHead
         title="Grow a Garden Calculators & Tools – Roblox Crop Value & Mutation Multipliers"
         description="Verified Roblox Grow a Garden calculators: Calculate exact crop Sheckle sell values, weight scaling factors, variant multipliers, environmental mutation brackets, and friend boost bonuses."
@@ -77,7 +77,7 @@ export default function GrowAGardenHubPage({ onNavigate }: GrowAGardenHubPagePro
         <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius)] p-6 sm:p-8 space-y-4">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-[12px] bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center shrink-0">
-              <Sprout className="w-7 h-7 text-emerald-400" />
+              <Sprout className="w-7 h-7 text-[var(--primary-light)]" />
             </div>
             <div className="space-y-2 min-w-0">
               <h1 className="text-2xl sm:text-4xl font-bold text-[var(--text)] tracking-tight leading-tight">
@@ -121,31 +121,31 @@ export default function GrowAGardenHubPage({ onNavigate }: GrowAGardenHubPagePro
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 text-zinc-500 bg-zinc-900/40 border border-zinc-800 rounded-xl">
+          <div className="text-center py-12 text-[var(--muted)] bg-[rgba(12,18,46,0.4)] border border-[var(--border)] rounded-xl">
             No Grow a Garden tools found matching your query.
           </div>
         )}
       </div>
 
       {/* Verified Strategy FAQ */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-4">
-        <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
-          <HelpCircle className="w-5 h-5 text-emerald-400" />
+      <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
+        <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
+          <HelpCircle className="w-5 h-5 text-[var(--primary-light)]" />
           <h2 className="text-lg font-bold text-white">Grow a Garden Strategy & Formula FAQs</h2>
         </div>
 
         <div className="space-y-3">
           {faqs.map((faq, idx) => (
-            <div key={idx} className="border border-zinc-800/80 rounded-xl overflow-hidden bg-zinc-950/60">
+            <div key={idx} className="border border-[var(--border)] rounded-xl overflow-hidden bg-[rgba(7,11,25,0.6)]">
               <button
                 onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
-                className="w-full p-4 text-left flex items-center justify-between text-xs sm:text-sm font-bold text-zinc-200 hover:text-white cursor-pointer"
+                className="w-full p-4 text-left flex items-center justify-between text-xs sm:text-sm font-bold text-[var(--text)] hover:text-white cursor-pointer"
               >
                 <span>{faq.q}</span>
-                {openFaqIndex === idx ? <ChevronUp className="w-4 h-4 text-emerald-400" /> : <ChevronDown className="w-4 h-4 text-[var(--muted)]" />}
+                {openFaqIndex === idx ? <ChevronUp className="w-4 h-4 text-[var(--primary-light)]" /> : <ChevronDown className="w-4 h-4 text-[var(--muted)]" />}
               </button>
               {openFaqIndex === idx && (
-                <div className="px-4 pb-4 text-xs text-zinc-400 leading-relaxed border-t border-zinc-800/60 pt-3">
+                <div className="px-4 pb-4 text-xs text-[var(--muted)] leading-relaxed border-t border-[var(--border)] pt-3">
                   {faq.a}
                 </div>
               )}

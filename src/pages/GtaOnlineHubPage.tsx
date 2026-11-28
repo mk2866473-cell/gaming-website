@@ -58,7 +58,7 @@ export default function GtaOnlineHubPage({ onNavigate }: GtaOnlineHubPageProps) 
   ];
 
   return (
-    <div className="space-y-8 font-sans text-slate-100">
+    <div className="space-y-8 font-sans text-[var(--text)]">
       <SEOHead
         title="GTA Online Calculators & Tools – Nightclub, Acid Lab, Bunker, MC, Cargo & Heists"
         description="Verified Title Update 1.73 GTA Online calculators and utilities: Nightclub Warehouse, Acid Lab, Cayo Perico, Heist Splits, Business ROI, Cooldown Planner, Bunker, MC Businesses, Special Cargo, Hangar Air Freight, and Vehicle Cargo."
@@ -126,35 +126,35 @@ export default function GtaOnlineHubPage({ onNavigate }: GtaOnlineHubPageProps) 
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 text-zinc-500 bg-zinc-900/40 border border-zinc-800 rounded-xl">
+          <div className="text-center py-12 text-[var(--muted)] bg-[rgba(12,18,46,0.4)] border border-[var(--border)] rounded-xl">
             No GTA Online tools found matching your query.
           </div>
         )}
       </div>
 
       {/* Verified Strategy FAQ */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-4">
-        <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
-          <HelpCircle className="w-5 h-5 text-emerald-400" />
+      <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
+        <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
+          <HelpCircle className="w-5 h-5 text-[var(--primary-light)]" />
           <h2 className="text-lg font-bold text-white">GTA Online Business FAQs (Title Update 1.73)</h2>
         </div>
 
         <div className="space-y-3">
           {faqs.map((faq, idx) => (
-            <div key={idx} className="border border-zinc-800/80 rounded-xl overflow-hidden bg-zinc-950/60">
+            <div key={idx} className="border border-[var(--border)] rounded-xl overflow-hidden bg-[rgba(7,11,25,0.6)]">
               <button
                 onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
-                className="w-full p-4 text-left flex items-center justify-between text-xs sm:text-sm font-bold text-zinc-200 hover:text-white cursor-pointer"
+                className="w-full p-4 text-left flex items-center justify-between text-xs sm:text-sm font-bold text-[var(--text)] hover:text-white cursor-pointer"
               >
                 <span>{faq.q}</span>
                 {openFaqIndex === idx ? (
-                  <ChevronUp className="w-4 h-4 text-emerald-400" />
+                  <ChevronUp className="w-4 h-4 text-[var(--primary-light)]" />
                 ) : (
                   <ChevronDown className="w-4 h-4 text-[var(--muted)]" />
                 )}
               </button>
               {openFaqIndex === idx && (
-                <div className="px-4 pb-4 text-xs text-zinc-400 leading-relaxed border-t border-zinc-800/60 pt-3">
+                <div className="px-4 pb-4 text-xs text-[var(--muted)] leading-relaxed border-t border-[var(--border)] pt-3">
                   {faq.a}
                 </div>
               )}

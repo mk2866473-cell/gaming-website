@@ -136,8 +136,8 @@ export default function RobloxHubPage({ onNavigate }: RobloxHubPageProps) {
               onClick={() => setSelectedSubCategory(cat.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                 selectedSubCategory === cat.id
-                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/60 shadow-lg shadow-rose-950/30 font-bold'
-                  : 'bg-zinc-900 border border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white'
+                  ? 'bg-[rgba(139,92,246,0.2)] text-[var(--primary-light)] border border-[rgba(139,92,246,0.6)] shadow-lg font-bold'
+                  : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary)] hover:text-white'
               }`}
             >
               {cat.name}
@@ -148,10 +148,13 @@ export default function RobloxHubPage({ onNavigate }: RobloxHubPageProps) {
         {/* Roblox Tools Grid */}
         <div>
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-white">
-              Available Roblox Utilities ({filteredTools.length})
-            </h2>
-            <span className="text-xs font-mono text-zinc-400">
+            <div className="flex items-stretch gap-3">
+              <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
+              <h2 className="text-xl font-bold text-white">
+                Available Roblox Utilities ({filteredTools.length})
+              </h2>
+            </div>
+            <span className="text-xs font-mono text-[var(--muted)]">
               100% Client-Side Engine
             </span>
           </div>
@@ -170,37 +173,37 @@ export default function RobloxHubPage({ onNavigate }: RobloxHubPageProps) {
         </div>
 
         {/* Economy & Blox Fruits Mechanics Guide */}
-        <section className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-800">
-            <ShieldCheck className="w-5 h-5 text-rose-400" />
+        <section className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+            <ShieldCheck className="w-5 h-5 text-[var(--primary-light)]" />
             <h3 className="text-lg font-bold text-white">
               Official Roblox Economy & Game Rules Handled
             </h3>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs leading-relaxed">
-            <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl space-y-2">
-              <span className="font-bold text-rose-400 text-sm block">Roblox Creator Economy Standards</span>
-              <p className="text-zinc-400">
+            <div className="bg-[var(--bg)] border border-[var(--border)] p-4 rounded-xl space-y-2">
+              <span className="font-bold text-[var(--primary-light)] text-sm block">Roblox Creator Economy Standards</span>
+              <p className="text-[var(--muted)]">
                 • <strong>Marketplace Fee:</strong> Roblox deducts 30% from all avatar item, gamepass, and developer product sales. Creators keep exactly 70%.
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>DevEx Exchange Rate:</strong> Official rate is $0.0038 USD per 1 Earned Robux ($380 per 100,000 R$).
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>Pending Escrow:</strong> In-game revenue is held for 3–7 business days before clearing into group or personal accounts.
               </p>
             </div>
 
-            <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl space-y-2">
-              <span className="font-bold text-amber-400 text-sm block">Blox Fruits Meta Rules</span>
-              <p className="text-zinc-400">
+            <div className="bg-[var(--bg)] border border-[var(--border)] p-4 rounded-xl space-y-2">
+              <span className="font-bold text-[var(--primary-light)] text-sm block">Blox Fruits Meta Rules</span>
+              <p className="text-[var(--muted)]">
                 • <strong>Trade Difference Cap:</strong> In-game trade tables block trades where Beli values differ by more than 40% of the higher offer.
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>Max Level:</strong> Level cap is 2600 with 7,800 total stat points (max 2600 per individual attribute).
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>Trading Benchmarks:</strong> Track real community trading values for Kitsune, Dragon Rework, Leopard, and Dough.
               </p>
             </div>

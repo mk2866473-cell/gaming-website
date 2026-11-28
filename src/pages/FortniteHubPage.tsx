@@ -129,8 +129,8 @@ export default function FortniteHubPage({ onNavigate }: FortniteHubPageProps) {
               onClick={() => setSelectedSubCategory(cat.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                 selectedSubCategory === cat.id
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/60 shadow-lg shadow-amber-950/30 font-bold'
-                  : 'bg-zinc-900 border border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white'
+                  ? 'bg-[rgba(139,92,246,0.2)] text-[var(--primary-light)] border border-[rgba(139,92,246,0.6)] shadow-lg font-bold'
+                  : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary)] hover:text-white'
               }`}
             >
               {cat.name}
@@ -141,10 +141,13 @@ export default function FortniteHubPage({ onNavigate }: FortniteHubPageProps) {
         {/* Fortnite Tools Grid */}
         <div>
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-white">
-              Available Fortnite Utilities ({filteredTools.length})
-            </h2>
-            <span className="text-xs font-mono text-zinc-400">
+            <div className="flex items-stretch gap-3">
+              <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
+              <h2 className="text-xl font-bold text-white">
+                Available Fortnite Utilities ({filteredTools.length})
+              </h2>
+            </div>
+            <span className="text-xs font-mono text-[var(--muted)]">
               100% Client-Side Engine
             </span>
           </div>
@@ -163,37 +166,37 @@ export default function FortniteHubPage({ onNavigate }: FortniteHubPageProps) {
         </div>
 
         {/* Fortnite Meta Mechanics Guide */}
-        <section className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-800">
-            <ShieldCheck className="w-5 h-5 text-amber-400" />
+        <section className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+            <ShieldCheck className="w-5 h-5 text-[var(--primary-light)]" />
             <h3 className="text-lg font-bold text-white">
               Current Fortnite Battle Royale Standards
             </h3>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs leading-relaxed">
-            <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl space-y-2">
-              <span className="font-bold text-amber-400 text-sm block">Battle Pass & Leveling Formula</span>
-              <p className="text-zinc-400">
+            <div className="bg-[var(--bg)] border border-[var(--border)] p-4 rounded-xl space-y-2">
+              <span className="font-bold text-[var(--primary-light)] text-sm block">Battle Pass & Leveling Formula</span>
+              <p className="text-[var(--muted)]">
                 • <strong>80k XP per Level:</strong> Fortnite standardizes exactly 80,000 XP per level from Level 1 to 1000.
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>Battle Pass Caps:</strong> Level 100 for base tier rewards, Level 150 for Super Level Styles, and Level 200 for full bonus unlocks.
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>Creative XP Limit:</strong> Creative maps award approx 400,000 XP per day before diminishing returns.
               </p>
             </div>
 
-            <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl space-y-2">
-              <span className="font-bold text-cyan-400 text-sm block">Movement, Aim & Fall Physics</span>
-              <p className="text-zinc-400">
+            <div className="bg-[var(--bg)] border border-[var(--border)] p-4 rounded-xl space-y-2">
+              <span className="font-bold text-[var(--accent)] text-sm block">Movement, Aim & Fall Physics</span>
+              <p className="text-[var(--muted)]">
                 • <strong>Safe Fall Limit:</strong> Falling up to 3 building tiles (approx 15.3 meters) deals 0 damage. Falls $\ge 4.5$ tiles are fatal.
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>eDPI Pro Meta:</strong> Top competitive pro players maintain 45 to 75 eDPI for balanced building and pump shotgun precision.
               </p>
-              <p className="text-zinc-400">
+              <p className="text-[var(--muted)]">
                 • <strong>Zero Build Overshield:</strong> Adds 50 auto-recharging shield over standard 100 HP + 100 Shield (250 EHP total).
               </p>
             </div>

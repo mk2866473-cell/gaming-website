@@ -120,19 +120,19 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
             {/* Quick Metrics Bar */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-3">
-                <div className="text-xl font-bold text-cyan-400 font-mono">{tfdTools.length} Tools</div>
+                <div className="text-xl font-bold text-[var(--accent)] font-mono">{tfdTools.length} Tools</div>
                 <div className="text-xs text-[var(--text-soft)]">Complete TFD Suite</div>
               </div>
               <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-3">
-                <div className="text-xl font-bold text-violet-400 font-mono">160%</div>
+                <div className="text-xl font-bold text-[var(--primary-light)] font-mono">160%</div>
                 <div className="text-xs text-[var(--text-soft)]">Reactor Mounting Multiplier</div>
               </div>
               <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-3">
-                <div className="text-xl font-bold text-amber-400 font-mono">70 Cap</div>
+                <div className="text-xl font-bold text-[var(--primary-light)] font-mono">70 Cap</div>
                 <div className="text-xs text-[var(--text-soft)]">Energy Activator Max</div>
               </div>
               <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-3">
-                <div className="text-xl font-bold text-emerald-400 font-mono">07:00 UTC</div>
+                <div className="text-xl font-bold text-[var(--primary-light)] font-mono">07:00 UTC</div>
                 <div className="text-xs text-[var(--text-soft)]">Daily Invasion Reset</div>
               </div>
             </div>
@@ -166,8 +166,8 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
                   selectedCategory === cat.id
-                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50 shadow-md shadow-cyan-950/40'
-                    : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
+                    ? 'bg-[rgba(34,211,238,0.2)] text-[var(--accent)] border-[rgba(34,211,238,0.5)] shadow-md '
+                    : 'bg-[rgba(12,18,46,0.6)] text-[var(--muted)] border-[var(--border)] hover:text-white hover:border-[var(--primary)]'
                 }`}
               >
                 {cat.name}
@@ -181,10 +181,10 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
           <div className="lg:col-span-3 space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <Cpu className="w-5 h-5 text-cyan-400" />
+                <Cpu className="w-5 h-5 text-[var(--accent)]" />
                 <span>The First Descendant Calculators & Tool Suite</span>
               </h2>
-              <span className="text-xs text-slate-400 font-mono">
+              <span className="text-xs text-[var(--muted)] font-mono">
                 Showing {filteredTools.length} of {tfdTools.length} tools
               </span>
             </div>
@@ -202,14 +202,14 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 bg-slate-900/50 border border-slate-800 rounded-2xl p-8 space-y-3">
-                <p className="text-slate-400 text-sm">No The First Descendant tools match your search criteria.</p>
+              <div className="text-center py-12 bg-[rgba(12,18,46,0.5)] border border-[var(--border)] rounded-2xl p-8 space-y-3">
+                <p className="text-[var(--muted)] text-sm">No The First Descendant tools match your search criteria.</p>
                 <button
                   onClick={() => {
                     setSearchQuery('');
                     setSelectedCategory('all');
                   }}
-                  className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-colors"
+                  className="px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent)] text-white text-xs font-bold transition-colors"
                 >
                   Clear Filters
                 </button>
@@ -219,22 +219,22 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
 
           {/* Desktop Right Sidebar Tips Placement */}
           <div className="space-y-6">
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-cyan-400 uppercase tracking-wider">
+            <div className="bg-[rgba(12,18,46,0.8)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--accent)] uppercase tracking-wider">
                 <Lightbulb className="w-4 h-4" />
                 <span>Pro Build Tips (2026 Meta)</span>
               </div>
-              <ul className="space-y-3 text-xs text-slate-300 leading-relaxed">
+              <ul className="space-y-3 text-xs text-[var(--text-soft)] leading-relaxed">
                 <li className="flex items-start gap-2">
-                  <span className="text-cyan-400 font-bold">•</span>
+                  <span className="text-[var(--accent)] font-bold">•</span>
                   <span><strong>DEF Cap Diminishing Returns:</strong> DEF scaling drops significantly after 30,000. Prioritize Max HP components for 3x effective survival.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-cyan-400 font-bold">•</span>
+                  <span className="text-[var(--accent)] font-bold">•</span>
                   <span><strong>Reactor Mounting:</strong> Keep your named Ultimate weapon held in hand; holstered weapons do not activate the 160% bonus!</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-cyan-400 font-bold">•</span>
+                  <span className="text-[var(--accent)] font-bold">•</span>
                   <span><strong>Colossus Grapple:</strong> Hold onto flashing yellow armor plates to freeze the Colossus and stall wipe meters for up to 10 seconds.</span>
                 </li>
               </ul>
@@ -243,8 +243,8 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
         </div>
 
         {/* Game Mechanics & Formulas Explainer Section */}
-        <div className="bg-slate-900/60 border border-cyan-500/20 rounded-3xl p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-2.5 text-cyan-400 font-mono text-xs font-bold uppercase tracking-wider">
+        <div className="bg-[rgba(12,18,46,0.6)] border border-[rgba(34,211,238,0.2)] rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-2.5 text-[var(--accent)] font-mono text-xs font-bold uppercase tracking-wider">
             <Binary className="w-4 h-4" />
             <span>Core Game Mechanics & Verified Theorycrafting Math</span>
           </div>
@@ -254,50 +254,50 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-cyan-300 font-bold text-sm">
+            <div className="bg-[rgba(7,11,25,0.7)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+              <div className="flex items-center gap-2 text-[var(--accent)] font-bold text-sm">
                 <Crosshair className="w-4 h-4" />
                 <h3>Weapon True DPS Formula</h3>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 True raw burst DPS accounts for fire rate and critical strike expectation:
               </p>
-              <div className="p-3 bg-slate-900 rounded-xl font-mono text-[11px] text-cyan-300 border border-slate-800/80">
+              <div className="p-3 bg-[var(--surface)] rounded-xl font-mono text-[11px] text-[var(--accent)] border border-[var(--border)]">
                 BurstDPS = BaseATK × [1 + (CritRate × CritDMG)] × (RPM / 60)
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[var(--muted)]">
                 Sustained DPS subtracts reload downtime: (MagSize × AvgShot) / (DepletionSecs + ReloadSecs).
               </p>
             </div>
 
-            <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-violet-300 font-bold text-sm">
+            <div className="bg-[rgba(7,11,25,0.7)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+              <div className="flex items-center gap-2 text-[var(--primary-light)] font-bold text-sm">
                 <Zap className="w-4 h-4" />
                 <h3>Skill Power Scaling Math</h3>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Total skill power combines character base with 1.6× reactor mounting:
               </p>
-              <div className="p-3 bg-slate-900 rounded-xl font-mono text-[11px] text-violet-300 border border-slate-800/80">
+              <div className="p-3 bg-[var(--surface)] rounded-xl font-mono text-[11px] text-[var(--primary-light)] border border-[var(--border)]">
                 SkillPower = (BaseSP + ReactorSP × 1.6) × (1 + Boost%)
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[var(--muted)]">
                 Hit Damage multiplies by (BaseModifier + FlatMod%) and elemental bonuses.
               </p>
             </div>
 
-            <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
+            <div className="bg-[rgba(7,11,25,0.7)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+              <div className="flex items-center gap-2 text-[var(--primary-light)] font-bold text-sm">
                 <Coins className="w-4 h-4" />
                 <h3>Module Economy Scaling</h3>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Upgrading modules from Lv 0 to 10 follows a steep progression curve:
               </p>
-              <div className="p-3 bg-slate-900 rounded-xl font-mono text-[11px] text-amber-300 border border-slate-800/80">
+              <div className="p-3 bg-[var(--surface)] rounded-xl font-mono text-[11px] text-[var(--primary-light)] border border-[var(--border)]">
                 Levels 7 to 10 = ~63% of Total Kuiper & Gold Cost
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[var(--muted)]">
                 Maxing an Ultimate module requires 312,000 Kuiper and 3,120,000 Gold.
               </p>
             </div>
@@ -306,7 +306,7 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
 
         {/* Frequently Asked Questions (FAQ) Section */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider font-mono">
+          <div className="flex items-center gap-2 text-[var(--accent)] text-xs font-bold uppercase tracking-wider font-mono">
             <HelpCircle className="w-4 h-4" />
             <span>Frequently Asked Questions</span>
           </div>
@@ -320,21 +320,21 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
               return (
                 <div
                   key={index}
-                  className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden transition-all duration-200"
+                  className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl overflow-hidden transition-all duration-200"
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                    className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 text-white hover:text-cyan-300 transition-colors"
+                    className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 text-white hover:text-[var(--accent)] transition-colors"
                   >
                     <span className="font-semibold text-sm sm:text-base">{faq.question}</span>
                     {isOpen ? (
-                      <ChevronUp className="w-4 h-4 text-cyan-400 shrink-0" />
+                      <ChevronUp className="w-4 h-4 text-[var(--accent)] shrink-0" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                      <ChevronDown className="w-4 h-4 text-[var(--muted)] shrink-0" />
                     )}
                   </button>
                   {isOpen && (
-                    <div className="px-4 sm:px-5 pb-5 text-slate-300 text-xs sm:text-sm leading-relaxed border-t border-slate-800/60 pt-4">
+                    <div className="px-4 sm:px-5 pb-5 text-[var(--text-soft)] text-xs sm:text-sm leading-relaxed border-t border-[var(--border)] pt-4">
                       {faq.answer}
                     </div>
                   )}

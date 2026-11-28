@@ -865,7 +865,7 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
             <Breadcrumbs items={breadcrumbs} onNavigate={onNavigate} />
             <button
               onClick={() => onNavigate(gamePath || '/tools')}
-              className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0c122e] hover:bg-[#121c45] border border-indigo-900/60 hover:border-violet-500/50 text-slate-300 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer flex-shrink-0"
+              className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[rgba(139,92,246,0.5)] text-[var(--text-soft)] hover:text-white flex items-center gap-1.5 transition-all cursor-pointer flex-shrink-0"
               title="Go back to previous page or game hub"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -873,13 +873,13 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-indigo-950/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 {game && (
                   <button
                     onClick={() => onNavigate(gamePath)}
-                    className="text-xs font-semibold text-slate-300 hover:text-cyan-300 font-mono transition-colors flex items-center gap-1.5"
+                    className="text-xs font-semibold text-[var(--text-soft)] hover:text-[var(--accent)] font-mono transition-colors flex items-center gap-1.5"
                   >
                     {getGameIcon(game.id, 'w-4 h-4')}
                     <span>{game.name}</span>
@@ -887,10 +887,10 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                 )}
                 {category && (
                   <>
-                    <span className="text-slate-600">·</span>
+                    <span className="text-[var(--muted)]">·</span>
                     <button
                       onClick={() => onNavigate(`/categories?cat=${category.id}`)}
-                      className="text-xs font-medium text-slate-400 hover:text-cyan-300 transition-colors"
+                      className="text-xs font-medium text-[var(--muted)] hover:text-[var(--accent)] transition-colors"
                     >
                       {category.name}
                     </button>
@@ -898,8 +898,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                 )}
                 {tool.badge && (
                   <>
-                    <span className="text-slate-600">·</span>
-                    <span className="text-xs font-mono text-violet-400">
+                    <span className="text-[var(--muted)]">·</span>
+                    <span className="text-xs font-mono text-[var(--primary-light)]">
                       {tool.badge}
                     </span>
                   </>
@@ -911,22 +911,22 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
               {/* One Clear H1 for SEO with Game Logo */}
               <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight flex items-center gap-3 sm:gap-3.5 flex-wrap">
                 {game && (
-                  <span className="p-2 sm:p-2.5 rounded-xl bg-[#0c122e] border border-indigo-800/80 shadow-md inline-flex items-center justify-center shrink-0">
+                  <span className="p-2 sm:p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-md inline-flex items-center justify-center shrink-0">
                     {getGameIcon(game.id, 'w-7 h-7 sm:w-8 sm:h-8')}
                   </span>
                 )}
                 <span>{tool.h1}</span>
               </h1>
 
-              <p className="text-xs sm:text-sm text-zinc-400 mt-2 max-w-3xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-[var(--muted)] mt-2 max-w-3xl leading-relaxed">
                 {tool.description}
               </p>
             </div>
 
             {/* Right Meta & Share button */}
             <div className="flex flex-row sm:flex-col items-start sm:items-end justify-between gap-2 flex-shrink-0">
-              <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
-                <span className="flex items-center gap-1.5 text-violet-400 font-semibold">
+              <div className="flex items-center gap-2 text-xs font-mono text-[var(--muted)]">
+                <span className="flex items-center gap-1.5 text-[var(--primary-light)] font-semibold">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <strong>{tool.rating}</strong>
                 </span>
@@ -935,9 +935,9 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
               </div>
               <button
                 onClick={handleShare}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#0c122e] hover:bg-[#121c45] border border-indigo-900/60 text-slate-300 flex items-center gap-1.5 transition-colors"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] text-[var(--text-soft)] flex items-center gap-1.5 transition-colors"
               >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-cyan-400" /> : <Share2 className="w-3.5 h-3.5" />}
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : <Share2 className="w-3.5 h-3.5" />}
                 {copiedLink ? 'Link Copied!' : 'Share Tool'}
               </button>
             </div>
@@ -953,13 +953,13 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                 <div className="bg-[var(--surface-raised)] border border-[var(--border)] rounded-xl p-6 sm:p-8 space-y-4 animate-pulse">
                   <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[rgba(139,92,246,0.2)] border border-[var(--primary)]/30 flex items-center justify-center text-[var(--primary-light)] font-bold">⚡</div>
+                      <div className="w-10 h-10 rounded-xl bg-[rgba(139,92,246,0.2)] border border-[rgba(139,92,246,0.3)] flex items-center justify-center text-[var(--primary-light)] font-bold">⚡</div>
                       <div className="space-y-1.5">
                         <div className="h-4 bg-[var(--border)] rounded w-44"></div>
                         <div className="h-3 bg-[var(--border)] rounded w-32"></div>
                       </div>
                     </div>
-                    <span className="text-xs font-mono text-[var(--accent)] bg-cyan-500/10 px-2.5 py-1 rounded border border-cyan-500/20">Loading Engine</span>
+                    <span className="text-xs font-mono text-[var(--accent)] bg-[rgba(34,211,238,0.1)] px-2.5 py-1 rounded border border-[rgba(34,211,238,0.2)]">Loading Engine</span>
                   </div>
                   <div className="space-y-3 pt-2">
                     <div className="h-11 bg-[var(--bg)] rounded-xl border border-[var(--border)]"></div>
@@ -977,15 +977,15 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
 
           <div className="order-3 space-y-8">
             {/* Step-by-Step How To Guide */}
-            <section className="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
-                <BookOpen className="w-5 h-5 text-emerald-400" />
+            <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+                <BookOpen className="w-5 h-5 text-[var(--primary-light)]" />
                 <h2 className="text-lg sm:text-xl font-bold text-white">
                   How to Use the {tool.name}
                 </h2>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
                 {tool.howToGuide.overview}
               </p>
 
@@ -993,16 +993,16 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                 {tool.howToGuide.steps.map((step, idx) => (
                   <div
                     key={idx}
-                    className="bg-[#090d16] border border-slate-800/90 rounded-xl p-4 flex gap-3.5"
+                    className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-4 flex gap-3.5"
                   >
-                    <span className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-xs flex items-center justify-center flex-shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.3)] text-[var(--primary-light)] font-mono font-bold text-xs flex items-center justify-center flex-shrink-0">
                       {idx + 1}
                     </span>
                     <div>
-                      <h3 className="text-xs font-bold text-slate-200 mb-1">
+                      <h3 className="text-xs font-bold text-[var(--text)] mb-1">
                         {step.title}
                       </h3>
-                      <p className="text-xs text-slate-400 leading-relaxed">
+                      <p className="text-xs text-[var(--muted)] leading-relaxed">
                         {step.description}
                       </p>
                     </div>
@@ -1012,20 +1012,20 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
             </section>
 
             {/* Formula & Algorithm Explained Section */}
-            <section className="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
-                <Binary className="w-5 h-5 text-cyan-400" />
+            <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+                <Binary className="w-5 h-5 text-[var(--accent)]" />
                 <h2 className="text-lg sm:text-xl font-bold text-white">
                   {tool.formulaExplained.title}
                 </h2>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed whitespace-pre-line">
+              <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed whitespace-pre-line">
                 {tool.formulaExplained.details}
               </p>
 
               {tool.formulaExplained.mathSnippet && (
-                <div className="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 font-mono text-xs text-cyan-300 overflow-x-auto">
+                <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-3.5 font-mono text-xs text-[var(--accent)] overflow-x-auto">
                   <code>{tool.formulaExplained.mathSnippet}</code>
                 </div>
               )}
@@ -1033,15 +1033,15 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
 
             {/* 3 to 5 Worked Real-World Examples & Scenarios */}
             {workedExamples && workedExamples.length > 0 && (
-              <section className="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
                   <div className="flex items-center gap-2.5">
-                    <Calculator className="w-5 h-5 text-emerald-400" />
+                    <Calculator className="w-5 h-5 text-[var(--primary-light)]" />
                     <h2 className="text-lg sm:text-xl font-bold text-white">
                       Worked Examples & Real-World Scenarios ({workedExamples.length})
                     </h2>
                   </div>
-                  <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full hidden sm:inline-block">
+                  <span className="text-[11px] font-mono text-[var(--primary-light)] bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.2)] px-2.5 py-0.5 rounded-full hidden sm:inline-block">
                     Verified Calculations
                   </span>
                 </div>
@@ -1050,42 +1050,42 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                   {workedExamples.map((ex, idx) => (
                     <div
                       key={idx}
-                      className="bg-[#090d16] border border-slate-800/90 rounded-xl p-5 space-y-3.5 hover:border-slate-700 transition-colors"
+                      className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-5 space-y-3.5 hover:border-[var(--primary)] transition-colors"
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-center justify-center font-mono">
+                        <h3 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
+                          <span className="w-5 h-5 rounded-md bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.3)] text-[var(--primary-light)] text-xs flex items-center justify-center font-mono">
                             {idx + 1}
                           </span>
                           {ex.title}
                         </h3>
                       </div>
 
-                      <p className="text-xs text-slate-400 leading-relaxed">
-                        <strong className="text-slate-300">Scenario: </strong>
+                      <p className="text-xs text-[var(--muted)] leading-relaxed">
+                        <strong className="text-[var(--text-soft)]">Scenario: </strong>
                         {ex.scenario}
                       </p>
 
                       {/* Input parameters */}
-                      <div className="bg-[#0c121e] border border-slate-800/80 rounded-lg p-3">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block mb-1.5">
+                      <div className="bg-[var(--bg)] border border-[var(--border)] rounded-lg p-3">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] block mb-1.5">
                           Input Parameters
                         </span>
                         <div className="flex flex-wrap gap-2">
                           {Object.entries(ex.inputValues).map(([k, v]) => (
                             <span
                               key={k}
-                              className="text-xs font-mono bg-slate-900/90 border border-slate-700/80 px-2.5 py-1 rounded text-slate-300"
+                              className="text-xs font-mono bg-[rgba(12,18,46,0.9)] border border-[var(--border)] px-2.5 py-1 rounded text-[var(--text-soft)]"
                             >
-                              <span className="text-slate-500">{k}:</span> <strong className="text-white">{v}</strong>
+                              <span className="text-[var(--muted)]">{k}:</span> <strong className="text-white">{v}</strong>
                             </span>
                           ))}
                         </div>
                       </div>
 
                       {/* Step-by-Step Calculation */}
-                      <div className="text-xs font-mono text-cyan-300/90 bg-cyan-950/20 border border-cyan-800/30 rounded-lg p-3">
-                        <span className="text-[10px] text-cyan-400 uppercase tracking-wider block mb-1 font-sans font-semibold">
+                      <div className="text-xs font-mono text-[var(--accent)] bg-[rgba(34,211,238,0.08)] border border-[var(--border)] rounded-lg p-3">
+                        <span className="text-[10px] text-[var(--accent)] uppercase tracking-wider block mb-1 font-sans font-semibold">
                           Step-by-Step Calculation:
                         </span>
                         <code>{ex.calculation}</code>
@@ -1093,20 +1093,20 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
 
                       {/* Practical Result & Takeaway */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <div className="bg-emerald-950/20 border border-emerald-500/30 rounded-lg p-3">
-                          <span className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider block mb-0.5">
+                        <div className="bg-[rgba(139,92,246,0.08)] border border-[rgba(139,92,246,0.3)] rounded-lg p-3">
+                          <span className="text-[10px] uppercase font-bold text-[var(--primary-light)] tracking-wider block mb-0.5">
                             In-Game Result
                           </span>
-                          <span className="text-xs text-slate-200 font-semibold">
+                          <span className="text-xs text-[var(--text)] font-semibold">
                             {ex.result}
                           </span>
                         </div>
 
-                        <div className="bg-amber-950/20 border border-amber-500/30 rounded-lg p-3">
-                          <span className="text-[10px] uppercase font-bold text-amber-400 tracking-wider block mb-0.5">
+                        <div className="bg-[rgba(139,92,246,0.08)] border border-[rgba(139,92,246,0.3)] rounded-lg p-3">
+                          <span className="text-[10px] uppercase font-bold text-[var(--primary-light)] tracking-wider block mb-0.5">
                             Pro Strategy
                           </span>
-                          <span className="text-xs text-slate-300">
+                          <span className="text-xs text-[var(--text-soft)]">
                             {ex.takeaway}
                           </span>
                         </div>
@@ -1122,35 +1122,35 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
 
             {/* In-Depth Engine Mechanics & Technical Guide */}
             {deepDive && (
-              <section className="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
-                <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
-                  <Cpu className="w-5 h-5 text-indigo-400" />
+              <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-5">
+                <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+                  <Cpu className="w-5 h-5 text-[var(--primary-light)]" />
                   <h2 className="text-lg sm:text-xl font-bold text-white">
                     {deepDive.title}
                   </h2>
                 </div>
 
-                <div className="bg-indigo-950/20 border border-indigo-500/30 rounded-xl p-4 text-xs sm:text-sm text-indigo-200 leading-relaxed font-medium">
+                <div className="bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.3)] rounded-xl p-4 text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed font-medium">
                   {deepDive.summary}
                 </div>
 
-                <div className="space-y-3.5 text-xs sm:text-sm text-slate-300/90 leading-relaxed">
+                <div className="space-y-3.5 text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed">
                   {deepDive.paragraphs.map((p, idx) => (
                     <p key={idx}>{p}</p>
                   ))}
                 </div>
 
                 <div className="pt-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-3">
                     Technical Architecture Highlights
                   </h3>
                   <div className="grid grid-cols-1 gap-2.5">
                     {deepDive.keyPoints.map((pt, idx) => (
                       <div
                         key={idx}
-                        className="bg-[#090d16] border border-slate-800 rounded-lg p-3 flex items-start gap-2.5 text-xs text-slate-300"
+                        className="bg-[var(--bg)] border border-[var(--border)] rounded-lg p-3 flex items-start gap-2.5 text-xs text-[var(--text-soft)]"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[var(--primary-light)] mt-0.5 flex-shrink-0" />
                         <span>{pt}</span>
                       </div>
                     ))}
@@ -1161,9 +1161,9 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
 
             {/* Pro Gaming Tips */}
             {tool.proTips && tool.proTips.length > 0 && (
-              <section className="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
-                <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
-                  <Lightbulb className="w-5 h-5 text-amber-400" />
+              <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
+                <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+                  <Lightbulb className="w-5 h-5 text-[var(--primary-light)]" />
                   <h2 className="text-lg sm:text-xl font-bold text-white">
                     Pro Tips & Optimization Strategies
                   </h2>
@@ -1171,8 +1171,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
 
                 <ul className="space-y-2.5">
                   {tool.proTips.map((tip, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-300">
-                      <span className="text-amber-400 mt-0.5 font-bold">•</span>
+                    <li key={idx} className="flex items-start gap-2.5 text-xs text-[var(--text-soft)]">
+                      <span className="text-[var(--primary-light)] mt-0.5 font-bold">•</span>
                       <span>{tip}</span>
                     </li>
                   ))}
@@ -1183,15 +1183,15 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
 
             {/* Enhanced Frequently Asked Questions Accordion */}
             {enhancedFaqs && enhancedFaqs.length > 0 && (
-              <section className="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
                   <div className="flex items-center gap-2.5">
-                    <HelpCircle className="w-5 h-5 text-cyan-400" />
+                    <HelpCircle className="w-5 h-5 text-[var(--accent)]" />
                     <h2 className="text-lg sm:text-xl font-bold text-white">
                       Frequently Asked Questions ({enhancedFaqs.length})
                     </h2>
                   </div>
-                  <span className="text-[11px] font-mono text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded">
+                  <span className="text-[11px] font-mono text-[var(--accent)] bg-[rgba(34,211,238,0.1)] border border-[rgba(34,211,238,0.2)] px-2 py-0.5 rounded">
                     Updated
                   </span>
                 </div>
@@ -1202,17 +1202,17 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                     return (
                       <div
                         key={idx}
-                        className="bg-[#090d16] border border-slate-800 rounded-xl overflow-hidden transition-colors"
+                        className="bg-[var(--bg)] border border-[var(--border)] rounded-xl overflow-hidden transition-colors"
                       >
                         <button
                           onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                          className="w-full p-4 text-left flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-200 hover:text-white"
+                          className="w-full p-4 text-left flex items-center justify-between text-xs sm:text-sm font-semibold text-[var(--text)] hover:text-white"
                         >
                           <span>{faq.question}</span>
-                          {isOpen ? <ChevronUp className="w-4 h-4 text-cyan-400" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
+                          {isOpen ? <ChevronUp className="w-4 h-4 text-[var(--accent)]" /> : <ChevronDown className="w-4 h-4 text-[var(--muted)]" />}
                         </button>
                         {isOpen && (
-                          <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/80">
+                          <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed border-t border-[var(--border)]">
                             {faq.answer}
                           </div>
                         )}
@@ -1225,24 +1225,24 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
 
             {/* Dedicated Game Hub & Ecosystem Linking Module */}
             {game && (
-              <section className="bg-gradient-to-r from-[#0c122e] to-[#070b19] border border-indigo-900/70 rounded-2xl p-6 sm:p-8 space-y-5">
+              <section className="bg-gradient-to-r from-[var(--surface)] to-[var(--bg)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 block mb-1">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--accent)] block mb-1">
                       Official Game Knowledge Hub
                     </span>
                     <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                      <Compass className="w-5 h-5 text-cyan-400" />
+                      <Compass className="w-5 h-5 text-[var(--accent)]" />
                       More {game.name} Calculators & Tools
                     </h2>
-                    <p className="text-xs text-slate-400 mt-1 max-w-xl">
+                    <p className="text-xs text-[var(--muted)] mt-1 max-w-xl">
                       Access the full suite of {game.name} utilities, builders, conversion charts, and calculators in our dedicated game center.
                     </p>
                   </div>
 
                   <button
                     onClick={() => onNavigate(gamePath)}
-                    className="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-lg shadow-violet-950/50 self-start sm:self-auto flex-shrink-0"
+                    className="px-4 py-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] text-white font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-lg self-start sm:self-auto flex-shrink-0"
                   >
                     <span>Visit {game.name} Hub</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -1251,8 +1251,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
 
                 {/* Sibling tools quick links */}
                 {gameTools.length > 0 && (
-                  <div className="pt-3 border-t border-indigo-950/80">
-                    <span className="text-[11px] text-slate-400 block mb-2 font-medium">
+                  <div className="pt-3 border-t border-[var(--border)]">
+                    <span className="text-[11px] text-[var(--muted)] block mb-2 font-medium">
                       Popular {game.name} utilities:
                     </span>
                     <div className="flex flex-wrap gap-2">
@@ -1260,9 +1260,9 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                         <button
                           key={t.id}
                           onClick={() => onNavigate(`/tools/${t.slug}`)}
-                          className="px-2.5 py-1 text-xs rounded-lg bg-[#070b19] hover:bg-[#121c45] border border-indigo-950 hover:border-violet-500/50 text-slate-300 hover:text-white transition-all flex items-center gap-1.5"
+                          className="px-2.5 py-1 text-xs rounded-lg bg-[var(--bg)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[rgba(139,92,246,0.5)] text-[var(--text-soft)] hover:text-white transition-all flex items-center gap-1.5"
                         >
-                          <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary-light)]" />
                           <span>{t.name}</span>
                         </button>
                       ))}

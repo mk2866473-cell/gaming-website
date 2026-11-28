@@ -88,7 +88,7 @@ export default function NightingaleHubPage({ onNavigate }: NightingaleHubPagePro
   ];
 
   return (
-    <div className="space-y-8 font-sans text-slate-100">
+    <div className="space-y-8 font-sans text-[var(--text)]">
       <SEOHead
         title="Nightingale Tools Hub 2026 – Realm Card Matrix, Minor Cards, Gear Score & Material Stats"
         description="Comprehensive suite of 5 Nightingale gaslamp survival tools: Realm Card Crafting Matrix, Minor Card Modifier Simulator, Gear Score Tier Calculator, Resource Inherent Stats Optimizer, and Essence Trader Planner."
@@ -123,9 +123,9 @@ export default function NightingaleHubPage({ onNavigate }: NightingaleHubPagePro
 
             <button
               onClick={handleShare}
-              className="self-start sm:self-auto px-4 py-2.5 bg-[var(--surface-raised)] hover:bg-slate-800 border border-[var(--border)] rounded-xl text-xs font-medium text-[var(--text)] transition-all flex items-center space-x-2 shrink-0"
+              className="self-start sm:self-auto px-4 py-2.5 bg-[var(--surface-raised)] hover:bg-[var(--surface-raised)] border border-[var(--border)] rounded-xl text-xs font-medium text-[var(--text)] transition-all flex items-center space-x-2 shrink-0"
             >
-              <Share2 className="w-4 h-4 text-emerald-400" />
+              <Share2 className="w-4 h-4 text-[var(--primary-light)]" />
               <span>{copiedLink ? 'Link Copied!' : 'Share Hub'}</span>
             </button>
           </div>
@@ -139,9 +139,9 @@ export default function NightingaleHubPage({ onNavigate }: NightingaleHubPagePro
                 placeholder="Search Nightingale tools (e.g., realm cards, gear score, sun giant ingot)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-950/80 border border-slate-800 rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder-[var(--muted)] focus:outline-none focus:border-emerald-500 transition-colors"
+                className="w-full bg-[rgba(7,11,25,0.8)] border border-[var(--border)] rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder-[var(--muted)] focus:outline-none focus:border-[var(--primary)] transition-colors"
               />
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+              <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-3.5" />
             </div>
 
             <div className="flex items-center space-x-2 overflow-x-auto pb-1 sm:pb-0">
@@ -151,8 +151,8 @@ export default function NightingaleHubPage({ onNavigate }: NightingaleHubPagePro
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all border ${
                     selectedCategory === cat
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/10'
-                      : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'bg-[var(--primary)] text-white border-[var(--primary-light)] shadow-lg '
+                      : 'bg-[rgba(7,11,25,0.6)] border-[var(--border)] text-[var(--text-soft)] hover:border-[var(--primary)]'
                   }`}
                 >
                   {cat === 'all' ? 'All Categories' : cat}
@@ -167,9 +167,9 @@ export default function NightingaleHubPage({ onNavigate }: NightingaleHubPagePro
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Compass className="w-5 h-5 text-emerald-400" /> Nightingale Gaslamp Survival Utilities
+            <Compass className="w-5 h-5 text-[var(--primary-light)]" /> Nightingale Gaslamp Survival Utilities
           </h2>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[var(--muted)]">
             Showing {filteredTools.length} of {nightingaleTools.length} tools
           </span>
         </div>
@@ -185,41 +185,41 @@ export default function NightingaleHubPage({ onNavigate }: NightingaleHubPagePro
       </div>
 
       {/* Realm Mechanics Guide Section */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
-        <div className="flex items-center space-x-3 border-b border-slate-800 pb-4">
-          <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6 sm:p-8 space-y-6">
+        <div className="flex items-center space-x-3 border-b border-[var(--border)] pb-4">
+          <div className="p-2.5 bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.3)] rounded-xl text-[var(--primary-light)]">
             <BookOpen className="w-6 h-6" />
           </div>
           <div>
             <h3 className="text-lg font-bold text-white">Nightingale Fae Realm & Crafting Guide</h3>
-            <p className="text-xs text-slate-400">Key mechanics for surviving Fae portals and crafting high-tier gear score equipment</p>
+            <p className="text-xs text-[var(--muted)]">Key mechanics for surviving Fae portals and crafting high-tier gear score equipment</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
-          <div className="bg-slate-950/60 p-5 rounded-2xl border border-slate-800 space-y-3">
-            <div className="flex items-center gap-2 text-emerald-400 font-bold">
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-2xl border border-[var(--border)] space-y-3">
+            <div className="flex items-center gap-2 text-[var(--primary-light)] font-bold">
               <Scroll className="w-5 h-5" /> Realm Cards & Portal Power
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-[var(--text-soft)] leading-relaxed">
               Realms are defined by combining <strong>Biome Cards</strong> (Forest, Swamp, Desert) with <strong>Major Cards</strong> (Antiquarian, Provisioner, Gloom, Hunt, Ascended Vaults). Major cards scale enemy level from Lv. 1 up to Lv. 160.
             </p>
           </div>
 
-          <div className="bg-slate-950/60 p-5 rounded-2xl border border-slate-800 space-y-3">
-            <div className="flex items-center gap-2 text-emerald-400 font-bold">
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-2xl border border-[var(--border)] space-y-3">
+            <div className="flex items-center gap-2 text-[var(--primary-light)] font-bold">
               <ShieldCheck className="w-5 h-5" /> Gear Score & Portal Gating
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-[var(--text-soft)] leading-relaxed">
               Portals enforce minimum Gear Score thresholds (e.g. GS 40+ for Provisioner, GS 100+ for Hunt, GS 180+ for Ascended Vaults). Upgrading items at workbenches (+1 to +3) and adding Infusions guarantees portal access.
             </p>
           </div>
 
-          <div className="bg-slate-950/60 p-5 rounded-2xl border border-slate-800 space-y-3">
-            <div className="flex items-center gap-2 text-emerald-400 font-bold">
+          <div className="bg-[rgba(7,11,25,0.6)] p-5 rounded-2xl border border-[var(--border)] space-y-3">
+            <div className="flex items-center gap-2 text-[var(--primary-light)] font-bold">
               <Boxes className="w-5 h-5" /> Material Heritage Crafting
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-[var(--text-soft)] leading-relaxed">
               Crafting materials carry inherent stat traits into equipment. Using <strong>Sun Giant Ingots</strong> provides +25% Critical Damage, while <strong>Titan Bones</strong> provide +50 HP and +30% Melee Power.
             </p>
           </div>
@@ -227,14 +227,14 @@ export default function NightingaleHubPage({ onNavigate }: NightingaleHubPagePro
       </div>
 
       {/* FAQ Accordion */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
-        <div className="flex items-center space-x-3 border-b border-slate-800 pb-4">
-          <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6 sm:p-8 space-y-6">
+        <div className="flex items-center space-x-3 border-b border-[var(--border)] pb-4">
+          <div className="p-2.5 bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.3)] rounded-xl text-[var(--primary-light)]">
             <HelpCircle className="w-6 h-6" />
           </div>
           <div>
             <h3 className="text-lg font-bold text-white">Frequently Asked Questions</h3>
-            <p className="text-xs text-slate-400">Common questions about Nightingale mechanics & tools</p>
+            <p className="text-xs text-[var(--muted)]">Common questions about Nightingale mechanics & tools</p>
           </div>
         </div>
 
@@ -244,21 +244,21 @@ export default function NightingaleHubPage({ onNavigate }: NightingaleHubPagePro
             return (
               <div
                 key={index}
-                className="bg-slate-950/60 border border-slate-800 rounded-2xl overflow-hidden transition-all"
+                className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-2xl overflow-hidden transition-all"
               >
                 <button
                   onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                  className="w-full p-4 text-left font-semibold text-sm text-slate-200 flex items-center justify-between gap-4 hover:text-emerald-400"
+                  className="w-full p-4 text-left font-semibold text-sm text-[var(--text)] flex items-center justify-between gap-4 hover:text-[var(--primary-light)]"
                 >
                   <span>{faq.question}</span>
                   {isOpen ? (
-                    <ChevronUp className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <ChevronUp className="w-4 h-4 text-[var(--primary-light)] shrink-0" />
                   ) : (
                     <ChevronDown className="w-4 h-4 text-[var(--muted)] shrink-0" />
                   )}
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 pt-1 text-xs text-slate-400 border-t border-slate-800/60 leading-relaxed">
+                  <div className="px-4 pb-4 pt-1 text-xs text-[var(--muted)] border-t border-[var(--border)] leading-relaxed">
                     {faq.answer}
                   </div>
                 )}

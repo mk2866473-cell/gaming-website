@@ -133,7 +133,7 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
           {/* Quick Jump Bar */}
           <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-2 text-xs">
             <span className="text-[var(--text-soft)] font-medium flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Featured Tools:
+              <Sparkles className="w-3.5 h-3.5 text-[var(--primary-light)]" /> Featured Tools:
             </span>
             {bg3Tools.map(t => (
               <button
@@ -172,8 +172,8 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-3 py-2 text-xs font-semibold rounded-xl transition-all ${
                   selectedCategory === cat.id
-                    ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                    : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-[var(--primary)] text-white shadow-md '
+                    : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:text-white'
                 }`}
               >
                 {cat.name}
@@ -196,12 +196,12 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
         </div>
 
         {filteredTools.length === 0 && (
-          <div className="text-center py-12 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400">
-            <Dices className="w-10 h-10 text-slate-600 mx-auto mb-2" />
+          <div className="text-center py-12 bg-[var(--surface)] border border-[var(--border)] rounded-2xl text-[var(--muted)]">
+            <Dices className="w-10 h-10 text-[var(--muted)] mx-auto mb-2" />
             <p className="font-medium">No tools found matching "{searchQuery}".</p>
             <button
               onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }}
-              className="mt-3 px-4 py-1.5 text-xs font-semibold bg-amber-500 text-slate-950 rounded-lg hover:bg-amber-400 transition-colors"
+              className="mt-3 px-4 py-1.5 text-xs font-semibold bg-[var(--primary)] text-white rounded-lg hover:bg-[var(--primary-light)] transition-colors"
             >
               Reset Filters
             </button>
@@ -210,73 +210,73 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
       </div>
 
       {/* Deep-Dive Mechanics & Endgame Strategy Guide */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-950/80 border border-amber-500/30 flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-amber-400" />
+          <div className="w-10 h-10 rounded-xl bg-[rgba(12,18,46,0.8)] border border-[rgba(139,92,246,0.3)] flex items-center justify-center">
+            <BookOpen className="w-5 h-5 text-[var(--primary-light)]" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white font-serif">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
               Baldur's Gate 3 Master Strategy & Combat Mechanics Guide
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[var(--muted)] mt-0.5">
               Comprehensive D&D 5e theorycrafting, Larian homebrew rules, and Honour Mode meta execution
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300 leading-relaxed">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-[var(--text-soft)] leading-relaxed">
           <div className="space-y-4">
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 space-y-2">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-4 space-y-2">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Wand2 className="w-4 h-4 text-purple-400" /> 1. The Arcane Acuity & Mystic Scoundrel Crowd Control Loop
+                <Wand2 className="w-4 h-4 text-[var(--primary-light)]" /> 1. The Arcane Acuity & Mystic Scoundrel Crowd Control Loop
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                The most unbreakable combat control meta in Baldur's Gate 3 revolves around the <strong className="text-slate-200">Helmet of Arcane Acuity</strong> (gained from the Reithwin mason in Act 2) and the <strong className="text-slate-200">Band of the Mystic Scoundrel</strong> (purchased from the djinn Akabi at the Circus of the Last Days in Act 3).
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
+                The most unbreakable combat control meta in Baldur's Gate 3 revolves around the <strong className="text-[var(--text)]">Helmet of Arcane Acuity</strong> (gained from the Reithwin mason in Act 2) and the <strong className="text-[var(--text)]">Band of the Mystic Scoundrel</strong> (purchased from the djinn Akabi at the Circus of the Last Days in Act 3).
               </p>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Every weapon strike adds +2 Arcane Acuity (+2 to spell attack and DC, up to +10 maximum). A College of Swords Bard using Ranged Slashing Flourish hits 4 times in round 1, instantly capping their Spell Save DC at 26+. The ring then allows them to cast Enchantment spells like <em>Hold Monster</em>, <em>Hold Person</em>, or <em>Hypnotic Pattern</em> as a Bonus Action. Bosses like Raphael, Sarevok, and Ansur have a 0% chance to resist, rendering them helpless to 100% guaranteed Critical Hits!
               </p>
             </div>
 
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 space-y-2">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-4 space-y-2">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Shield className="w-4 h-4 text-cyan-400" /> 2. Exotic Medium Armor & Untouchable AC Stacking
+                <Shield className="w-4 h-4 text-[var(--accent)]" /> 2. Exotic Medium Armor & Untouchable AC Stacking
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                In standard D&D 5e rules, Medium Armor caps Dexterity bonus additions at +2. However, Larian introduced three "Exotic Material" medium armors in Baldur's Gate 3: <strong className="text-slate-200">Yuan-Ti Scale Mail</strong> (Act 2 Quartermaster Talli, 15 Base AC), <strong className="text-slate-200">Unwanted Masterwork Scalemail</strong> (Act 3, 16 Base AC), and <strong className="text-slate-200">Armour of Agility</strong> (Act 3 Gloomy Fentona, 17 Base AC).
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
+                In standard D&D 5e rules, Medium Armor caps Dexterity bonus additions at +2. However, Larian introduced three "Exotic Material" medium armors in Baldur's Gate 3: <strong className="text-[var(--text)]">Yuan-Ti Scale Mail</strong> (Act 2 Quartermaster Talli, 15 Base AC), <strong className="text-[var(--text)]">Unwanted Masterwork Scalemail</strong> (Act 3, 16 Base AC), and <strong className="text-[var(--text)]">Armour of Agility</strong> (Act 3 Gloomy Fentona, 17 Base AC).
               </p>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                These armors add your <strong className="text-amber-300">FULL Dexterity modifier with zero cap</strong> while imposing no stealth disadvantage! With 20 DEX (+5), Armour of Agility provides 22 AC passively. Stacking a Shield (+2/+3), Ring of Protection (+1), Cloak of Protection (+1), and Defense Fighting Style (+1) yields 27+ passive AC. Enemies in Act 3 need a Natural 20 just to touch you!
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
+                These armors add your <strong className="text-[var(--primary-light)]">FULL Dexterity modifier with zero cap</strong> while imposing no stealth disadvantage! With 20 DEX (+5), Armour of Agility provides 22 AC passively. Stacking a Shield (+2/+3), Ring of Protection (+1), Cloak of Protection (+1), and Defense Fighting Style (+1) yields 27+ passive AC. Enemies in Act 3 need a Natural 20 just to touch you!
               </p>
             </div>
           </div>
 
           <div className="space-y-4">
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 space-y-2">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-4 space-y-2">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Swords className="w-4 h-4 text-red-400" /> 3. Tavern Brawler, Strength Elixirs & Throwzerkers
+                <Swords className="w-4 h-4 text-[var(--primary-light)]" /> 3. Tavern Brawler, Strength Elixirs & Throwzerkers
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Larian's implementation of the <strong className="text-slate-200">Tavern Brawler feat</strong> is extraordinarily potent: when you make an unarmed attack, use an improvised weapon, or throw something, your Strength modifier is added twice to both the Attack Roll and the Damage Roll.
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
+                Larian's implementation of the <strong className="text-[var(--text)]">Tavern Brawler feat</strong> is extraordinarily potent: when you make an unarmed attack, use an improvised weapon, or throw something, your Strength modifier is added twice to both the Attack Roll and the Damage Roll.
               </p>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                When combined with daily <strong className="text-amber-300">Elixirs of Cloud Giant Strength</strong> (setting STR to 27, an +8 modifier), Tavern Brawler provides an automatic +16 bonus to hit and +16 flat damage per strike! A Berserker Barbarian 5 / Thief Rogue 4 / Eldritch Knight 3 ("Throwzerker") using the returning trident <em>Nyrulna</em> can throw 4 times per turn from 20 meters away, dealing over 200 damage per round with 95% guaranteed accuracy even against Honour Mode bosses.
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
+                When combined with daily <strong className="text-[var(--primary-light)]">Elixirs of Cloud Giant Strength</strong> (setting STR to 27, an +8 modifier), Tavern Brawler provides an automatic +16 bonus to hit and +16 flat damage per strike! A Berserker Barbarian 5 / Thief Rogue 4 / Eldritch Knight 3 ("Throwzerker") using the returning trident <em>Nyrulna</em> can throw 4 times per turn from 20 meters away, dealing over 200 damage per round with 95% guaranteed accuracy even against Honour Mode bosses.
               </p>
             </div>
 
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 space-y-2">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-4 space-y-2">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Crown className="w-4 h-4 text-amber-400" /> 4. Camp Buffer Hirelings & Rest Optimization
+                <Crown className="w-4 h-4 text-[var(--primary-light)]" /> 4. Camp Buffer Hirelings & Rest Optimization
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 A vital technique for surviving Honour Mode is the "Camp Caster" routine. Recruited hirelings or bench companions stay safely in camp while casting non-concentration "Until Long Rest" spells onto your active adventuring party:
               </p>
-              <ul className="list-disc pl-4 space-y-1 text-slate-400 text-xs">
-                <li><strong className="text-slate-200">Aid (Level 5/6):</strong> Grants +20 to +25 permanent maximum HP to all 4 party members and summons.</li>
-                <li><strong className="text-slate-200">Heroes' Feast:</strong> Grants +12 HP, complete immunity to Poison and Disease, and Advantage on all Wisdom saves.</li>
-                <li><strong className="text-slate-200">Longstrider:</strong> Free ritual spell adding +3 meters of movement speed to every member.</li>
-                <li><strong className="text-slate-200">Death Ward:</strong> Prevents party members from falling below 1 HP if an unexpected lethal burst occurs.</li>
+              <ul className="list-disc pl-4 space-y-1 text-[var(--muted)] text-xs">
+                <li><strong className="text-[var(--text)]">Aid (Level 5/6):</strong> Grants +20 to +25 permanent maximum HP to all 4 party members and summons.</li>
+                <li><strong className="text-[var(--text)]">Heroes' Feast:</strong> Grants +12 HP, complete immunity to Poison and Disease, and Advantage on all Wisdom saves.</li>
+                <li><strong className="text-[var(--text)]">Longstrider:</strong> Free ritual spell adding +3 meters of movement speed to every member.</li>
+                <li><strong className="text-[var(--text)]">Death Ward:</strong> Prevents party members from falling below 1 HP if an unexpected lethal burst occurs.</li>
               </ul>
             </div>
           </div>
@@ -286,16 +286,16 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
 
 
       {/* Frequently Asked Questions Accordion */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-950/80 border border-amber-500/30 flex items-center justify-center">
-            <HelpCircle className="w-5 h-5 text-amber-400" />
+          <div className="w-10 h-10 rounded-xl bg-[rgba(12,18,46,0.8)] border border-[rgba(139,92,246,0.3)] flex items-center justify-center">
+            <HelpCircle className="w-5 h-5 text-[var(--primary-light)]" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white font-serif">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
               Baldur's Gate 3 Frequently Asked Questions
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[var(--muted)] mt-0.5">
               Everything you need to know about dice odds, multiclassing, alchemy, and romance flags
             </p>
           </div>
@@ -305,22 +305,22 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
           {faqs.map((faq, index) => (
             <div
               key={index}
-              className="bg-slate-950 border border-slate-800/80 rounded-xl overflow-hidden transition-colors"
+              className="bg-[var(--bg)] border border-[var(--border)] rounded-xl overflow-hidden transition-colors"
             >
               <button
                 onClick={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
-                className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 text-white hover:text-amber-400 transition-colors"
+                className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 text-white hover:text-[var(--primary-light)] transition-colors"
               >
                 <span className="font-bold text-sm sm:text-base">{faq.q}</span>
                 {openFaqIndex === index ? (
-                  <ChevronUp className="w-5 h-5 text-amber-400 shrink-0" />
+                  <ChevronUp className="w-5 h-5 text-[var(--primary-light)] shrink-0" />
                 ) : (
                   <ChevronDown className="w-5 h-5 text-[var(--muted)] shrink-0" />
                 )}
               </button>
 
               {openFaqIndex === index && (
-                <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 mt-1">
+                <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed border-t border-[var(--border)] mt-1">
                   {faq.a}
                 </div>
               )}

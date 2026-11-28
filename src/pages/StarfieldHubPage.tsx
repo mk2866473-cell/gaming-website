@@ -130,7 +130,7 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
           {/* Quick Jump Bar */}
           <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-2 text-xs">
             <span className="text-[var(--text-soft)] font-medium flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" /> Featured Tools:
+              <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" /> Featured Tools:
             </span>
             {starfieldTools.map(t => (
               <button
@@ -169,8 +169,8 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-3 py-2 text-xs font-semibold rounded-xl transition-all ${
                   selectedCategory === cat.id
-                    ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                    : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-[var(--accent)] text-white shadow-md '
+                    : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:text-white'
                 }`}
               >
                 {cat.name}
@@ -193,12 +193,12 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
         </div>
 
         {filteredTools.length === 0 && (
-          <div className="text-center py-12 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400">
-            <Compass className="w-10 h-10 text-slate-600 mx-auto mb-2" />
+          <div className="text-center py-12 bg-[var(--surface)] border border-[var(--border)] rounded-2xl text-[var(--muted)]">
+            <Compass className="w-10 h-10 text-[var(--muted)] mx-auto mb-2" />
             <p className="font-medium">No tools found matching "{searchQuery}".</p>
             <button
               onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }}
-              className="mt-3 px-4 py-1.5 text-xs font-semibold bg-cyan-500 text-slate-950 rounded-lg hover:bg-cyan-400 transition-colors"
+              className="mt-3 px-4 py-1.5 text-xs font-semibold bg-[var(--accent)] text-white rounded-lg hover:bg-[var(--accent)] transition-colors"
             >
               Reset Filters
             </button>
@@ -207,74 +207,74 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
       </div>
 
       {/* Deep-Dive Mechanics & Endgame Strategy Guide */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-cyan-950/80 border border-cyan-500/30 flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-cyan-400" />
+          <div className="w-10 h-10 rounded-xl bg-[rgba(12,18,46,0.8)] border border-[rgba(34,211,238,0.3)] flex items-center justify-center">
+            <BookOpen className="w-5 h-5 text-[var(--accent)]" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white font-serif">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
               Starfield Master Strategy & Endgame Systems Guide
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[var(--muted)] mt-0.5">
               Advanced theorycrafting on ship design, outpost network fabrication, and stealth sniper damage curves
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300 leading-relaxed">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-[var(--text-soft)] leading-relaxed">
           <div className="space-y-4">
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 space-y-2">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-4 space-y-2">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Rocket className="w-4 h-4 text-cyan-400" /> 1. The Class C Dreadnought & 100 Mobility Golden Ratio
+                <Rocket className="w-4 h-4 text-[var(--accent)]" /> 1. The Class C Dreadnought & 100 Mobility Golden Ratio
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 A common misconception in Starfield ship design is that heavy Class C dreadnoughts must sacrifice turning agility. By combining a 40-power reactor (e.g. Pinch 8Z or SF40 Sheared Flow) with 4x SAL-6830 or Poseidon DT230 engines, you generate over 35,000 Maneuvering Thrust.
               </p>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                This allows maintaining a perfect <strong className="text-cyan-300">100 Mobility rating</strong> even while carrying 3,500+ cargo and 1,600 shield health! Adding 6x Vanguard Obliterator particle projectors (which deal equal damage to shields and hull) destroys enemy fleets in seconds while evading incoming missile locks.
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
+                This allows maintaining a perfect <strong className="text-[var(--accent)]">100 Mobility rating</strong> even while carrying 3,500+ cargo and 1,600 shield health! Adding 6x Vanguard Obliterator particle projectors (which deal equal damage to shields and hull) destroys enemy fleets in seconds while evading incoming missile locks.
               </p>
             </div>
 
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 space-y-2">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-4 space-y-2">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <GitMerge className="w-4 h-4 text-amber-400" /> 2. Bessel III-b Quad-Deposit Frame Automation
+                <GitMerge className="w-4 h-4 text-[var(--primary-light)]" /> 2. Bessel III-b Quad-Deposit Frame Automation
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Bessel III-b is universally acclaimed as the single greatest outpost location in the galaxy. Its 1:57 local-to-UT hour time ratio means waiting 24 local hours on a stool advances over 1,300 hours of galaxy simulation time, immediately filling hundreds of Solid Storage Containers with hundreds of thousands of Iron, Aluminum, Nickel, and Cobalt.
               </p>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Routing these into Simple Fabricators to mass-produce Adaptive Frames and Iso-Centric Magnets provides infinite crafting XP, propelling characters from level 20 to level 100 in under an hour without cheats or mods.
               </p>
             </div>
           </div>
 
           <div className="space-y-4">
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 space-y-2">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-4 space-y-2">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Crosshair className="w-4 h-4 text-emerald-400" /> 3. The 10× Sneak Attack Concealment Sniper Meta
+                <Crosshair className="w-4 h-4 text-[var(--primary-light)]" /> 3. The 10× Sneak Attack Concealment Sniper Meta
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 Starfield's physical combat ceiling is reached through suppressed ballistic rifles. Equipping an <strong className="text-white">Advanced Hard Target (.50 Cal)</strong> with Long Barrel, High Powered receiver, and Depleted Uranium ammo achieves 520+ base damage per bullet.
               </p>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                When paired with Rank 4 Stealth (+3.0x sneak) and Rank 4 Concealment (+4.0x ranged sneak), suppressed sniper headshots achieve a staggering <strong className="text-emerald-400">10.0× damage multiplier</strong>, hitting for over 5,200 damage in a single trigger pull—one-shotting Terrormorphs and level 98 Starborn guardians instantly.
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
+                When paired with Rank 4 Stealth (+3.0x sneak) and Rank 4 Concealment (+4.0x ranged sneak), suppressed sniper headshots achieve a staggering <strong className="text-[var(--primary-light)]">10.0× damage multiplier</strong>, hitting for over 5,200 damage in a single trigger pull—one-shotting Terrormorphs and level 98 Starborn guardians instantly.
               </p>
             </div>
 
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 space-y-2">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-4 space-y-2">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Users className="w-4 h-4 text-purple-400" /> 4. The Supreme 8-Officer Fleet Crew Roster
+                <Users className="w-4 h-4 text-[var(--primary-light)]" /> 4. The Supreme 8-Officer Fleet Crew Roster
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
                 By investing into Rank 4 Ship Command (Social Tree), your ship supports 8 active crew members. The optimal combat and exploration crew synergy is:
               </p>
-              <ul className="list-disc pl-4 space-y-1 text-slate-400 text-xs">
-                <li><strong className="text-cyan-300">Sam Coe:</strong> Piloting 4 (+1 Engine Power, +30% top speed) & Payloads 2 (+20% cargo capacity).</li>
-                <li><strong className="text-cyan-300">Vasco:</strong> Aneutronic Fusion 1 (+1 permanent Reactor Power pip).</li>
-                <li><strong className="text-cyan-300">Omari Hassan:</strong> Shield Systems 3 (+60% max shield health and rapid recharge).</li>
-                <li><strong className="text-cyan-300">Barrett:</strong> Starship Engineering 4 (+25% system repair speed) & Particle Beams 3 (+15% damage).</li>
-                <li><strong className="text-cyan-300">Sarah Morgan:</strong> Astrodynamics 4 (-50% grav jump fuel).</li>
+              <ul className="list-disc pl-4 space-y-1 text-[var(--muted)] text-xs">
+                <li><strong className="text-[var(--accent)]">Sam Coe:</strong> Piloting 4 (+1 Engine Power, +30% top speed) & Payloads 2 (+20% cargo capacity).</li>
+                <li><strong className="text-[var(--accent)]">Vasco:</strong> Aneutronic Fusion 1 (+1 permanent Reactor Power pip).</li>
+                <li><strong className="text-[var(--accent)]">Omari Hassan:</strong> Shield Systems 3 (+60% max shield health and rapid recharge).</li>
+                <li><strong className="text-[var(--accent)]">Barrett:</strong> Starship Engineering 4 (+25% system repair speed) & Particle Beams 3 (+15% damage).</li>
+                <li><strong className="text-[var(--accent)]">Sarah Morgan:</strong> Astrodynamics 4 (-50% grav jump fuel).</li>
               </ul>
             </div>
           </div>
@@ -282,16 +282,16 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
       </div>
 
       {/* Frequently Asked Questions Accordion */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-cyan-950/80 border border-cyan-500/30 flex items-center justify-center">
-            <HelpCircle className="w-5 h-5 text-cyan-400" />
+          <div className="w-10 h-10 rounded-xl bg-[rgba(12,18,46,0.8)] border border-[rgba(34,211,238,0.3)] flex items-center justify-center">
+            <HelpCircle className="w-5 h-5 text-[var(--accent)]" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white font-serif">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
               Starfield Frequently Asked Questions
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[var(--muted)] mt-0.5">
               Everything you need to know about ship design, outpost cargo lines, skill allocation, and survey slates
             </p>
           </div>
@@ -301,22 +301,22 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
           {faqs.map((faq, index) => (
             <div
               key={index}
-              className="bg-slate-950 border border-slate-800/80 rounded-xl overflow-hidden transition-colors"
+              className="bg-[var(--bg)] border border-[var(--border)] rounded-xl overflow-hidden transition-colors"
             >
               <button
                 onClick={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
-                className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 text-white hover:text-cyan-400 transition-colors"
+                className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 text-white hover:text-[var(--accent)] transition-colors"
               >
                 <span className="font-bold text-sm sm:text-base">{faq.q}</span>
                 {openFaqIndex === index ? (
-                  <ChevronUp className="w-5 h-5 text-cyan-400 shrink-0" />
+                  <ChevronUp className="w-5 h-5 text-[var(--accent)] shrink-0" />
                 ) : (
                   <ChevronDown className="w-5 h-5 text-[var(--muted)] shrink-0" />
                 )}
               </button>
 
               {openFaqIndex === index && (
-                <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 mt-1">
+                <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed border-t border-[var(--border)] mt-1">
                   {faq.a}
                 </div>
               )}

@@ -77,19 +77,19 @@ export default function PalworldHubPage({ onNavigate }: PalworldHubPageProps) {
         <AdLayout.HubTop currentPath="/palworld" />
 
         {/* Navigation Breadcrumb */}
-        <nav className="flex items-center gap-2 text-xs font-mono text-zinc-400">
+        <nav className="flex items-center gap-2 text-xs font-mono text-[var(--muted)]">
           <button onClick={() => onNavigate('/')} className="hover:text-white transition-colors">Home</button>
           <span>/</span>
           <button onClick={() => onNavigate('/tools')} className="hover:text-white transition-colors">Games</button>
           <span>/</span>
-          <span className="text-cyan-400">Palworld Tools</span>
+          <span className="text-[var(--accent)]">Palworld Tools</span>
         </nav>
 
         {/* Hero Section */}
         <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius)] p-6 sm:p-8 space-y-5">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-[12px] bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center shrink-0">
-              <PalSphereIcon className="w-7 h-7 text-cyan-400" />
+              <PalSphereIcon className="w-7 h-7 text-[var(--accent)]" />
             </div>
             <div className="space-y-2 min-w-0">
               <h1 className="text-2xl sm:text-4xl font-bold text-[var(--text)] tracking-tight leading-tight">
@@ -113,15 +113,15 @@ export default function PalworldHubPage({ onNavigate }: PalworldHubPageProps) {
             </div>
             <div className="p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
               <div className="text-xs text-[var(--text-soft)] font-medium">Breeding System</div>
-              <div className="text-lg font-bold text-cyan-400 font-mono">CombiRank</div>
+              <div className="text-lg font-bold text-[var(--accent)] font-mono">CombiRank</div>
             </div>
             <div className="p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
               <div className="text-xs text-[var(--text-soft)] font-medium">Calculation Speed</div>
-              <div className="text-lg font-bold text-emerald-400 font-mono">Instant 0ms</div>
+              <div className="text-lg font-bold text-[var(--primary-light)] font-mono">Instant 0ms</div>
             </div>
             <div className="p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
               <div className="text-xs text-[var(--text-soft)] font-medium">Formulas</div>
-              <div className="text-lg font-bold text-blue-400 font-mono">100% Verified</div>
+              <div className="text-lg font-bold text-[var(--primary-light)] font-mono">100% Verified</div>
             </div>
           </div>
         </div>
@@ -147,13 +147,13 @@ export default function PalworldHubPage({ onNavigate }: PalworldHubPageProps) {
                 onClick={() => setSelectedCategory(category.id)}
                 className={`px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
                   selectedCategory === category.id
-                    ? 'bg-cyan-500 text-black shadow-lg shadow-cyan-500/20'
-                    : 'bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'
+                    ? 'bg-[var(--accent)] text-black shadow-lg '
+                    : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:text-white hover:border-[var(--primary)]'
                 }`}
               >
                 <span>{category.name}</span>
                 <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                  selectedCategory === category.id ? 'bg-black/20 text-black' : 'bg-zinc-800 text-zinc-400'
+                  selectedCategory === category.id ? 'bg-black/20 text-black' : 'bg-[var(--surface-raised)] text-[var(--muted)]'
                 }`}>
                   {category.count}
                 </span>

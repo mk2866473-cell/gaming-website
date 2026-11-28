@@ -100,7 +100,7 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
   ];
 
   return (
-    <div className="min-h-screen bg-[#05070f] text-zinc-100 font-sans pb-16">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] font-sans pb-16">
       <SEOHead
         title="Helldivers 2 Utilities Hub - 16 Free Calculators, Recoil & War Maps 2026"
         description="Official Helldivers 2 Utilities Hub 2026. 16 free calculators: Recoil Pattern Visualizer, Enemy Weakness Matrix, Armor Tier List, Super Credits Farm, Warbond Medals, and Galactic War Map."
@@ -157,7 +157,7 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
                     onClick={() => setSelectedTag(tag.id)}
                     className={`px-3 py-2 rounded-xl text-xs font-mono font-bold whitespace-nowrap cursor-pointer transition border ${
                       selectedTag === tag.id
-                        ? 'bg-[#FFE900] text-black border-[#FFE900] shadow'
+                        ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow'
                         : 'bg-[var(--bg)] border-[var(--border)] text-[var(--text-soft)] hover:text-[var(--text)]'
                     }`}
                   >
@@ -176,22 +176,22 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
           
           {/* Main 8-Col Column */}
           <div className="lg:col-span-8 space-y-8">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
               <h2 className="text-base font-black uppercase text-white tracking-wider flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#FFE900]" />
+                <Sparkles className="w-4 h-4 text-[var(--primary-light)]" />
                 Helldivers 2 Tactical Tools ({filteredTools.length})
               </h2>
-              <span className="text-xs font-mono text-zinc-400">
+              <span className="text-xs font-mono text-[var(--muted)]">
                 Click any tool to open instantly
               </span>
             </div>
 
             {filteredTools.length === 0 ? (
-              <div className="p-12 text-center bg-zinc-950/60 rounded-2xl border border-zinc-800 space-y-3">
-                <p className="text-sm font-bold text-zinc-400">No Helldivers 2 tools matching "{searchQuery}"</p>
+              <div className="p-12 text-center bg-[rgba(7,11,25,0.6)] rounded-2xl border border-[var(--border)] space-y-3">
+                <p className="text-sm font-bold text-[var(--muted)]">No Helldivers 2 tools matching "{searchQuery}"</p>
                 <button
                   onClick={() => { setSearchQuery(''); setSelectedTag('all'); }}
-                  className="px-4 py-2 rounded-xl bg-[#FFE900] text-black font-black uppercase text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[var(--primary)] text-white font-black uppercase text-xs cursor-pointer"
                 >
                   Reset Search & Filters
                 </button>
@@ -211,34 +211,34 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
             )}
 
             {/* Helldivers 2 Tactical Guide */}
-            <section className="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-800">
-                <BookOpen className="w-5 h-5 text-[#FFE900]" />
+            <section className="bg-[rgba(7,11,25,0.8)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+                <BookOpen className="w-5 h-5 text-[var(--primary-light)]" />
                 <h2 className="text-lg sm:text-xl font-bold text-white uppercase tracking-wider">
                   Super Earth Combat Mechanics & Armor Penetration
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-black/60 border border-zinc-800/90 rounded-xl p-4 flex gap-3.5">
-                  <span className="w-7 h-7 rounded-lg bg-[#FFE900]/10 border border-[#FFE900]/30 text-[#FFE900] font-mono font-bold text-xs flex items-center justify-center flex-shrink-0">
+                <div className="bg-black/60 border border-[var(--border)] rounded-xl p-4 flex gap-3.5">
+                  <span className="w-7 h-7 rounded-lg bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.3)] text-[var(--primary-light)] font-mono font-bold text-xs flex items-center justify-center flex-shrink-0">
                     AP
                   </span>
                   <div>
-                    <h3 className="text-xs font-bold text-zinc-200 mb-1">Armor Penetration Match</h3>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                    <h3 className="text-xs font-bold text-[var(--text)] mb-1">Armor Penetration Match</h3>
+                    <p className="text-xs text-[var(--muted)] leading-relaxed">
                       White hitmarkers indicate glancing hits dealing 50% damage. Red hitmarkers indicate full overmatching penetration (100% damage).
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-black/60 border border-zinc-800/90 rounded-xl p-4 flex gap-3.5">
-                  <span className="w-7 h-7 rounded-lg bg-[#FFE900]/10 border border-[#FFE900]/30 text-[#FFE900] font-mono font-bold text-xs flex items-center justify-center flex-shrink-0">
+                <div className="bg-black/60 border border-[var(--border)] rounded-xl p-4 flex gap-3.5">
+                  <span className="w-7 h-7 rounded-lg bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.3)] text-[var(--primary-light)] font-mono font-bold text-xs flex items-center justify-center flex-shrink-0">
                     RC
                   </span>
                   <div>
-                    <h3 className="text-xs font-bold text-zinc-200 mb-1">Recoil & Ergonomics</h3>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                    <h3 className="text-xs font-bold text-[var(--text)] mb-1">Recoil & Ergonomics</h3>
+                    <p className="text-xs text-[var(--muted)] leading-relaxed">
                       Crouching reduces weapon spread by 30%. Prone reduces recoil by 50%. The Engineering Kit armor passive grants an additional 30% reduction.
                     </p>
                   </div>
@@ -249,25 +249,25 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
 
 
             {/* Pro Tips Section */}
-            <section className="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl">
-              <div className="flex items-center gap-2.5 pb-2 border-b border-zinc-800">
-                <Lightbulb className="w-5 h-5 text-amber-400" />
+            <section className="bg-[rgba(7,11,25,0.8)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl">
+              <div className="flex items-center gap-2.5 pb-2 border-b border-[var(--border)]">
+                <Lightbulb className="w-5 h-5 text-[var(--primary-light)]" />
                 <h2 className="text-lg sm:text-xl font-bold text-white uppercase tracking-wider">
                   Tactical Operational Tips
                 </h2>
               </div>
 
-              <ul className="space-y-3 text-xs sm:text-sm text-zinc-300">
+              <ul className="space-y-3 text-xs sm:text-sm text-[var(--text-soft)]">
                 <li className="flex items-start gap-2.5">
-                  <span className="text-[#FFE900] font-bold mt-0.5">•</span>
+                  <span className="text-[var(--primary-light)] font-bold mt-0.5">•</span>
                   <span><strong>Hulk eye slit vulnerability:</strong> Hulks have Armor 4 on the visor eye slit. Two direct shots from an Anti-Materiel Rifle (AMR) or Autocannon will destroy them instantly.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="text-[#FFE900] font-bold mt-0.5">•</span>
+                  <span className="text-[var(--primary-light)] font-bold mt-0.5">•</span>
                   <span><strong>Charger leg strip tactic:</strong> Heavy anti-tank weapons (Quasar, EAT, Recoilless) strip Charger front leg armor with one direct hit, exposing weak flesh to primary fire.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="text-[#FFE900] font-bold mt-0.5">•</span>
+                  <span className="text-[var(--primary-light)] font-bold mt-0.5">•</span>
                   <span><strong>Spend before hitting caps:</strong> Medals stop accumulating once you hit the 250 cap. Spend them across any available Warbond pages immediately.</span>
                 </li>
               </ul>
@@ -276,9 +276,9 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
 
 
             {/* Click-to-Expand Interactive FAQs Accordion */}
-            <section className="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl">
-              <div className="flex items-center gap-2.5 pb-2 border-b border-zinc-800">
-                <Info className="w-5 h-5 text-[#FFE900]" />
+            <section className="bg-[rgba(7,11,25,0.8)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl">
+              <div className="flex items-center gap-2.5 pb-2 border-b border-[var(--border)]">
+                <Info className="w-5 h-5 text-[var(--primary-light)]" />
                 <h2 className="text-lg sm:text-xl font-bold text-white uppercase tracking-wider">
                   Frequently Asked Questions
                 </h2>
@@ -290,25 +290,25 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
                   return (
                     <div
                       key={idx}
-                      className="border border-zinc-800 rounded-xl overflow-hidden bg-black/60 transition"
+                      className="border border-[var(--border)] rounded-xl overflow-hidden bg-black/60 transition"
                     >
                       <button
                         onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                        className="w-full p-4 text-left flex items-center justify-between gap-4 hover:bg-zinc-900/80 transition"
+                        className="w-full p-4 text-left flex items-center justify-between gap-4 hover:bg-[rgba(12,18,46,0.8)] transition"
                       >
-                        <span className="font-semibold text-xs sm:text-sm text-zinc-200 flex items-center gap-2">
-                          <span className="text-[#FFE900] font-bold">Q{idx + 1}.</span>
+                        <span className="font-semibold text-xs sm:text-sm text-[var(--text)] flex items-center gap-2">
+                          <span className="text-[var(--primary-light)] font-bold">Q{idx + 1}.</span>
                           {faq.question}
                         </span>
                         {isOpen ? (
-                          <ChevronUp className="w-4 h-4 text-[#FFE900] flex-shrink-0" />
+                          <ChevronUp className="w-4 h-4 text-[var(--primary-light)] flex-shrink-0" />
                         ) : (
                           <ChevronDown className="w-4 h-4 text-[var(--muted)] flex-shrink-0" />
                         )}
                       </button>
 
                       {isOpen && (
-                        <div className="p-4 pt-1 border-t border-zinc-800/80 text-xs sm:text-sm text-zinc-400 leading-relaxed bg-zinc-900/30">
+                        <div className="p-4 pt-1 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted)] leading-relaxed bg-[rgba(12,18,46,0.3)]">
                           {faq.answer}
                         </div>
                       )}
@@ -324,39 +324,39 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
             <div className="lg:sticky lg:top-24 space-y-4">
               
               {/* Tool / Game Overview Card */}
-              <div className="bg-zinc-950/90 border-2 border-[#FFE900]/30 rounded-2xl p-5 shadow-xl space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+              <div className="bg-[rgba(7,11,25,0.9)] border-2 border-[rgba(139,92,246,0.3)] rounded-2xl p-5 shadow-xl space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-5 h-5 text-[#FFE900]" />
+                    <ShieldCheck className="w-5 h-5 text-[var(--primary-light)]" />
                     <span className="font-bold text-sm text-white uppercase tracking-wider">Super Earth Command</span>
                   </div>
                   <button
                     onClick={handleShare}
-                    className="px-2.5 py-1 text-xs rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 flex items-center gap-1 transition cursor-pointer"
+                    className="px-2.5 py-1 text-xs rounded-lg bg-[var(--surface-raised)] hover:bg-[var(--border)] text-[var(--text)] border border-[var(--border)] flex items-center gap-1 transition cursor-pointer"
                   >
-                    {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5" />}
+                    {copiedLink ? <Check className="w-3.5 h-3.5 text-[var(--primary-light)]" /> : <Share2 className="w-3.5 h-3.5" />}
                     <span>{copiedLink ? 'Copied' : 'Share'}</span>
                   </button>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="bg-black p-2.5 rounded-xl border border-zinc-800">
+                  <div className="bg-black p-2.5 rounded-xl border border-[var(--border)]">
                     <span className="text-[10px] text-[var(--muted)] block">Game</span>
-                    <span className="font-bold text-[#FFE900]">Helldivers 2</span>
+                    <span className="font-bold text-[var(--primary-light)]">Helldivers 2</span>
                   </div>
-                  <div className="bg-black p-2.5 rounded-xl border border-zinc-800">
+                  <div className="bg-black p-2.5 rounded-xl border border-[var(--border)]">
                     <span className="text-[10px] text-[var(--muted)] block">Tools</span>
                     <span className="font-bold text-white">{helldiversTools.length} Utilities</span>
                   </div>
-                  <div className="bg-black p-2.5 rounded-xl border border-zinc-800">
+                  <div className="bg-black p-2.5 rounded-xl border border-[var(--border)]">
                     <span className="text-[10px] text-[var(--muted)] block">Rating</span>
-                    <span className="font-bold text-amber-400 flex items-center gap-1">
+                    <span className="font-bold text-[var(--primary-light)] flex items-center gap-1">
                       <Star className="w-3 h-3 fill-current" /> 4.98 / 5.0
                     </span>
                   </div>
-                  <div className="bg-black p-2.5 rounded-xl border border-zinc-800">
+                  <div className="bg-black p-2.5 rounded-xl border border-[var(--border)]">
                     <span className="text-[10px] text-[var(--muted)] block">Active Divers</span>
-                    <span className="font-mono font-bold text-emerald-400">180k+ Squads</span>
+                    <span className="font-mono font-bold text-[var(--primary-light)]">180k+ Squads</span>
                   </div>
                 </div>
               </div>
@@ -365,58 +365,58 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
               <AdLayout.Sidebar />
 
               {/* Armor Penetration Benchmarks Card */}
-              <div className="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-5 shadow-xl space-y-3 text-xs">
-                <h3 className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-zinc-800">
-                  <Shield className="w-4 h-4 text-[#FFE900]" />
+              <div className="bg-[rgba(7,11,25,0.9)] border border-[var(--border)] rounded-2xl p-5 shadow-xl space-y-3 text-xs">
+                <h3 className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[var(--border)]">
+                  <Shield className="w-4 h-4 text-[var(--primary-light)]" />
                   Armor Penetration (AP) Tiers
                 </h3>
 
                 <div className="space-y-2 font-mono">
-                  <div className="flex justify-between p-2 rounded-lg bg-black border border-zinc-800">
-                    <span className="text-zinc-300">AP 1 (Unarmored)</span>
-                    <span className="text-zinc-400 font-bold">Scavengers / Troopers</span>
+                  <div className="flex justify-between p-2 rounded-lg bg-black border border-[var(--border)]">
+                    <span className="text-[var(--text-soft)]">AP 1 (Unarmored)</span>
+                    <span className="text-[var(--muted)] font-bold">Scavengers / Troopers</span>
                   </div>
-                  <div className="flex justify-between p-2 rounded-lg bg-black border border-zinc-800">
-                    <span className="text-zinc-300">AP 2 (Light Armor)</span>
-                    <span className="text-zinc-400 font-bold">Warriors / Hunters</span>
+                  <div className="flex justify-between p-2 rounded-lg bg-black border border-[var(--border)]">
+                    <span className="text-[var(--text-soft)]">AP 2 (Light Armor)</span>
+                    <span className="text-[var(--muted)] font-bold">Warriors / Hunters</span>
                   </div>
-                  <div className="flex justify-between p-2 rounded-lg bg-black border border-zinc-800">
-                    <span className="text-zinc-300">AP 3 (Medium Armor)</span>
-                    <span className="text-cyan-400 font-bold">Hive Guards / Devastators</span>
+                  <div className="flex justify-between p-2 rounded-lg bg-black border border-[var(--border)]">
+                    <span className="text-[var(--text-soft)]">AP 3 (Medium Armor)</span>
+                    <span className="text-[var(--accent)] font-bold">Hive Guards / Devastators</span>
                   </div>
-                  <div className="flex justify-between p-2 rounded-lg bg-black border border-zinc-800">
-                    <span className="text-zinc-300">AP 4 (Heavy Armor)</span>
-                    <span className="text-amber-400 font-bold">Hulk Visor / Bile Titan Body</span>
+                  <div className="flex justify-between p-2 rounded-lg bg-black border border-[var(--border)]">
+                    <span className="text-[var(--text-soft)]">AP 4 (Heavy Armor)</span>
+                    <span className="text-[var(--primary-light)] font-bold">Hulk Visor / Bile Titan Body</span>
                   </div>
-                  <div className="flex justify-between p-2 rounded-lg bg-black border border-zinc-800">
-                    <span className="text-zinc-300">AP 5–6 (Tank Armor)</span>
-                    <span className="text-red-400 font-bold">Charger Behemoth / Factory Strider</span>
+                  <div className="flex justify-between p-2 rounded-lg bg-black border border-[var(--border)]">
+                    <span className="text-[var(--text-soft)]">AP 5–6 (Tank Armor)</span>
+                    <span className="text-[var(--primary-light)] font-bold">Charger Behemoth / Factory Strider</span>
                   </div>
                 </div>
               </div>
 
               {/* Resource Caps Quick Card */}
-              <div className="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-5 shadow-xl space-y-3 text-xs">
-                <h3 className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-zinc-800">
-                  <Trophy className="w-4 h-4 text-[#FFE900]" />
+              <div className="bg-[rgba(7,11,25,0.9)] border border-[var(--border)] rounded-2xl p-5 shadow-xl space-y-3 text-xs">
+                <h3 className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-[var(--border)]">
+                  <Trophy className="w-4 h-4 text-[var(--primary-light)]" />
                   Maximum Resource Caps
                 </h3>
                 <div className="space-y-1.5 font-mono text-[11px]">
-                  <div className="flex justify-between p-1.5 rounded bg-black border border-zinc-800/80">
-                    <span className="text-zinc-300">Warbond Medals</span>
-                    <span className="text-[#FFE900] font-bold">250 Medals</span>
+                  <div className="flex justify-between p-1.5 rounded bg-black border border-[var(--border)]">
+                    <span className="text-[var(--text-soft)]">Warbond Medals</span>
+                    <span className="text-[var(--primary-light)] font-bold">250 Medals</span>
                   </div>
-                  <div className="flex justify-between p-1.5 rounded bg-black border border-zinc-800/80">
-                    <span className="text-zinc-300">Requisition Slips</span>
-                    <span className="text-amber-400 font-bold">50,000 Slips</span>
+                  <div className="flex justify-between p-1.5 rounded bg-black border border-[var(--border)]">
+                    <span className="text-[var(--text-soft)]">Requisition Slips</span>
+                    <span className="text-[var(--primary-light)] font-bold">50,000 Slips</span>
                   </div>
-                  <div className="flex justify-between p-1.5 rounded bg-black border border-zinc-800/80">
-                    <span className="text-zinc-300">Super Uranium Samples</span>
-                    <span className="text-purple-400 font-bold">100 Samples</span>
+                  <div className="flex justify-between p-1.5 rounded bg-black border border-[var(--border)]">
+                    <span className="text-[var(--text-soft)]">Super Uranium Samples</span>
+                    <span className="text-[var(--primary-light)] font-bold">100 Samples</span>
                   </div>
-                  <div className="flex justify-between p-1.5 rounded bg-black border border-zinc-800/80">
-                    <span className="text-zinc-300">Common / Rare Samples</span>
-                    <span className="text-emerald-400 font-bold">500 / 250</span>
+                  <div className="flex justify-between p-1.5 rounded bg-black border border-[var(--border)]">
+                    <span className="text-[var(--text-soft)]">Common / Rare Samples</span>
+                    <span className="text-[var(--primary-light)] font-bold">500 / 250</span>
                   </div>
                 </div>
               </div>

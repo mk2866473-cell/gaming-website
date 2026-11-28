@@ -158,8 +158,8 @@ export default function Ps99HubPage({ onNavigate }: Ps99HubPageProps) {
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                 selectedCategory === cat.id
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/60 shadow-lg shadow-sky-950/30 font-bold'
-                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:border-slate-700 hover:text-white'
+                  ? 'bg-[rgba(139,92,246,0.2)] text-[var(--primary-light)] border border-[rgba(139,92,246,0.6)] shadow-lg font-bold'
+                  : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary)] hover:text-white'
               }`}
             >
               {cat.name}
@@ -170,11 +170,14 @@ export default function Ps99HubPage({ onNavigate }: Ps99HubPageProps) {
         {/* Pet Simulator 99 Tools Grid */}
         <div>
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-sky-400" />
-              <span>Available Pet Simulator 99 Tools ({filteredTools.length})</span>
-            </h2>
-            <span className="text-xs font-mono text-slate-400">
+            <div className="flex items-stretch gap-3">
+              <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[var(--primary-light)]" />
+                <span>Available Pet Simulator 99 Tools ({filteredTools.length})</span>
+              </h2>
+            </div>
+            <span className="text-xs font-mono text-[var(--muted)]">
               100% Client-Side Engine
             </span>
           </div>
@@ -193,41 +196,41 @@ export default function Ps99HubPage({ onNavigate }: Ps99HubPageProps) {
         </div>
 
         {/* Key Mechanics & Trading Highlights Section */}
-        <section className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
-            <ShieldCheck className="w-5 h-5 text-sky-400" />
+        <section className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+            <ShieldCheck className="w-5 h-5 text-[var(--primary-light)]" />
             <h2 className="text-lg sm:text-xl font-bold text-white">
               Pet Simulator 99 Market & Farming Rules
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-300">
-            <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-2.5">
-              <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[var(--text-soft)]">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-[var(--primary-light)] font-bold text-sm">
                 <TrendingUp className="w-4 h-4" />
                 <span>RAP Scam Defense</span>
               </div>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-[var(--muted)] leading-relaxed">
                 Recent Average Price (RAP) can be artificially inflated when scammers buy their own items in booths for billions. Always cross-reference demand ratings (1-10) before trading high-RAP exclusives.
               </p>
             </div>
 
-            <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-2.5">
-              <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-[var(--primary-light)] font-bold text-sm">
                 <Star className="w-4 h-4" />
                 <span>Variant Multipliers</span>
               </div>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-[var(--muted)] leading-relaxed">
                 Golden adds +25% (1.25x), Rainbow adds +75% (1.75x), Shiny adds +60% (1.6x), and Shiny Rainbow adds a massive +180% (2.8x) value and breakable damage bonus.
               </p>
             </div>
 
-            <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-2.5">
-              <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+            <div className="bg-[rgba(7,11,25,0.6)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-[var(--primary-light)] font-bold text-sm">
                 <Coins className="w-4 h-4" />
                 <span>Passive Daycare Revenue</span>
               </div>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-[var(--muted)] leading-relaxed">
                 Exclusive Daycare slots hold Huge and Titanic pets safely without loss risk, providing predictable daily diamond yields that pay off slot unlock costs within ~12 days.
               </p>
             </div>
@@ -237,15 +240,15 @@ export default function Ps99HubPage({ onNavigate }: Ps99HubPageProps) {
 
 
         {/* Frequently Asked Questions */}
-        <section className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <section className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
             <div className="flex items-center gap-2.5">
-              <HelpCircle className="w-5 h-5 text-sky-400" />
+              <HelpCircle className="w-5 h-5 text-[var(--primary-light)]" />
               <h2 className="text-lg sm:text-xl font-bold text-white">
                 Frequently Asked Questions ({ps99Faqs.length})
               </h2>
             </div>
-            <span className="text-[11px] font-mono text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded">
+            <span className="text-[11px] font-mono text-[var(--primary-light)] bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.2)] px-2 py-0.5 rounded">
               Updated 2026
             </span>
           </div>
@@ -256,17 +259,17 @@ export default function Ps99HubPage({ onNavigate }: Ps99HubPageProps) {
               return (
                 <div
                   key={idx}
-                  className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden transition-colors"
+                  className="bg-[var(--bg)] border border-[var(--border)] rounded-xl overflow-hidden transition-colors"
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-4 text-left flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-200 hover:text-white"
+                    className="w-full p-4 text-left flex items-center justify-between text-xs sm:text-sm font-semibold text-[var(--text)] hover:text-white"
                   >
                     <span>{faq.question}</span>
-                    {isOpen ? <ChevronUp className="w-4 h-4 text-sky-400" /> : <ChevronDown className="w-4 h-4 text-[var(--muted)]" />}
+                    {isOpen ? <ChevronUp className="w-4 h-4 text-[var(--primary-light)]" /> : <ChevronDown className="w-4 h-4 text-[var(--muted)]" />}
                   </button>
                   {isOpen && (
-                    <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/80">
+                    <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed border-t border-[var(--border)]">
                       {faq.answer}
                     </div>
                   )}
@@ -281,9 +284,9 @@ export default function Ps99HubPage({ onNavigate }: Ps99HubPageProps) {
 
         {/* Related Roblox Tools */}
         {relatedRobloxTools.length > 0 && (
-          <section className="space-y-4 pt-4 border-t border-slate-800">
+          <section className="space-y-4 pt-4 border-t border-[var(--border)]">
             <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-              <Compass className="w-5 h-5 text-sky-400" />
+              <Compass className="w-5 h-5 text-[var(--primary-light)]" />
               Related Roblox Economy & Trading Utilities
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
