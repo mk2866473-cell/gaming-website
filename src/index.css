@@ -52,7 +52,9 @@
     font-family: var(--font-display);
   }
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    /* JetBrains Mono was referenced here but never loaded in index.html —
+       fall back to a real system mono stack so labels render consistently. */
+    font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
   }
 }
 
@@ -79,6 +81,14 @@
     color: #ffffff;
     border-radius: 12px;
     min-height: 44px;
+    /* One shared button rhythm — call-site padding utilities still win
+       because Tailwind's utilities layer comes after the components layer. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.5rem;
+    font-weight: 600;
   }
 
   .btn-primary:hover {
@@ -115,14 +125,14 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #070b19;
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e1b4b;
+  background: var(--border);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #4c1d95;
+  background: var(--primary);
 }
 
 /* Vivid Violet-Purple & Cyan Glow Utilities */
@@ -130,7 +140,7 @@
   box-shadow: 0 0 25px -4px rgba(139, 92, 246, 0.35);
 }
 .glow-cyan {
-  box-shadow: 0 0 25px -4px rgba(6, 182, 212, 0.35);
+  box-shadow: 0 0 25px -4px rgba(34, 211, 238, 0.35);
 }
 .glow-purple {
   box-shadow: 0 0 25px -4px rgba(168, 85, 247, 0.35);
@@ -139,9 +149,9 @@
 /* Subdued Gaming Grid / Ambient Backgrounds */
 .bg-gaming-grid {
   background-size: 32px 32px;
-  background-image: 
+  background-image:
     linear-gradient(to right, rgba(139, 92, 246, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
 }
 
 .bg-dot-pattern {
@@ -151,7 +161,45 @@
 
 /* Radial ambient lighting effects */
 .radial-glow-top {
-  background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.12) 0%, rgba(6, 182, 212, 0.04) 35%, transparent 70%);
+  background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.12) 0%, rgba(34, 211, 238, 0.04) 35%, transparent 70%);
+}
+
+/* Brand signature: violet→cyan hairline. Used as a full-width divider
+   (footer top edge) and, via .brand-edge, as the card top edge that
+   lights up on hover — the one repeated brand gesture across the site. */
+.brand-hairline {
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.7) 30%, rgba(34, 211, 238, 0.55) 70%, transparent 100%);
+}
+
+.brand-edge {
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+  right: 1.25rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.group:hover .brand-edge,
+.group:focus-visible .brand-edge {
+  opacity: 1;
+}
+
+/* The one wordmark treatment, everywhere (navbar, footer, hero). */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.wordmark-accent {
+  color: var(--primary-light);
 }
 
 /* Responsive sticky viewport sizing */
