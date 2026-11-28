@@ -19,7 +19,7 @@ export default function BrandLogo({ className = '', size = 'md' }: BrandLogoProp
 
   return (
     <div
-      className={`relative flex items-center justify-center overflow-hidden bg-[#0c122e] border border-indigo-900/60 shadow-sm transition-all duration-200 group-hover:border-violet-500/70 group-hover:bg-[#121c45] group-hover:shadow-[0_0_20px_rgba(139,92,246,0.3)] ${sizeClasses[size]} ${className}`}
+      className={`relative flex items-center justify-center overflow-hidden bg-[var(--surface)] border border-[var(--border)] shadow-sm transition-all duration-200 group-hover:border-[var(--primary)] group-hover:bg-[var(--surface-raised)] group-hover:shadow-[0_0_20px_rgba(139,92,246,0.3)] ${sizeClasses[size]} ${className}`}
     >
       <img
         src="/logo.svg"
