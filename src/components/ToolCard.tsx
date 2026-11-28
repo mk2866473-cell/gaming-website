@@ -205,10 +205,23 @@ function getTechnicalMetadata(tool: ToolItem): string {
   }
 
   if (tool.gameId === 'roblox') {
+    if (tool.id.includes('resale-split')) return '50 / 10 / 10 / 30 Split';
     if (tool.id.includes('robux') || tool.id.includes('devex')) return 'DevEx $0.0038 Rate';
     if (tool.id.includes('tax')) return '30% Marketplace Net';
     if (tool.id.includes('blox-fruits')) return 'Trade Value Matrix';
     return 'Platform Math';
+  }
+
+  if (tool.id === 'grow-a-garden-pet-age-weight-calculator') {
+    return '1/11 Hatch Weight / Age';
+  }
+
+  if (tool.id === 'monopoly-go-dice-goal-calculator') {
+    return 'Shortfall & Days Math';
+  }
+
+  if (tool.id === 'esports-prize-pool-split-calculator') {
+    return 'Placement & Org Cut Split';
   }
 
   if (tool.gameId === 'gtaonline') {

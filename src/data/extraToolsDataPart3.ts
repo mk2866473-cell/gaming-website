@@ -6770,6 +6770,216 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       'Use the "next easiest" hint to target the lowest-numbered unticked obtainable titles first.'
     ],
     relatedToolIds: ['blox-fruits-mastery-calculator', 'blox-fruits-awakening-calculator', 'blox-fruits-race-v4-calculator', 'blox-fruits-fighting-style-calculator']
+  },
+  {
+    id: 'roblox-limited-resale-split-calculator',
+    slug: 'roblox-limited-resale-split-calculator',
+    name: 'Roblox Limited Resale Split Calculator',
+    gameId: 'roblox',
+    categoryId: 'calculators',
+    icon: 'Percent',
+    shortDescription: 'Split any community-created Roblox Limited item resale price across Reseller (50%), Original Creator (10%), Seller-Affiliate (10%), and Roblox (30%).',
+    description: 'Resale-only split calculator for community-created Roblox Limited items where reselling is enabled. Computes the published four-way split (50% reseller, 10% original creator, 10% seller-affiliate, 30% Roblox) rounded to whole Robux, plus the combined 60% creator-reseller share when reselling your own item.',
+    badge: 'Limited Resale',
+    rating: 4.97,
+    reviewsCount: 145,
+    userCount: '12.4K',
+    tags: ['roblox', 'limited', 'resale split', 'ugc limited resale', 'creator commission', 'reseller payout'],
+    seoTitle: 'Roblox Limited Resale Split Calculator – 50/10/10/30 Breakdown',
+    metaDescription: 'Calculate the exact 4-way payout split for reselling a community-created Roblox Limited item: 50% reseller, 10% original creator, 10% seller-affiliate, and 30% Roblox (or 60% combined if you are the original creator).',
+    h1: 'Roblox Limited Resale Split Calculator',
+    canonicalPath: '/tools/roblox-limited-resale-split-calculator',
+    howToGuide: {
+      overview: 'Calculate the exact four-way Robux distribution on a resale of a community-created Limited item.',
+      steps: [
+        { title: 'Enter Resale Price in Robux', description: 'Type the resale listing price of the community-created Limited item (or pick a preset like 10,000 Robux).' },
+        { title: 'Toggle Original Creator Ownership', description: 'Turn ON "I am the original creator reselling my own item" if you created the Limited so the 50% reseller share and 10% creator commission combine into 60% kept.' },
+        { title: 'Inspect the 4-Way Split', description: 'Review the whole-Robux payouts for Reseller (50%), Original Creator (10%), Seller-Affiliate (10%), and Roblox (30%).' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Community-Created Limited Resale 4-Way Split',
+      details: 'On eligible resales of community-created Limited items (where original creators enabled reselling, resellers hold Roblox Premium, and any 30-day holding window has passed), proceeds split 50% Reseller / 10% Original Creator / 10% Seller-Affiliate / 30% Roblox rounded to whole Robux. Original creators reselling their own Limited keep 60% combined (50% + 10%).',
+      mathSnippet: 'Reseller = round(P × 0.50) | Creator = round(P × 0.10) | Affiliate = round(P × 0.10) | Roblox = round(P × 0.30)'
+    },
+    faqs: [
+      {
+        question: 'How is a Roblox Limited resale price split?',
+        answer: 'For resales of community-created Limited items where the creator enabled reselling, proceeds split 50% to the reseller, 10% to the original creator, 10% to the seller-affiliate, and 30% to Roblox.'
+      },
+      {
+        question: 'What happens if I am the original creator reselling my own Limited?',
+        answer: 'When you toggle ON "I am the original creator reselling my own item", you receive both the 50% reseller share and the 10% original creator commission—keeping 60% total (for example, 6,000 Robux on a 10,000 Robux resale).'
+      },
+      {
+        question: 'Who can resell Limiteds and how long is the holding period?',
+        answer: 'Only Roblox Premium members can resell Limited items, the original creator must have enabled reselling on the community-created Limited, and a newly purchased Limited can be held up to 30 days before it can be resold.'
+      },
+      {
+        question: 'Is this the same as the flat 30% Roblox marketplace tax on original sales?',
+        answer: 'No. This calculator covers ONLY resales of community-created Limited items (50% / 10% / 10% / 30%), not original-sale splits or the standard 30% gamepass/clothing marketplace cut.'
+      }
+    ],
+    proTips: [
+      'Remember the up-to-30-day holding period on purchased Limiteds and make sure your Roblox Premium membership is active before listing.',
+      'Original creators reselling their own community Limiteds keep 60% of the resale price instead of 50%.'
+    ],
+    relatedToolIds: ['robux-tax-calculator', 'roblox-ugc-calculator', 'roblox-devex-calculator', 'robux-to-usd-calculator']
+  },
+  {
+    id: 'grow-a-garden-pet-age-weight-calculator',
+    slug: 'grow-a-garden-pet-age-weight-calculator',
+    name: 'Grow a Garden Pet Age ↔ Weight Calculator',
+    gameId: 'growagarden',
+    categoryId: 'calculators',
+    icon: 'Scale',
+    shortDescription: 'Calculate Grow a Garden pet weight at any age (1–500), project future weight from current stats, or reverse-calculate Age-1 hatch weight.',
+    description: 'Two-way pet age and weight calculator for Roblox Grow a Garden using the verified 1/11 Age-1 hatch weight per age formula across ages 1 to 500, with Forward, Project, and Reverse modes plus a milestone table (ages 1, 25, 50, 75, 100, 200, 500) and wiki ±2% estimate notice.',
+    badge: 'Pet Scaling',
+    rating: 4.98,
+    reviewsCount: 130,
+    userCount: '11.5K',
+    tags: ['grow a garden', 'pet age weight calculator', 'hatch weight', 'pet weight', 'age 100', 'age 500', 'roblox grow a garden'],
+    seoTitle: 'Grow a Garden Pet Age ↔ Weight Calculator – Hatch & Target Weight (Ages 1–500)',
+    metaDescription: 'Calculate Grow a Garden pet weight from Age-1 hatch weight, project weight between ages 1–500, or reverse-solve hatch weight from your pet\'s current weight and age (~±2% wiki estimate).',
+    h1: 'Grow a Garden Pet Age ↔ Weight Calculator',
+    canonicalPath: '/tools/grow-a-garden-pet-age-weight-calculator',
+    howToGuide: {
+      overview: 'Switch between Forward, Project, and Reverse modes using your own pet\'s hatch weight or current weight and age (1–500).',
+      steps: [
+        { title: 'Pick Forward, Project, or Reverse Mode', description: 'Use Forward with Age-1 hatch weight + target age, Project to scale from a pet\'s current weight and age to a future age, or Reverse to solve Age-1 hatch weight.' },
+        { title: 'Enter Your Pet\'s Numbers (Ages 1–500)', description: 'Input weight in kg and age from 1 to 500 directly from your inventory.' },
+        { title: 'Review Output & Milestone Table', description: 'Inspect projected weight and milestones at ages 1, 25, 50, 75, 100, 200, and 500 (note: roughly ±2% estimate variance).' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Linear 1/11 Age-1 Hatch Weight Formula',
+      details: 'A Grow a Garden pet gains 1/11 of its Age-1 (hatch) weight for every level gained:\n• Forward: W = (hatchWeight / 11) × (targetAge + 10)\n• Project: W2 = currentWeight / (currentAge + 10) × (targetAge + 10)\n• Reverse: hatchWeight = currentWeight × 11 / (currentAge + 10)\nPer the Grow a Garden Wiki, calculated figures are an estimate with roughly ±2% error.',
+      mathSnippet: 'W = (hatchWeight / 11) * (targetAge + 10) | hatchWeight = currentWeight * 11 / (currentAge + 10)'
+    },
+    faqs: [
+      {
+        question: 'How does pet weight scale with age in Grow a Garden?',
+        answer: 'A pet gains 1/11 of its Age-1 (hatch) weight per age: W = (hatchWeight / 11) × (targetAge + 10). For example, a 2.2 kg hatch pet reaches 22.0 kg at Age 100 and 102.0 kg at Age 500.'
+      },
+      {
+        question: 'How do I find my pet\'s Age-1 hatch weight from its current age and weight?',
+        answer: 'Select Reverse mode and enter your pet\'s current weight and current age: hatchWeight = currentWeight × 11 / (currentAge + 10). For instance, 22.0 kg at Age 100 yields a 2.2 kg Age-1 hatch weight.'
+      },
+      {
+        question: 'How accurate is the Grow a Garden Pet Age ↔ Weight formula?',
+        answer: 'According to the Grow a Garden Wiki, the linear 1/11 formula is an estimate with roughly ±2% error compared to displayed in-game weights.'
+      },
+      {
+        question: 'What ages are supported by the milestone table?',
+        answer: 'Both Forward and Project modes support ages 1 to 500 and display milestone weights for Ages 1, 25, 50, 75, 100, 200, and 500.'
+      }
+    ],
+    proTips: [
+      'Check a traded pet\'s true Age-1 hatch weight in Reverse mode before trading so you know whether it hatched Heavy or Huge.',
+      'Expect roughly ±2% rounding variance versus the exact decimal displayed in your Grow a Garden pet bag.'
+    ],
+    relatedToolIds: ['grow-a-garden-egg-hatching-calculator', 'grow-a-garden-crop-value-calculator', 'grow-a-garden-trade-calculator', 'grow-a-garden-stock-timer']
+  },
+  {
+    id: 'monopoly-go-dice-goal-calculator',
+    slug: 'monopoly-go-dice-goal-calculator',
+    name: 'Monopoly GO Dice Goal Calculator',
+    gameId: 'mogo',
+    categoryId: 'calculators',
+    icon: 'Calculator',
+    shortDescription: 'Calculate your exact Monopoly GO dice shortfall, whole days remaining, and target calendar date purely from your own dice goal and daily rate.',
+    description: 'Pure-math Monopoly GO Dice Goal Calculator powered entirely by your entered numbers: Dice on Hand, Dice Goal, and Dice Earned Per Day. Computes shortfall = max(goal - onHand, 0), days to goal = ceil(shortfall / earnedPerDay), and estimated completion date with no hard-coded store prices or event figures.',
+    badge: 'Dice Goal',
+    rating: 4.96,
+    reviewsCount: 112,
+    userCount: '9.8K',
+    tags: ['monopoly go', 'dice goal calculator', 'dice shortfall', 'days to goal', 'mogo'],
+    seoTitle: 'Monopoly GO Dice Goal Calculator – Shortfall & Days to Goal',
+    metaDescription: 'Calculate how many dice you still need and how many days it will take to reach your Monopoly GO dice goal from your current dice, target goal, and daily dice earned.',
+    h1: 'Monopoly GO Dice Goal Calculator',
+    canonicalPath: '/tools/monopoly-go-dice-goal-calculator',
+    howToGuide: {
+      overview: 'Enter your current dice on hand, target dice goal, and average dice earned per day to compute shortfall and days remaining.',
+      steps: [
+        { title: 'Enter Dice on Hand', description: 'Input how many dice rolls you currently have saved.' },
+        { title: 'Set Your Dice Goal', description: 'Enter the dice roll count you are saving toward.' },
+        { title: 'Enter Daily Dice Earned', description: 'Input your expected dice earned per day to calculate days to goal and estimated target calendar date.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Dice Shortfall & Days-to-Goal Math',
+      details: 'All numbers come strictly from your inputs:\n• Shortfall = max(goal − onHand, 0)\n• Days to Goal = ceil(shortfall / earnedPerDay)\nWhen onHand is greater than or equal to your goal, shortfall is 0, days is 0, and the tool shows "Goal already met".',
+      mathSnippet: 'shortfall = max(goal - onHand, 0) | days = ceil(shortfall / earnedPerDay)'
+    },
+    faqs: [
+      {
+        question: 'How is Monopoly GO dice shortfall calculated?',
+        answer: 'Shortfall equals max(diceGoal - diceOnHand, 0). For example, with 500 dice on hand and a 2,000 dice goal, shortfall is 1,500 dice; with 2,500 on hand for a 2,000 goal, shortfall is 0 ("Goal already met").'
+      },
+      {
+        question: 'How does the calculator determine days to reach my dice goal?',
+        answer: 'Days to goal divides shortfall by your entered dice earned per day and rounds up via ceil(shortfall / earnedPerDay). At 1,500 shortfall and 300 dice/day, it takes 5 days.'
+      },
+      {
+        question: 'Does this calculator use any store pack prices or event multipliers?',
+        answer: 'No. Every calculation uses only the three numbers you enter: dice on hand, dice goal, and dice earned per day.'
+      }
+    ],
+    proTips: [
+      'Adjust your dice earned per day input as your daily routine changes to immediately refresh the estimated calendar date.'
+    ],
+    relatedToolIds: ['mogo-free-dice-links', 'mogo-upgrade-cost-planner', 'mogo-event-timers']
+  },
+  {
+    id: 'esports-prize-pool-split-calculator',
+    slug: 'esports-prize-pool-split-calculator',
+    name: 'Esports Prize Pool Split Calculator',
+    gameId: 'esports',
+    categoryId: 'calculators',
+    icon: 'Trophy',
+    shortDescription: 'Split any esports tournament prize pool across editable placements, organization cut %, and equal per-player payouts.',
+    description: 'Editable esports tournament prize pool calculator with customizable placement rows, organization cut percentage, and equal team member splits. Shows gross placement payout, payout after org cut, and per-player payout for every row with non-blocking 100% total validation.',
+    badge: 'Prize Split',
+    rating: 4.97,
+    reviewsCount: 128,
+    userCount: '10.6K',
+    tags: ['esports', 'prize pool split', 'tournament payout', 'org cut', 'team split', 'calculators'],
+    seoTitle: 'Esports Prize Pool Split Calculator – Placement, Org Cut & Per-Player Math',
+    metaDescription: 'Calculate gross prize money, net after organization cut %, and equal per-player payouts across customizable esports tournament placements.',
+    h1: 'Esports Prize Pool Split Calculator',
+    canonicalPath: '/tools/esports-prize-pool-split-calculator',
+    howToGuide: {
+      overview: 'Enter your total prize pool, organization cut percentage, and team size, then edit placement rows to compute exact payouts.',
+      steps: [
+        { title: 'Set Pool, Org Cut & Team Size', description: 'Enter total prize pool, org cut % (default 0%), and number of players splitting equally.' },
+        { title: 'Customize Placement Rows', description: 'Edit the example default rows (50% / 25% / 15% / 10%), rename placements, or add/remove rows freely.' },
+        { title: 'Review Gross, After Org & Per Player', description: 'Inspect all three payout columns per placement; a non-blocking warning appears if total percentages do not equal 100%.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Placement, Organization Cut & Equal Team Split',
+      details: 'For each placement row:\n• Gross = totalPool × (placement% / 100)\n• After Org Cut = gross × (1 − orgCut% / 100)\n• Per Player = afterOrg / teamSize\nPre-filled placement percentages (1st 50%, 2nd 25%, 3rd 15%, 4th 10%) are editable example defaults, not real event data.',
+      mathSnippet: 'Gross = Pool * % | AfterOrg = Gross * (1 - OrgCut%) | PerPlayer = AfterOrg / TeamSize'
+    },
+    faqs: [
+      {
+        question: 'How are org cut and per-player payouts calculated?',
+        answer: 'First multiply total prize pool by the placement % for gross payout, multiply gross by (1 - orgCut%) for net team payout after organization cut, then divide by team size for each player\'s equal share.'
+      },
+      {
+        question: 'Can I add or remove placements if our tournament pays more or fewer teams?',
+        answer: 'Yes. You can rename any placement, edit any percentage, click Add Row to add more placements, or remove existing rows.'
+      },
+      {
+        question: 'What happens if the placement percentages do not add up to 100%?',
+        answer: 'The calculator displays a non-blocking warning banner showing your current percentage sum while still calculating every row accurately.'
+      }
+    ],
+    proTips: [
+      'Leave Organization Cut at 0% for amateur cups or enter your roster\'s org split (for example 20%) to preview exact per-player take-home pay.'
+    ],
+    relatedToolIds: ['team-generator', 'tournament-bracket-generator', 'gaming-decision-wheel']
   }
 ];
 

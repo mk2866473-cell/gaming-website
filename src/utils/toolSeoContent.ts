@@ -625,6 +625,28 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // 4a2. Roblox Limited Resale Split Calculator (resale-only 50/10/10/30 split)
+  if (id === 'roblox-limited-resale-split-calculator') {
+    return [
+      {
+        title: 'Example 1: Standard Community Limited Resale at 10,000 Robux',
+        scenario: 'A Premium reseller sells a community-created Limited item for 10,000 Robux where the original creator is a different player.',
+        inputValues: { 'Resale Price': '10,000 R$', 'Original Creator Reselling': 'OFF' },
+        calculation: 'Reseller (50%) = 5,000 R$ · Original Creator (10%) = 1,000 R$ · Seller-Affiliate (10%) = 1,000 R$ · Roblox (30%) = 3,000 R$.',
+        result: 'Reseller: 5,000 R$ | Creator: 1,000 R$ | Affiliate: 1,000 R$ | Roblox: 3,000 R$',
+        takeaway: 'Only Roblox Premium members can resell community Limiteds, and purchased items can be held up to 30 days before resale.'
+      },
+      {
+        title: 'Example 2: Original Creator Reselling Their Own Limited at 10,000 Robux',
+        scenario: 'The original creator turns ON the self-resale toggle and resells a copy of their own community Limited for 10,000 Robux.',
+        inputValues: { 'Resale Price': '10,000 R$', 'Original Creator Reselling': 'ON (60% Total)' },
+        calculation: 'Reseller (50% = 5,000 R$) + Original Creator (10% = 1,000 R$) = 6,000 R$ kept; Seller-Affiliate gets 1,000 R$ and Roblox gets 3,000 R$.',
+        result: '6,000 R$ Kept (60%) | Affiliate: 1,000 R$ | Roblox: 3,000 R$',
+        takeaway: 'Original creators collect both the 50% reseller share and 10% creator commission when reselling their own community Limited.'
+      }
+    ];
+  }
+
   // 4b. Blox Fruits Trading Calculator & 40% Rule Evaluator
   if (id === 'blox-fruits-trading-calculator') {
     return [
@@ -1922,6 +1944,66 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
       }
     ];
   }
+  if (slug === 'grow-a-garden-pet-age-weight-calculator') {
+    return [
+      {
+        title: 'Example 1: Forward & Milestone Scaling from 2.2 kg Hatch Weight',
+        scenario: 'A player hatches a 2.2 kg Age-1 pet and checks projected weights at Age 100 and the Age 500 cap.',
+        inputValues: { 'Mode': 'Forward', 'Hatch Weight': '2.2 kg', 'Target Ages': '100 and 500' },
+        calculation: 'Age 100 = (2.2 / 11) × (100 + 10) = 0.2 × 110 = 22.0 kg. Age 500 = (2.2 / 11) × (500 + 10) = 0.2 × 510 = 102.0 kg.',
+        result: 'Age 100: 22.0 kg | Age 500: 102.0 kg',
+        takeaway: 'Each age adds exactly 1/11 of Age-1 hatch weight (+0.200 kg per age on a 2.2 kg hatch pet), with roughly ±2% wiki estimate tolerance.'
+      },
+      {
+        title: 'Example 2: Reverse Hatch Weight & Age 50 Projection',
+        scenario: 'Solving Age-1 hatch weight from a 22.0 kg pet at Age 100, and forward-projecting a 5.5 kg hatch pet to Age 50.',
+        inputValues: { 'Reverse Input': '22.0 kg at Age 100', 'Forward Input': '5.5 kg Hatch at Age 50' },
+        calculation: 'Reverse = 22.0 × 11 / (100 + 10) = 2.2 kg hatch weight. Forward Age 50 = (5.5 / 11) × (50 + 10) = 30.0 kg.',
+        result: 'Reverse Hatch Weight: 2.2 kg | 5.5 kg at Age 50: 30.0 kg',
+        takeaway: 'Use Reverse mode to inspect true Age-1 hatch size on leveled pets before trading.'
+      }
+    ];
+  }
+  if (slug === 'monopoly-go-dice-goal-calculator') {
+    return [
+      {
+        title: 'Example 1: Saving Toward a 2,000 Dice Goal at 300 Dice/Day',
+        scenario: 'A player has 500 dice on hand, sets a 2,000 dice goal, and enters 300 dice earned per day.',
+        inputValues: { 'Dice on Hand': '500', 'Dice Goal': '2,000', 'Dice Earned / Day': '300' },
+        calculation: 'Shortfall = max(2,000 − 500, 0) = 1,500 dice. Days to goal = ceil(1,500 / 300) = 5 days.',
+        result: 'Shortfall: 1,500 dice | Days to Goal: 5 days',
+        takeaway: 'Because every number comes from your inputs, updating your daily earn rate refreshes the target date instantly.'
+      },
+      {
+        title: 'Example 2: Goal Already Met (2,500 Dice on Hand vs 2,000 Goal)',
+        scenario: 'A player already holds 2,500 dice for a 2,000 dice target.',
+        inputValues: { 'Dice on Hand': '2,500', 'Dice Goal': '2,000', 'Dice Earned / Day': '300' },
+        calculation: 'Shortfall = max(2,000 − 2,500, 0) = 0 dice. Days to goal = 0 days.',
+        result: 'Shortfall: 0 | Days: 0 (Goal already met)',
+        takeaway: 'Whenever dice on hand reaches or exceeds your goal, the calculator reports Goal already met.'
+      }
+    ];
+  }
+  if (slug === 'esports-prize-pool-split-calculator') {
+    return [
+      {
+        title: 'Example 1: $100,000 Prize Pool with 1st Place at 50%, 20% Org Cut & 5 Players',
+        scenario: 'Splitting a $100,000 prize pool where 1st place takes 50%, the organization takes a 20% cut, and 5 players split equally.',
+        inputValues: { 'Total Pool': '$100,000', '1st Place Share': '50%', 'Org Cut': '20%', 'Team Size': '5 players' },
+        calculation: 'Gross = $100,000 × 50% = $50,000. After Org Cut = $50,000 × (1 − 0.20) = $40,000. Per Player = $40,000 / 5 = $8,000.',
+        result: 'Gross: $50,000 | After Org Cut: $40,000 | Per Player: $8,000',
+        takeaway: 'Organization cut is applied before dividing equally among the players on the roster.'
+      },
+      {
+        title: 'Example 2: Direct Roster Split with 0% Organization Cut',
+        scenario: 'Calculating 2nd place (25% example default) on a $100,000 pool for a 5-player unsigned team with 0% org cut.',
+        inputValues: { 'Total Pool': '$100,000', '2nd Place Share': '25%', 'Org Cut': '0%', 'Team Size': '5 players' },
+        calculation: 'Gross = $100,000 × 25% = $25,000. After Org Cut = $25,000 × 1.00 = $25,000. Per Player = $25,000 / 5 = $5,000.',
+        result: 'Gross: $25,000 | After Org Cut: $25,000 | Per Player: $5,000',
+        takeaway: 'Placement rows are editable example defaults—add, rename, or remove rows for any tournament format.'
+      }
+    ];
+  }
   if (slug === 'grow-a-garden-egg-hatching-calculator') {
     return [
       {
@@ -2549,6 +2631,70 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'roblox-limited-resale-split-calculator') {
+    return {
+      title: 'How the Community-Created Limited Resale 4-Way Split Works',
+      summary: '50% Reseller / 10% Original Creator / 10% Seller-Affiliate / 30% Roblox split on eligible Limited resales (60% when original creator resells).',
+      paragraphs: [
+        'Resales of community-created Roblox Limited items follow a fixed four-way split distinct from original-sale marketplace splits or standard gamepass taxes. For every eligible resale, 50% goes to the reseller, 10% goes to the original creator, 10% goes to the seller-affiliate, and 30% goes to Roblox.',
+        'If the original creator is reselling their own community Limited, they collect both the 50% reseller share and the 10% creator commission for a combined 60% kept. This resale split applies only where the original creator enabled reselling, the reseller holds an active Roblox Premium membership, and any holding period of up to 30 days after purchase has passed.'
+      ],
+      keyPoints: [
+        'Fixed 4-Way Resale Split: 50% Reseller · 10% Original Creator · 10% Seller-Affiliate · 30% Roblox.',
+        'Original Creator Self-Resale: Combines 50% reseller + 10% creator for 60% kept (e.g., 6,000 R$ on a 10,000 R$ resale).',
+        'Eligibility Rules: Community Limited with reselling enabled, active Premium membership, and up to 30-day hold period.'
+      ]
+    };
+  }
+
+  if (tool.id === 'grow-a-garden-pet-age-weight-calculator') {
+    return {
+      title: 'How Grow a Garden Pet Weight Scales from Age 1 to 500',
+      summary: 'Linear 1/11 hatch-weight scaling across Forward, Project, and Reverse modes with roughly ±2% wiki estimate tolerance.',
+      paragraphs: [
+        'In Roblox Grow a Garden, a pet gains 1/11 of its Age-1 (hatch) weight on each age level from Age 1 through Age 500. Forward mode solves target weight via W = (hatchWeight / 11) × (targetAge + 10), while Project mode scales directly from any current age and weight via W2 = currentWeight / (currentAge + 10) × (targetAge + 10).',
+        'Reverse mode works backward from an already-leveled pet using hatchWeight = currentWeight × 11 / (currentAge + 10) so you can check a pet\'s original Age-1 weight before trading. Per the Grow a Garden Wiki, treat all values as an estimate with roughly ±2% error.'
+      ],
+      keyPoints: [
+        'Exact Wiki Formula: Gains 1/11 of Age-1 hatch weight per age across Ages 1–500.',
+        'Three Calculation Modes: Forward (hatch → target), Project (current → target), and Reverse (current → Age-1 hatch).',
+        'Honest Estimate Tolerance: Roughly ±2% error vs in-game rounded pet weights per Grow a Garden Wiki.'
+      ]
+    };
+  }
+
+  if (tool.id === 'monopoly-go-dice-goal-calculator') {
+    return {
+      title: 'How the Pure-Math Monopoly GO Dice Goal Calculator Works',
+      summary: 'User-entered Dice on Hand, Dice Goal, and Dice Earned Per Day with zero hard-coded prices or event data.',
+      paragraphs: [
+        'The Monopoly GO Dice Goal Calculator calculates your exact saving timeline strictly from the three numbers you enter: Dice on Hand, Dice Goal, and Dice Earned Per Day. Shortfall is computed as max(goal − onHand, 0), and days to goal is rounded up using ceil(shortfall / earnedPerDay).',
+        'Whenever your current dice on hand meets or exceeds your dice goal, shortfall drops to 0, days equals 0, and the calculator states "Goal already met". No store prices, dice pack costs, or assumed event numbers are used anywhere.'
+      ],
+      keyPoints: [
+        'Shortfall Formula: shortfall = max(goal - onHand, 0) ("Goal already met" when shortfall is 0).',
+        'Whole Days to Goal: days = ceil(shortfall / earnedPerDay) plus estimated calendar date.',
+        '100% User-Driven Math: Zero hard-coded pack prices, store rates, or event figures.'
+      ]
+    };
+  }
+
+  if (tool.id === 'esports-prize-pool-split-calculator') {
+    return {
+      title: 'How Tournament Prize Pool Splits, Org Cuts & Player Shares Work',
+      summary: 'Editable placement percentages with gross payout, after-organization cut payout, and equal per-player split.',
+      paragraphs: [
+        'Every tournament placement row computes three numbers from your inputs: Gross Placement Payout = pool × %, After Org Cut = gross × (1 − orgCut%), and Per Player = afterOrg / teamSize. Changing team size updates individual player shares immediately across all rows.',
+        'Default placement percentages (1st 50%, 2nd 25%, 3rd 15%, 4th 10%) are labeled as editable example defaults rather than real event figures. You can add or remove rows freely, and a non-blocking notice alerts you whenever total percentages do not equal 100%.'
+      ],
+      keyPoints: [
+        'Three Payout Columns Per Row: Gross placement payout, after-org cut total, and equal per-player payout.',
+        'Editable Example Defaults: 1st 50% / 2nd 25% / 3rd 15% / 4th 10% can be freely edited, added, or removed.',
+        'Non-Blocking 100% Check: Warns clearly when placement shares do not sum to 100% without blocking math.'
+      ]
+    };
+  }
+
   if (tool.id === 'blox-fruits-title-tracker') {
     return {
       title: 'Blox Fruits Chat Titles, Specialist Locations & Obtainment Mechanics',
@@ -3132,7 +3278,11 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'genshin-primogem-wish-income-planner' ||
     slug === 'genshin-wish-simulator' ||
     slug === 'palworld-passive-inheritance-calculator' ||
-    slug === 'palworld-egg-incubation-calculator'
+    slug === 'palworld-egg-incubation-calculator' ||
+    slug === 'roblox-limited-resale-split-calculator' ||
+    slug === 'grow-a-garden-pet-age-weight-calculator' ||
+    slug === 'monopoly-go-dice-goal-calculator' ||
+    slug === 'esports-prize-pool-split-calculator'
   ) {
     return existing.slice(0, 5);
   }

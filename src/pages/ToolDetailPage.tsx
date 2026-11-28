@@ -76,6 +76,7 @@ const RobloxShirtTemplateMaker = React.lazy(() => import('../components/tools/Ro
 const RobloxThumbnailResizer = React.lazy(() => import('../components/tools/RobloxThumbnailResizer'));
 const RobloxStudsConverter = React.lazy(() => import('../components/tools/RobloxStudsConverter'));
 const RobloxBrickColorPicker = React.lazy(() => import('../components/tools/RobloxBrickColorPicker'));
+const RobloxLimitedResaleSplitCalculator = React.lazy(() => import('../components/tools/RobloxLimitedResaleSplitCalculator'));
 // Fortnite tools
 const FortniteXpCalculator = React.lazy(() => import('../components/tools/FortniteXpCalculator'));
 const FortniteBattlePassCalculator = React.lazy(() => import('../components/tools/FortniteBattlePassCalculator'));
@@ -114,6 +115,7 @@ const PalworldTechPointCalculator = React.lazy(() => import('../components/tools
 const PalworldPassiveInheritanceCalculator = React.lazy(() => import('../components/tools/PalworldPassiveInheritanceCalculator'));
 const PalworldEggIncubationCalculator = React.lazy(() => import('../components/tools/PalworldEggIncubationCalculator'));
 const TeamGenerator = React.lazy(() => import('../components/tools/TeamGenerator'));
+const EsportsPrizePoolSplitCalculator = React.lazy(() => import('../components/tools/EsportsPrizePoolSplitCalculator'));
 const GamingDecisionWheel = React.lazy(() => import('../components/tools/GamingDecisionWheel'));
 const MousePollingRateTest = React.lazy(() => import('../components/tools/MousePollingRateTest'));
 const TrueDpiAnalyzer = React.lazy(() => import('../components/tools/TrueDpiAnalyzer'));
@@ -230,6 +232,7 @@ const MogoFreeDiceLinksTool = React.lazy(() => import('../components/tools/MogoF
 const MogoEventTimersTool = React.lazy(() => import('../components/tools/MogoEventTimersTool'));
 const MogoShieldFinderTool = React.lazy(() => import('../components/tools/MogoShieldFinderTool'));
 const MogoUpgradeCostPlannerTool = React.lazy(() => import('../components/tools/MogoUpgradeCostPlannerTool'));
+const MonopolyGoDiceGoalCalculator = React.lazy(() => import('../components/tools/MonopolyGoDiceGoalCalculator'));
 const SkDamageCalculator = React.lazy(() => import('../components/tools/SkDamageCalculator'));
 const SkGearManager = React.lazy(() => import('../components/tools/SkGearManager'));
 const SkTeamBuilder = React.lazy(() => import('../components/tools/SkTeamBuilder'));
@@ -246,6 +249,7 @@ const GrowAGardenMutationCalculator = React.lazy(() => import('../components/too
 const GrowAGardenEggHatchingCalculator = React.lazy(() => import('../components/tools/GrowAGardenEggHatchingCalculator'));
 const GrowAGardenTradeCalculator = React.lazy(() => import('../components/tools/GrowAGardenTradeCalculator'));
 const GrowAGardenStockTimer = React.lazy(() => import('../components/tools/GrowAGardenStockTimer'));
+const GrowAGardenPetAgeWeightCalculator = React.lazy(() => import('../components/tools/GrowAGardenPetAgeWeightCalculator'));
 const GtaOnlineNightclubProfitCalculator = React.lazy(() => import('../components/tools/GtaOnlineNightclubProfitCalculator'));
 const GtaOnlineAcidLabProfitCalculator = React.lazy(() => import('../components/tools/GtaOnlineAcidLabProfitCalculator'));
 const GtaOnlineCayoPericoPayoutCalculator = React.lazy(() => import('../components/tools/GtaOnlineCayoPericoPayoutCalculator'));
@@ -329,6 +333,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <MinecraftBlockGradientGenerator />;
       case 'robux-tax-calculator':
         return <RobuxTaxCalculator />;
+      case 'roblox-limited-resale-split-calculator':
+        return <RobloxLimitedResaleSplitCalculator />;
       case 'robux-to-usd-calculator':
         return <RobuxCalculator />;
       case 'roblox-devex-calculator':
@@ -449,6 +455,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <PalworldEggIncubationCalculator />;
       case 'team-generator':
         return <TeamGenerator />;
+      case 'esports-prize-pool-split-calculator':
+        return <EsportsPrizePoolSplitCalculator />;
       case 'gaming-decision-wheel':
         return <GamingDecisionWheel />;
       case 'mouse-polling-rate-test':
@@ -741,6 +749,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
       case 'mogo-upgrade-cost-planner':
       case 'monopoly-go-upgrade-cost-planner':
         return <MogoUpgradeCostPlannerTool />;
+      case 'monopoly-go-dice-goal-calculator':
+        return <MonopolyGoDiceGoalCalculator />;
       case 'sk-damage-calc':
         return <SkDamageCalculator />;
       case 'sk-gear-manager':
@@ -773,6 +783,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <GrowAGardenTradeCalculator />;
       case 'grow-a-garden-stock-timer':
         return <GrowAGardenStockTimer />;
+      case 'grow-a-garden-pet-age-weight-calculator':
+        return <GrowAGardenPetAgeWeightCalculator />;
       case 'gta-online-nightclub-profit-calculator':
         return <GtaOnlineNightclubProfitCalculator />;
       case 'gta-online-acid-lab-profit-calculator':

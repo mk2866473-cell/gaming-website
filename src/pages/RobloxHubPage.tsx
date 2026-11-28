@@ -48,7 +48,7 @@ export default function RobloxHubPage({ onNavigate }: RobloxHubPageProps) {
       if (selectedSubCategory === 'ps99') {
         matchCategory = tool.id.includes('ps99') || tool.tags.includes('ps99');
       } else if (selectedSubCategory === 'economy') {
-        matchCategory = ['robux-tax-calculator', 'robux-to-usd-calculator', 'roblox-devex-calculator'].includes(tool.id);
+        matchCategory = ['robux-tax-calculator', 'robux-to-usd-calculator', 'roblox-devex-calculator', 'roblox-limited-resale-split-calculator'].includes(tool.id);
       } else if (selectedSubCategory === 'bloxfruits') {
         matchCategory = tool.id.startsWith('blox-fruits');
       } else if (selectedSubCategory === 'developer') {
