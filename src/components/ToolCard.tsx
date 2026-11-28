@@ -4,13 +4,7 @@
  */
 
 import React from 'react';
-import { 
-  CircleDot, DoorOpen, Zap, Compass, BookOpen, Users, 
-  Disc3, ArrowRight, Wrench, Flame, Percent, 
-  DollarSign, TrendingUp, ShoppingCart, Award, Shield, 
-  Sword, Layers, SlidersHorizontal, Calculator, Heart, Target, Hammer, Box,
-  Dna, Coins, Activity, Gauge, Swords, Gamepad2, Dices, Egg
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { ToolItem, getGameById, getCategoryById } from '../data/gamesAndTools';
 import { getGameIcon } from './GameIcons';
 
@@ -20,37 +14,9 @@ interface ToolCardProps {
   onNavigateToGame?: (gameSlug: string) => void;
 }
 
-const ICON_MAP: Record<string, React.ReactNode> = {
-  CircleDot: <CircleDot className="w-3.5 h-3.5 text-emerald-400" />,
-  DoorOpen: <DoorOpen className="w-3.5 h-3.5 text-purple-400" />,
-  Calculator: <Calculator className="w-3.5 h-3.5 text-emerald-400" />,
-  Heart: <Heart className="w-3.5 h-3.5 text-rose-400" />,
-  Target: <Target className="w-3.5 h-3.5 text-cyan-400" />,
-  Zap: <Zap className="w-3.5 h-3.5 text-amber-400" />,
-  Compass: <Compass className="w-3.5 h-3.5 text-cyan-400" />,
-  BookOpen: <BookOpen className="w-3.5 h-3.5 text-rose-400" />,
-  Users: <Users className="w-3.5 h-3.5 text-indigo-400" />,
-  Disc3: <Disc3 className="w-3.5 h-3.5 text-teal-400" />,
-  Percent: <Percent className="w-3.5 h-3.5 text-rose-400" />,
-  DollarSign: <DollarSign className="w-3.5 h-3.5 text-emerald-400" />,
-  TrendingUp: <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />,
-  ShoppingCart: <ShoppingCart className="w-3.5 h-3.5 text-amber-400" />,
-  Award: <Award className="w-3.5 h-3.5 text-yellow-400" />,
-  Shield: <Shield className="w-3.5 h-3.5 text-sky-400" />,
-  Sword: <Sword className="w-3.5 h-3.5 text-purple-400" />,
-  Layers: <Layers className="w-3.5 h-3.5 text-cyan-400" />,
-  Flame: <Flame className="w-3.5 h-3.5 text-orange-400" />,
-  Wrench: <Wrench className="w-3.5 h-3.5 text-zinc-300" />,
-  Hammer: <Hammer className="w-3.5 h-3.5 text-amber-400" />,
-  Box: <Box className="w-3.5 h-3.5 text-emerald-400" />,
-  SlidersHorizontal: <SlidersHorizontal className="w-3.5 h-3.5 text-rose-400" />,
-  Dna: <Dna className="w-3.5 h-3.5 text-cyan-400" />,
-  Coins: <Coins className="w-3.5 h-3.5 text-amber-400" />,
-  Activity: <Activity className="w-3.5 h-3.5 text-emerald-400" />,
-  Gauge: <Gauge className="w-3.5 h-3.5 text-rose-400" />,
-  Dices: <Dices className="w-3.5 h-3.5 text-cyan-400" />,
-  Egg: <Egg className="w-3.5 h-3.5 text-cyan-400" />
-};
+/* NOTE (Phase-1 redesign): the old ICON_MAP was removed — it was dead code
+   (never rendered; the card renders getGameIcon) and it carried 29 off-brand
+   rainbow palette classes (emerald/rose/amber/teal/orange…) into the bundle. */
 
 type StatusBadgeType = 'Popular' | 'New' | 'Updated' | 'Java + Bedrock' | 'Featured';
 
@@ -124,12 +90,19 @@ function getStatusBadge(tool: ToolItem): StatusBadgeType | null {
 }
 
 function getBadgeStyles(badge: StatusBadgeType): string {
+  /* Each badge type gets its own treatment inside the brand palette only,
+     so the badge actually communicates something (previously every type
+     returned the identical class string). */
   switch (badge) {
     case 'Popular':
+      return 'bg-[var(--primary)] text-white border-transparent';
     case 'New':
-    case 'Updated':
-    case 'Java + Bedrock':
+      return 'bg-[rgba(34,211,238,0.12)] text-[var(--accent)] border-[rgba(34,211,238,0.4)]';
     case 'Featured':
+      return 'bg-[rgba(139,92,246,0.15)] text-[var(--primary-light)] border-[var(--primary)]';
+    case 'Java + Bedrock':
+      return 'bg-[var(--surface-raised)] text-[var(--text-soft)] border-[var(--border)]';
+    case 'Updated':
     default:
       return 'bg-[rgba(139,92,246,0.15)] text-[var(--primary-light)] border-[var(--border)]';
   }
@@ -279,8 +252,10 @@ export default function ToolCard({ tool, onSelectTool }: ToolCardProps) {
           onSelectTool(tool.slug);
         }
       }}
-      className="group relative bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[var(--primary)] rounded-[var(--radius)] p-5 transition-all duration-200 cursor-pointer flex flex-col justify-between h-full min-h-[210px] hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.35)] block text-left no-underline"
+      className="group relative bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[var(--primary)] rounded-[var(--radius)] p-5 transition-all duration-200 cursor-pointer flex flex-col justify-between h-full min-h-[210px] hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.35)] block text-left no-underline overflow-hidden"
     >
+      {/* Brand signature top edge — lights up violet→cyan on hover */}
+      <span className="brand-edge" aria-hidden="true" />
       <div>
         {/* 1. Small Game / Category Label & 2. Optional Status Badge */}
         <div className="flex items-center justify-between gap-2 mb-3">
