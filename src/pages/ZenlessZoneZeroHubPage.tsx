@@ -32,10 +32,10 @@ export default function ZenlessZoneZeroHubPage({ onNavigate }: ZenlessZoneZeroHu
   }, []);
 
   const categories = [
-    { id: 'all', name: `All ZZZ Tools (${zzzTools.length || 6})` },
+    { id: 'all', name: `All ZZZ Tools (${zzzTools.length || 7})` },
     { id: 'discs', name: 'Drive Discs & Weapons (Discs, W-Engines)' },
     { id: 'gacha', name: 'Gacha & Bangboos (Polychrome, Bangboo Synergy)' },
-    { id: 'combat', name: 'Combat & Progression (Daze Multiplier, Battery Planner)' },
+    { id: 'combat', name: 'Combat & Progression (Agent Damage, Daze Multiplier, Battery Planner)' },
   ];
 
   const filteredTools = useMemo(() => {
@@ -52,7 +52,7 @@ export default function ZenlessZoneZeroHubPage({ onNavigate }: ZenlessZoneZeroHu
       } else if (selectedCategory === 'gacha') {
         matchCategory = ['zzz-polychrome-pity-calculator', 'zzz-bangboo-synergy-selector'].includes(tool.id);
       } else if (selectedCategory === 'combat') {
-        matchCategory = ['zzz-daze-stun-calculator', 'zzz-inter-knot-battery-planner'].includes(tool.id);
+        matchCategory = ['zzz-agent-damage-calculator', 'zzz-daze-stun-calculator', 'zzz-inter-knot-battery-planner'].includes(tool.id);
       }
 
       return matchQuery && matchCategory;

@@ -32,7 +32,8 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
   }, []);
 
   const categories = [
-    { id: 'all', name: `All Wuthering Waves Tools (${wuwaTools.length || 6})` },
+    { id: 'all', name: `All Wuthering Waves Tools (${wuwaTools.length || 7})` },
+    { id: 'calculators', name: 'Calculators (Damage Calculator)' },
     { id: 'echoes', name: 'Echoes & Sonata (Tuning Evaluator, Team Synergy)' },
     { id: 'gacha', name: 'Gacha & Convene (80 Pity Planner, S0-S6 Dupes)' },
     { id: 'progression', name: 'Progression & Economy (Ascension Mats, Shell Credits)' },
@@ -47,7 +48,9 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
         tool.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
 
       let matchCategory = true;
-      if (selectedCategory === 'echoes') {
+      if (selectedCategory === 'calculators') {
+        matchCategory = tool.categoryId === 'calculators';
+      } else if (selectedCategory === 'echoes') {
         matchCategory = ['wuwa-echo-tuning-evaluator', 'wuwa-sonata-synergy-builder'].includes(tool.id);
       } else if (selectedCategory === 'gacha') {
         matchCategory = ['wuwa-pity-pull-planner', 'wuwa-resonance-chain-calculator'].includes(tool.id);

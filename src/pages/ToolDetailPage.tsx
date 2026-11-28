@@ -99,6 +99,7 @@ const PokemonGoPowerUpCostCalculator = React.lazy(() => import('../components/to
 const PokemonGoRaidDamageCalculator = React.lazy(() => import('../components/tools/PokemonGoRaidDamageCalculator'));
 const PokemonGoPvpCalculator = React.lazy(() => import('../components/tools/PokemonGoPvpCalculator'));
 const PokemonGoCatchCpCalculator = React.lazy(() => import('../components/tools/PokemonGoCatchCpCalculator'));
+const PokemonGoEvolutionXpPlanner = React.lazy(() => import('../components/tools/PokemonGoEvolutionXpPlanner'));
 // Palworld tools
 const PalworldBreedingCalculator = React.lazy(() => import('../components/tools/PalworldBreedingCalculator'));
 const PalworldReverseBreedingCalculator = React.lazy(() => import('../components/tools/PalworldReverseBreedingCalculator'));
@@ -169,12 +170,14 @@ const WuwaResonanceChainCalculator = React.lazy(() => import('../components/tool
 const WuwaAscensionMaterialCalculator = React.lazy(() => import('../components/tools/WuwaAscensionMaterialCalculator'));
 const WuwaShellCreditOptimizer = React.lazy(() => import('../components/tools/WuwaShellCreditOptimizer'));
 const WuwaSonataSynergyBuilder = React.lazy(() => import('../components/tools/WuwaSonataSynergyBuilder'));
+const WuwaDamageCalculator = React.lazy(() => import('../components/tools/WuwaDamageCalculator'));
 const ZzzDriveDiscOptimizer = React.lazy(() => import('../components/tools/ZzzDriveDiscOptimizer'));
 const ZzzPolychromePityCalculator = React.lazy(() => import('../components/tools/ZzzPolychromePityCalculator'));
 const ZzzDazeStunCalculator = React.lazy(() => import('../components/tools/ZzzDazeStunCalculator'));
 const ZzzBangbooSynergySelector = React.lazy(() => import('../components/tools/ZzzBangbooSynergySelector'));
 const ZzzInterKnotBatteryPlanner = React.lazy(() => import('../components/tools/ZzzInterKnotBatteryPlanner'));
 const ZzzWEngineComparisonTool = React.lazy(() => import('../components/tools/ZzzWEngineComparisonTool'));
+const ZzzAgentDamageCalculator = React.lazy(() => import('../components/tools/ZzzAgentDamageCalculator'));
 const GachaGearSubstatOptimizer = React.lazy(() => import('../components/tools/GachaGearSubstatOptimizer'));
 const TypeSoulStatPlanner = React.lazy(() => import('../components/tools/TypeSoulStatPlanner').then(m => ({ default: m.TypeSoulStatPlanner })));
 const TypeSoulGradeCalculator = React.lazy(() => import('../components/tools/TypeSoulGradeCalculator'));
@@ -425,6 +428,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <PokemonGoPvpCalculator />;
       case 'pokemon-go-catch-cp-calculator':
         return <PokemonGoCatchCpCalculator />;
+      case 'pokemon-go-evolution-xp-planner':
+        return <PokemonGoEvolutionXpPlanner />;
       case 'palworld-breeding-calculator':
         return <PalworldBreedingCalculator />;
       case 'palworld-reverse-breeding-calculator':
@@ -568,6 +573,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <WuwaShellCreditOptimizer />;
       case 'wuwa-sonata-synergy-builder':
         return <WuwaSonataSynergyBuilder />;
+      case 'wuwa-damage-calculator':
+        return <WuwaDamageCalculator />;
       case 'zzz-drive-disc-optimizer':
       case 'zzz-drive-disc-anomaly-optimizer':
         return <ZzzDriveDiscOptimizer />;
@@ -581,6 +588,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <ZzzInterKnotBatteryPlanner />;
       case 'zzz-w-engine-comparison-tool':
         return <ZzzWEngineComparisonTool />;
+      case 'zzz-agent-damage-calculator':
+        return <ZzzAgentDamageCalculator />;
       case 'gacha-gear-substat-optimizer':
       case 'echo-drive-disc-sub-stat-optimizer-pity-tracker':
       case 'wuwa-echo-optimizer':

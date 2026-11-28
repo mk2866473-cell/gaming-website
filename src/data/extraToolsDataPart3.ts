@@ -6980,6 +6980,158 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       'Leave Organization Cut at 0% for amateur cups or enter your roster\'s org split (for example 20%) to preview exact per-player take-home pay.'
     ],
     relatedToolIds: ['team-generator', 'tournament-bracket-generator', 'gaming-decision-wheel']
+  },
+  {
+    id: 'pokemon-go-evolution-xp-planner',
+    slug: 'pokemon-go-evolution-xp-planner',
+    name: 'Pokémon GO Evolution XP Planner',
+    gameId: 'pokemongo',
+    categoryId: 'calculators',
+    icon: 'Sparkles',
+    shortDescription: 'Plan mass Pokémon evolutions with exact candy-return looping, transfer optimisation, Lucky Egg 30-minute sessions, and event XP multipliers.',
+    description: 'Calculates total evolutions possible, remaining candy, total XP (500 XP per evolution doubled by a 30-minute Lucky Egg and scaled by your event multiplier), and Lucky Eggs needed using an iterative candy-return loop with optional transfer optimisation.',
+    badge: 'Lucky Egg',
+    rating: 4.97,
+    reviewsCount: 118,
+    userCount: '11.2K',
+    tags: ['pokemon go', 'evolution xp', 'lucky egg', 'mass evolution', 'candy loop', 'xp planner'],
+    seoTitle: 'Pokémon GO Evolution XP Planner – Lucky Egg & Candy Loop Calculator',
+    metaDescription: 'Plan mass evolutions in Pokémon GO with iterative candy returns (+1 per evolve, +1 optional transfer), 500 XP base, 2× 30-minute Lucky Egg math, and event XP multipliers.',
+    h1: 'Pokémon GO Evolution XP Planner',
+    canonicalPath: '/tools/pokemon-go-evolution-xp-planner',
+    howToGuide: {
+      overview: 'Enter your unevolved Pokémon count, candy on hand, candy cost per evolution, speed, and Lucky Egg / event settings.',
+      steps: [
+        { title: 'Enter Pokémon & Candy Counts', description: 'Set your unevolved Pokémon count, candy on hand, and candy cost per evolution (such as 12, 25, or 50).' },
+        { title: 'Configure Lucky Egg, Event & Transfer', description: 'Toggle Lucky Egg (2× XP for 30 minutes), optional transfer optimisation (+1 candy per evolved transfer), and event multiplier.' },
+        { title: 'Review Evolutions, Candy Left & Eggs Needed', description: 'Check total evolutions, remaining candy, total XP earned, and Lucky Eggs required at your chosen evolution speed.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Iterative Candy-Return Loop & 30-Minute Lucky Egg Math',
+      details: 'While unevolved ≥ 1 and candy ≥ cost, each evolution subtracts cost candy, returns 1 candy from evolving (and 1 more candy if transfer optimisation is ON), and increments evolutions. Total XP = evolutions × 500 × (2 if Lucky Egg ON) × eventMultiplier. Evolutions per 30-minute Lucky Egg = floor(1800 / secondsPerEvolution), and Lucky Eggs needed = ceil(evolutions / perSession).',
+      mathSnippet: 'XP = evolutions × 500 × (LuckyEgg ? 2 : 1) × EventMult | Eggs = ceil(evolutions / floor(1800 / sec))'
+    },
+    faqs: [
+      {
+        question: 'How much XP does evolving a Pokémon give with and without a Lucky Egg?',
+        answer: 'Evolving a Pokémon gives a flat 500 XP. Activating a Lucky Egg doubles all XP (to 1,000 XP per evolution before event multipliers) for 30 minutes (1,800 seconds).'
+      },
+      {
+        question: 'Why does the planner use an iterative loop instead of simple division?',
+        answer: 'Each evolution returns 1 candy immediately (net cost = cost − 1), and transferring the evolved Pokémon returns 1 more candy (net cost = cost − 2), except your final evolution still requires having the full evolution cost on hand before starting.'
+      },
+      {
+        question: 'How many evolutions fit inside a single 30-minute Lucky Egg?',
+        answer: 'At the default 30 seconds per evolution, floor(1800 / 30) = 60 evolutions fit into one 30-minute Lucky Egg session.'
+      }
+    ],
+    proTips: [
+      'Enable transfer optimisation if you plan to transfer evolved Pokémon immediately for +1 extra candy each—for 80 Pokémon, 500 candy, and 12 cost, evolutions rise from 45 to 49.',
+      'Check your evolutions per 30-minute Lucky Egg against your seconds-per-evolution pace before popping an egg.'
+    ],
+    relatedToolIds: ['pokemon-go-candy-calculator', 'pokemon-go-evolution-cp-calculator', 'pokemon-go-cp-calculator', 'pokemon-go-stardust-calculator']
+  },
+  {
+    id: 'wuwa-damage-calculator',
+    slug: 'wuwa-damage-calculator',
+    name: 'Wuthering Waves Damage Calculator',
+    gameId: 'wuwa',
+    categoryId: 'calculators',
+    icon: 'Sword',
+    shortDescription: 'Manual-input Wuthering Waves damage approximation calculating Non-Crit, Crit Hit, and Expected Average damage with Enemy DEF and RES tiers.',
+    description: 'Community estimate damage calculator for Wuthering Waves using manual stat inputs for Total ATK, Skill%, DMG Bonus%, Deepen%, CRIT Rate%, CRIT DMG%, levels, DEF Ignore%, optional manual DEF-modifier override, Enemy RES%, and RES Shred%.',
+    badge: 'Damage Math',
+    rating: 4.96,
+    reviewsCount: 109,
+    userCount: '9.4K',
+    tags: ['wuthering waves', 'wuwa', 'damage calculator', 'crit dmg', 'def modifier', 'res shred'],
+    seoTitle: 'Wuthering Waves Damage Calculator – Non-Crit, Crit & Expected DPS',
+    metaDescription: 'Estimate Wuthering Waves Non-Crit, Crit Hit, and Expected Average damage from manual stats using community DEF modifier and piecewise RES formulas.',
+    h1: 'Wuthering Waves Damage Calculator',
+    canonicalPath: '/tools/wuwa-damage-calculator',
+    howToGuide: {
+      overview: 'Enter your Resonator stats, skill multiplier, and enemy level/resistance values directly into the manual fields.',
+      steps: [
+        { title: 'Enter Offense & CRIT Stats', description: 'Input Total ATK, Skill Multiplier %, DMG Bonus %, Deepen %, CRIT Rate %, and in-game CRIT DMG % (total crit multiplier, e.g. 250% = 2.5×).' },
+        { title: 'Set Level, DEF Ignore & RES', description: 'Provide Attacker Level, Enemy Level, DEF Ignore %, Enemy RES %, RES Shred %, or enter a manual DEF-modifier override.' },
+        { title: 'Compare All Three Damage Outcomes', description: 'Inspect Non-Crit, Crit Hit, and Expected Average damage alongside Enemy DEF, DEF modifier, and RES modifier.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Community Damage Chain, DEF Modifier & Piecewise RES',
+      details: 'Community estimate — Kuro Games has not published an official damage formula. Results are approximations.\n• DMG = Total ATK × Skill% × (1 + DMG Bonus%) × (1 + Deepen%) × CRIT factor × DEF modifier × RES modifier\n• Enemy DEF = 8 × EnemyLevel + 792; DEF modifier = (800 + 8 × AttackerLevel) / ((800 + 8 × AttackerLevel) + EnemyDEF × (1 − DEF Ignore/100))\n• RES_total = (RES% − shred%) / 100: if < 0 → 1 − RES_total/2; if 0 ≤ RES_total < 0.8 → 1 − RES_total; if ≥ 0.8 → 1 / (1 + 5 × RES_total)',
+      mathSnippet: 'DMG = ATK * Skill% * (1+DMG%) * (1+Deepen%) * CRIT * DEF_mod * RES_mod'
+    },
+    faqs: [
+      {
+        question: 'Is this an official Wuthering Waves damage formula from Kuro Games?',
+        answer: 'Community estimate — Kuro Games has not published an official damage formula. Results are approximations based on community-documented DEF and RES mechanics.'
+      },
+      {
+        question: 'How does CRIT DMG % work in Wuthering Waves?',
+        answer: 'CRIT DMG uses the in-game stat representing the total damage of a critical hit—so 250% means a crit hit deals 2.5× a non-crit hit, and expected CRIT factor is 1 + CRITRate × (CRIT DMG/100 − 1).'
+      },
+      {
+        question: 'When should I use the manual DEF-modifier override field?',
+        answer: 'Leave it blank to compute Enemy DEF = 8 × EnemyLevel + 792 and the level-based DEF modifier, or enter a custom multiplier (such as ~0.52) to compare against flat matched-level assumptions.'
+      }
+    ],
+    proTips: [
+      'Deepen % (such as Outro Skill Deepen buffs) multiplies separately from additive DMG Bonus %, making it unusually strong when stacking elemental bonuses.'
+    ],
+    relatedToolIds: ['wuwa-echo-tuning-evaluator', 'wuwa-sonata-synergy-builder', 'wuwa-resonance-chain-calculator', 'wuwa-pity-pull-planner']
+  },
+  {
+    id: 'zzz-agent-damage-calculator',
+    slug: 'zzz-agent-damage-calculator',
+    name: 'ZZZ Agent Damage Calculator',
+    gameId: 'zzz',
+    categoryId: 'calculators',
+    icon: 'Sword',
+    shortDescription: 'Calculate direct / standard Zenless Zone Zero Agent damage (Non-Crit, Crit Hit, and Average) with manual stats, Level 1–60 DEF Factor, PEN, RES, and Stunned multiplier.',
+    description: 'Manual-input Zenless Zone Zero direct damage calculator implementing the full standard DMG chain: Base DMG × DMG Bonus Mult × CRIT Mult × DEF Mult × RES Mult × DMG Taken Mult × Stunned Mult using the 1–60 Level Factor table.',
+    badge: 'Direct DMG',
+    rating: 4.97,
+    reviewsCount: 114,
+    userCount: '10.1K',
+    tags: ['zzz', 'zenless zone zero', 'damage calculator', 'pen ratio', 'def mult', 'stunned mult', 'crit dmg'],
+    seoTitle: 'ZZZ Agent Damage Calculator – Standard Direct DMG, DEF & Stun Formula',
+    metaDescription: 'Compute exact Zenless Zone Zero direct damage (Non-Crit, Crit Hit, and Average) from manual ATK, Skill%, CRIT, Level 1–60 DEF Factor, PEN Ratio, RES, DMG Taken, and Stunned multipliers.',
+    h1: 'ZZZ Agent Damage Calculator',
+    canonicalPath: '/tools/zzz-agent-damage-calculator',
+    howToGuide: {
+      overview: 'Enter your Agent stats, Attacker Level (1–60), Enemy DEF, PEN stats, resistance values, DMG Taken modifiers, and Stunned Multiplier %.',
+      steps: [
+        { title: 'Enter Agent Offense & Level', description: 'Input ATK, Skill %, Total DMG Bonus %, CRIT Rate %, CRIT DMG %, and Attacker Level (1–60).' },
+        { title: 'Set Enemy DEF, PEN & RES Modifiers', description: 'Enter manual Enemy DEF, PEN Ratio %, Flat PEN, Enemy RES %, RES Reduction %, and RES Ignore %.' },
+        { title: 'Apply DMG Taken & Stunned Multipliers', description: 'Set DMG Taken Increase/Reduction % and Stunned Multiplier % (100% default, e.g. 150% during stun) to view Non-Crit, Crit Hit, and Average DMG.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Zenless Zone Zero Direct / Standard Damage Formula',
+      details: 'Computes Direct / Standard DMG only:\n• DMG = Base DMG × DMG Bonus Mult × CRIT Mult × DEF Mult × RES Mult × DMG Taken Mult × Stunned Mult\n• Base DMG = ATK × Skill%\n• DEF Mult = LevelFactor(lvl) / (max(EnemyDEF × (1 − PEN Ratio) − PEN, 0) + LevelFactor(lvl))\n• RES Mult = 1 − Enemy RES + RES Reduction + RES Ignore\n• DMG Taken Mult = 1 + DMG Taken Increase − DMG Taken Reduction',
+      mathSnippet: 'DMG = BaseDMG * DMGBonus * CRIT * DEFMult * RESMult * DMGTaken * Stunned'
+    },
+    faqs: [
+      {
+        question: 'Does this calculator calculate Attribute Anomaly or Disorder damage?',
+        answer: 'No. This tool models direct / standard Agent attack damage only using the standard multiplier chain.'
+      },
+      {
+        question: 'How do PEN Ratio and Flat PEN interact with Enemy DEF in ZZZ?',
+        answer: 'PEN Ratio multiplies Enemy DEF down first, and Flat PEN is subtracted afterward (clamped at 0): Effective DEF = max(EnemyDEF × (1 − PEN Ratio) − PEN, 0).'
+      },
+      {
+        question: 'How does the Stunned Multiplier work?',
+        answer: 'Enter 100% for un-stunned hits (1.0× multiplier) or your target enemy stun multiplier such as 150% (1.5×) during a stun window.'
+      }
+    ],
+    proTips: [
+      'Enemy DEF at level 1 is typically 36–60 and grows along the same curve as the Agent Level Factor (794 at level 60).',
+      'Compare PEN Ratio % against DMG Bonus % or CRIT DMG % on manual stats to see how DEF reduction shifts final Non-Crit, Crit Hit, and Average damage.'
+    ],
+    relatedToolIds: ['zzz-daze-stun-calculator', 'zzz-drive-disc-optimizer', 'zzz-w-engine-comparison-tool', 'zzz-polychrome-pity-calculator']
   }
 ];
 

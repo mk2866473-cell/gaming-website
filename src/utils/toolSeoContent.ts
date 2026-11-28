@@ -1827,6 +1827,56 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // 6a. Pokémon GO Evolution XP Planner (500 XP flat, 30-min Lucky Egg, loop, no level curves)
+  if (slug === 'pokemon-go-evolution-xp-planner') {
+    return [
+      {
+        title: 'Example 1: 80 Pokémon, 500 Candy, Cost 12 (Transfer OFF)',
+        scenario: 'Planning a mass evolution session with 80 unevolved Pokémon, 500 candy on hand, 12 candy cost per evolution, and transfer optimisation OFF at 30 seconds per evolution.',
+        inputValues: { 'Unevolved Pokémon': '80', 'Candy on Hand': '500', 'Candy Cost': '12', 'Transfer Toggle': 'OFF' },
+        calculation: 'Iterative loop runs 45 evolutions leaving 5 candy. At 500 XP base: 22,500 XP (no egg), 45,000 XP (Lucky Egg 2×), 90,000 XP (Lucky Egg 2× + Event ×2); ceil(45 / 60) = 1 Lucky Egg.',
+        result: '45 Evolutions | 5 Candy Left | 45,000 XP (Egg) | 1 Lucky Egg',
+        takeaway: 'Every evolution refunds 1 candy immediately, allowing 45 evolutions instead of floor(500 / 12) = 41.'
+      },
+      {
+        title: 'Example 2: 80 Pokémon, 500 Candy, Cost 12 (Transfer ON)',
+        scenario: 'Enabling transfer optimisation so each evolved Pokémon is transferred for +1 additional candy (net 10 candy per evolution after initial 12 cost).',
+        inputValues: { 'Unevolved Pokémon': '80', 'Candy on Hand': '500', 'Candy Cost': '12', 'Transfer Toggle': 'ON' },
+        calculation: 'Iterative loop reaches 49 evolutions with 10 candy left; with Lucky Egg ON (×2), total XP = 49 × 500 × 2 = 49,000 XP.',
+        result: '49 Evolutions | 10 Candy Left | 49,000 XP (Lucky Egg)',
+        takeaway: 'Transferring evolved Pokémon stretches 500 candy to 4 extra evolutions (+4,000 XP with a Lucky Egg).'
+      }
+    ];
+  }
+
+  // 6b. Wuthering Waves Damage Calculator (manual inputs only, community estimate)
+  if (slug === 'wuwa-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: Matched Level 90 Resonator vs Level 90 Enemy (10% RES)',
+        scenario: 'Estimating damage with 2,000 Total ATK, 300% Skill Multiplier, 40% DMG Bonus, 20% Deepen, 70% CRIT Rate, 250% CRIT DMG, 0% DEF Ignore, and 10% Enemy RES.',
+        inputValues: { 'ATK / Skill%': '2,000 / 300%', 'DMG% / Deepen%': '40% / 20%', 'CRIT': '70% / 250%', 'Lv / RES': '90 vs 90 / 10%' },
+        calculation: 'Enemy DEF = 8×90+792 = 1,512; DEF mod = 1520 / (1520 + 1512) = 0.501319; RES mod = 0.90; Expected CRIT factor = 1 + 0.70 × (2.5 − 1) = 2.05.',
+        result: 'Non-Crit: 4,547.97 | Crit Hit: 11,369.92 | Expected: 9,323.34',
+        takeaway: 'Community estimate — Kuro Games has not published an official damage formula. Results are approximations.'
+      }
+    ];
+  }
+
+  // 6c. ZZZ Agent Damage Calculator (manual inputs, direct/standard DMG only)
+  if (slug === 'zzz-agent-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 60 Agent Stun-Window Direct Attack',
+        scenario: 'Evaluating a Level 60 Agent (Level Factor 794) with 3,000 ATK, 200% Skill, 50% DMG Bonus, 60% CRIT Rate, 150% CRIT DMG, 10% DMG Taken Increase, and 150% Stunned Multiplier against a 794 DEF, 20% RES enemy.',
+        inputValues: { 'ATK / Skill%': '3,000 / 200%', 'DMG% / CRIT': '50% / 60% / 150%', 'Enemy DEF / RES': '794 / 20%', 'DMG Taken / Stun': '+10% / 150%' },
+        calculation: 'Base = 6,000; DMG Bonus = 1.5; DEF Mult = 794 / (794 + 794) = 0.5; RES Mult = 0.8; DMG Taken = 1.1; Stunned = 1.5; Average CRIT Mult = 1.9.',
+        result: 'Average DMG: 11,286 | Non-Crit: 5,940 | Crit Hit: 14,850',
+        takeaway: 'Applies direct / standard Zenless Zone Zero damage multipliers across non-crit, crit hit, and average expected damage.'
+      }
+    ];
+  }
+
   // 6. Pokémon GO CP / IV / Evolution / Level / Stardust / Candy / Power-up / PvP Calculator
   if (
     slug === 'pokemon-go-cp-calculator' ||
@@ -2695,6 +2745,54 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'pokemon-go-evolution-xp-planner') {
+    return {
+      title: 'How the Evolution Candy-Return Loop & 30-Minute Lucky Egg Work',
+      summary: 'Flat 500 XP per evolution, 2× 30-minute Lucky Egg bonus, iterative candy returns, and optional transfer candy.',
+      paragraphs: [
+        'Every Pokémon evolution awards a flat 500 XP, and activating a Lucky Egg doubles all XP earned for 30 minutes (1,800 seconds). Because each evolution returns 1 candy immediately (and transferring the evolved Pokémon returns 1 more candy when enabled), total evolutions are evaluated iteratively one evolution at a time until either unevolved Pokémon reach 0 or remaining candy falls below the evolution cost.',
+        'At 30 seconds per evolution, one 30-minute Lucky Egg fits floor(1800 / 30) = 60 evolutions, so Lucky Eggs needed equals ceil(evolutions / perSession). Combine with your active event XP multiplier to preview total session XP.'
+      ],
+      keyPoints: [
+        'Verified Constants: 500 XP flat per evolution; Lucky Egg grants 2× XP for 30 minutes.',
+        'Iterative Candy Loop: Returns +1 candy per evolution (plus +1 when transfer toggle is ON) until candy < cost.',
+        'Session Capacity: Computes evolutions per 30-min egg (floor(1800 / seconds)) and total Lucky Eggs needed.'
+      ]
+    };
+  }
+
+  if (tool.id === 'wuwa-damage-calculator') {
+    return {
+      title: 'Wuthering Waves Damage Chain, DEF Modifier & Piecewise RES',
+      summary: 'Community estimate — Kuro Games has not published an official damage formula. Results are approximations.',
+      paragraphs: [
+        'This calculator evaluates Non-Crit, Crit Hit, and Expected Average damage from manual stats using the community-documented formula chain: Total ATK × Skill% × (1 + DMG Bonus%) × (1 + Deepen%) × CRIT factor × DEF modifier × RES modifier. CRIT DMG uses the in-game stat convention where 250% means a critical hit deals 2.5× a non-crit hit.',
+        'By default, Enemy DEF = 8 × EnemyLevel + 792 and DEF modifier = (800 + 8 × AttackerLevel) / ((800 + 8 × AttackerLevel) + EnemyDEF × (1 − DEF Ignore/100)), or you can enter a manual DEF-modifier override. Resistance scales piecewise across negative (< 0), standard (0 to < 0.8), and high-resistance (≥ 0.8) ranges.'
+      ],
+      keyPoints: [
+        'Manual Inputs Only: Evaluates exact entered stats with zero character, weapon, or echo presets.',
+        'Three Damage Results: Reports Non-Crit (1×), Crit Hit (× CRIT DMG/100), and Expected Average.',
+        'DEF Override & Piecewise RES: Supports optional manual DEF modifier override alongside the level-based DEF formula.'
+      ]
+    };
+  }
+
+  if (tool.id === 'zzz-agent-damage-calculator') {
+    return {
+      title: 'How the Zenless Zone Zero Standard Damage Chain Works',
+      summary: 'Direct / Standard DMG calculation using ATK, Skill%, DMG Bonus, CRIT, Level 1–60 DEF Factor, PEN, RES, DMG Taken, and Stunned Multiplier.',
+      paragraphs: [
+        'For direct / standard Agent hits in Zenless Zone Zero, final damage multiplies Base DMG (ATK × Skill%) by Total DMG Bonus, CRIT Multiplier, DEF Multiplier, RES Multiplier, DMG Taken Multiplier, and Stunned Multiplier. CRIT hits multiply by (1 + CRIT DMG) while expected average damage uses (1 + CRIT Rate × CRIT DMG).',
+        'Enemy mitigation uses the Level 1–60 Level Factor table (50 at level 1 up to 794 at level 60) via LevelFactor / (max(EnemyDEF × (1 − PEN Ratio) − Flat PEN, 0) + LevelFactor). Enemy DEF stays a manual input (typically 36–60 at level 1 and scaling with the same curve as Level Factor).'
+      ],
+      keyPoints: [
+        'Direct / Standard DMG Only: Manual stats with zero agent, W-Engine, Drive Disc presets, or Anomaly/Disorder math.',
+        'Exact 1–60 Level Factor Table: Uses LevelFactor = 50 at Lv 1 through 794 at Lv 60.',
+        'Full Mitigation Support: Models PEN Ratio %, Flat PEN, Enemy RES %, RES Reduction %, RES Ignore %, DMG Taken, and Stunned %.'
+      ]
+    };
+  }
+
   if (tool.id === 'blox-fruits-title-tracker') {
     return {
       title: 'Blox Fruits Chat Titles, Specialist Locations & Obtainment Mechanics',
@@ -3282,7 +3380,10 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'roblox-limited-resale-split-calculator' ||
     slug === 'grow-a-garden-pet-age-weight-calculator' ||
     slug === 'monopoly-go-dice-goal-calculator' ||
-    slug === 'esports-prize-pool-split-calculator'
+    slug === 'esports-prize-pool-split-calculator' ||
+    slug === 'pokemon-go-evolution-xp-planner' ||
+    slug === 'wuwa-damage-calculator' ||
+    slug === 'zzz-agent-damage-calculator'
   ) {
     return existing.slice(0, 5);
   }

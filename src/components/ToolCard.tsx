@@ -171,11 +171,20 @@ function getTechnicalMetadata(tool: ToolItem): string {
   }
 
   if (tool.gameId === 'pokemongo') {
+    if (tool.id === 'pokemon-go-evolution-xp-planner') return '500 XP · 30m Lucky Egg';
     if (tool.id.includes('cp') || tool.id.includes('evolution')) return 'Official CPM Math';
     if (tool.id.includes('pvp')) return 'Great / Ultra / Master';
     if (tool.id.includes('mega') || tool.id.includes('candy')) return 'Level 50 XL Candy';
     if (tool.id.includes('iv')) return '15/15/15 Appraisal';
     return 'Season of Max Out';
+  }
+
+  if (tool.id === 'wuwa-damage-calculator') {
+    return 'CRIT · DEF · RES Chain';
+  }
+
+  if (tool.id === 'zzz-agent-damage-calculator') {
+    return 'Direct DMG · Lv 1–60 DEF';
   }
 
   if (tool.gameId === 'genshin') {
