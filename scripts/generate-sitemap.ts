@@ -55,6 +55,7 @@ const staticRoutes = [
   { path: '/privacy', priority: '0.5', changefreq: 'monthly' },
   { path: '/terms', priority: '0.5', changefreq: 'monthly' },
   { path: '/disclaimer', priority: '0.5', changefreq: 'monthly' },
+  { path: '/reset-timers', priority: '0.9', changefreq: 'daily' },
 ];
 
 staticRoutes.forEach(route => {

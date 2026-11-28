@@ -10,7 +10,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Search, Check, Copy } from 'lucide-react';
+import { ArrowRight, Search, Check, Copy, Clock } from 'lucide-react';
 import { TOOLS, GAMES, ToolItem, getGamePath } from '../data/gamesAndTools';
 import SEOHead from '../components/SEOHead';
 import { getGameIcon } from '../components/GameIcons';
@@ -893,6 +893,55 @@ export default function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
                   <span className="text-[11px] font-extrabold text-[#0b0f22] bg-[var(--primary-light)] rounded-[7px] px-2.5 py-1">
                     OPEN
                   </span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4.5 GAME RESET COUNTDOWN TIMERS */}
+        <section className="py-4 sm:py-6">
+          <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
+            <div className="rounded-[24px] p-7 sm:p-10 bg-[var(--surface)] border border-[var(--border)] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="max-w-xl space-y-3">
+                <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--accent)] font-semibold">
+                  <Clock className="w-4 h-4" />
+                  <span>Live Daily &amp; Weekly Schedules</span>
+                </div>
+                <h2 className="font-[var(--font-display)] text-2xl sm:text-[30px] font-bold tracking-[-0.02em] leading-[1.15] text-[var(--text)]">
+                  Game Reset Countdown Timers
+                </h2>
+                <p className="text-sm sm:text-[15px] text-[var(--text-soft)] leading-relaxed">
+                  Live ticking countdowns to the next daily and weekly resets for Genshin Impact, Wuthering Waves, Zenless Zone Zero, Fortnite Item Shop, and GTA Online — automatically converted to your local timezone.
+                </p>
+                <a
+                  href="/reset-timers"
+                  onClick={(e) => handleLinkClick(e, '/reset-timers')}
+                  className="btn-primary mt-2 inline-flex items-center gap-2 text-sm font-bold rounded-full px-6 py-3 no-underline"
+                >
+                  <span>Open Reset Timers</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full lg:w-auto lg:min-w-[380px]">
+                <a
+                  href="/reset-timers"
+                  onClick={(e) => handleLinkClick(e, '/reset-timers')}
+                  className="bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-4 no-underline transition-colors"
+                >
+                  <div className="text-[11px] font-mono uppercase text-[var(--accent)] font-semibold">HoYoverse &amp; WuWa</div>
+                  <div className="text-sm font-bold text-[var(--text)] mt-1">NA / EU / Asia Servers</div>
+                  <div className="text-xs text-[var(--muted)] mt-1">04:00 Server Time Daily &amp; Mon</div>
+                </a>
+                <a
+                  href="/reset-timers"
+                  onClick={(e) => handleLinkClick(e, '/reset-timers')}
+                  className="bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-4 no-underline transition-colors"
+                >
+                  <div className="text-[11px] font-mono uppercase text-[var(--primary-light)] font-semibold">Fortnite &amp; GTA Online</div>
+                  <div className="text-sm font-bold text-[var(--text)] mt-1">Global UTC Schedules</div>
+                  <div className="text-xs text-[var(--muted)] mt-1">00:00 / 06:00 / Thu 10:00 UTC</div>
                 </a>
               </div>
             </div>

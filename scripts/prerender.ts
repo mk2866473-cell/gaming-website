@@ -14,6 +14,7 @@ import {
 } from '../src/utils/toolSeoContent';
 import { CODES_PAGES, CodesPageData } from '../src/data/codesData';
 import { QA_ENTRIES, getQaGames, getQaEntriesByGame, QaEntry } from '../src/data/qaData';
+import { RESET_TIMER_GAMES, RELATED_RESET_HUBS, RESET_TIMER_FAQS } from '../src/data/resetTimers';
 
 const DIST_DIR = path.resolve('dist');
 const BASE_TEMPLATE_PATH = path.join(DIST_DIR, 'index.html');
@@ -1424,6 +1425,142 @@ renderPageTemplate(
   'Disclaimer | GamingToolsHub',
   'Legal disclaimer and trademark notices for GamingToolsHub.',
   generateDisclaimerPageHtml()
+);
+
+// 2.8.5 Pre-render /reset-timers
+function generateResetTimersPageHtml(): string {
+  const gameCardsHtml = RESET_TIMER_GAMES.map(game => {
+    const timerRowsHtml = game.timers.map(timer => {
+      const isWeekly = timer.frequency === 'weekly';
+      return `
+        <div data-timer-row="true" class="bg-[#070b19] border border-slate-800 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-bold text-white">${escapeHtml(timer.label)}</span>
+              <span class="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded border ${
+                isWeekly
+                  ? 'bg-violet-500/15 text-violet-300 border-violet-500/40'
+                  : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/35'
+              }">${isWeekly ? 'Weekly' : 'Daily'}</span>
+            </div>
+            <div class="text-xs text-slate-400 font-mono">${escapeHtml(timer.scheduleText)}</div>
+          </div>
+          <div class="sm:text-right shrink-0 space-y-0.5">
+            <div class="text-lg sm:text-xl font-extrabold font-mono text-white tabular-nums tracking-tight">Live Timer</div>
+            <div class="text-xs font-medium text-cyan-400">${escapeHtml(timer.serverLabel)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <article class="bg-[#0e1422] border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-800">
+            <div class="min-w-0">
+              <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">${escapeHtml(game.name)}</h2>
+              <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(game.summary)}</p>
+            </div>
+            <a href="${game.hubPath}" class="text-xs font-semibold text-violet-400 hover:text-cyan-400 shrink-0">Hub →</a>
+          </div>
+          <div class="space-y-3">
+            ${timerRowsHtml}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  const relatedHubsHtml = RELATED_RESET_HUBS.map(hub => `
+    <a href="${hub.path}" class="group bg-[#070b19] border border-slate-800 hover:border-violet-500/50 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors">
+      <div class="space-y-1.5">
+        <div class="text-sm font-bold text-white group-hover:text-violet-400 transition-colors">${escapeHtml(hub.name)}</div>
+        <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(hub.tagline)}</p>
+      </div>
+      <span class="text-xs font-semibold text-violet-400">Open Hub →</span>
+    </a>
+  `).join('');
+
+  const faqsHtml = RESET_TIMER_FAQS.map((faq, idx) => `
+    <div class="border border-slate-800 rounded-xl bg-[#070b19] p-4 space-y-1.5">
+      <div class="font-semibold text-xs sm:text-sm text-white">Q${idx + 1}. ${escapeHtml(faq.question)}</div>
+      <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">${escapeHtml(faq.answer)}</p>
+    </div>
+  `).join('');
+
+  return `
+    <div class="min-h-screen bg-[#070b19] text-slate-100 flex flex-col justify-between">
+      <div>
+        ${renderNavHeader('/reset-timers')}
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+          <nav aria-label="Breadcrumb" class="mb-4">
+            <ol class="flex items-center gap-1.5 text-xs text-slate-400">
+              <li><a href="/" class="hover:text-white transition-colors">Home</a></li>
+              <li class="text-slate-600">/</li>
+              <li><span class="text-slate-200 font-medium">Reset Timers</span></li>
+            </ol>
+          </nav>
+
+          <div class="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-3">
+            <div class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">Live UTC Server Countdowns</div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-white tracking-tight leading-tight">Game Reset Countdown Timers</h1>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+              Track every upcoming daily and weekly reset across Genshin Impact, Wuthering Waves, Zenless Zone Zero, Fortnite, and GTA Online in real time. Every countdown calculates directly in your browser from fixed UTC server rules that never shift for daylight saving time, alongside the exact reset instant converted to your local timezone.
+            </p>
+          </div>
+
+          <section aria-label="Live game reset countdowns" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            ${gameCardsHtml}
+          </section>
+
+          <section class="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Explore Related Game Hubs</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              ${relatedHubsHtml}
+            </div>
+          </section>
+
+          <section class="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Reset Timer Frequently Asked Questions</h2>
+            <div class="space-y-3">
+              ${faqsHtml}
+            </div>
+          </section>
+        </main>
+      </div>
+      ${renderFooter()}
+    </div>
+  `;
+}
+
+const resetTimersJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Game Reset Countdown Timers',
+    url: `${DOMAIN}/reset-timers`,
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'All Modern Browsers',
+    description: 'Live countdown timers to the next daily and weekly resets for Genshin Impact, Wuthering Waves, Zenless Zone Zero, Fortnite Item Shop, and GTA Online converted into your local time.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: RESET_TIMER_FAQS.map(faq => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer }
+    }))
+  }
+];
+
+renderPageTemplate(
+  '/reset-timers',
+  'Game Reset Countdown Timers – Daily & Weekly Reset Times | GamingToolsHub',
+  'Live countdown timers to the next daily and weekly resets for Genshin Impact, Wuthering Waves, Zenless Zone Zero, Fortnite Item Shop, and GTA Online converted into your local time.',
+  generateResetTimersPageHtml(),
+  resetTimersJsonLd
 );
 
 // 2.9 Pre-render / (Homepage)

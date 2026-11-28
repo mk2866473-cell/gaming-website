@@ -49,6 +49,7 @@ const CodesDetailPage = React.lazy(() => import('./pages/CodesDetailPage'));
 const QaIndexPage = React.lazy(() => import('./pages/QaIndexPage'));
 const QaGameHubPage = React.lazy(() => import('./pages/QaGameHubPage'));
 const QaDetailPage = React.lazy(() => import('./pages/QaDetailPage'));
+const ResetTimersPage = React.lazy(() => import('./pages/ResetTimersPage'));
 
 import { getToolBySlug } from './data/gamesAndTools';
 import { getCodesPageBySlug } from './data/codesData';
@@ -424,6 +425,9 @@ export default function App() {
     }
     if (cleanRoute === '/disclaimer') {
       return <DisclaimerPage onNavigate={navigate} />;
+    }
+    if (cleanRoute === '/reset-timers') {
+      return <ResetTimersPage onNavigate={navigate} />;
     }
 
     // 7.17 Game Codes (/codes and /codes/:slug)

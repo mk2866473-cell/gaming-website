@@ -150,6 +150,11 @@ export default function Footer({ onNavigate }: FooterProps) {
                   All Supported Games
                 </button>
               </li>
+              <li>
+                <button onClick={() => onNavigate('/reset-timers')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
+                  Game Reset Timers
+                </button>
+              </li>
             </ul>
           </div>
 
