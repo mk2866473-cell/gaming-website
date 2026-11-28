@@ -7,7 +7,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   Search, Menu, X, ChevronDown, Box, Gamepad2, Swords, Compass, 
   Calculator, Shapes, ArrowLeftRight, Layers, Clock, Dices, ArrowRight,
-  Sparkles, Crosshair, HelpCircle
+  Sparkles, Crosshair, HelpCircle, Gift
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { TOOLS, getPrimaryGames, getGamePath } from '../data/gamesAndTools';
@@ -50,10 +50,10 @@ const GAME_NAV_ICONS: Record<string, React.ReactNode> = {
   minecraft: <MinecraftIcon className="w-4 h-4" />,
   roblox: <RobloxIcon className="w-4 h-4" />,
   fortnite: <FortniteIcon className="w-4 h-4" />,
-  pokemongo: <PokeballIcon className="w-4 h-4 text-rose-400" />,
-  palworld: <PalSphereIcon className="w-4 h-4 text-cyan-400" />,
+  pokemongo: <PokeballIcon className="w-4 h-4" />,
+  palworld: <PalSphereIcon className="w-4 h-4 text-[var(--accent)]" />,
   genshin: <GenshinIcon className="w-4 h-4" />,
-  growagarden: <GrowAGardenIcon className="w-4 h-4 text-emerald-400" />,
+  growagarden: <GrowAGardenIcon className="w-4 h-4" />,
   ps99: <Ps99Icon className="w-4 h-4" />,
   helldivers2: <HelldiversIcon className="w-4 h-4" />,
   tfd: <TfdIcon className="w-4 h-4" />,
@@ -66,11 +66,11 @@ const GAME_NAV_ICONS: Record<string, React.ReactNode> = {
   starfield: <StarfieldIcon className="w-4 h-4" />,
   enshrouded: <EnshroudedIcon className="w-4 h-4" />,
   nightingale: <NightingaleIcon className="w-4 h-4" />,
-  crk: <CrkIcon className="w-4 h-4 text-amber-400" />,
-  afkj: <AfkjIcon className="w-4 h-4 text-purple-400" />,
-  mogo: <MonopolyGoIcon className="w-4 h-4 text-red-400" />,
-  sk: <SkIcon className="w-4 h-4 text-blue-400" />,
-  cm: <CmIcon className="w-4 h-4 text-amber-400" />,
+  crk: <CrkIcon className="w-4 h-4" />,
+  afkj: <AfkjIcon className="w-4 h-4 text-[var(--primary-light)]" />,
+  mogo: <MonopolyGoIcon className="w-4 h-4" />,
+  sk: <SkIcon className="w-4 h-4" />,
+  cm: <CmIcon className="w-4 h-4" />,
   gtaonline: <GtaOnlineIcon className="w-4 h-4" />,
   gta6: <Gta6Icon className="w-4 h-4" />
 };
@@ -159,7 +159,7 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
     name: game.name,
     path: getGamePath(game.id),
     count: TOOLS.filter(t => t.gameId === game.id).length,
-    icon: GAME_NAV_ICONS[game.id] || <Gamepad2 className="w-4 h-4 text-violet-400" />
+    icon: GAME_NAV_ICONS[game.id] || <Gamepad2 className="w-4 h-4 text-[var(--primary-light)]" />
   }));
 
   // Categories list for dropdown
@@ -169,42 +169,42 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
       path: '/tools?category=calculators',
       description: 'Game-specific calculations, stats, damage & XP',
       count: TOOLS.filter(t => t.categoryId === 'calculators').length,
-      icon: <Calculator className="w-4 h-4 text-violet-400" />
+      icon: <Calculator className="w-4 h-4 text-[var(--primary-light)]" />
     },
     {
       name: 'Generators',
       path: '/tools?category=generators',
       description: 'Blueprints, circles, layouts & brackets',
       count: TOOLS.filter(t => t.categoryId === 'generators').length,
-      icon: <Shapes className="w-4 h-4 text-cyan-400" />
+      icon: <Shapes className="w-4 h-4 text-[var(--accent)]" />
     },
     {
       name: 'Converters',
       path: '/tools?category=converters',
       description: 'Coordinates, sensitivity & DPI/eDPI conversions',
       count: TOOLS.filter(t => t.categoryId === 'converters').length,
-      icon: <ArrowLeftRight className="w-4 h-4 text-purple-400" />
+      icon: <ArrowLeftRight className="w-4 h-4 text-[var(--primary-light)]" />
     },
     {
       name: 'Planners',
       path: '/tools?category=planners',
       description: 'Breeding, builds, resources & progression',
       count: TOOLS.filter(t => t.categoryId === 'planners').length,
-      icon: <Layers className="w-4 h-4 text-cyan-400" />
+      icon: <Layers className="w-4 h-4 text-[var(--accent)]" />
     },
     {
       name: 'Trackers',
       path: '/tools?category=trackers',
       description: 'Session, progression & game tracking utilities',
       count: TOOLS.filter(t => t.categoryId === 'trackers').length,
-      icon: <Clock className="w-4 h-4 text-violet-400" />
+      icon: <Clock className="w-4 h-4 text-[var(--primary-light)]" />
     },
     {
       name: 'Gaming Utilities',
       path: '/tools?category=gaming-utilities',
       description: "Useful tools that don't fit a single category",
       count: TOOLS.filter(t => t.categoryId === 'gaming-utilities').length,
-      icon: <Dices className="w-4 h-4 text-cyan-400" />
+      icon: <Dices className="w-4 h-4 text-[var(--accent)]" />
     }
   ];
 
@@ -231,11 +231,11 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
             >
               <BrandLogo size="md" />
               <div>
-                <span className="text-base sm:text-lg font-black tracking-tight text-[var(--text)] flex items-center">
-                  GamingTools<span className="text-[var(--primary-light)] font-mono ml-0.5">Hub</span>
+                <span className="wordmark text-base sm:text-lg flex items-center">
+                  GamingTools<span className="wordmark-accent ml-0.5">Hub</span>
                 </span>
-                <span className="text-[10px] text-[var(--muted)] font-mono block -mt-0.5 tracking-wide">
-                  Precision Gaming Utilities
+                <span className="text-[10px] text-[var(--muted)] block -mt-0.5 tracking-wide">
+                  Free Gaming Calculators &amp; Tools
                 </span>
               </div>
             </button>
@@ -390,16 +390,17 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
                 )}
               </div>
 
-              {/* Codes Nav Link */}
+              {/* Codes Nav Link — brand violet treatment (was an off-brand
+                  amber gradient + 🎁 emoji) */}
               <button
                 onClick={() => handleLinkClick('/codes')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
                   currentPath.startsWith('/codes')
-                    ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-md shadow-amber-950/40'
+                    ? 'bg-[var(--primary)] text-white font-semibold shadow-md shadow-violet-950/50'
                     : 'text-[var(--text-soft)] hover:text-[var(--primary-light)] hover:bg-[var(--surface-raised)]'
                 }`}
               >
-                <span>🎁</span>
+                <Gift className="w-3.5 h-3.5 text-[var(--primary-light)]" />
                 <span>Codes</span>
               </button>
 
@@ -460,6 +461,9 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
         </div>
       </div>
 
+      {/* Brand signature hairline under the header */}
+      <div className="brand-hairline" aria-hidden="true" />
+
       {/* 4. Professional Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-[var(--border)] bg-[var(--bg)] px-4 pt-3 pb-6 space-y-4 max-h-[85vh] overflow-y-auto">
@@ -486,15 +490,15 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
             onClick={() => handleLinkClick('/codes')}
             className={`w-full py-2.5 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
               currentPath.startsWith('/codes')
-                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-950/40'
-                : 'bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:text-white'
+                ? 'bg-[var(--primary)] text-white shadow-md shadow-violet-950/50'
+                : 'bg-[rgba(139,92,246,0.1)] border border-[var(--primary)]/40 text-[var(--primary-light)] hover:text-white'
             }`}
           >
             <div className="flex items-center gap-2">
-              <span className="text-sm">🎁</span>
+              <Gift className="w-4 h-4" />
               <span>Game Codes & Free Links</span>
             </div>
-            <span className="text-[10px] font-mono bg-[#070b19] px-2 py-0.5 rounded text-amber-400 border border-amber-500/30">
+            <span className="text-[10px] font-mono bg-[var(--bg)] px-2 py-0.5 rounded text-[var(--accent)] border border-[var(--border)]">
               Active
             </span>
           </button>
@@ -504,15 +508,15 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
             onClick={() => handleLinkClick('/qa')}
             className={`w-full py-2.5 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
               currentPath.startsWith('/qa')
-                ? 'bg-violet-600 text-white shadow-md shadow-violet-950/50'
-                : 'bg-[#0c122e] border border-indigo-900/60 text-slate-200 hover:text-white'
+                ? 'bg-[var(--primary)] text-white shadow-md shadow-violet-950/50'
+                : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text-soft)] hover:text-white'
             }`}
           >
             <div className="flex items-center gap-2">
-              <HelpCircle className="w-4 h-4 text-violet-400" />
+              <HelpCircle className="w-4 h-4 text-[var(--primary-light)]" />
               <span>Game Q&A Base</span>
             </div>
-            <span className="text-[10px] font-mono bg-[#070b19] px-2 py-0.5 rounded text-cyan-400 border border-indigo-900/40">
+            <span className="text-[10px] font-mono bg-[var(--bg)] px-2 py-0.5 rounded text-[var(--accent)] border border-[var(--border)]">
               Answers
             </span>
           </button>
@@ -522,12 +526,12 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
             onClick={() => handleLinkClick('/tools')}
             className={`w-full py-2.5 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
               currentPath === '/tools'
-                ? 'bg-violet-600 text-white shadow-md shadow-violet-950/50'
-                : 'bg-[#0c122e] border border-indigo-900/60 text-slate-200 hover:text-white'
+                ? 'bg-[var(--primary)] text-white shadow-md shadow-violet-950/50'
+                : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text-soft)] hover:text-white'
             }`}
           >
             <span>All Tools Directory</span>
-            <span className="text-[10px] font-mono bg-[#070b19] px-2 py-0.5 rounded text-cyan-400 border border-indigo-900/40">
+            <span className="text-[10px] font-mono bg-[var(--bg)] px-2 py-0.5 rounded text-[var(--accent)] border border-[var(--border)]">
               {TOOLS.length} Tools
             </span>
           </button>
@@ -580,18 +584,18 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
             </button>
 
             {mobileCategoriesOpen && (
-              <div className="px-2 pb-2 space-y-1 border-t border-indigo-950/80 pt-1.5">
+              <div className="px-2 pb-2 space-y-1 border-t border-[var(--border)] pt-1.5">
                 {categoriesList.map(cat => (
                   <button
                     key={cat.name}
                     onClick={() => handleLinkClick(cat.path)}
-                    className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-[#121c45] hover:text-white flex items-center justify-between"
+                    className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-soft)] hover:bg-[var(--surface-raised)] hover:text-white flex items-center justify-between"
                   >
                     <div className="flex items-center gap-2.5">
                       {cat.icon}
                       <span>{cat.name}</span>
                     </div>
-                    <span className="text-[10px] font-mono text-slate-400">{cat.count}</span>
+                    <span className="text-[10px] font-mono text-[var(--muted)]">{cat.count}</span>
                   </button>
                 ))}
               </div>
