@@ -7,9 +7,11 @@ import React, { useState, useMemo } from 'react';
 import {
   Zap, ArrowRight, ChevronDown, ChevronUp,
   Shield, Compass, Calculator, Shapes,
-  ArrowLeftRight, Layers, Clock, Dices, Check
+  ArrowLeftRight, Layers, Clock, Dices, Check,
+  Search, Gift
 } from 'lucide-react';
 import { TOOLS, GAMES, ToolItem, getGamePath } from '../data/gamesAndTools';
+import { CODES_PAGES } from '../data/codesData';
 import ToolCard from '../components/ToolCard';
 import SEOHead from '../components/SEOHead';
 import { getGameIcon } from '../components/GameIcons';
@@ -21,7 +23,7 @@ interface HomePageProps {
   onOpenSearch?: () => void;
 }
 
-export default function HomePage({ onNavigate }: HomePageProps) {
+export default function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
@@ -300,25 +302,42 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           />
 
           <div className="max-w-3xl mx-auto px-4">
-            {/* Brand Lockup */}
-            <div className="inline-flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 mb-5 text-center sm:text-left">
-              <BrandLogo size="lg" className="!w-14 !h-14 sm:!w-16 sm:!h-16 !rounded-2xl shrink-0" />
+            {/* Brand Lockup — one wordmark treatment, set large: this is the
+                site's one bold moment, everything below stays quiet. */}
+            <div className="flex flex-col items-center justify-center gap-4 mb-5 text-center">
+              <BrandLogo size="lg" className="!w-16 !h-16 sm:!w-20 sm:!h-20 !rounded-2xl shrink-0 shadow-[0_0_36px_rgba(139,92,246,0.35)]" />
               <div>
-                <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text)] leading-none">
-                  GamingTools<span className="text-[var(--primary-light)]">Hub</span>
+                <h1 className="wordmark text-4xl sm:text-6xl leading-none">
+                  GamingTools<span className="wordmark-accent">Hub</span>
                 </h1>
-                <p className="text-sm sm:text-lg font-medium text-[var(--text-soft)] mt-1.5">
+                <p className="text-base sm:text-lg font-medium text-[var(--text-soft)] mt-2.5">
                   Free Gaming Calculators &amp; Tools
                 </p>
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm text-[var(--muted)] max-w-2xl mx-auto mb-7 leading-relaxed">
-              Precision browser-based calculators, voxel generators, breeding planners, and conversion utilities engineered for instant execution while you play.
+            <p className="text-sm text-[var(--muted)] max-w-xl mx-auto leading-relaxed">
+              Fast, free calculators and generators for the games you play — no sign-up, no clutter.
             </p>
 
+            {/* Working search entry — opens the site search (Ctrl+K) */}
+            <button
+              type="button"
+              onClick={() => (onOpenSearch ? onOpenSearch() : onNavigate('/tools'))}
+              aria-label="Search gaming tools"
+              className="field mt-8 w-full max-w-xl mx-auto flex items-center justify-between gap-3 px-4 h-12 text-sm text-[var(--muted)] hover:border-[var(--primary)] hover:text-[var(--text-soft)] cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5 truncate">
+                <Search className="w-4 h-4 text-[var(--primary-light)] shrink-0" />
+                <span className="truncate">Search {TOOLS.length} tools — try &quot;Robux tax&quot; or &quot;circle generator&quot;</span>
+              </span>
+              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-soft)] bg-[var(--bg)] border border-[var(--border)] rounded shrink-0">
+                Ctrl K
+              </kbd>
+            </button>
+
             {/* Primary CTA + Quiet Secondary Link */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
               <a
                 href="/tools"
                 onClick={(e) => handleLinkClick(e, '/tools')}
@@ -333,14 +352,43 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 onClick={(e) => handleLinkClick(e, '/codes')}
                 className="text-sm font-medium text-[var(--text-soft)] hover:text-[var(--primary-light)] transition-colors inline-flex items-center gap-1.5 py-2 px-3 no-underline"
               >
-                <span>Today&apos;s Game Codes →</span>
+                <Gift className="w-4 h-4 text-[var(--primary-light)]" />
+                <span>Today&apos;s Game Codes</span>
               </a>
             </div>
 
-            {/* Runtime-Computed Stats Line */}
-            <p className="mt-6 text-xs sm:text-sm text-[var(--muted)] tabular-nums">
-              {TOOLS.length} free tools · {GAMES.length} games · No sign-up
-            </p>
+            {/* Runtime-Computed Stats — data-derived, never hardcoded */}
+            <div className="mt-10 flex items-stretch justify-center gap-6 sm:gap-10">
+              <div className="text-center">
+                <div className="text-2xl sm:text-3xl font-bold text-[var(--text)] tabular-nums [font-family:var(--font-display)]">{TOOLS.length}</div>
+                <div className="text-[11px] text-[var(--muted)] mt-0.5">Free tools</div>
+              </div>
+              <div className="w-px bg-[var(--border)]" aria-hidden="true" />
+              <div className="text-center">
+                <div className="text-2xl sm:text-3xl font-bold text-[var(--text)] tabular-nums [font-family:var(--font-display)]">{GAMES.length}</div>
+                <div className="text-[11px] text-[var(--muted)] mt-0.5">Games covered</div>
+              </div>
+              <div className="w-px bg-[var(--border)]" aria-hidden="true" />
+              <div className="text-center">
+                <div className="text-2xl sm:text-3xl font-bold text-[var(--text)] tabular-nums [font-family:var(--font-display)]">{CODES_PAGES.length}</div>
+                <div className="text-[11px] text-[var(--muted)] mt-0.5">Code pages, checked &amp; dated</div>
+              </div>
+            </div>
+
+            {/* Quick-jump game chips */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+              {popularGames.slice(0, 8).map(game => (
+                <a
+                  key={game.id}
+                  href={game.path}
+                  onClick={(e) => handleLinkClick(e, game.path)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-medium text-[var(--text-soft)] hover:text-[var(--text)] hover:border-[var(--primary)] transition-colors no-underline"
+                >
+                  {game.icon}
+                  <span>{game.name}</span>
+                </a>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -352,16 +400,16 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         {/* ========================================================= */}
         <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[var(--border)] pb-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--primary-light)] mb-1">
-                MOST USED
-              </p>
-              <h2 className="text-xl sm:text-2xl font-bold text-[var(--text)] tracking-tight">
-                Popular Tools
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--text-soft)] mt-1">
-                High-accuracy calculators and generators for key competitive titles
-              </p>
+            <div className="flex items-stretch gap-3">
+              <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
+              <div>
+                <h2 className="text-2xl sm:text-[28px] font-bold text-[var(--text)] tracking-tight leading-tight">
+                  Popular Tools
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--text-soft)] mt-1">
+                  The most-used calculators and generators, across every game on the site
+                </p>
+              </div>
             </div>
 
             <a
@@ -390,16 +438,16 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         {/* ========================================================= */}
         <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[var(--border)] pb-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--primary-light)] mb-1">
-                ALL GAMES
-              </p>
-              <h2 className="text-xl sm:text-2xl font-bold text-[var(--text)] tracking-tight">
-                Browse by Game
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--text-soft)] mt-1">
-                Curated theorycrafting hubs and calculator suites with live tool counts
-              </p>
+            <div className="flex items-stretch gap-3">
+              <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
+              <div>
+                <h2 className="text-2xl sm:text-[28px] font-bold text-[var(--text)] tracking-tight leading-tight">
+                  Browse by Game
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--text-soft)] mt-1">
+                  Curated theorycrafting hubs and calculator suites with live tool counts
+                </p>
+              </div>
             </div>
             <a
               href="/games"
@@ -416,8 +464,9 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 key={game.id}
                 href={game.path}
                 onClick={(e) => handleLinkClick(e, game.path)}
-                className="group bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[var(--primary)] rounded-[var(--radius)] p-5 cursor-pointer transition-all duration-200 flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.35)] text-left no-underline"
+                className="group relative overflow-hidden bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[var(--primary)] rounded-[var(--radius)] p-5 cursor-pointer transition-all duration-200 flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.35)] text-left no-underline"
               >
+                <span className="brand-edge" aria-hidden="true" />
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="w-9 h-9 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)] group-hover:border-[var(--primary)] group-hover:shadow-[0_0_20px_rgba(139,92,246,0.35)] flex items-center justify-center transition-all duration-200">
@@ -453,16 +502,18 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         {/* ========================================================= */}
         <section className="bg-[var(--surface)] border border-[var(--border)] border-t-2 border-t-[var(--primary)] rounded-[var(--radius)] p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--primary-light)] mb-1">
-                FRESH CODES
-              </p>
-              <h2 className="text-lg sm:text-xl font-bold text-[var(--text)] tracking-tight">
-                Working game codes, checked and dated
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--text-soft)] mt-1">
-                Verified active redeem codes, free rewards, and expiration notes updated regularly.
-              </p>
+            <div className="flex items-start gap-4">
+              <div className="w-11 h-11 rounded-xl bg-[rgba(139,92,246,0.12)] border border-[var(--primary)]/40 flex items-center justify-center shrink-0">
+                <Gift className="w-5 h-5 text-[var(--primary-light)]" />
+              </div>
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-[var(--text)] tracking-tight">
+                  Working game codes, checked and dated
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--text-soft)] mt-1">
+                  Verified active redeem codes, free rewards, and expiration notes updated regularly.
+                </p>
+              </div>
             </div>
 
             <a
@@ -481,16 +532,16 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         {/* ========================================================= */}
         <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[var(--border)] pb-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--primary-light)] mb-1">
-                BY DISCIPLINE
-              </p>
-              <h2 className="text-xl sm:text-2xl font-bold text-[var(--text)] tracking-tight">
-                Browse by Category
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--text-soft)] mt-1">
-                Explore utilities organized by functional purpose and theorycrafting discipline
-              </p>
+            <div className="flex items-stretch gap-3">
+              <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
+              <div>
+                <h2 className="text-2xl sm:text-[28px] font-bold text-[var(--text)] tracking-tight leading-tight">
+                  Browse by Category
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--text-soft)] mt-1">
+                  Explore utilities organized by functional purpose and theorycrafting discipline
+                </p>
+              </div>
             </div>
             <a
               href="/categories"
@@ -507,8 +558,9 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 key={category.id}
                 href={`/tools?category=${category.id}`}
                 onClick={(e) => handleLinkClick(e, `/tools?category=${category.id}`)}
-                className="group bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[var(--primary)] rounded-[var(--radius)] p-5 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.35)] flex flex-col justify-between text-left no-underline"
+                className="group relative overflow-hidden bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[var(--primary)] rounded-[var(--radius)] p-5 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.35)] flex flex-col justify-between text-left no-underline"
               >
+                <span className="brand-edge" aria-hidden="true" />
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="w-9 h-9 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)] group-hover:border-[var(--primary)] group-hover:shadow-[0_0_20px_rgba(139,92,246,0.35)] flex items-center justify-center transition-all duration-200">
@@ -541,11 +593,8 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         {/* ========================================================= */}
         <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius)] p-6 sm:p-10">
           <div className="max-w-3xl mb-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--primary-light)] mb-1">
-              BUILT FOR SPEED
-            </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text)] mb-3 tracking-tight">
-              Why Gamers Choose GamingTools Hub
+              Why Gamers Choose GamingToolsHub
             </h2>
             <p className="text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed">
               Engineered for instant reference while you play—every calculator runs directly in your browser with verified patch math and zero sign-up barriers.
@@ -599,16 +648,16 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         {/* 7. FAQ                                                    */}
         {/* ========================================================= */}
         <section className="space-y-4 max-w-4xl mx-auto">
-          <div className="border-b border-[var(--border)] pb-3 text-center sm:text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--primary-light)] mb-1">
-              QUESTIONS
-            </p>
-            <h2 className="text-xl font-bold text-[var(--text)] tracking-tight">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-xs text-[var(--muted)] mt-0.5">
-              Everything you need to know about formulas and calculation mechanics
-            </p>
+          <div className="border-b border-[var(--border)] pb-3 flex items-stretch gap-3">
+            <span aria-hidden="true" className="w-1 rounded-full bg-[var(--primary)] shrink-0" />
+            <div>
+              <h2 className="text-2xl font-bold text-[var(--text)] tracking-tight leading-tight">
+                Frequently Asked Questions
+              </h2>
+              <p className="text-xs text-[var(--muted)] mt-1">
+                Everything you need to know about formulas and calculation mechanics
+              </p>
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -646,10 +695,11 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         {/* ========================================================= */}
         {/* 8. CLOSING CTA BAND                                       */}
         {/* ========================================================= */}
-        <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius)] p-8 sm:p-12 text-center space-y-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--primary-light)]">
-            START CALCULATING
-          </p>
+        <section className="relative overflow-hidden bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius)] p-8 sm:p-12 text-center space-y-5">
+          <div className="brand-hairline absolute top-0 left-0 right-0" aria-hidden="true" />
+          <div className="flex justify-center">
+            <BrandLogo size="md" />
+          </div>
           <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text)] tracking-tight">
             Your next session, calculated.
           </h2>
