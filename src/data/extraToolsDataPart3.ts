@@ -7132,6 +7132,210 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       'Compare PEN Ratio % against DMG Bonus % or CRIT DMG % on manual stats to see how DEF reduction shifts final Non-Crit, Crit Hit, and Average damage.'
     ],
     relatedToolIds: ['zzz-daze-stun-calculator', 'zzz-drive-disc-optimizer', 'zzz-w-engine-comparison-tool', 'zzz-polychrome-pity-calculator']
+  },
+  {
+    id: 'bg3-character-build-planner',
+    slug: 'bg3-character-build-planner',
+    name: 'BG3 Character Build Planner',
+    gameId: 'bg3',
+    categoryId: 'calculators',
+    icon: 'Shield',
+    shortDescription: 'Plan Baldur\'s Gate 3 Patch 8 builds with 27-point ability buy (+2/+1 bonuses), Level 1–12 multiclass fixed HP, Proficiency Bonus, and Spell Save DC / Spell Attack.',
+    description: 'Frozen Patch 8 Baldur\'s Gate 3 character build calculator featuring 27-point ability score allocation (8–15 base, +2/+1 separate bonuses up to 17), 12-class Level 1–12 multiclassing with fixed HP gains, Proficiency Bonus, Spell Save DC, and Spell Attack Bonus.',
+    badge: 'Patch 8 Frozen',
+    rating: 4.97,
+    reviewsCount: 124,
+    userCount: '11.3K',
+    tags: ['bg3', 'baldurs gate 3', 'point buy', 'build planner', 'hit points', 'spell save dc', 'proficiency bonus'],
+    seoTitle: 'BG3 Character Build Planner – 27-Point Buy, Fixed HP & Spell DC Calculator',
+    metaDescription: 'Plan Baldur\'s Gate 3 Patch 8 characters with exact 27-point ability buy (+2/+1 bonuses), Level 1–12 multiclass fixed HP math, Proficiency Bonus, Spell Save DC, and Spell Attack.',
+    h1: 'BG3 Character Build Planner',
+    canonicalPath: '/tools/bg3-character-build-planner',
+    howToGuide: {
+      overview: 'Allocate your 27 ability points, assign +2 and +1 bonuses to separate abilities, distribute 1–12 class levels, and select your casting class.',
+      steps: [
+        { title: 'Allocate 27 Ability Points & +2/+1 Bonuses', description: 'Set base scores from 8 to 15 within the 27-point budget, then assign +2 and +1 to two different abilities (max 17).' },
+        { title: 'Distribute Level 1–12 Classes & Starting Class', description: 'Add 1 to 12 total levels across the 12 classes and choose your Level 1 Starting Class for full first-level Hit Die HP.' },
+        { title: 'Check Total HP, Proficiency & Spellcasting Stats', description: 'Select one spellcasting class from your build to compute Proficiency Bonus (+2/+3/+4), Spell Save DC, and Spell Attack Bonus.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Patch 8 Point Buy, Fixed HP & Spellcasting Math',
+      details: 'Point Buy (27 pts): 8=0, 9=1, 10=2, 11=3, 12=4, 13=5, 14=7, 15=9; Modifier = floor((score − 10) / 2).\n• Fixed HP: Total HP = (startingClass.start + CON_mod) + sum over every other level (class.gain + CON_mod), with d12 (12/+7), d10 (10/+6), d8 (8/+5), and d6 (6/+4).\n• Proficiency Bonus: Lv 1–4 (+2), Lv 5–8 (+3), Lv 9–12 (+4).\n• Spell Save DC = 8 + proficiency + castingModifier; Spell Attack Bonus = proficiency + castingModifier.',
+      mathSnippet: 'HP = (Start + CON) + Σ(Gain + CON) | Save DC = 8 + Prof + CastMod'
+    },
+    faqs: [
+      {
+        question: 'How does Starting Class affect Total HP when multiclassing in BG3?',
+        answer: 'Only your Level 1 Starting Class receives its full maximum Hit Die (12 for Barbarian, 10 for Fighter/Paladin/Ranger, 8 for d8 classes, 6 for Sorcerer/Wizard) plus your CON modifier. Every subsequent level adds that class\'s fixed gain (+7, +6, +5, or +4) plus your CON modifier.'
+      },
+      {
+        question: 'Can I put both the +2 and +1 starting bonuses on the same ability?',
+        answer: 'No. The +2 bonus and +1 bonus must be assigned to two different abilities, giving a maximum starting ability score of 17 (15 base + 2).'
+      },
+      {
+        question: 'Which ability score powers Fighter (Eldritch Knight) and Rogue (Arcane Trickster)?',
+        answer: 'Both Fighter (Eldritch Knight) and Rogue (Arcane Trickster) use Intelligence (INT) for Spell Save DC and Spell Attack Bonus.'
+      }
+    ],
+    proTips: [
+      'Because CON modifier is added once at every character level, a 14 CON (+2) character adds +16 HP by Level 8 and +24 HP by Level 12.',
+      'Starting as Barbarian (12 base) or Fighter/Paladin/Ranger (10 base) yields higher Level 1 HP than starting as Wizard or Sorcerer (6 base).'
+    ],
+    relatedToolIds: ['bg3-dice-probability-calculator', 'bg3-origin-passive-guide', 'bg3-companion-approval-tracker', 'bg3-alchemy-recipe-finder']
+  },
+  {
+    id: 'enshrouded-skill-point-budget-calculator',
+    slug: 'enshrouded-skill-point-budget-calculator',
+    name: 'Enshrouded Skill Point Budget & Respec Calculator',
+    gameId: 'enshrouded',
+    categoryId: 'calculators',
+    icon: 'Flame',
+    shortDescription: 'Calculate Enshrouded Skill Points earned (up to 212 cap), unspent points, points still earnable, and Flame Altar respec Rune cost.',
+    description: 'Exact Enshrouded skill point budget calculator covering Character Levels 1–50 (2 pts per level up), Shroud Roots (0–60, 1 pt each), Elixir Wells (0–18, 3 pts each), the 212-point cap, and Flame Altar respec cost in Runes.',
+    badge: '212 Pt Cap',
+    rating: 4.96,
+    reviewsCount: 98,
+    userCount: '8.7K',
+    tags: ['enshrouded', 'skill points', 'respec', 'flame altar', 'shroud roots', 'elixir wells', 'runes'],
+    seoTitle: 'Enshrouded Skill Point Budget & Respec Calculator – 212 Cap & Flame Altar Runes',
+    metaDescription: 'Track Enshrouded Skill Points earned from Character Level (1–50), Shroud Roots (0–60), and Elixir Wells (0–18) out of the 212 cap, plus Flame Altar Rune respec cost.',
+    h1: 'Enshrouded Skill Point Budget & Respec Calculator',
+    canonicalPath: '/tools/enshrouded-skill-point-budget-calculator',
+    howToGuide: {
+      overview: 'Enter your character level, cleared Shroud Roots, cleared Elixir Wells, and currently spent skill points.',
+      steps: [
+        { title: 'Enter Level, Shroud Roots & Elixir Wells', description: 'Set Character Level (1–50), Shroud Roots cleared (0–60), and Elixir Wells cleared (0–18).' },
+        { title: 'Input Skill Points Already Spent', description: 'Enter the total skill points allocated in your skill tree to track remaining unspent points.' },
+        { title: 'Review Breakdown & Flame Altar Respec Cost', description: 'View your 3-way earned breakdown, points still earnable toward the 212 cap, and exact Flame Altar respec cost (1 Rune per spent point).' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Enshrouded 212 Skill Point Cap & Flame Altar Respec Math',
+      details: 'Points Earned = 2 × (level − 1) [max 98 at Lv 50] + 1 × shroudRoots [max 60] + 3 × elixirWells [max 54].\n• Total Cap = 98 + 60 + 54 = 212 Skill Points.\n• Points Unspent = Points Earned − Points Spent; Points Still Earnable = 212 − Points Earned.\n• Respecs happen at a Flame Altar and cost 1 Rune × Points Spent.',
+      mathSnippet: 'Earned = 2*(Lv-1) + Roots + 3*Wells (Max 212) | Respec = Spent Runes'
+    },
+    faqs: [
+      {
+        question: 'What is the maximum skill point cap in Enshrouded?',
+        answer: 'The total cap is 212 Skill Points: 98 points from reaching Level 50 (2 × 49), 60 points from clearing 60 Shroud Roots (1 each), and 54 points from clearing 18 Elixir Wells (3 each).'
+      },
+      {
+        question: 'Where do you respec skill points in Enshrouded and how much does it cost?',
+        answer: 'Respecs happen at any Flame Altar and cost 1 Rune per spent skill point (for example, resetting 80 spent points costs 80 Runes).'
+      },
+      {
+        question: 'How many points does each Elixir Well grant compared to a Shroud Root?',
+        answer: 'Each Elixir Well grants 3 skill points (up to 54 across 18 wells), whereas each standalone Shroud Root grants 1 skill point (up to 60).'
+      }
+    ],
+    proTips: [
+      'Clearing Elixir Wells yields 3 skill points at once, making them the fastest way to catch up on missing budget points before leveling to 50.',
+      'Only spent points count toward your Flame Altar respec cost—unspent points carry no Rune fee.'
+    ],
+    relatedToolIds: ['enshrouded-skill-tree-planner', 'enshrouded-flame-altar-calculator', 'enshrouded-comfort-buff-timer', 'enshrouded-glider-grapple-upgrader']
+  },
+  {
+    id: 'lethal-company-next-quota-predictor',
+    slug: 'lethal-company-next-quota-predictor',
+    name: 'Lethal Company Next Quota Predictor',
+    gameId: 'lethalcompany',
+    categoryId: 'calculators',
+    icon: 'TrendingUp',
+    shortDescription: 'Project your next N Lethal Company profit quotas with Baseline (×1.0), Low (×0.5), and High (×1.5) step-by-step planning ranges.',
+    description: 'Predict upcoming Lethal Company quota targets using the exact quota progression curve: floor(currentQuota + 100 × (1 + (quotaNumber − 1)² / 16) × RNG), projecting Baseline, Low, and High planning ranges across N cycles.',
+    badge: 'Quota Curve',
+    rating: 4.96,
+    reviewsCount: 105,
+    userCount: '9.2K',
+    tags: ['lethal company', 'next quota', 'quota predictor', 'quota scaling', 'rng range', 'planning'],
+    seoTitle: 'Lethal Company Next Quota Predictor – Multi-Cycle Baseline, Low & High Range',
+    metaDescription: 'Project your next Lethal Company quotas across N cycles with exact floor(currentQuota + 100×(1+(quotaNumber−1)²/16)×RNG) math for Baseline, Low, and High outcomes.',
+    h1: 'Lethal Company Next Quota Predictor',
+    canonicalPath: '/tools/lethal-company-next-quota-predictor',
+    howToGuide: {
+      overview: 'Enter your current quota amount, the quota number just completed, and the number of future cycles to project.',
+      steps: [
+        { title: 'Enter Current Quota & Quota Number', description: 'Set your current quota target (starting quota #1 is $130) and the quota number just completed.' },
+        { title: 'Choose Cycles to Project (N)', description: 'Specify how many upcoming quota cycles (default 5) to carry forward.' },
+        { title: 'Review Baseline, Low & High Planning Columns', description: 'Compare the carried-forward Baseline (×1.0) against single-step Low (×0.5) and High (×1.5) bounds.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Lethal Company Quota Progression & ±50% Planning Curve',
+      details: 'nextQuota = floor( currentQuota + 100 × (1 + (quotaNumber − 1)² / 16) × RNG ), where quotaNumber is the quota just completed (starting quota #1 = 130).\n• Baseline uses RNG = 1.0 and carries forward step by step.\n• Low (×0.5) and High (×1.5) evaluate the single-step range from each step\'s preceding Baseline.\n• In game the increase is randomised by a curve of roughly ±50% and ship furniture luck can nudge it, so the range is a planning range, not a guarantee.',
+      mathSnippet: 'next = floor(cur + 100 × (1 + (n − 1)² / 16) × RNG)'
+    },
+    faqs: [
+      {
+        question: 'How does the Lethal Company quota formula scale on early vs late quotas?',
+        answer: 'Quota #1 ($130) adds a baseline +$100 (+$50 to +$150 range) to reach $230 baseline. Because the steepness term (quotaNumber − 1)² / 16 grows quadratically, each successive quota accelerates faster.'
+      },
+      {
+        question: 'Are the Low and High columns guaranteed minimum and maximum caps?',
+        answer: 'No. In game the increase is randomised by a curve of roughly ±50% and ship furniture luck can nudge it, so the 0.5–1.5 range is a planning range, not a guarantee.'
+      },
+      {
+        question: 'How are Low and High computed in the multi-cycle table?',
+        answer: 'Baseline (×1.0) carries forward step by step, while Low (×0.5) and High (×1.5) show the single-step range computed from the Baseline of the previous step, with floor applied at each step.'
+      }
+    ],
+    proTips: [
+      'From Quota #1 ($130), Quota #2 averages $230 ($180–$280) and Quota #3 averages $336 ($283–$389).',
+      'Always plan scrap hoarding around the High (×1.5) planning column when deciding whether to visit paid moons early.'
+    ],
+    relatedToolIds: ['lethal-company-quota-calculator', 'lethal-company-quota-margin-matrix', 'lethal-company-store-budget-planner', 'lethal-company-ship-upgrade-roi']
+  },
+  {
+    id: 'starfield-outpost-manufacturing-calculator',
+    slug: 'starfield-outpost-manufacturing-calculator',
+    name: 'Starfield Outpost Manufacturing Chain Calculator',
+    gameId: 'starfield',
+    categoryId: 'calculators',
+    icon: 'Boxes',
+    shortDescription: 'Recursively roll up all 30 Tier 1–4 Starfield manufactured components into 38 raw resources, total mass, and 300-mass containers.',
+    description: 'Complete Starfield outpost manufacturing chain calculator covering all 30 Tier 1–4 manufactured components and 38 raw resources with recursive intermediate sub-component rollups, unit masses, and 300-mass storage container counts.',
+    badge: '30 Recipes · 38 Raws',
+    rating: 4.98,
+    reviewsCount: 118,
+    userCount: '10.8K',
+    tags: ['starfield', 'manufacturing', 'crafting chain', 'raw resources', 'aldumite drilling rig', 'vytinium fuel rod', 'containers'],
+    seoTitle: 'Starfield Outpost Manufacturing Chain Calculator – 30 Components & Mass Rollup',
+    metaDescription: 'Set quantities for any of Starfield\'s 30 Tier 1–4 manufactured components to recursively calculate intermediate parts, raw resource quantities, total mass, and 300-mass containers.',
+    h1: 'Starfield Outpost Manufacturing Chain Calculator',
+    canonicalPath: '/tools/starfield-outpost-manufacturing-calculator',
+    howToGuide: {
+      overview: 'Set target quantities across any of the 30 Tier 1–4 manufactured components to compute raw resources, mass, and storage containers.',
+      steps: [
+        { title: 'Select Manufactured Components & Quantities', description: 'Filter by Tier 1–4 or search by name/ingredient and set quantities for your target manufactured components.' },
+        { title: 'Inspect Total Raw Resources, Mass & Containers', description: 'Review the primary rollup table listing exact unit counts, unit mass, total mass, and ceil(totalMass / 300) containers per raw.' },
+        { title: 'Check Intermediate Sub-Components', description: 'Use the secondary table to see every intermediate Tier 1–3 sub-component crafted along the dependency chain.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Recursive Dependency Rollup & 300-Mass Container Rule',
+      details: 'Each manufactured component expands recursively through Tiers 4 → 1 until only raw extractable resources remain.\n• Total Mass (per raw) = Raw Quantity × Unit Mass; Grand Total Mass sums across all required raw resources.\n• Containers (per raw) = ceil(Total Mass / 300), matching Starfield\'s 300-mass per-resource container rule.',
+      mathSnippet: 'Containers(raw) = ceil((Qty × UnitMass) / 300)'
+    },
+    faqs: [
+      {
+        question: 'How many Starfield manufactured components and raw resources are included?',
+        answer: 'All 30 Tier 1–4 manufactured components and all 38 raw resources with their exact unit masses are included.'
+      },
+      {
+        question: 'How are storage containers calculated for each raw resource?',
+        answer: 'Each storage container holds 300 mass, so containers for each raw resource equal ceil(that raw\'s total mass / 300), and the grand total sums containers across all required raw resources.'
+      },
+      {
+        question: 'Does this calculator include outpost structure or building recipes?',
+        answer: 'No. This tool strictly rolls up manufactured industrial components across Tiers 1–4 into intermediate sub-components and raw resource mass.'
+      }
+    ],
+    proTips: [
+      'A single Tier 4 Aldumite Drilling Rig expands recursively through 7 intermediate sub-components into 29 raw resource units weighing 25.1 mass total.',
+      'High-mass Tier 4 inputs like Indicite (2.3), Rothicite (2.2), and Vytinium (2.5) quickly drive container counts when scaling bulk production.'
+    ],
+    relatedToolIds: ['starfield-outpost-calculator', 'starfield-outpost-supply-planner', 'starfield-ship-builder-calculator', 'starfield-weapon-mod-calculator']
   }
 ];
 

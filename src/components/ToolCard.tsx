@@ -187,6 +187,22 @@ function getTechnicalMetadata(tool: ToolItem): string {
     return 'Direct DMG · Lv 1–60 DEF';
   }
 
+  if (tool.id === 'bg3-character-build-planner') {
+    return '27-Pt Buy · Lv 1–12 HP';
+  }
+
+  if (tool.id === 'enshrouded-skill-point-budget-calculator') {
+    return '212 Pt Cap · Flame Altar';
+  }
+
+  if (tool.id === 'lethal-company-next-quota-predictor') {
+    return '×0.5 / ×1.0 / ×1.5 Curve';
+  }
+
+  if (tool.id === 'starfield-outpost-manufacturing-calculator') {
+    return '30 Recipes · 38 Raws';
+  }
+
   if (tool.gameId === 'genshin') {
     if (tool.id.includes('income')) return 'Daily Income & Guarantee';
     if (tool.id.includes('pity') || tool.id.includes('wish')) return 'Soft Pity & 50/50';

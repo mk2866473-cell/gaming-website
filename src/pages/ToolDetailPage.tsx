@@ -192,12 +192,14 @@ const Bg3CompanionApprovalTracker = React.lazy(() => import('../components/tools
 const Bg3ArmorClassOptimizer = React.lazy(() => import('../components/tools/Bg3ArmorClassOptimizer'));
 const Bg3WeaponActionDamageCounter = React.lazy(() => import('../components/tools/Bg3WeaponActionDamageCounter'));
 const Bg3OriginPassiveGuide = React.lazy(() => import('../components/tools/Bg3OriginPassiveGuide'));
+const Bg3CharacterBuildPlanner = React.lazy(() => import('../components/tools/Bg3CharacterBuildPlanner'));
 const LethalCompanyQuotaCalculator = React.lazy(() => import('../components/tools/LethalCompanyQuotaCalculator').then(m => ({ default: m.LethalCompanyQuotaCalculator })));
 const LethalCompanyQuotaMarginMatrix = React.lazy(() => import('../components/tools/LethalCompanyQuotaMarginMatrix'));
 const LethalCompanyMonsterDangerRating = React.lazy(() => import('../components/tools/LethalCompanyMonsterDangerRating'));
 const LethalCompanyStoreBudgetPlanner = React.lazy(() => import('../components/tools/LethalCompanyStoreBudgetPlanner'));
 const LethalCompanyShipUpgradeRoi = React.lazy(() => import('../components/tools/LethalCompanyShipUpgradeRoi'));
 const LethalCompanySpookTubeRevenueCalculator = React.lazy(() => import('../components/tools/LethalCompanySpookTubeRevenueCalculator'));
+const LethalCompanyNextQuotaPredictor = React.lazy(() => import('../components/tools/LethalCompanyNextQuotaPredictor'));
 const StarfieldOutpostCalculator = React.lazy(() => import('../components/tools/StarfieldOutpostCalculator').then(m => ({ default: m.StarfieldOutpostCalculator })));
 const StarfieldShipBuilderCalculator = React.lazy(() => import('../components/tools/StarfieldShipBuilderCalculator'));
 const StarfieldOutpostSupplyPlanner = React.lazy(() => import('../components/tools/StarfieldOutpostSupplyPlanner'));
@@ -205,6 +207,7 @@ const StarfieldSkillTreeAllocator = React.lazy(() => import('../components/tools
 const StarfieldPlanetSurveyChecklist = React.lazy(() => import('../components/tools/StarfieldPlanetSurveyChecklist'));
 const StarfieldWeaponModCalculator = React.lazy(() => import('../components/tools/StarfieldWeaponModCalculator'));
 const StarfieldCrewBuffCalculator = React.lazy(() => import('../components/tools/StarfieldCrewBuffCalculator'));
+const StarfieldOutpostManufacturingCalculator = React.lazy(() => import('../components/tools/StarfieldOutpostManufacturingCalculator'));
 const EnshroudedBaseCalculator = React.lazy(() => import('../components/tools/EnshroudedBaseCalculator').then(m => ({ default: m.EnshroudedBaseCalculator })));
 const EnshroudedFlameAltarCalculator = React.lazy(() => import('../components/tools/EnshroudedFlameAltarCalculator'));
 const EnshroudedBuildingBlockCalculator = React.lazy(() => import('../components/tools/EnshroudedBuildingBlockCalculator'));
@@ -212,6 +215,7 @@ const EnshroudedSurvivorRecipeFinder = React.lazy(() => import('../components/to
 const EnshroudedComfortBuffTimer = React.lazy(() => import('../components/tools/EnshroudedComfortBuffTimer'));
 const EnshroudedSkillTreePlanner = React.lazy(() => import('../components/tools/EnshroudedSkillTreePlanner'));
 const EnshroudedGliderGrappleUpgrader = React.lazy(() => import('../components/tools/EnshroudedGliderGrappleUpgrader'));
+const EnshroudedSkillPointBudgetCalculator = React.lazy(() => import('../components/tools/EnshroudedSkillPointBudgetCalculator'));
 const NightingaleRealmCardMatrix = React.lazy(() => import('../components/tools/NightingaleRealmCardMatrix'));
 const NightingaleMinorCardSimulator = React.lazy(() => import('../components/tools/NightingaleMinorCardSimulator'));
 const NightingaleGearScoreCalculator = React.lazy(() => import('../components/tools/NightingaleGearScoreCalculator'));
@@ -631,6 +635,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
       case 'bg3-origin-passive-guide':
       case 'origin-character-passive-modifier-guide':
         return <Bg3OriginPassiveGuide />;
+      case 'bg3-character-build-planner':
+        return <Bg3CharacterBuildPlanner />;
       case 'lethal-company-quota-calculator':
       case 'scrap-value-quota-survival-optimization-calculator':
       case 'lethal-company-calculator':
@@ -645,6 +651,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <LethalCompanyShipUpgradeRoi />;
       case 'lethal-company-spooktube-revenue-calculator':
         return <LethalCompanySpookTubeRevenueCalculator />;
+      case 'lethal-company-next-quota-predictor':
+        return <LethalCompanyNextQuotaPredictor />;
       case 'starfield-ship-builder-calculator':
       case 'ship-modules-cost-cargo-weight-calculator':
         return <StarfieldShipBuilderCalculator />;
@@ -667,6 +675,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
       case 'starfield-crew-buff-calculator':
       case 'crew-assignment-buff-calculator':
         return <StarfieldCrewBuffCalculator />;
+      case 'starfield-outpost-manufacturing-calculator':
+        return <StarfieldOutpostManufacturingCalculator />;
       case 'enshrouded-flame-altar-calculator':
       case 'flame-altar-upgrade-cost-calculator':
         return <EnshroudedFlameAltarCalculator />;
@@ -688,6 +698,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
       case 'enshrouded-glider-grapple-upgrader':
       case 'glider-grappling-hook-tier-upgrader':
         return <EnshroudedGliderGrappleUpgrader />;
+      case 'enshrouded-skill-point-budget-calculator':
+        return <EnshroudedSkillPointBudgetCalculator />;
       case 'nightingale-realm-card-crafting-matrix':
       case 'realm-card-crafting-matrix':
         return <NightingaleRealmCardMatrix />;

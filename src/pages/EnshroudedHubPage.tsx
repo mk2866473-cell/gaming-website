@@ -157,7 +157,7 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
           {/* Category Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
             {[
-              { id: 'all', label: 'All 6 Tools' },
+              { id: 'all', label: `All ${enshroudedTools.length} Tools` },
               { id: 'calculators', label: 'Calculators' },
               { id: 'builders', label: 'Planners & Builders' },
               { id: 'trackers', label: 'Trackers & Database' }

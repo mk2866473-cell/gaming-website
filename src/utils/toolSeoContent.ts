@@ -1877,6 +1877,62 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // 6d. BG3 Character Build Planner (Point Buy + Multiclass Fixed HP + Spell DC)
+  if (slug === 'bg3-character-build-planner') {
+    return [
+      {
+        title: 'Example 1: Fighter 5 / Wizard 3 Multiclass Build',
+        scenario: 'Allocating 27 ability points (STR 8, DEX 14, CON 14, INT 15, WIS 12, CHA 8) with +2 INT (17, +3) and +1 DEX (15, +2), starting as Fighter 5 then multiclassing Wizard 3.',
+        inputValues: { 'Point Buy': '8/14/14/15/12/8 (27 pts)', 'Bonuses': '+2 INT, +1 DEX', 'Classes': 'Fighter 5 (Start) / Wizard 3', 'Casting Class': 'Wizard (INT)' },
+        calculation: 'Starting Fighter Lv1 = 10 + 2 = 12 HP; +4 Fighter levels = 4×(6+2) = 32 HP; +3 Wizard levels = 3×(4+2) = 18 HP. Total level 8 gives +3 Proficiency.',
+        result: 'Total HP: 62 | Proficiency: +3 | Wizard Save DC: 14 | Spell Attack: +6',
+        takeaway: 'Starting as a d10 Fighter before taking Wizard levels maximizes base Level 1 HP while retaining full Wizard Spell Save DC scaling off INT.'
+      }
+    ];
+  }
+
+  // 6e. Enshrouded Skill Point Budget & Respec Calculator
+  if (slug === 'enshrouded-skill-point-budget-calculator') {
+    return [
+      {
+        title: 'Example 1: Mid-Game Character Budget & Flame Altar Respec',
+        scenario: 'Evaluating a Level 30 Flameborn who has cleared 20 Shroud Roots and 6 Elixir Wells with 80 skill points currently spent.',
+        inputValues: { 'Level': '30 (58 pts)', 'Shroud Roots': '20 (20 pts)', 'Elixir Wells': '6 (18 pts)', 'Spent': '80 pts' },
+        calculation: 'Points earned = 2×(30 − 1) + 20 + 3×6 = 58 + 20 + 18 = 96; unspent = 96 − 80 = 16; still earnable = 212 − 96 = 116; respec cost = 1 Rune × 80.',
+        result: '96 Earned | 16 Unspent | 116 Still Earnable | 80 Runes Respec Cost',
+        takeaway: 'Respecs take place at any Flame Altar and charge 1 Rune per spent skill point regardless of how many points remain unspent.'
+      }
+    ];
+  }
+
+  // 6f. Lethal Company Next Quota Predictor
+  if (slug === 'lethal-company-next-quota-predictor') {
+    return [
+      {
+        title: 'Example 1: Projecting Quota #2 & #3 from $130 Starting Quota',
+        scenario: 'Completing Quota #1 ($130) and projecting the next two quota targets across Baseline (×1.0), Low (×0.5), and High (×1.5).',
+        inputValues: { 'Starting Quota': '$130', 'Quota Completed': '#1', 'Cycles': '2+' },
+        calculation: 'Step 1 (#2): floor(130 + 100×(1 + 0²/16)×RNG) → Low 180, Baseline 230, High 280. Step 2 (#3 from 230): floor(230 + 100×(1 + 1²/16)×RNG) → Low 283, Baseline 336, High 389.',
+        result: 'Quota #2: 230 (180–280) | Quota #3: 336 (283–389)',
+        takeaway: 'In game the increase is randomised by roughly ±50% with ship furniture luck nudges, making the 0.5–1.5 band a planning range rather than a guarantee.'
+      }
+    ];
+  }
+
+  // 6g. Starfield Outpost Manufacturing Chain Calculator
+  if (slug === 'starfield-outpost-manufacturing-calculator') {
+    return [
+      {
+        title: 'Example 1: Recursive Rollup for 1 × Aldumite Drilling Rig',
+        scenario: 'Crafting 1 Tier 4 Aldumite Drilling Rig and rolling up all Tier 1–3 intermediate sub-components into raw resources and storage containers.',
+        inputValues: { 'Output': '1 × Aldumite Drilling Rig', 'Intermediates': '7 sub-components', 'Container Cap': '300 mass / container' },
+        calculation: 'Expands into Aldumite 4, Caesium 2, Tungsten 3, Lubricant 2, Aluminum 2, Copper 2, Beryllium 1, Lithium 2, Europium 4, Neodymium 3, Nickel 1, Cobalt 1, Tetrafluorides 1, Ionic Liquids 1.',
+        result: '29 Raw Units | 25.1 Total Mass | 14 Containers (1 per raw)',
+        takeaway: 'Every raw resource sits well within a single 300-mass container at 1 unit, while bulk Tier 4 crafting highlights heavy Aldumite (1.9) and Europium (1.0) loads.'
+      }
+    ];
+  }
+
   // 6. Pokémon GO CP / IV / Evolution / Level / Stardust / Candy / Power-up / PvP Calculator
   if (
     slug === 'pokemon-go-cp-calculator' ||
@@ -2793,6 +2849,70 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'bg3-character-build-planner') {
+    return {
+      title: 'Baldur\'s Gate 3 Patch 8 Point Buy, Fixed HP & Spell DC Mechanics',
+      summary: 'Exact 27-point ability allocation, +2/+1 bonuses, 12-class Level 1–12 fixed Hit Point progression, and spellcasting DC/attack scaling.',
+      paragraphs: [
+        'Every character begins with six abilities at 8 and 27 points to raise base scores up to 15 (costing 1 point per step from 9–13 and 2 points per step for 14 and 15). Separate +2 and +1 bonuses push your highest starting score to 17 before computing ability modifiers via floor((score − 10) / 2).',
+        'Hit Points follow Baldur\'s Gate 3 fixed averages with no random rolls: your Level 1 Starting Class grants its full Hit Die (12, 10, 8, or 6) plus CON modifier, while every subsequent level up to 12 adds +7, +6, +5, or +4 plus CON modifier. Proficiency bonus scales at total levels 1–4 (+2), 5–8 (+3), and 9–12 (+4) to drive Spell Save DC and Spell Attack Bonus.'
+      ],
+      keyPoints: [
+        'Frozen Patch 8 Rules: Scoped strictly to 27-point ability buy, 12-class Level 1–12 fixed HP, Proficiency, and Spell DC/Attack.',
+        'Starting Class Priority: Level 1 class choice determines your full starting Hit Die HP.',
+        'All 10 Casting Traditions: Includes Wizard/EK/AT (INT), Cleric/Druid/Ranger (WIS), and Sorcerer/Warlock/Bard/Paladin (CHA).'
+      ]
+    };
+  }
+
+  if (tool.id === 'enshrouded-skill-point-budget-calculator') {
+    return {
+      title: 'How Enshrouded\'s 212 Skill Point Budget & Flame Altar Respecs Work',
+      summary: 'Three-source skill point breakdown across Character Level (1–50), Shroud Roots (0–60), and Elixir Wells (0–18) with Rune respec math.',
+      paragraphs: [
+        'Skill points in Enshrouded come from three permanent progression sources capped at 212 points: 2 points per level above Level 1 (up to 98 at Level 50), 1 point per cleared Shroud Root (up to 60), and 3 points per cleared Elixir Well (up to 54 across 18 wells).',
+        'Tracking unspent and still-earnable points prevents dead-end tree paths while leveling. Whenever you want to rebuild, respecs happen at a Flame Altar and cost exactly 1 Rune per spent skill point.'
+      ],
+      keyPoints: [
+        '212 Total Cap: 98 from Level 50 + 60 from Shroud Roots + 54 from Elixir Wells.',
+        '3 Points per Elixir Well: Fastest high-yield source of additional skill points in Embervale.',
+        'Flame Altar Respec Cost: Always 1 Rune multiplied by your currently spent skill points.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lethal-company-next-quota-predictor') {
+    return {
+      title: 'How Lethal Company Quota Scaling & Planning Ranges Work',
+      summary: 'Quota curve progression using floor(currentQuota + 100 × (1 + (quotaNumber − 1)² / 16) × RNG) across Baseline, Low, and High bounds.',
+      paragraphs: [
+        'Every time your crew finishes a 3-day profit cycle, the next Company quota adds 100 × (1 + (quotaNumber − 1)² / 16) × RNG, floored to an integer. Because the quadratic steepness term scales with the number of quotas completed, targets accelerate steeply after Quota #3.',
+        'In game the increase is randomised by a curve of roughly ±50% and ship furniture luck can nudge it, so the 0.5–1.5 range is a planning range, not a guarantee. Projecting Baseline alongside Low and High steps helps crews gauge when to push high-tier paid moons.'
+      ],
+      keyPoints: [
+        'Exact Quota Curve: floor(currentQuota + 100 × (1 + (quotaNumber − 1)² / 16) × RNG).',
+        'Step-by-Step Baseline Carryover: Baseline (×1.0) feeds subsequent steps while Low (×0.5) and High (×1.5) show single-step spread.',
+        'Planning Range Disclaimer: Randomised ±50% curve plus ship furniture luck means results are a planning range.'
+      ]
+    };
+  }
+
+  if (tool.id === 'starfield-outpost-manufacturing-calculator') {
+    return {
+      title: 'Recursive Tier 1–4 Manufacturing Chains & Container Mass Math',
+      summary: 'Exact bill of materials expansion across 30 manufactured components and 38 raw resources with 300-mass container calculations.',
+      paragraphs: [
+        'Tier 3 and Tier 4 Starfield industrial components require multi-stage fabricators that consume Tier 1 and Tier 2 sub-components. This tool recursively expands every selected manufactured output down to raw extractables while listing every intermediate component required along the chain.',
+        'Each raw resource multiplies its total unit count by its verified unit mass and divides by Starfield\'s 300-mass container limit (rounded up with ceil) so you know exact cargo and solid/liquid/gas storage requirements.'
+      ],
+      keyPoints: [
+        '30 Manufactured Components: Covers all Tier 1 through Tier 4 recipes with zero outpost building/module clutter.',
+        '38 Verified Raw Resources: Uses exact unit masses from 0.5 (Aluminum, Lithium) up to 2.5 (Vytinium).',
+        '300-Mass Container Rule: Containers per raw = ceil(totalRawMass / 300).'
+      ]
+    };
+  }
+
   if (tool.id === 'blox-fruits-title-tracker') {
     return {
       title: 'Blox Fruits Chat Titles, Specialist Locations & Obtainment Mechanics',
@@ -3383,7 +3503,11 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'esports-prize-pool-split-calculator' ||
     slug === 'pokemon-go-evolution-xp-planner' ||
     slug === 'wuwa-damage-calculator' ||
-    slug === 'zzz-agent-damage-calculator'
+    slug === 'zzz-agent-damage-calculator' ||
+    slug === 'bg3-character-build-planner' ||
+    slug === 'enshrouded-skill-point-budget-calculator' ||
+    slug === 'lethal-company-next-quota-predictor' ||
+    slug === 'starfield-outpost-manufacturing-calculator'
   ) {
     return existing.slice(0, 5);
   }

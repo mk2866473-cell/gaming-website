@@ -32,8 +32,8 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
   }, []);
 
   const categories = [
-    { id: 'all', name: `All BG3 Tools (${bg3Tools.length || 7})` },
-    { id: 'builds', name: 'Builds & Math (Multiclass, AC Optimizer, Weapon DPR)' },
+    { id: 'all', name: `All BG3 Tools (${bg3Tools.length || 8})` },
+    { id: 'builds', name: 'Builds & Math (Build Planner, Multiclass, AC Optimizer, Weapon DPR)' },
     { id: 'dice', name: 'Probability & Dice (d20 Advantage & DC Calculator)' },
     { id: 'crafting', name: 'Alchemy & Items (3:1 Recipe Finder & Extractions)' },
     { id: 'companions', name: 'Companions & Story (Romance Tracker, Origin Passives)' },
@@ -49,7 +49,7 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
 
       let matchCategory = true;
       if (selectedCategory === 'builds') {
-        matchCategory = ['bg3-multiclass-spell-builder', 'bg3-armor-class-optimizer', 'bg3-weapon-action-damage-counter'].includes(tool.id);
+        matchCategory = ['bg3-character-build-planner', 'bg3-multiclass-spell-builder', 'bg3-armor-class-optimizer', 'bg3-weapon-action-damage-counter'].includes(tool.id);
       } else if (selectedCategory === 'dice') {
         matchCategory = ['bg3-dice-probability-calculator'].includes(tool.id);
       } else if (selectedCategory === 'crafting') {

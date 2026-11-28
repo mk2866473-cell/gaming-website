@@ -160,7 +160,7 @@ export default function LethalCompanyHubPage({ onNavigate }: LethalCompanyHubPag
           {/* Category Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
             {[
-              { id: 'all', label: 'All 5 Tools' },
+              { id: 'all', label: `All ${lethalTools.length} Tools` },
               { id: 'calculators', label: 'Calculators' },
               { id: 'planners', label: 'Planners' },
               { id: 'trackers', label: 'Trackers & Bestiary' }

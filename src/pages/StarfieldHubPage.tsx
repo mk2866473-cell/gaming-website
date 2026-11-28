@@ -32,8 +32,8 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
   }, []);
 
   const categories = [
-    { id: 'all', name: `All Starfield Tools (${starfieldTools.length || 6})` },
-    { id: 'ships', name: 'Ships & Logistics (Shipbuilder, Cargo Links)' },
+    { id: 'all', name: `All Starfield Tools (${starfieldTools.length || 7})` },
+    { id: 'ships', name: 'Ships & Logistics (Shipbuilder, Cargo Links, Manufacturing)' },
     { id: 'character', name: 'Builds & Crew (Skill Allocator, Crew Buffs)' },
     { id: 'combat', name: 'Combat & Survey (Weapon Mods, Planet Survey)' },
   ];
@@ -48,7 +48,7 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
 
       let matchCategory = true;
       if (selectedCategory === 'ships') {
-        matchCategory = ['starfield-ship-builder-calculator', 'starfield-outpost-supply-planner', 'starfield-outpost-calculator'].includes(tool.id);
+        matchCategory = ['starfield-ship-builder-calculator', 'starfield-outpost-supply-planner', 'starfield-outpost-calculator', 'starfield-outpost-manufacturing-calculator'].includes(tool.id);
       } else if (selectedCategory === 'character') {
         matchCategory = ['starfield-skill-tree-allocator', 'starfield-crew-buff-calculator'].includes(tool.id);
       } else if (selectedCategory === 'combat') {
