@@ -178,6 +178,12 @@ const ZzzBangbooSynergySelector = React.lazy(() => import('../components/tools/Z
 const ZzzInterKnotBatteryPlanner = React.lazy(() => import('../components/tools/ZzzInterKnotBatteryPlanner'));
 const ZzzWEngineComparisonTool = React.lazy(() => import('../components/tools/ZzzWEngineComparisonTool'));
 const ZzzAgentDamageCalculator = React.lazy(() => import('../components/tools/ZzzAgentDamageCalculator'));
+const HsrWarpSimulator = React.lazy(() => import('../components/tools/HsrWarpSimulator'));
+const HsrPityCalculator = React.lazy(() => import('../components/tools/HsrPityCalculator'));
+const HsrStellarJadePlanner = React.lazy(() => import('../components/tools/HsrStellarJadePlanner'));
+const HsrSpeedCalculator = React.lazy(() => import('../components/tools/HsrSpeedCalculator'));
+const HsrDamageCalculator = React.lazy(() => import('../components/tools/HsrDamageCalculator'));
+const HsrRelicScorer = React.lazy(() => import('../components/tools/HsrRelicScorer'));
 const GachaGearSubstatOptimizer = React.lazy(() => import('../components/tools/GachaGearSubstatOptimizer'));
 const TypeSoulStatPlanner = React.lazy(() => import('../components/tools/TypeSoulStatPlanner').then(m => ({ default: m.TypeSoulStatPlanner })));
 const TypeSoulGradeCalculator = React.lazy(() => import('../components/tools/TypeSoulGradeCalculator'));
@@ -830,6 +836,18 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <GtaOnlineVehicleCargoCalculator />;
       case 'gta-6-cheat-code-finder':
         return <Gta6CheatCodeFinder />;
+      case 'honkai-star-rail-warp-simulator':
+        return <HsrWarpSimulator />;
+      case 'honkai-star-rail-pity-calculator':
+        return <HsrPityCalculator />;
+      case 'honkai-star-rail-stellar-jade-planner':
+        return <HsrStellarJadePlanner />;
+      case 'honkai-star-rail-speed-calculator':
+        return <HsrSpeedCalculator />;
+      case 'honkai-star-rail-damage-calculator':
+        return <HsrDamageCalculator />;
+      case 'honkai-star-rail-relic-scorer':
+        return <HsrRelicScorer />;
       default:
         return <ModularGamingTool tool={tool} />;
     }

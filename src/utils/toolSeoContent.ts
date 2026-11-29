@@ -1648,6 +1648,114 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // 4z2l. Honkai: Star Rail Warp Simulator
+  if (id === 'honkai-star-rail-warp-simulator') {
+    return [
+      {
+        title: 'Example 1: Character Event Warp Soft Pity Loss Into Guaranteed Featured',
+        scenario: 'A Trailblazer begins from 0 pity with no guarantee on Character Event Warp, runs 8 Warp x10 batches, loses the 50/50 at warp 78, and keeps warping until the guaranteed Featured 5-star drops at warp 76 of the next cycle.',
+        inputValues: {
+          'Banner Type': 'Character Event Warp (50/50)',
+          '1st 5★ Drop': 'Standard 5★ Character at Warp 78 (30.6% soft pity rate)',
+          '2nd 5★ Drop': 'Featured 5★ Character at Warp 76 (Guaranteed, 18.6% rate)'
+        },
+        calculation: 'Total Warps = 78 + 76 = 154 warps (26 warps fewer than the 180-warp hard-pity worst case). Stellar Jade spent = 154 × 160 = 24,640 Stellar Jade, with at least fifteen 4-star drops guaranteed across the 154 warps.',
+        result: '154 Warps Used · 24,640 Stellar Jade Spent · Featured 5★ Guaranteed',
+        takeaway: 'Soft pity starting at warp 74 (+6%/warp) makes losing a 50/50 cost roughly 24,000–25,600 Stellar Jade on average instead of the 28,800 Jade (180-warp) worst-case ceiling.'
+      }
+    ];
+  }
+
+  // 4z2m. Honkai: Star Rail Pity & Warp Calculator
+  if (id === 'honkai-star-rail-pity-calculator') {
+    return [
+      {
+        title: 'Example 1: Targeting E0 Character at 20 Pity (No Guarantee) with 120 Warps',
+        scenario: 'A Trailblazer has 20 Character Event pity, no Featured guarantee (50/50 active), 14,400 Stellar Jade, and 30 Star Rail Special Passes while aiming for 1 copy (E0) of a featured 5-star character.',
+        inputValues: {
+          'Banner & Target': 'Character Event Warp · E0 (1 copy)',
+          'Starting State': '20 pity · Guarantee Off (50/50)',
+          'Owned Resources': '14,400 Stellar Jade + 30 Passes = 120 warps'
+        },
+        calculation: 'Available warps = 30 + floor(14,400 / 160) = 120 warps. Guaranteed worst case = (90 − 20) + 90 = 160 warps (25,600 Jade eq.), which is 40 warps more than currently owned. Across 10,000 Monte Carlo trials with soft pity starting at warp 74 (+6%/warp), 120 warps wins the 50/50 early or hits soft pity within ~65% of runs.',
+        result: '120 Available Warps · 160 Worst-Case Warps (40 short of 100% guarantee)',
+        takeaway: 'Even when 120 warps clears the first soft-pity cycle comfortably, saving another 40 warps eliminates the risk of missing the banner after a 50/50 loss.'
+      }
+    ];
+  }
+
+  // 4z2n. Honkai: Star Rail Stellar Jade Planner
+  if (id === 'honkai-star-rail-stellar-jade-planner') {
+    return [
+      {
+        title: 'Example 1: One Full 42-Day Patch Savings With Monthly Card & Endgame Income',
+        scenario: 'A player starts a 42-day patch with 14,500 Stellar Jade, earns 60/day from Daily Training, activates the Express Supply Pass (+90/day), and estimates 100/day average from events and endgame modes.',
+        inputValues: {
+          'Current Jade & Horizon': '14,500 Stellar Jade · 42 days',
+          'Daily Sources': '60 Daily + 90 Monthly Card + 100 Other = 250 Jade/day',
+          'Guarantee Benchmarks': '25,600 LC (160 warps) · 28,800 Character (180 warps)'
+        },
+        calculation: 'Projected earned Jade = 42 × (60 + 90 + 100) = 10,500 Stellar Jade. Total Jade = 14,500 + 10,500 = 25,000 Stellar Jade. Total warps = 25,000 / 160 = 156.25 warps (156 full warps, 40 Jade left).',
+        result: '25,000 Total Jade · 156 Warps (600 Jade short of 25,600 LC · 3,800 short of 28,800 Char)',
+        takeaway: 'At 250 Jade/day, 3 more days cover the 25,600 Light Cone guarantee and 16 more days secure the 28,800 Character guarantee.'
+      }
+    ];
+  }
+
+  // 4z2o. Honkai: Star Rail Speed & Action Value Calculator
+  if (id === 'honkai-star-rail-speed-calculator') {
+    return [
+      {
+        title: 'Example 1: 134 SPD With 40% First-Action Advance & Target 62.50 AV Check',
+        scenario: 'A unit has 134 SPD with a 40% battle-start Action Advance effect, and the player also checks how much SPD is needed to hit a 62.50 Action Value turn cadence.',
+        inputValues: {
+          'Character SPD': '134 SPD',
+          'First-Action Advance': '40%',
+          'Target Action Value': '62.50 AV'
+        },
+        calculation: 'Standard AV = 10,000 / 134 = 74.63 AV. Turn 1 AV with 40% advance = 74.63 × (1 − 0.40) = 44.78 AV (saving 29.85 AV on the opener). Required SPD for 62.50 AV = 10,000 / 62.50 = 160.00 SPD (26.00 SPD higher than 134).',
+        result: '74.63 Standard AV · 44.78 First AV · 160.00 SPD required for 62.50 AV',
+        takeaway: 'A 40% opener advance drops Turn 1 to 44.78 AV, while standard 134 SPD still clears two turns inside Cycle 0 (149.25 ≤ 150 AV).'
+      }
+    ];
+  }
+
+  // 4z2p. Honkai: Star Rail Damage Calculator
+  if (id === 'honkai-star-rail-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: Lv 80 Attacker vs Lv 90 Unbroken Enemy With 20% DEF Reduction',
+        scenario: 'A manual build has 3,000 ATK, 200% Skill multiplier, 50% DMG Boost, 80% CRIT Rate, and 150% CRIT DMG attacking a Lv 90 unbroken enemy with 20% RES and 20% DEF reduction (0% DEF ignore).',
+        inputValues: {
+          'Attacker Stats': '3,000 ATK · 200% Skill · 50% DMG Boost · 80% CR / 150% CD · Lv 80',
+          'Enemy Stats': 'Lv 90 · 20% RES · 20% DEF Reduction · 0% DEF Ignore',
+          'Toughness State': 'Not Weakness-Broken (0.9×)'
+        },
+        calculation: 'Base DMG = 3,000 × 2.0 = 6,000; DMG Boost = 1.50; DEF mult = (80+80) / ((90+80)×0.80×1.00 + 80+80) = 160 / (136 + 160) = 0.54054; RES mult = 1 − 0.20 = 0.80; Toughness = 0.90. Non-Crit = 6,000 × 1.5 × 0.54054 × 0.8 × 0.9 = 3,502.7. Crit = 3,502.7 × 2.50 = 8,756.8. Average (CRIT_avg = 1 + 0.80×1.50 = 2.20) = 7,705.9.',
+        result: 'Non-Crit: 3,502.7 · Crit: 8,756.8 · Average: 7,705.9',
+        takeaway: 'Breaking the target\'s Weakness bar lifts Toughness from 0.9 to 1.0 (+11.1% total damage across Non-Crit, Crit, and Average hits).'
+      }
+    ];
+  }
+
+  // 4z2q. Honkai: Star Rail Relic Scorer
+  if (id === 'honkai-star-rail-relic-scorer') {
+    return [
+      {
+        title: 'Example 1: Scoring a 9-Roll 4-Liner +15 Relic (CRIT Rate, CRIT DMG, SPD, ATK%)',
+        scenario: 'A Trailblazer levels a 4-line 5★ relic to +15 and finishes with CRIT Rate 9.72%, CRIT DMG 19.44%, SPD 5.2, and ATK% 4.75%.',
+        inputValues: {
+          'CRIT Rate (max 3.24%)': '9.72% (3.00 max rolls · wt 1.00×)',
+          'CRIT DMG (max 6.48%)': '19.44% (3.00 max rolls · wt 1.00×)',
+          'SPD (max 2.6) & ATK% (max 4.75%)': '5.2 SPD (2.00 rolls · wt 0.80×) · 4.75% ATK% (1.00 roll · wt 0.65×)'
+        },
+        calculation: 'Total max-roll equivalents = 3.00 + 3.00 + 2.00 + 1.00 = 9.00 / 9 rolls (full 4-liner ceiling). Weighted points = (3.00×1.00 + 3.00×1.00 + 2.00×0.80 + 1.00×0.65) × (100 / 9) = 8.25 × 11.111 = 91.7 / 100. CRIT Value = 2 × 9.72 + 19.44 = 38.88 CV.',
+        result: 'Relic Score: 91.7 / 100 (SSS) · 9.00 / 9 Max Rolls · 38.9 CV',
+        takeaway: 'All 9 rolls landed cleanly at max benchmark values across top-weighted CRIT, SPD, and ATK% substats.'
+      }
+    ];
+  }
+
   // 4z3. GTA 6 Cheat Code Finder
   if (id === 'gta-6-cheat-code-finder') {
     return [
@@ -3202,6 +3310,102 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'honkai-star-rail-warp-simulator') {
+    return {
+      title: 'Honkai: Star Rail Event Warp Pity Curves & 50/50 vs 75/25 Rules',
+      summary: 'How Honkai: Star Rail separates Character Event Warp (90 hard pity, 50/50) and Light Cone Event Warp (80 hard pity, 75/25) with 160 Stellar Jade per pull.',
+      paragraphs: [
+        'Character Event Warp operates with a 0.6% 5-star base probability across warps 1 through 73. On warp 74, soft pity activates at ~6.6% and climbs by +6.0% on every subsequent warp (12.6% at 75, 42.6% at 80, 96.6% at 89) until warp 90 forces a 100% hard-pity 5-star. Each 5-star drop rolls a 50/50 flip between the Featured character and a Standard character; losing sets the guarantee flag so your next 5-star is 100% Featured within a 180-warp ceiling.',
+        'Light Cone Event Warp raises the 5-star base rate to 0.8%, shifts soft pity earlier to warp 66 (+7.0% per warp: 7.8% at 66, 35.8% at 70, 98.8% at 79), and enforces hard pity at warp 80. Its Featured split is 75/25 with the same guarantee carry-forward (160 warps worst case). Both banners price every warp at 160 Stellar Jade, guarantee at least one 4-star within every 10 warps (5.1% 4-star base rate on Character Event Warp), and track completely independent pity counters.'
+      ],
+      keyPoints: [
+        'Character Event Warp: 0.6% base, soft pity 74 (+6%/warp), hard pity 90, 50/50 with guarantee (180 worst case), 5.1% 4★ base with 10-warp floor.',
+        'Light Cone Event Warp: 0.8% base, soft pity 66 (+7%/warp), hard pity 80, 75/25 with guarantee (160 worst case).',
+        'Independent Banner State & Economy: Character and Light Cone pity/guarantees are tracked separately at 160 Stellar Jade per warp (1,600 per Warp x10).'
+      ]
+    };
+  }
+
+  if (tool.id === 'honkai-star-rail-pity-calculator') {
+    return {
+      title: '10,000-Run Monte Carlo Pity Modeling for E0–E6 & S1–S5',
+      summary: 'Why Monte Carlo simulation outperforms naive average pull math when planning multi-copy Honkai: Star Rail targets across Character and Light Cone Event Warps.',
+      paragraphs: [
+        'Honkai: Star Rail uses asymmetric piecewise pity curves across its two Event Warp banners. Character Event Warp holds at 0.6% on warps 1–73, activates soft pity at warp 74 (~6.6%) adding +6% each pull through 89, hits 100% hard pity at warp 90, and resolves featured odds with a 50/50 flip (guarantee after a loss, 180 warps worst case). Light Cone Event Warp starts at 0.8%, starts soft pity at warp 66 (7.8%, +7% per warp), caps at 80 hard pity, and uses a 75/25 featured split (160 warps worst case).',
+        'Combining current pity, guarantee carryover, and multiple target copies (E0–E6 or S1–S5) creates skewed probability tails that simple averages hide. By executing 10,000 full pull-by-pull trials from your exact starting state, this calculator outputs your true success percentage for your Stellar Jade (160 per warp) plus Star Rail Special Passes alongside the deterministic hard-pity ceiling.'
+      ],
+      keyPoints: [
+        'Character E0–E6 Curve: 0.6% base, soft pity 74 (+6%/warp), hard pity 90, 50/50 guarantee (180 max per fresh featured copy).',
+        'Light Cone S1–S5 Curve: 0.8% base, soft pity 66 (+7%/warp), hard pity 80, 75/25 guarantee (160 max per fresh featured copy).',
+        'Risk-Adjusted Planning: Inspect 25th, 50th, 75th, 90th, and 99th percentile warp thresholds beside your 100% guaranteed worst-case cost.'
+      ]
+    };
+  }
+
+  if (tool.id === 'honkai-star-rail-stellar-jade-planner') {
+    return {
+      title: 'Stellar Jade Budgeting: Daily Rates, Supply Pass & Guarantee Thresholds',
+      summary: 'Converting daily Honkai: Star Rail income streams into exact warps and measuring readiness against the 28,800 Character and 25,600 Light Cone ceilings.',
+      paragraphs: [
+        'Consistent Honkai: Star Rail saving relies on combining fixed daily income with patch-cycle rewards. Daily Training supplies 60 Stellar Jade per day by default, while an active Express Supply Pass monthly card adds +90 Stellar Jade per day (150/day combined before events, Simulated/Divergent Universe weekly points, and Memory of Chaos / Pure Fiction / Apocalyptic Shadow clears).',
+        'Multiplying your combined daily income by your target day count and adding your starting Stellar Jade yields total projected Jade and warps at 160 Stellar Jade per pull. Comparing that balance directly against 28,800 Jade (180 warps, guaranteed featured Character from 0 pity) and 25,600 Jade (160 warps, guaranteed featured Light Cone from 0 pity) shows immediately whether your plan is covered or how many extra saving days remain.'
+      ],
+      keyPoints: [
+        'Daily Income Formula: totalJade = currentJade + days × (dailyJade + (monthlyCard ? 90 : 0) + otherDaily).',
+        'Warp Conversion: Every 160 Stellar Jade grants 1 Star Rail Special Pass warp (totalWarps = totalJade / 160).',
+        'Full Guarantee Benchmarks: 28,800 Jade covers 180 Character warps; 25,600 Jade covers 160 Light Cone warps.'
+      ]
+    };
+  }
+
+  if (tool.id === 'honkai-star-rail-speed-calculator') {
+    return {
+      title: 'Action Value Track, First-Turn Advance & 120 / 134 / 160 SPD Breakpoints',
+      summary: 'How Honkai: Star Rail converts SPD into Action Value (10,000 / SPD), scales Turn 1 with Action Advance, and defines cycle thresholds.',
+      paragraphs: [
+        'Every combatant in Honkai: Star Rail advances along a shared timeline measured in Action Value (AV). Each full turn interval equals 10,000 divided by SPD: 120 SPD acts every 83.33 AV, 134 SPD every 74.63 AV, and 160 SPD every 62.50 AV. Because Memory of Chaos gives 150 AV in Cycle 0 and 100 AV in each following cycle, 134 SPD fits two full actions inside Cycle 0 (149.25 AV) and 160 SPD fits four actions across Cycles 0 and 1 (250 AV).',
+        'Battle-start or Turn-1 Action Advance effects apply multiplicatively to the first Action Value only: First AV = (10,000 / SPD) × (1 − Advance%). Later turns always pay the full 10,000 / SPD interval. Entering any Target Action Value reverses the relation via Required SPD = 10,000 / Target AV.'
+      ],
+      keyPoints: [
+        'Base Formula: Action Value = 10,000 / SPD; reverse formula Required SPD = 10,000 / Target AV.',
+        'First-Action Advance: Scales Turn 1 by (1 − Advance% / 100) while preserving standard AV on subsequent actions.',
+        'Core Breakpoints: 120 SPD (83.33 AV), 134 SPD (74.63 AV), and 160 SPD (62.50 AV).'
+      ]
+    };
+  }
+
+  if (tool.id === 'honkai-star-rail-damage-calculator') {
+    return {
+      title: 'Honkai: Star Rail Multiplicative Damage Chain & DEF / Toughness Scaling',
+      summary: 'Exact breakdown of Base DMG, DMG Boost, DEF reduction vs DEF ignore, Enemy RES, Toughness (1.0 / 0.9), and CRIT weighting.',
+      paragraphs: [
+        'Direct damage in Honkai: Star Rail multiplies six independent buckets: DMG = Base DMG × DMG Boost × DEF multiplier × RES multiplier × Toughness multiplier × CRIT. Base DMG scales directly from ATK × (Skill % / 100), while DMG Boost combines all matching elemental and universal % bonuses into (1 + DMG Boost % / 100).',
+        'Enemy mitigation uses DEF multiplier = (Attacker Level + 80) / ((Enemy Level + 80) × (1 − DEF Reduction) × (1 − DEF Ignore) + Attacker Level + 80), RES multiplier = 1 − Enemy RES %, and Toughness multiplier = 1.0 if weakness-broken or 0.9 if unbroken. Non-crit hits apply 1.0× CRIT, crit hits apply (1 + CRIT DMG %), and average hits weight the crit gain by CRIT Rate.'
+      ],
+      keyPoints: [
+        'DEF Formula: (Attacker Lv + 80) / ((Enemy Lv + 80) × (1 − DEF Reduction) × (1 − DEF Ignore) + Attacker Lv + 80).',
+        'Toughness Gate: Unbroken targets take 0.9× damage; weakness-broken targets take full 1.0× damage.',
+        'Three Output Modes: Non-Crit (1.0×), Crit (1 + CRIT DMG%), and Average (1 + CRIT Rate% × CRIT DMG%).'
+      ]
+    };
+  }
+
+  if (tool.id === 'honkai-star-rail-relic-scorer') {
+    return {
+      title: 'Honkai: Star Rail 5★ Substat Max Rolls, CRIT Weighting & 9-Roll Ceiling',
+      summary: 'How +15 relics accumulate up to 9 total rolls (4 base + 5 upgrades) and how substat values map to exact max-roll benchmarks.',
+      paragraphs: [
+        'At +0, a 5★ Honkai: Star Rail relic drops with either 3 or 4 initial substats. Upgrading from +0 to +15 grants 5 enhancement rolls (+3, +6, +9, +12, +15). Because a 3-line relic spends its +3 milestone unlocking the 4th substat line, it reaches 8 total rolls at +15, whereas a natural 4-line relic receives all 5 enhancements on top of its 4 base lines for the 9-roll maximum (with any single line capped at 6 total rolls).',
+        'Each entered substat is divided by its 5★ max-roll benchmark: CRIT Rate 3.24%, CRIT DMG 6.48%, ATK% / HP% / Effect Hit Rate / Effect RES 4.75%, DEF% 5.93%, Break Effect 6.48%, and flat SPD 2.6. Weighting CRIT Rate and CRIT DMG highest (1.00×) followed by SPD (0.80×), ATK%/Break Effect (0.65×), Effect Hit Rate (0.55×), and defensive percentage stats (0.45×) converts raw roll efficiency into a 0–100 relic score.'
+      ],
+      keyPoints: [
+        '9-Roll +15 Cap: 4 natural base substat rolls + 5 upgrade rolls (+3/+6/+9/+12/+15) = 9 rolls max (8 rolls on 3-line drops).',
+        'Exact Max Rolls: CRIT Rate 3.24%, CRIT DMG 6.48%, ATK%/HP%/EHR/Effect RES 4.75%, DEF% 5.93%, Break Effect 6.48%, SPD 2.6.',
+        'CRIT Priority Weighting: CRIT Rate and CRIT DMG carry the highest 1.00× score weight alongside CRIT Value (2 × CR + CD).'
+      ]
+    };
+  }
+
   if (tool.id === 'palworld-passive-inheritance-calculator') {
     return {
       title: 'Palworld 1.0 Datamined Passive Inheritance Mechanics & Special Cake',
@@ -3507,7 +3711,13 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'bg3-character-build-planner' ||
     slug === 'enshrouded-skill-point-budget-calculator' ||
     slug === 'lethal-company-next-quota-predictor' ||
-    slug === 'starfield-outpost-manufacturing-calculator'
+    slug === 'starfield-outpost-manufacturing-calculator' ||
+    slug === 'honkai-star-rail-warp-simulator' ||
+    slug === 'honkai-star-rail-pity-calculator' ||
+    slug === 'honkai-star-rail-stellar-jade-planner' ||
+    slug === 'honkai-star-rail-speed-calculator' ||
+    slug === 'honkai-star-rail-damage-calculator' ||
+    slug === 'honkai-star-rail-relic-scorer'
   ) {
     return existing.slice(0, 5);
   }

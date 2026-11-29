@@ -37,7 +37,8 @@ import {
   CmIcon,
   GrowAGardenIcon,
   GtaOnlineIcon,
-  Gta6Icon
+  Gta6Icon,
+  HsrIcon
 } from './GameIcons';
 
 interface NavbarProps {
@@ -72,7 +73,8 @@ const GAME_NAV_ICONS: Record<string, React.ReactNode> = {
   sk: <SkIcon className="w-4 h-4" />,
   cm: <CmIcon className="w-4 h-4" />,
   gtaonline: <GtaOnlineIcon className="w-4 h-4" />,
-  gta6: <Gta6Icon className="w-4 h-4" />
+  gta6: <Gta6Icon className="w-4 h-4" />,
+  hsr: <HsrIcon className="w-4 h-4" />
 };
 
 export default function Navbar({ currentPath, onNavigate, onOpenSearch }: NavbarProps) {
@@ -213,7 +215,9 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
     currentPath.startsWith('/roblox') || 
     currentPath.startsWith('/fortnite') || 
     currentPath.startsWith('/pokemongo') || 
-    currentPath.startsWith('/palworld');
+    currentPath.startsWith('/palworld') ||
+    currentPath.startsWith('/honkai-star-rail') ||
+    currentPath.startsWith('/hsr');
 
   const isCategoriesActive = currentPath.startsWith('/categories') || currentPath.includes('category=');
 

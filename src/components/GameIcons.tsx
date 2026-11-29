@@ -645,6 +645,26 @@ export function Gta6Icon({ className = 'w-5 h-5', size = 20 }: IconProps) {
 
 
 /**
+ * Honkai: Star Rail: Astral Star & Warp Compass Emblem
+ */
+export function HsrIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <circle cx="12" cy="12" r="9.5" stroke="#8b5cf6" strokeWidth="1.5" fill="#0c122e" />
+      <path
+        d="M12 3.5L14.2 9.8L20.5 12L14.2 14.2L12 20.5L9.8 14.2L3.5 12L9.8 9.8L12 3.5Z"
+        fill="#a78bfa"
+        stroke="#22d3ee"
+        strokeWidth="1.1"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="1.8" fill="#22d3ee" />
+    </svg>
+  );
+}
+
+
+/**
      * Helper function to get the appropriate custom vector logo for any game ID
      */
 export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactNode {
@@ -726,6 +746,9 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
     case 'gta6':
     case 'gta-6':
       return <Gta6Icon className={className} />;
+    case 'hsr':
+    case 'honkai-star-rail':
+      return <HsrIcon className={className} />;
     default:
       return <MinecraftIcon className={className} />;
   }

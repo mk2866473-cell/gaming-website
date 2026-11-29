@@ -21,6 +21,7 @@ const TheFirstDescendantHubPage = React.lazy(() => import('./pages/TheFirstDesce
 const OnceHumanHubPage = React.lazy(() => import('./pages/OnceHumanHubPage'));
 const WutheringWavesHubPage = React.lazy(() => import('./pages/WutheringWavesHubPage'));
 const ZenlessZoneZeroHubPage = React.lazy(() => import('./pages/ZenlessZoneZeroHubPage'));
+const HsrHubPage = React.lazy(() => import('./pages/HsrHubPage'));
 const TypeSoulHubPage = React.lazy(() => import('./pages/TypeSoulHubPage'));
 const Bg3HubPage = React.lazy(() => import('./pages/Bg3HubPage'));
 const LethalCompanyHubPage = React.lazy(() => import('./pages/LethalCompanyHubPage'));
@@ -246,6 +247,11 @@ export default function App() {
       return <ZenlessZoneZeroHubPage onNavigate={navigate} />;
     }
 
+    // 7.6.1 Dedicated Honkai: Star Rail Hub
+    if (cleanRoute === '/honkai-star-rail' || cleanRoute === '/hsr' || cleanRoute === '/games/honkai-star-rail' || cleanRoute === '/games/hsr') {
+      return <HsrHubPage onNavigate={navigate} />;
+    }
+
     // 7.7 Dedicated Roblox Type Soul Hub
     if (cleanRoute === '/type-soul' || cleanRoute === '/typesoul' || cleanRoute === '/roblox-type-soul' || cleanRoute === '/games/type-soul' || cleanRoute === '/games/typesoul') {
       return <TypeSoulHubPage onNavigate={navigate} />;
@@ -364,6 +370,9 @@ export default function App() {
       }
       if (gameSlug === 'zzz' || gameSlug === 'zenless-zone-zero') {
         return <ZenlessZoneZeroHubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'hsr' || gameSlug === 'honkai-star-rail') {
+        return <HsrHubPage onNavigate={navigate} />;
       }
       if (gameSlug === 'typesoul' || gameSlug === 'type-soul' || gameSlug === 'roblox-type-soul') {
         return <TypeSoulHubPage onNavigate={navigate} />;

@@ -1016,6 +1016,13 @@ const gameHubConfigs: {
     description: 'Drive disc build optimizer, polychrome banner pity planner, daze stun multiplier calculator, and W-engine comparison for Zenless Zone Zero.',
   },
   {
+    id: 'hsr',
+    slug: 'honkai-star-rail',
+    aliases: ['/honkai-star-rail', '/hsr', '/games/hsr'],
+    title: 'Honkai: Star Rail Calculators & Simulators | GamingToolsHub',
+    description: 'Interactive Honkai: Star Rail Character Event (50/50) and Light Cone Event (75/25) Warp simulator with exact soft pity curves and Stellar Jade tracking.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],

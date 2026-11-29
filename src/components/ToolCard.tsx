@@ -203,6 +203,30 @@ function getTechnicalMetadata(tool: ToolItem): string {
     return '30 Recipes · 38 Raws';
   }
 
+  if (tool.id === 'honkai-star-rail-warp-simulator') {
+    return '50/50 · 75/25 · 160 Jade';
+  }
+
+  if (tool.id === 'honkai-star-rail-pity-calculator') {
+    return '10k Monte Carlo · E0–E6 / S1–S5';
+  }
+
+  if (tool.id === 'honkai-star-rail-stellar-jade-planner') {
+    return '60/90 Daily · 28.8k / 25.6k Goal';
+  }
+
+  if (tool.id === 'honkai-star-rail-speed-calculator') {
+    return '10,000 / SPD · 120 / 134 / 160';
+  }
+
+  if (tool.id === 'honkai-star-rail-damage-calculator') {
+    return 'DEF · RES · Toughness 1.0 / 0.9';
+  }
+
+  if (tool.id === 'honkai-star-rail-relic-scorer') {
+    return '9-Roll Cap · CRIT Weighted';
+  }
+
   if (tool.gameId === 'genshin') {
     if (tool.id.includes('income')) return 'Daily Income & Guarantee';
     if (tool.id.includes('pity') || tool.id.includes('wish')) return 'Soft Pity & 50/50';
