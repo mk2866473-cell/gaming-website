@@ -183,8 +183,16 @@ function getTechnicalMetadata(tool: ToolItem): string {
     return 'CRIT · DEF · RES Chain';
   }
 
+  if (tool.id === 'wuwa-convene-simulator') {
+    return '80 Pity · 50/50 & 100% Weapon';
+  }
+
   if (tool.id === 'zzz-agent-damage-calculator') {
     return 'Direct DMG · Lv 1–60 DEF';
+  }
+
+  if (tool.id === 'zzz-signal-search-simulator') {
+    return '50/50 90 Pity · 75/25 80 Pity';
   }
 
   if (tool.id === 'bg3-character-build-planner') {

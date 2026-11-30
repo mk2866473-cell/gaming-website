@@ -171,6 +171,7 @@ const WuwaAscensionMaterialCalculator = React.lazy(() => import('../components/t
 const WuwaShellCreditOptimizer = React.lazy(() => import('../components/tools/WuwaShellCreditOptimizer'));
 const WuwaSonataSynergyBuilder = React.lazy(() => import('../components/tools/WuwaSonataSynergyBuilder'));
 const WuwaDamageCalculator = React.lazy(() => import('../components/tools/WuwaDamageCalculator'));
+const WuwaConveneSimulator = React.lazy(() => import('../components/tools/WuwaConveneSimulator'));
 const ZzzDriveDiscOptimizer = React.lazy(() => import('../components/tools/ZzzDriveDiscOptimizer'));
 const ZzzPolychromePityCalculator = React.lazy(() => import('../components/tools/ZzzPolychromePityCalculator'));
 const ZzzDazeStunCalculator = React.lazy(() => import('../components/tools/ZzzDazeStunCalculator'));
@@ -178,6 +179,7 @@ const ZzzBangbooSynergySelector = React.lazy(() => import('../components/tools/Z
 const ZzzInterKnotBatteryPlanner = React.lazy(() => import('../components/tools/ZzzInterKnotBatteryPlanner'));
 const ZzzWEngineComparisonTool = React.lazy(() => import('../components/tools/ZzzWEngineComparisonTool'));
 const ZzzAgentDamageCalculator = React.lazy(() => import('../components/tools/ZzzAgentDamageCalculator'));
+const ZzzSignalSearchSimulator = React.lazy(() => import('../components/tools/ZzzSignalSearchSimulator'));
 const HsrWarpSimulator = React.lazy(() => import('../components/tools/HsrWarpSimulator'));
 const HsrPityCalculator = React.lazy(() => import('../components/tools/HsrPityCalculator'));
 const HsrStellarJadePlanner = React.lazy(() => import('../components/tools/HsrStellarJadePlanner'));
@@ -593,6 +595,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <WuwaSonataSynergyBuilder />;
       case 'wuwa-damage-calculator':
         return <WuwaDamageCalculator />;
+      case 'wuwa-convene-simulator':
+        return <WuwaConveneSimulator />;
       case 'zzz-drive-disc-optimizer':
       case 'zzz-drive-disc-anomaly-optimizer':
         return <ZzzDriveDiscOptimizer />;
@@ -608,6 +612,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <ZzzWEngineComparisonTool />;
       case 'zzz-agent-damage-calculator':
         return <ZzzAgentDamageCalculator />;
+      case 'zzz-signal-search-simulator':
+        return <ZzzSignalSearchSimulator />;
       case 'gacha-gear-substat-optimizer':
       case 'echo-drive-disc-sub-stat-optimizer-pity-tracker':
       case 'wuwa-echo-optimizer':

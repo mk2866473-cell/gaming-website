@@ -53,7 +53,7 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
       } else if (selectedCategory === 'echoes') {
         matchCategory = ['wuwa-echo-tuning-evaluator', 'wuwa-sonata-synergy-builder'].includes(tool.id);
       } else if (selectedCategory === 'gacha') {
-        matchCategory = ['wuwa-pity-pull-planner', 'wuwa-resonance-chain-calculator'].includes(tool.id);
+        matchCategory = ['wuwa-pity-pull-planner', 'wuwa-resonance-chain-calculator', 'wuwa-convene-simulator'].includes(tool.id);
       } else if (selectedCategory === 'progression') {
         matchCategory = ['wuwa-ascension-material-calculator', 'wuwa-shell-credit-optimizer'].includes(tool.id);
       }

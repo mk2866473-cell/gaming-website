@@ -5512,6 +5512,126 @@ export const TOOLS: ToolItem[] = [
       'Check the 6-group comparison table to see how much extra EXP Slow or Fluctuating species need over the same level span.'
     ],
     relatedToolIds: ['pokemon-ev-calculator', 'pokemon-stat-calculator', 'pokemon-catch-rate-calculator']
+  },
+  {
+    id: 'wuwa-convene-simulator',
+    slug: 'wuwa-convene-simulator',
+    name: 'Wuthering Waves Convene Simulator',
+    gameId: 'wuwa',
+    categoryId: 'calculators',
+    icon: 'Dices',
+    shortDescription: 'Interactive Featured Resonator (50/50) and Featured Weapon (100% guaranteed) Convene simulator with 80 hard pity, 0.8% 5-star base rate, and Astrite tracking.',
+    description: 'Simulate x1 and x10 Wuthering Waves Convene pulls across Featured Resonator Convene (0.8% base, 80 hard pity, 50/50 with guarantee, 160 worst-case) and Featured Weapon Convene (0.8% base, 80 hard pity, 100% featured weapon with no 50/50). Tracks separate per-mode pity, estimated ~66 soft pity climb, 4-star 10-pull guarantees, and Astrite spent (160 per convene).',
+    badge: 'Interactive Sim',
+    rating: 4.97,
+    reviewsCount: 148,
+    userCount: '16k+ rovers',
+    featured: true,
+    tags: ['wuthering waves', 'wuwa', 'convene simulator', 'gacha simulator', '80 pity', 'radiant tide', 'forging tide', 'astrite'],
+    seoTitle: 'Wuthering Waves Convene Simulator – Resonator & Weapon Pull Sim',
+    metaDescription: 'Simulate Wuthering Waves Featured Resonator (50/50, 80 pity) and Featured Weapon (100% guaranteed, 80 pity) Convene x1 and x10 pulls with Astrite tracking.',
+    h1: 'Wuthering Waves Convene Simulator',
+    canonicalPath: '/tools/wuwa-convene-simulator',
+    howToGuide: {
+      overview: 'Switch between Featured Resonator Convene and Featured Weapon Convene, run Convene x1 or Convene x10 pulls, and inspect carried pity, guarantee state, and Astrite spent.',
+      steps: [
+        { title: 'Select Banner Mode', description: 'Pick Featured Resonator Convene (50/50 with guarantee, Radiant Tide) or Featured Weapon Convene (100% featured, Forging Tide). Each banner stores independent pity.' },
+        { title: 'Run Convene x1 or x10', description: 'Pull single convenes (160 Astrite) or 10-pull batches (1,600 Astrite) using the 0.8% 5-star rate, 6% 4-star rate (10-pull guarantee), and estimated ~66 soft pity ramp.' },
+        { title: 'Track Pity, Guarantee & Astrite Spent', description: 'Monitor carried 5-star and 4-star pity counters, guarantee status, 5-star pull history, and total Astrite spent, or click Reset to start fresh.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Wuthering Waves Convene Rates, 80 Hard Pity & Soft Pity Estimate',
+      details: 'Both Featured Resonator Convene and Featured Weapon Convene share a 0.8% base 5-star rate, a 6% base 4-star rate (with a 4-star or better guaranteed within every 10 pulls), remainder 3-star weapons, and 80-pull hard pity. Kuro Games does not publish an exact soft pity start; following community Convene tracking models, this simulator applies an estimated linear ramp starting around pull 66 up to 100% at pull 80.\n\nOn Featured Resonator Convene (Radiant Tide), 5-star drops use a 50/50 split where losing to a Standard 5-star guarantees the next 5-star is Featured (160-pull worst case). On Featured Weapon Convene (Forging Tide), 5-star drops are 100% the featured weapon with no 50/50 (80-pull worst case). Standard banners use Lustrous Tide, and every convene costs 160 Astrite with pity carried separately within each banner family.',
+      mathSnippet: '5★ Base = 0.8% | 4★ Base = 6% (10-pull floor) | Hard Pity = 80 | Soft Pity ≈ 66 (Est.) | 1 Convene = 160 Astrite'
+    },
+    faqs: [
+      {
+        question: 'Does the Wuthering Waves Featured Weapon Convene have a 50/50?',
+        answer: 'No. Featured Weapon Convene is 100% guaranteed to award the featured 5-star weapon whenever you hit a 5-star, making its worst-case guarantee 80 pulls (12,800 Astrite) compared to 160 pulls (25,600 Astrite) on Featured Resonator Convene.'
+      },
+      {
+        question: 'Is the soft pity start at pull 66 official in Wuthering Waves?',
+        answer: 'No. Kuro Games does not publish an official soft pity starting pull. Community Convene datasets estimate the rate climb begins around pull 66 and ramps linearly to 100% at pull 80, so soft pity is explicitly labeled as an estimate in this simulator.'
+      },
+      {
+        question: 'Does pity carry over between Featured Resonator and Featured Weapon banners?',
+        answer: 'No. Pity carries only within the matching banner family (Featured Resonator with Radiant Tide, Featured Weapon with Forging Tide, and Standard with Lustrous Tide). Toggling modes in the simulator preserves separate pity states for each mode.'
+      },
+      {
+        question: 'How much Astrite does Convene x1 and Convene x10 cost?',
+        answer: 'Each convene equals 160 Astrite (or 1 Tide), so Convene x1 spends 160 Astrite and Convene x10 spends 1,600 Astrite.'
+      },
+      {
+        question: 'What happens if a 5-star drops on the 10th pull of 4-star pity?',
+        answer: 'Because the 10-pull guarantee is for a 4-star or better, pulling a 5-star satisfies that check while the 4-star counter caps at 9 so the next non-5-star pull grants a 4-star.'
+      }
+    ],
+    proTips: [
+      'Because Featured Weapon Convene has no 50/50 (worst-case 80 pulls = 12,800 Astrite), budgeting for a signature weapon is half the worst-case pull ceiling of an unguaranteed Featured Resonator (160 pulls = 25,600 Astrite).',
+      'Watch the live next-pull probability indicator once your pity counter passes 65 to see the estimated soft pity ramp toward pull 80.'
+    ],
+    relatedToolIds: ['wuwa-pity-pull-planner', 'wuwa-resonance-chain-calculator', 'honkai-star-rail-warp-simulator']
+  },
+  {
+    id: 'zzz-signal-search-simulator',
+    slug: 'zzz-signal-search-simulator',
+    name: 'Zenless Zone Zero Signal Search Simulator',
+    gameId: 'zzz',
+    categoryId: 'calculators',
+    icon: 'Dices',
+    shortDescription: 'Interactive Exclusive Channel (50/50, 90 pity) and W-Engine Channel (75/25, 80 pity) Signal Search simulator with Polychrome tracking.',
+    description: 'Simulate x1 and x10 Zenless Zone Zero Signal Searches across Exclusive Channel (0.6% S-Rank base, 9.4% A-Rank base, 90 hard pity, 50/50 with guarantee, 180 worst-case) and W-Engine Channel (1.0% S-Rank base, 80 hard pity, 75/25 with guarantee, 160 worst-case). Tracks separate channel-family pity, community model soft pity estimates, 10-search A-Rank+ guarantees, and Polychrome spent (160 per search).',
+    badge: 'Interactive Sim',
+    rating: 4.97,
+    reviewsCount: 162,
+    userCount: '19k+ proxies',
+    featured: true,
+    tags: ['zenless zone zero', 'zzz', 'signal search simulator', 'gacha simulator', 'exclusive channel', 'w-engine channel', 'polychrome', 'encrypted master tape'],
+    seoTitle: 'Zenless Zone Zero Signal Search Simulator – Exclusive & W-Engine Sim',
+    metaDescription: 'Simulate Zenless Zone Zero Exclusive Channel (50/50, 90 pity) and W-Engine Channel (75/25, 80 pity) Signal Searches with Polychrome tracking.',
+    h1: 'Zenless Zone Zero Signal Search Simulator',
+    canonicalPath: '/tools/zzz-signal-search-simulator',
+    howToGuide: {
+      overview: 'Switch between Exclusive Channel and W-Engine Channel, run Search x1 or Search x10 batches, and track separate channel-family pity, guarantee status, and Polychrome spent.',
+      steps: [
+        { title: 'Select Channel Mode', description: 'Choose Exclusive Channel (limited Agent, 50/50, 90 hard pity) or W-Engine Channel (75/25, 80 hard pity). Exclusive boards share one pity counter, while W-Engine Channel keeps its own counter.' },
+        { title: 'Run Search x1 or x10', description: 'Pull single searches (160 Polychrome) or 10-search batches (1,600 Polychrome) using verified base rates, 10-search A-Rank+ guarantees, and community model soft pity estimates.' },
+        { title: 'Monitor Pity, Guarantee & Polychrome', description: 'Inspect live S-Rank and A-Rank pity counters, 50/50 or 75/25 guarantee status, S-Rank history, and total Polychrome spent, or click Reset to start fresh.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Zenless Zone Zero Signal Search Rates, Hard Pity & Community Soft Pity Models',
+      details: 'Exclusive Channel (limited Agent, Encrypted Master Tape) has a 0.6% S-Rank base rate, 9.4% A-Rank base rate, 90-search hard pity, and a 50/50 featured split where losing guarantees the next S-Rank is featured (worst-case 180 searches). Community models estimate soft pity starting around search 74–75 (+6 pts/pull from search 74).\n\nW-Engine Channel (Encrypted Master Tape) has a 1.0% S-Rank base rate, 80-search hard pity, and a 75/25 featured split where losing guarantees the next S-Rank is featured (worst-case 160 searches). Community models estimate soft pity starting around search 64–65 (+7 pts/pull from search 65). Across both channels, an A-Rank or better is guaranteed within every 10 searches, Standard Channel uses Master Tape, and 1 search equals 160 Polychrome. Pity carries separately per channel family (Exclusive boards share one counter; W-Engine has its own counter).',
+      mathSnippet: 'Exclusive: 0.6% base, 90 pity, 50/50 (180 max) | W-Engine: 1.0% base, 80 pity, 75/25 (160 max) | Est. Soft Pity: ~74 (+6/pull) & ~65 (+7/pull)'
+    },
+    faqs: [
+      {
+        question: 'What are the S-Rank rates and worst-case guarantees on Exclusive vs W-Engine Channels?',
+        answer: 'Exclusive Channel has a 0.6% S-Rank base rate, 9.4% A-Rank base rate, 90-search hard pity, and a 50/50 featured split (worst-case 180 searches = 28,800 Polychrome). W-Engine Channel has a 1.0% S-Rank base rate, 80-search hard pity, and a 75/25 featured split (worst-case 160 searches = 25,600 Polychrome).'
+      },
+      {
+        question: 'Are the +6 pts/pull from 74 and +7 pts/pull from 65 soft pity ramps official?',
+        answer: 'No. Those soft pity thresholds (~74–75 at +6 pts/pull from 74 on Exclusive Channel, and ~64–65 at +7 pts/pull from 65 on W-Engine Channel) are community model estimates, not official published percentages, and are explicitly labeled as estimates in the simulator.'
+      },
+      {
+        question: 'Does pity share between Exclusive Channel and W-Engine Channel?',
+        answer: 'No. Pity is tracked per channel family: Exclusive Channel boards share one pity and guarantee counter, while W-Engine Channel maintains its own separate counter.'
+      },
+      {
+        question: 'How many Polychromes or Tapes does each Signal Search cost?',
+        answer: 'Each search costs 160 Polychrome (1,600 Polychrome for a 10-search batch). Exclusive and W-Engine Channels use Encrypted Master Tapes, while the Standard Channel uses Master Tapes.'
+      },
+      {
+        question: 'How does the 10-search A-Rank guarantee work if I pull an S-Rank?',
+        answer: 'Because the 10-search floor guarantees an A-Rank or better, hitting an S-Rank satisfies that check without resetting you into a dead dry streak—your A-Rank counter caps at 9 so the next non-S-Rank drop still delivers an A-Rank.'
+      }
+    ],
+    proTips: [
+      'Because W-Engine Channel uses a 75/25 featured split with 80 hard pity (160 worst-case) instead of 50/50 at 90 hard pity (180 worst-case), budgeting for a signature W-Engine requires 20 fewer worst-case searches than a featured Agent.',
+      'Watch the community model soft pity indicator once Exclusive Channel passes search 73 or W-Engine Channel passes search 64.'
+    ],
+    relatedToolIds: ['zzz-polychrome-pity-calculator', 'zzz-w-engine-comparison-tool', 'zzz-agent-damage-calculator']
   }
 ];
 

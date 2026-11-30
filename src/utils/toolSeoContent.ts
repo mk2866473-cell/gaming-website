@@ -2112,6 +2112,24 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // 6b2. Wuthering Waves Convene Simulator
+  if (slug === 'wuwa-convene-simulator') {
+    return [
+      {
+        title: 'Example 1: Losing 50/50 on Featured Resonator Convene vs 100% Weapon Guarantee',
+        scenario: 'A Rover starts at 0 pity on Featured Resonator Convene, pulls a Standard 5-star Resonator at pull 71 under the estimated soft pity ramp, and continues to pull 73 of the next cycle for the guaranteed Featured 5-star Resonator.',
+        inputValues: {
+          'Banner Mode': 'Featured Resonator Convene (50/50)',
+          '1st 5★ Drop': 'Standard 5-star Resonator at Pull 71',
+          '2nd 5★ Drop': 'Featured 5-star Resonator at Pull 73 (Guaranteed)'
+        },
+        calculation: 'Total Convenes = 71 + 73 = 144 pulls (below the 160-pull worst case). Total Astrite spent = 144 × 160 = 23,040 Astrite (144 Radiant Tides). By comparison, Featured Weapon Convene is 100% guaranteed within 80 pulls (12,800 Astrite max).',
+        result: '144 Convenes · 23,040 Astrite Spent · Featured 5★ Obtained',
+        takeaway: 'Losing the 50/50 on Featured Resonator Convene sets your guarantee flag until the next 5-star drops (capped at 160 pulls), while Featured Weapon Convene skips the 50/50 completely (80 pulls max).'
+      }
+    ];
+  }
+
   // 6c. ZZZ Agent Damage Calculator (manual inputs, direct/standard DMG only)
   if (slug === 'zzz-agent-damage-calculator') {
     return [
@@ -2122,6 +2140,24 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
         calculation: 'Base = 6,000; DMG Bonus = 1.5; DEF Mult = 794 / (794 + 794) = 0.5; RES Mult = 0.8; DMG Taken = 1.1; Stunned = 1.5; Average CRIT Mult = 1.9.',
         result: 'Average DMG: 11,286 | Non-Crit: 5,940 | Crit Hit: 14,850',
         takeaway: 'Applies direct / standard Zenless Zone Zero damage multipliers across non-crit, crit hit, and average expected damage.'
+      }
+    ];
+  }
+
+  // 6c2. ZZZ Signal Search Simulator
+  if (slug === 'zzz-signal-search-simulator') {
+    return [
+      {
+        title: 'Example 1: Losing 50/50 on Exclusive Channel vs 75/25 Guarantee on W-Engine Channel',
+        scenario: 'A Proxy starts at 0 pity on Exclusive Channel, hits a Standard S-Rank Agent at search 77 under the community-estimated soft pity ramp (+6 pts/pull from 74), and continues to search 79 of the next cycle for the guaranteed Featured S-Rank Agent.',
+        inputValues: {
+          'Channel Mode': 'Exclusive Channel (50/50)',
+          '1st S-Rank Drop': 'Standard S-Rank Agent at Search 77',
+          '2nd S-Rank Drop': 'Featured S-Rank Agent at Search 79 (Guaranteed)'
+        },
+        calculation: 'Total Searches = 77 + 79 = 156 searches (within the 180-search worst case). Total Polychrome spent = 156 × 160 = 24,960 Polychrome (156 Encrypted Master Tapes). Separately, W-Engine Channel tracks its own 80-pity counter with a 75/25 split (160 searches / 25,600 Polychrome worst case).',
+        result: '156 Searches · 24,960 Polychrome Spent · Featured S-Rank Obtained',
+        takeaway: 'Losing the 50/50 on Exclusive Channel activates a guarantee for your next S-Rank within that channel family, while W-Engine Channel maintains an independent 75/25 pity counter.'
       }
     ];
   }
@@ -3082,6 +3118,22 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'wuwa-convene-simulator') {
+    return {
+      title: 'Wuthering Waves Convene Rates, 80 Hard Pity & Soft Pity Estimate',
+      summary: 'Comparing Featured Resonator Convene (50/50, 160 worst case) and Featured Weapon Convene (100% featured, 80 worst case) at 160 Astrite per pull.',
+      paragraphs: [
+        'Every Convene starts with a 0.8% base 5-star rate and a 6% base 4-star rate, guaranteeing a 4-star or better within every 10 pulls and filling the remainder with 3-star weapons. Hard pity guarantees a 5-star at pull 80. Because Kuro Games does not publish an official soft pity starting pull, this simulator explicitly models community-estimated soft pity as a linear climb beginning around pull 66 up to 100% at pull 80.',
+        'Featured Resonator Convene (Radiant Tide) resolves 5-star drops on a 50/50 split—losing to a Standard 5-star guarantees your next 5-star on that banner family is Featured (worst-case 160 pulls). Featured Weapon Convene (Forging Tide) awards the featured 5-star weapon 100% of the time with no 50/50 (worst-case 80 pulls). Standard banners use Lustrous Tide, 1 convene equals 160 Astrite, and pity is tracked independently per banner mode.'
+      ],
+      keyPoints: [
+        'Verified Base & Pity Caps: 0.8% 5★ base, 6% 4★ base (10-pull floor), 80 hard pity, 160 Astrite per convene.',
+        'Soft Pity Labeled as Estimate: Estimated linear ramp from ~pull 66 to 100% at pull 80.',
+        'Two Separate Banner Modes: Featured Resonator (50/50, 160 max) vs Featured Weapon (100% featured, 80 max) with independent pity.'
+      ]
+    };
+  }
+
   if (tool.id === 'zzz-agent-damage-calculator') {
     return {
       title: 'How the Zenless Zone Zero Standard Damage Chain Works',
@@ -3094,6 +3146,22 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         'Direct / Standard DMG Only: Manual stats with zero agent, W-Engine, Drive Disc presets, or Anomaly/Disorder math.',
         'Exact 1–60 Level Factor Table: Uses LevelFactor = 50 at Lv 1 through 794 at Lv 60.',
         'Full Mitigation Support: Models PEN Ratio %, Flat PEN, Enemy RES %, RES Reduction %, RES Ignore %, DMG Taken, and Stunned %.'
+      ]
+    };
+  }
+
+  if (tool.id === 'zzz-signal-search-simulator') {
+    return {
+      title: 'Zenless Zone Zero Signal Search Rates, Guarantees & Community Soft Pity Models',
+      summary: 'Comparing Exclusive Channel (0.6% base, 90 hard pity, 50/50) and W-Engine Channel (1.0% base, 80 hard pity, 75/25) at 160 Polychrome per search.',
+      paragraphs: [
+        'Exclusive Channel features a 0.6% S-Rank base rate, 9.4% A-Rank base rate, 90-search hard pity, and a 50/50 featured split where losing guarantees your next S-Rank is featured (180 searches worst case). W-Engine Channel features a 1.0% S-Rank base rate, 80-search hard pity, and a 75/25 featured split where losing also activates a guarantee (160 searches worst case). Both channels guarantee an A-Rank or better within every 10 searches.',
+        'Community model estimates place soft pity starting around search 74–75 (+6 pts/pull from 74) on Exclusive Channel and around search 64–65 (+7 pts/pull from 65) on W-Engine Channel—both are explicitly labeled as community model estimates. Each search costs 160 Polychrome (Encrypted Master Tapes for Exclusive/W-Engine; Master Tapes for Standard), with Exclusive boards sharing one pity counter and W-Engine Channel keeping its own.'
+      ],
+      keyPoints: [
+        'Verified Channel Caps: Exclusive (0.6% S / 9.4% A, 90 pity, 50/50, 180 max) & W-Engine (1.0% S, 80 pity, 75/25, 160 max).',
+        'Community Model Estimates Labeled: +6 pts/pull from search 74 (~74–75) and +7 pts/pull from search 65 (~64–65).',
+        'Per-Channel-Family Pity & Currency: 160 Polychrome per search with separate Exclusive and W-Engine counters.'
       ]
     };
   }
@@ -3976,7 +4044,9 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'esports-prize-pool-split-calculator' ||
     slug === 'pokemon-go-evolution-xp-planner' ||
     slug === 'wuwa-damage-calculator' ||
+    slug === 'wuwa-convene-simulator' ||
     slug === 'zzz-agent-damage-calculator' ||
+    slug === 'zzz-signal-search-simulator' ||
     slug === 'bg3-character-build-planner' ||
     slug === 'enshrouded-skill-point-budget-calculator' ||
     slug === 'lethal-company-next-quota-predictor' ||

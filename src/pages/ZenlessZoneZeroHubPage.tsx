@@ -50,7 +50,7 @@ export default function ZenlessZoneZeroHubPage({ onNavigate }: ZenlessZoneZeroHu
       if (selectedCategory === 'discs') {
         matchCategory = ['zzz-drive-disc-optimizer', 'zzz-w-engine-comparison-tool'].includes(tool.id);
       } else if (selectedCategory === 'gacha') {
-        matchCategory = ['zzz-polychrome-pity-calculator', 'zzz-bangboo-synergy-selector'].includes(tool.id);
+        matchCategory = ['zzz-polychrome-pity-calculator', 'zzz-bangboo-synergy-selector', 'zzz-signal-search-simulator'].includes(tool.id);
       } else if (selectedCategory === 'combat') {
         matchCategory = ['zzz-agent-damage-calculator', 'zzz-daze-stun-calculator', 'zzz-inter-knot-battery-planner'].includes(tool.id);
       }
