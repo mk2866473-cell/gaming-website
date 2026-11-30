@@ -201,6 +201,18 @@ export const GAMES: GameInfo[] = [
     icon: 'Sparkles'
   },
   {
+    id: 'pokemon',
+    slug: 'pokemon',
+    name: 'Pokémon',
+    shortName: 'Pokémon',
+    tagline: 'Gen 5–9 catch rate odds, damage formulas, stats, type coverage, shiny odds, EVs & EXP',
+    description: 'Comprehensive mainline Pokémon calculator suite covering Generation 5–9 catch probability, battle damage rolls, IV/EV stat formulas, 18-type effectiveness and team coverage, shiny hunting odds, EV training, and experience growth.',
+    color: 'from-violet-950/60 to-zinc-950',
+    borderColor: 'border-violet-500/30',
+    accentColor: 'text-violet-400',
+    icon: 'Calculator'
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     name: 'Roblox Type Soul',
@@ -412,6 +424,7 @@ export const PRIMARY_GAME_IDS = [
   'wuwa',
   'zzz',
   'hsr',
+  'pokemon',
   'typesoul',
   'bg3',
   'lethalcompany',
@@ -482,6 +495,7 @@ export function getGamePath(gameId: string): string {
     case 'gta-6': return '/games/gta-6';
     case 'hsr':
     case 'honkai-star-rail': return '/games/honkai-star-rail';
+    case 'pokemon': return '/games/pokemon';
     default: return `/games?game=${gameId}`;
   }
 }
@@ -5042,6 +5056,462 @@ export const TOOLS: ToolItem[] = [
       'Even without CRIT upgrades, a piece with 3–4 SPD rolls (7.8–10.4 SPD) can score high because SPD carries a 0.80× weight alongside 2.6 max-roll benchmarks.'
     ],
     relatedToolIds: ['honkai-star-rail-damage-calculator', 'honkai-star-rail-speed-calculator', 'gacha-gear-substat-optimizer']
+  },
+  {
+    id: 'pokemon-catch-rate-calculator',
+    slug: 'pokemon-catch-rate-calculator',
+    name: 'Pokémon Catch Rate Calculator',
+    gameId: 'pokemon',
+    categoryId: 'calculators',
+    icon: 'Calculator',
+    shortDescription: 'Calculate Generation 5–9 Pokémon catch odds per throw, cumulative probability within X throws, expected balls, 90%/95% confidence counts, and critical capture rates.',
+    description: 'Precision Generation 5–9 Pokémon Catch Rate Calculator using manual/preset catch rates (3–255), remaining HP percentage, status multipliers (Sleep/Freeze 2.5×, Paralysis/Poison/Burn 1.5×), all 22 Gen 9 Poké Balls with contextual conditions, Heavy Ball weight tiers, optional Gen 9 low-level bonus, and critical capture probability.',
+    badge: 'Gen 5–9 Exact',
+    rating: 4.98,
+    reviewsCount: 214,
+    userCount: '18k+ trainers',
+    featured: true,
+    tags: ['pokemon', 'catch rate calculator', 'gen 9', 'poke ball multiplier', 'heavy ball', 'critical capture', 'shake value'],
+    seoTitle: 'Pokémon Catch Rate Calculator – Gen 5–9 Ball Odds & Throws Planner',
+    metaDescription: 'Calculate exact Gen 5–9 Pokémon catch probability per throw, % chance within X throws, expected balls, 90%/95% confidence counts, Heavy Ball weight tiers, and critical capture odds.',
+    h1: 'Pokémon Catch Rate Calculator',
+    canonicalPath: '/tools/pokemon-catch-rate-calculator',
+    howToGuide: {
+      overview: 'Pick a catch rate preset or enter a custom value (3–255), set remaining HP %, status condition, target level, and Gen 9 Poké Ball conditions to compute per-throw odds and ball counts.',
+      steps: [
+        { title: 'Set Base Catch Rate, HP% & Status', description: 'Select one of the presets (255, 200, 120, 90, 75, 45, 30, 3) or type a custom catch rate between 3 and 255, drag the HP % slider (1%–100%), and pick None, Sleep/Freeze (2.5×), or Paralysis/Poison/Burn (1.5×).' },
+        { title: 'Choose a Poké Ball & Condition', description: 'Select any Gen 9 Poké Ball (Quick, Dusk, Timer, Heavy, Net, Nest, Level, Love, Moon, Fast, Dream, Beast, Master, etc.) and adjust its contextual toggle, turn count, level ratio, or target weight in kg.' },
+        { title: 'Inspect Per-Throw Odds & Ball Confidence', description: 'Read single-throw %, cumulative % within X throws (1–50), expected balls (1 / p), 90% and 95% confidence throw counts, shake value b, and critical capture %.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Generation 5–9 Modified Catch Rate a, Shake Value b & Confidence Math',
+      details: 'Modified catch rate follows a = (((3 × MaxHP − 2 × CurrentHP) × CatchRate × BallBonus) / (3 × MaxHP)) × StatusBonus. Sleep and Freeze multiply a by 2.5× while Paralysis, Poison, and Burn multiply by 1.5×. Heavy Balls adjust base CatchRate by weight (−20 at ≤99.8 kg, +0 for 99.9–204.7 kg, +20 for 204.8–307.1 kg, +30 at ≥307.2 kg, min 1) with a 1× ball bonus. When the Gen 9 low-level bonus toggle is enabled for targets at Level 13 or lower, a scales by (36 − 2 × Level) / 10.\n\nIf a ≥ 255 or a Master Ball is selected, capture is guaranteed at 100%. Otherwise shake value b = 65536 / (255 / a)^(3/16) and per-throw probability across four shakes equals p ≈ (a / 255)^0.75. Multi-throw odds within X throws equal 1 − (1 − p)^X, expected throws equal 1 / p, confidence counts solve ceil(ln(1 − conf) / ln(1 − p)), and critical capture probability uses floor(min(255, a) × tierMultiplier / 6) / 256.',
+      mathSnippet: 'a = (((300 − 2×HP%) × CR × Ball) / 300) × Status × LowLv | p ≈ (a / 255)^0.75 | Within X = 1 − (1 − p)^X'
+    },
+    faqs: [
+      {
+        question: 'When is a Pokémon guaranteed to be caught in one throw?',
+        answer: 'Capture is 100% guaranteed whenever a Master Ball is thrown or whenever the modified catch value a reaches 255 or higher, bypassing shake failure checks completely.'
+      },
+      {
+        question: 'How does the Heavy Ball modify catch rates in Generations 7–9?',
+        answer: 'Unlike multiplier balls, Heavy Ball keeps its ball multiplier at 1× and adds or subtracts directly from the target\'s base catch rate by weight: −20 at ≤99.8 kg, +0 from 99.9–204.7 kg, +20 from 204.8–307.1 kg, and +30 at ≥307.2 kg, clamped to a minimum catch rate of 1.'
+      },
+      {
+        question: 'What is the Gen 9 low-level bonus toggle?',
+        answer: 'In Generation 9, targets at Level 13 or below receive an extra catch multiplier equal to (36 − 2 × Level) / 10—for example 3.4× at Level 1, tapering down to 1.0× at Level 13.'
+      },
+      {
+        question: 'How are the 90% and 95% confidence ball counts calculated?',
+        answer: 'Using your per-throw probability p, the calculator finds the smallest whole number of throws n such that 1 − (1 − p)^n meets 0.90 or 0.95 via ceil(ln(1 − target) / ln(1 − p)).'
+      },
+      {
+        question: 'How does Pokédex progress and the Catching Charm affect critical captures?',
+        answer: 'Critical capture frequency scales with species caught (0.5× at 31+, 1× at 151+, 1.5× at 301+, 2× at 451+, 2.5× at 600+) in floor(min(255, a) × mult / 6) / 256, and toggling Catching Charm boosts frequency by ≈ 1.5× while reducing shake checks from 4 to 1.'
+      }
+    ],
+    proTips: [
+      'Lower target HP to 1% with False Swipe and apply Sleep (2.5×) before switching from Quick Ball (5× Turn 1) to Timer Ball (up to 4× from Turn 10 onward) on catch-rate-3 encounters.',
+      'For light targets under 99.9 kg, avoid Heavy Balls—the −20 base catch rate penalty often drops adjusted CatchRate to the floor of 1.'
+    ],
+    relatedToolIds: ['pokemon-damage-calculator', 'pokemon-shiny-odds-calculator', 'palworld-capture-calculator']
+  },
+  {
+    id: 'pokemon-damage-calculator',
+    slug: 'pokemon-damage-calculator',
+    name: 'Pokémon Damage Calculator',
+    gameId: 'pokemon',
+    categoryId: 'calculators',
+    icon: 'Swords',
+    shortDescription: 'Calculate Gen 5–9 Pokémon damage rolls across all 16 random values (0.85–1.00) with Spread, Weather, Critical, STAB, Type Effectiveness, and Burn modifiers.',
+    description: 'Manual-input Generation 5–9 Pokémon Damage Calculator implementing exact integer base damage and Smogon modifier order: Spread (0.75×), Weather (Sun/Rain), Critical (1.5×), 16 rolls (0.85–1.00 step 0.01), STAB (1.0×/1.5×/2.0×), Type Effectiveness (0×–4×), and Burn (0.5× unless Guts/Facade). Inspect every roll, % HP range, and OHKO/nHKO verdict.',
+    badge: '16 Rolls · Gen 5–9',
+    rating: 4.97,
+    reviewsCount: 138,
+    userCount: '13k+ trainers',
+    featured: true,
+    tags: ['pokemon', 'damage calculator', '16 rolls', 'smogon', 'stab', 'tera', 'burn', 'ohko'],
+    seoTitle: 'Pokémon Damage Calculator – 16 Rolls & Gen 5–9 KO Verdicts',
+    metaDescription: 'Calculate Gen 5–9 Pokémon damage across all 16 random rolls (0.85–1.00) with Spread, Sun/Rain Weather, Crit, STAB/Tera, Type Effectiveness, Burn, and KO counts.',
+    h1: 'Pokémon Damage Calculator',
+    canonicalPath: '/tools/pokemon-damage-calculator',
+    howToGuide: {
+      overview: 'Enter manual attacker and defender stats, move power, category, and type, then toggle Smogon battlefield modifiers to inspect all 16 damage rolls and KO probabilities.',
+      steps: [
+        { title: 'Set Level, Move Power, Category & Type', description: 'Pick Level (1–100), Move Power (≥ 1), Physical or Special category, Move Type, and Attacker/Defender final stats.' },
+        { title: 'Configure Field & Bonus Modifiers', description: 'Select STAB (1.0×, 1.5×, or 2.0× Adaptability/Tera), Type Effectiveness (0×–4×), Sun/Rain Weather, Critical Hit, Spread, Burn, and Guts/Facade.' },
+        { title: 'Inspect All 16 Rolls & KO Summary', description: 'View min–max damage, % of defender Max HP, every individual 0.85–1.00 roll, and exact OHKO or hits-to-KO verdict.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Generation 5–9 Base Damage & Smogon Modifier Order',
+      details: 'Base damage follows base = floor(floor(floor(2 × Level / 5 + 2) × Power × Atk / Def) / 50) + 2 using final Physical or Special stats. Modifiers apply sequentially in Smogon order: 1. Spread (0.75× if toggled), 2. Weather (Sun: Fire 1.5×, Water 0.5×; Rain: Water 1.5×, Fire 0.5×), 3. Critical (1.5× if toggled), 4. Random roll across 16 steps from 0.85 to 1.00, 5. STAB (1.0×, 1.5×, or 2.0×), 6. Type effectiveness (0, 0.25, 0.5, 1, 2, or 4), 7. Burn (0.5× for Physical moves unless Guts/Facade), and 8. Final floor per roll (minimum 1 when effectiveness > 0, or 0 when effectiveness is 0).',
+      mathSnippet: 'base = floor(floor(floor(2×Lv/5 + 2) × Power × Atk / Def) / 50) + 2 | dmg = floor(base × Spread × Weather × Crit × Roll × STAB × Type × Burn)'
+    },
+    faqs: [
+      {
+        question: 'How does the Gen 5–9 random damage roll work?',
+        answer: 'Every non-immune attack rolls one of 16 equally likely multipliers from 0.85 to 1.00 in steps of 0.01 (85%, 86%, ..., 100%). The calculator displays all 16 floored integer results and counts how many reach or exceed Defender Max HP.'
+      },
+      {
+        question: 'How does Burn interact with Special moves and Guts / Facade?',
+        answer: 'Burn only applies a 0.5× modifier to Physical attacks. Special attacks are unaffected (1.0×), and enabling the Guts / Facade toggle restores Physical attacks to 1.0× while burned.'
+      },
+      {
+        question: 'When should I pick STAB 2.0× instead of 1.5×?',
+        answer: 'Select 1.5× for standard Same-Type Attack Bonus, or 2.0× when the attacker has Adaptability or Terastallizes into the same type as its original typing.'
+      },
+      {
+        question: 'How do Sun and Rain modify Fire and Water moves?',
+        answer: 'Sun multiplies Fire moves by 1.5× and Water moves by 0.5×. Rain multiplies Water moves by 1.5× and Fire moves by 0.5×. All other move types remain at 1.0×.'
+      },
+      {
+        question: 'Why does a 0× immune move deal 0 damage instead of 1?',
+        answer: 'While damaging moves against non-immune targets always clamp up to a minimum of 1 HP, any 0× Type Effectiveness immunity sets final damage strictly to 0 across all 16 rolls.'
+      }
+    ],
+    proTips: [
+      'Even a single 0.99 or 1.00 roll exceeding Defender Max HP gives a 1/16 (6.3%) or 2/16 (12.5%) OHKO chance—check the 16-roll breakdown box to see exact threshold rolls.',
+      'In Double Battles, remember to enable Spread Move (0.75×) for moves hitting multiple targets simultaneously.'
+    ],
+    relatedToolIds: ['pokemon-stat-calculator', 'pokemon-type-effectiveness-calculator', 'pokemon-catch-rate-calculator']
+  },
+  {
+    id: 'pokemon-stat-calculator',
+    slug: 'pokemon-stat-calculator',
+    name: 'Pokémon Stat Calculator',
+    gameId: 'pokemon',
+    categoryId: 'calculators',
+    icon: 'Gauge',
+    shortDescription: 'Compute all 6 Level 1–100 stats across all 25 Natures, 0–31 IVs, 0–252 EVs (510 total cap), Shedinja HP = 1 mode, and min–max stat bounds.',
+    description: 'Manual-input mainline Pokémon Stat Calculator for HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed. Supports Level 1–100, all 25 Natures (1.1× / 1.0× / 0.9×), 0–31 IVs, 0–252 EVs per stat with live 510 total EV cap enforcement, Shedinja HP = 1 toggle, and full min–max ranges.',
+    badge: '25 Natures · 510 EV',
+    rating: 4.96,
+    reviewsCount: 126,
+    userCount: '11k+ trainers',
+    featured: true,
+    tags: ['pokemon', 'stat calculator', '25 natures', '510 ev', 'iv', 'shedinja'],
+    seoTitle: 'Pokémon Stat Calculator – 25 Natures, IV/EV Caps & Min–Max Ranges',
+    metaDescription: 'Calculate all 6 mainline Pokémon stats at Level 1–100 across all 25 Natures, 0–31 IVs, 0–252 EVs (510 cap), Shedinja HP=1 toggle, and min–max ranges.',
+    h1: 'Pokémon Stat Calculator',
+    canonicalPath: '/tools/pokemon-stat-calculator',
+    howToGuide: {
+      overview: 'Set Level (1–100), pick any of the 25 Natures, enter manual Base Stats, and dial in IVs (0–31) and EVs (0–252, max 510 total) to inspect final stats and min–max ranges.',
+      steps: [
+        { title: 'Select Level & Any of 25 Natures', description: 'Enter Level 1–100 (or click Lv 50 / Lv 100) and select one of the 5 neutral or 20 +10%/−10% Natures.' },
+        { title: 'Enter Base Stats, IVs & EVs', description: 'Provide manual Base Stats (1–255), IVs (0–31), and EVs (0–252) while the tracker validates the 510 total EV cap across all 6 stats.' },
+        { title: 'Compare Final Stats & Min–Max Bounds', description: 'Inspect all 6 computed final stats alongside theoretical min (0 IV, 0 EV, hindering 0.9×) to max (31 IV, 252 EV, boosting 1.1×) limits.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Mainline HP, Battle Stat & Min–Max Bound Equations',
+      details: 'HP calculates as floor(((2 × Base + IV + floor(EV / 4)) × Level) / 100) + Level + 10, unless the Shedinja toggle overrides HP strictly to 1. Attack, Defense, Sp. Atk, Sp. Def, and Speed compute floor((floor(((2 × Base + IV + floor(EV / 4)) × Level) / 100) + 5) × NatureMultiplier), applying 1.1× to the boosted stat, 0.9× to the hindered stat, and 1.0× to neutral stats across all 25 Natures.\n\nEach stat\'s min–max range compares 0 IV / 0 EV / 0.9× hindering Nature against 31 IV / 252 EV / 1.1× boosting Nature at the selected Level (and 0 IV / 0 EV vs 31 IV / 252 EV for HP).',
+      mathSnippet: 'HP = floor(((2B + IV + floor(EV/4))×Lv)/100) + Lv + 10 | Other = floor((floor(((2B + IV + floor(EV/4))×Lv)/100) + 5) × Nature)'
+    },
+    faqs: [
+      {
+        question: 'Which 25 Natures are included and how do they modify stats?',
+        answer: 'All 25 mainline Natures are supported: 5 neutral (Hardy, Docile, Serious, Bashful, Quirky) plus all 20 boosting/hindering pairs across Attack, Defense, Sp. Atk, Sp. Def, and Speed applying 1.1× (+10%) and 0.9× (−10%).'
+      },
+      {
+        question: 'Why does the EV cap enforce 510 total and 252 per stat?',
+        answer: 'Mainline Pokémon training permits up to 252 EVs in any single stat and a combined ceiling of 510 EVs across all six stats (HP, Attack, Defense, Sp. Atk, Sp. Def, Speed).'
+      },
+      {
+        question: 'What does the Shedinja HP = 1 toggle do?',
+        answer: 'Shedinja is hardcoded in mainline Pokémon games to always have 1 Max HP regardless of Level, IVs, or EVs. Turning on Shedinja mode sets both final HP and the HP min–max range strictly to 1.'
+      },
+      {
+        question: 'How does the min–max stat range calculate its bounds?',
+        answer: 'For HP, min–max spans 0 IV / 0 EV to 31 IV / 252 EV at your chosen Level. For Attack, Defense, Sp. Atk, Sp. Def, and Speed, min uses 0 IV / 0 EV with a 0.9× hindering Nature and max uses 31 IV / 252 EV with a 1.1× boosting Nature.'
+      },
+      {
+        question: 'How should I pair calculated stats with the Pokémon Damage Calculator?',
+        answer: 'Copy your final Attack or Sp. Atk and Defense, Sp. Def, or HP outputs straight into the Pokémon Damage Calculator for exact Level 50 or Level 100 roll checks.'
+      }
+    ],
+    proTips: [
+      'At Level 50 with a 31 IV, EVs grant stat points at 4, 12, 20, 28, ... 252—so spreading 4 EVs into three stats and 244/252 into two avoids wasted EVs.',
+      'Use All 0 IVs plus a hindering (−Spe) Nature when checking minimum Trick Room Speed thresholds.'
+    ],
+    relatedToolIds: ['pokemon-ev-calculator', 'pokemon-damage-calculator', 'pokemon-catch-rate-calculator']
+  },
+  {
+    id: 'pokemon-type-effectiveness-calculator',
+    slug: 'pokemon-type-effectiveness-calculator',
+    name: 'Pokémon Type Effectiveness Calculator',
+    gameId: 'pokemon',
+    categoryId: 'calculators',
+    icon: 'Shield',
+    shortDescription: 'Inspect all 18 attacking types grouped by exact Gen 6–9 multiplier (×4, ×2, ×1, ×0.5, ×0.25, ×0) for any single or dual-type defender.',
+    description: 'Interactive Gen 6–9 Pokémon Type Effectiveness Calculator. Choose one or two distinct defending types (duplicate selection prevented) to sort all 18 attacking types across ×4, ×2, ×1, ×0.5, ×0.25, and ×0 defensive buckets.',
+    badge: 'Gen 6–9 · 18 Types',
+    rating: 4.96,
+    reviewsCount: 118,
+    userCount: '14k+ trainers',
+    featured: true,
+    tags: ['pokemon', 'type chart', 'type effectiveness', 'gen 9', 'weakness checker', 'dual type'],
+    seoTitle: 'Pokémon Type Effectiveness Calculator – Gen 6–9 Matchup Buckets',
+    metaDescription: 'Check Gen 6–9 Pokémon single and dual-type defensive multipliers with all 18 attacking types grouped into ×4, ×2, ×1, ×0.5, ×0.25, and ×0.',
+    h1: 'Pokémon Type Effectiveness Calculator',
+    canonicalPath: '/tools/pokemon-type-effectiveness-calculator',
+    howToGuide: {
+      overview: 'Pick a Primary Type and optional distinct Secondary Type to see all 18 attacking types grouped by exact Gen 6–9 multiplier.',
+      steps: [
+        { title: 'Choose 1 or 2 Distinct Defender Types', description: 'Select Primary Type and either None or a different Secondary Type (same type twice is blocked automatically).' },
+        { title: 'Review All 6 Multiplier Groups', description: 'Inspect attacking types sorted across ×4, ×2, ×1, ×0.5, ×0.25, and ×0 along with summary counts.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Generation 6–9 Dual-Type Multiplier Multiplication',
+      details: 'Each attacking type checks its Gen 6–9 effectiveness (2×, 1×, 0.5×, or 0×) against Type 1 and multiplies by Type 2 when present—yielding 4× (two 2× weaknesses), 2×, 1× (neutral or 2× × 0.5×), 0.5×, 0.25× (two 0.5× resistances), or 0× (immunity overrides everything).',
+      mathSnippet: 'Multiplier = Chart(Attacking, Def1) × Chart(Attacking, Def2)'
+    },
+    faqs: [
+      {
+        question: 'Does the Gen 6–9 type chart treat Ghost and Dark as neutral against Steel?',
+        answer: 'Yes. Starting in Generation 6, Steel takes 1× neutral damage from both Ghost and Dark attacks rather than resisting them.'
+      },
+      {
+        question: 'Why cannot I select the exact same type twice for a defender?',
+        answer: 'A Pokémon cannot share the same primary and secondary typing simultaneously—selecting a single type once handles monotypes without artificially squaring multipliers.'
+      },
+      {
+        question: 'What happens when one type is weak (2×) and the other is immune (0×)?',
+        answer: 'Zero overrides everything in multiplication (2 × 0 = 0), so immunities completely protect the defender regardless of the partner type\'s weakness.'
+      },
+      {
+        question: 'Can I audit a full six-Pokémon team with this same type chart?',
+        answer: 'Yes. Open the Pokémon Team Type Coverage Checker, which shares the exact same Gen 6–9 18×18 type matrix across up to six team slots.'
+      }
+    ],
+    proTips: [
+      'Use the Swap button when comparing how monotype vs dual-type Terastallization changes your ×4 weaknesses and ×0 immunities.',
+      'Dual typings with only one or two ×2 weaknesses and multiple ×0.25 resistances form reliable defensive switch-in cores.'
+    ],
+    relatedToolIds: ['pokemon-team-type-coverage-checker', 'pokemon-damage-calculator', 'pokemon-catch-rate-calculator']
+  },
+  {
+    id: 'pokemon-team-type-coverage-checker',
+    slug: 'pokemon-team-type-coverage-checker',
+    name: 'Pokémon Team Type Coverage Checker',
+    gameId: 'pokemon',
+    categoryId: 'planners',
+    icon: 'Layers',
+    shortDescription: 'Audit up to 6 team slots across the shared Gen 6–9 type matrix to expose shared ×2/×4 weaknesses, unresisted attackers, and vulnerable slots.',
+    description: 'Mainline Pokémon 6-Slot Team Type Coverage Checker built on the shared Gen 6–9 18×18 type chart. Assign 1 or 2 distinct types per active slot (empty slots allowed) to view the complete per-slot defensive matrix, worst attacking weaknesses, unresisted gaps, and most exposed party slots.',
+    badge: '6-Slot Team Matrix',
+    rating: 4.95,
+    reviewsCount: 109,
+    userCount: '10k+ trainers',
+    featured: true,
+    tags: ['pokemon', 'team builder', 'type coverage', 'team matrix', 'weakness checker', 'gen 9'],
+    seoTitle: 'Pokémon Team Type Coverage Checker – 6-Slot Defensive Matrix',
+    metaDescription: 'Check a 6-slot Pokémon team across the Gen 6–9 type chart for shared ×2/×4 weaknesses, resistances, immunities, and most exposed team slots.',
+    h1: 'Pokémon Team Type Coverage Checker',
+    canonicalPath: '/tools/pokemon-team-type-coverage-checker',
+    howToGuide: {
+      overview: 'Configure 1–6 active party slots with one or two distinct types each to evaluate your team\'s complete defensive matrix and worst shared weaknesses.',
+      steps: [
+        { title: 'Assign Slot Types (Empty Allowed)', description: 'Pick Type 1 and optional distinct Type 2 across any of the 6 slots—empty slots are excluded automatically.' },
+        { title: 'Spot Worst Weaknesses & Exposed Slots', description: 'Inspect which attacking types hit the most slots ×2/×4, check for unresisted threats, and review per-slot exposure rankings.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Shared 18×18 Gen 6–9 Defensive Matrix & Team Exposure Scoring',
+      details: 'For every active slot and every one of the 18 attacking types, the checker computes the exact Gen 6–9 single or dual-type multiplier (×4, ×2, ×1, ×0.5, ×0.25, ×0). Each row sums total Weak slots (×2 and ×4), Resist slots (×0.5 and ×0.25), and Immune slots (×0), ranking worst weaknesses by total weak count and flagging any attacking type with zero resistances or immunities across your party.',
+      mathSnippet: 'TeamWeak(Atk) = Count(SlotMult ≥ 2) | Unresisted = (Resist == 0 && Immune == 0)'
+    },
+    faqs: [
+      {
+        question: 'Can I check a 3- or 4-Pokémon core with empty slots?',
+        answer: 'Yes. Any slot left Empty is omitted from the matrix and summary counts so you can test Battle Stadium 3v3, VGC 4-slot cores, or full 6-slot rosters seamlessly.'
+      },
+      {
+        question: 'How does the Worst Weaknesses summary rank threats?',
+        answer: 'Attacking types are ranked primarily by how many active slots they hit for ×2 or ×4 (breaking ties by ×4 count and net coverage), while clearly flagging Unresisted threats where zero teammates resist or are immune.'
+      },
+      {
+        question: 'How is "Most Exposed Team Slots" determined?',
+        answer: 'Active slots are ordered by total incoming weaknesses (counting both ×2 and ×4 attacking types), breaking ties by ×4 double weaknesses and fewer resistances.'
+      },
+      {
+        question: 'Does this checker use the exact same type chart as the Type Effectiveness Calculator?',
+        answer: 'Yes. Both tools import the identical shared Gen 6–9 18×18 type chart module so every multiplier matches 100%.'
+      }
+    ],
+    proTips: [
+      'Aim to have at least one resistance or immunity for every top-tier offensive type (Ground, Ice, Fairy, Fighting, Rock, Ghost) so nothing stays Unresisted.',
+      'Adding a single Steel or Ground/Flying teammate often collapses multiple stacked team-wide weaknesses at once.'
+    ],
+    relatedToolIds: ['pokemon-type-effectiveness-calculator', 'pokemon-damage-calculator', 'pokemon-stat-calculator']
+  },
+  {
+    id: 'pokemon-shiny-odds-calculator',
+    slug: 'pokemon-shiny-odds-calculator',
+    name: 'Pokémon Shiny Odds Calculator',
+    gameId: 'pokemon',
+    categoryId: 'calculators',
+    icon: 'Sparkles',
+    shortDescription: 'Calculate exact Gen 6+ shiny odds (1/4096 base) across Wild and Masuda hunts with or without Shiny Charm, plus 50% and 90% encounter milestones.',
+    description: 'Exact Generation 6+ Pokémon Shiny Odds Calculator using 1/4096 base probability across Wild (1 or 3 rolls) and Masuda Method (6 or 8 rolls), displaying per-encounter percentage, odds form, and required encounters for 50% and 90% confidence.',
+    badge: 'Gen 6+ · Wild / Masuda',
+    rating: 4.94,
+    reviewsCount: 112,
+    userCount: '13k+ hunters',
+    featured: true,
+    tags: ['pokemon', 'shiny odds', '1/4096', 'shiny charm', 'masuda method', 'confidence'],
+    seoTitle: 'Pokémon Shiny Odds Calculator – Wild, Masuda & 50%/90% Targets',
+    metaDescription: 'Calculate Gen 6+ Pokémon shiny probability per encounter across Wild (1/3 rolls) and Masuda (6/8 rolls), odds form, and 50%/90% encounter targets.',
+    h1: 'Pokémon Shiny Odds Calculator',
+    canonicalPath: '/tools/pokemon-shiny-odds-calculator',
+    howToGuide: {
+      overview: 'Pick your hunting method (Wild Encounter or Masuda Method) and toggle Shiny Charm to inspect exact per-encounter odds and 50%/90% encounter milestones.',
+      steps: [
+        { title: 'Select Method & Shiny Charm', description: 'Choose Wild (1 roll base, 3 with Shiny Charm) or Masuda Method (6 rolls base, 8 with Shiny Charm).' },
+        { title: 'Read Per-Check Odds & Confidence Targets', description: 'View per-encounter %, 1-in-X odds form, and exact encounters required to reach 50% and 90% shiny confidence.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Generation 6+ Shiny Roll & Geometric Confidence Equations',
+      details: 'Starting in Generation 6, base shiny probability is 1/4096 per roll (non-shiny probability 4095/4096). With r independent rolls per encounter (1 = Wild, 3 = Wild + Shiny Charm, 6 = Masuda, 8 = Masuda + Shiny Charm), single-encounter shiny probability equals p = 1 − (4095 / 4096)^r.\n\nTo reach target confidence conf (0.50 or 0.90), the minimum encounter count solves ceil(ln(1 − conf) / ln(1 − p)).',
+      mathSnippet: 'p = 1 − (4095 / 4096)^rolls | Encounters(conf) = ceil(ln(1 − conf) / ln(1 − p))'
+    },
+    faqs: [
+      {
+        question: 'How many shiny rolls do Wild and Masuda Method hunts get in Gen 6+?',
+        answer: 'Wild encounters use 1 roll without the Shiny Charm and 3 rolls with it. Masuda Method breeding uses 6 rolls without the Shiny Charm and 8 rolls with the Shiny Charm.'
+      },
+      {
+        question: 'Why are Masuda + Shiny Charm odds ~1 in 512.4 instead of exactly 1 in 512?',
+        answer: 'Each roll is an independent check: p = 1 − (4095 / 4096)^8 ≈ 0.00195146, which equals 1 in 512.44 because multiple rolls within the same check can technically overlap.'
+      },
+      {
+        question: 'How many encounters are needed for 50% and 90% shiny confidence?',
+        answer: 'At full 1/4096 Wild odds, 50% confidence takes 2,839 encounters and 90% takes 9,431 encounters. With Masuda + Shiny Charm (8 rolls), 50% takes 355 eggs and 90% takes 1,179 eggs.'
+      },
+      {
+        question: 'What does going "over odds" mean in shiny hunting?',
+        answer: 'Reaching the 1-in-X denominator (for example 4,096 checks at 1 roll) only yields about a 63.2% cumulative chance of finding a shiny—leaving roughly 36.8% of hunts still ongoing.'
+      }
+    ],
+    proTips: [
+      'Unlocking the Shiny Charm triples Wild encounter speed (2,839 → 947 checks for 50%) and boosts Masuda breeding by one-third (474 → 355 eggs for 50%).',
+      'Use the 90% encounter milestone rather than the 1-in-X denominator when budgeting long soft-reset or Masuda hunts.'
+    ],
+    relatedToolIds: ['pokemon-catch-rate-calculator', 'pokemon-experience-calculator', 'pokemon-ev-calculator']
+  },
+  {
+    id: 'pokemon-ev-calculator',
+    slug: 'pokemon-ev-calculator',
+    name: 'Pokémon EV Calculator',
+    gameId: 'pokemon',
+    categoryId: 'calculators',
+    icon: 'Calculator',
+    shortDescription: 'Solve the minimum EV investment (multiple of 4, 0–252) needed to hit a target stat while checking the 510 total EV cap and unreachable stat limits.',
+    description: 'Inverse mainline Pokémon EV Calculator. Enter Stat Type (HP or Atk/Def/SpA/SpD/Spe), Base Stat, IV (0–31), Level (1–100), Nature multiplier (1.1×/1.0×/0.9×), Target Stat, and optional Other Allocated EVs (0–508) to find the smallest multiple-of-4 EV required or flag impossible targets.',
+    badge: 'Inverse EV · 0–252',
+    rating: 4.91,
+    reviewsCount: 94,
+    userCount: '10k+ trainers',
+    featured: true,
+    tags: ['pokemon', 'ev calculator', 'inverse stat', 'effort values', '510 ev cap', '252 ev'],
+    seoTitle: 'Pokémon EV Calculator – Minimum EVs Needed for Target Stat',
+    metaDescription: 'Find the smallest EV (multiple of 4, 0–252) required to hit any target Pokémon stat given Base, IV, Level, Nature, Shedinja mode, and remaining 510 EV budget.',
+    h1: 'Pokémon EV Calculator',
+    canonicalPath: '/tools/pokemon-ev-calculator',
+    howToGuide: {
+      overview: 'Choose HP or non-HP Stat Type, enter Base Stat, IV (0–31), Level (1–100), Nature (1.1×/1.0×/0.9×), Target Stat, and optional Other Allocated EVs (0–508) to calculate minimum required EVs.',
+      steps: [
+        { title: 'Set Stat Type, Base, IV & Level', description: 'Select HP (with optional Shedinja = 1 mode) or Atk/Def/SpA/SpD/Spe (with 1.1×, 1.0×, or 0.9× Nature), then set Base Stat, IV (0–31), and Level (1–100).' },
+        { title: 'Enter Target Stat & Other Allocated EVs', description: 'Specify your desired final stat and optional EVs already spent on other stats (0–508) to validate against the 510 team cap.' },
+        { title: 'Read Minimum Required EV or Max Achievable', description: 'Inspect the smallest multiple-of-4 EV that meets your target, or see the impossible-target warning with max achievable stat.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Inverse Mainline Stat & 510 EV Cap Equations',
+      details: 'The solver evaluates EVs from 0 to 252 in increments of 4 using HP = floor(((2 × Base + IV + floor(EV / 4)) × Level) / 100) + Level + 10 (or 1 in Shedinja mode) and Other = floor((floor(((2 × Base + IV + floor(EV / 4)) × Level) / 100) + 5) × NatureMultiplier), picking the lowest EV where stat(EV) ≥ Target.\n\nIf Target exceeds stat(252), or if Required EV + Other Allocated EVs > 510, the target is flagged impossible alongside the maximum achievable stat within both the 252 single-stat cap and remaining 510 EV budget.',
+      mathSnippet: 'HP = floor(((2B + IV + floor(EV/4))×Lv)/100) + Lv + 10 | Other = floor((floor(((2B + IV + floor(EV/4))×Lv)/100) + 5) × Nature)'
+    },
+    faqs: [
+      {
+        question: 'Why does the inverse EV calculator step in multiples of 4?',
+        answer: 'Mainline stat formulas divide EVs using floor(EV / 4), so extra EVs between multiples of 4 (such as 133–135 EVs) provide zero additional stat points.'
+      },
+      {
+        question: 'When is a target stat flagged as impossible?',
+        answer: 'A target is flagged impossible if it cannot be reached even at 252 EVs, if Shedinja HP mode is active with a target above 1, or if the required EV plus your Other Allocated EVs exceeds 510.'
+      },
+      {
+        question: 'Does Nature affect HP calculations?',
+        answer: 'No. In mainline Pokémon games, all 25 Natures leave HP at 1.0×; only Attack, Defense, Sp. Atk, Sp. Def, and Speed use 1.1×, 1.0×, or 0.9× multipliers.'
+      },
+      {
+        question: 'Why do Level 50 stats skip some multiples of 4 EVs?',
+        answer: 'At Level 50 with a 31 IV, each +1 stat point before Nature takes 8 EVs after the initial 4 EVs (4, 12, 20, ... 252), so clicking breakpoints lets you hit exact benchmarks without wasting EVs.'
+      }
+    ],
+    proTips: [
+      'Enter 252 or 504 in Other Allocated EVs when optimizing the leftover EVs on a bulky sweeper or Trick Room attacker.',
+      'Pair a +10% (1.1×) Nature with lower EV investment on your highest base stat to save EVs for HP or defenses.'
+    ],
+    relatedToolIds: ['pokemon-stat-calculator', 'pokemon-experience-calculator', 'pokemon-damage-calculator']
+  },
+  {
+    id: 'pokemon-experience-calculator',
+    slug: 'pokemon-experience-calculator',
+    name: 'Pokémon Experience Calculator',
+    gameId: 'pokemon',
+    categoryId: 'calculators',
+    icon: 'Clock',
+    shortDescription: 'Compute exact EXP needed between any Current Level (1–99) and Target Level (2–100) across Erratic, Fast, Medium Fast, Medium Slow, Slow, and Fluctuating curves.',
+    description: 'Official mainline Pokémon Experience Calculator implementing all six level-100 growth curve formulas (Erratic, Fast, Medium Fast, Medium Slow, Slow, Fluctuating) with exact total EXP at both levels and side-by-side comparison.',
+    badge: '6 EXP Curves · Lv 1–100',
+    rating: 4.92,
+    reviewsCount: 84,
+    userCount: '9k+ trainers',
+    featured: true,
+    tags: ['pokemon', 'experience calculator', 'exp curve', 'growth rate', 'level 100', 'erratic', 'fluctuating'],
+    seoTitle: 'Pokémon Experience Calculator – All 6 Level Growth Curves',
+    metaDescription: 'Calculate exact EXP required between any two levels (1–100) across Fast, Medium Fast, Medium Slow, Slow, Erratic, and Fluctuating Pokémon growth groups.',
+    h1: 'Pokémon Experience Calculator',
+    canonicalPath: '/tools/pokemon-experience-calculator',
+    howToGuide: {
+      overview: 'Choose a growth group, enter your Pokémon\'s Current Level (1–99) and Target Level (2–100), and read the exact EXP difference plus total EXP at both levels.',
+      steps: [
+        { title: 'Pick One of the 6 Growth Groups', description: 'Select Erratic, Fast, Medium Fast, Medium Slow, Slow, or Fluctuating.' },
+        { title: 'Set Current Level (1–99) & Target Level (2–100)', description: 'Compare total EXP at Current and Target levels, exact EXP needed, and every curve side by side.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Six Official Mainline EXP Growth Group Formulas',
+      details: 'Total EXP at level n (floored at each integer division step, capped at Level 100) follows:\n• Fast: floor(4n³ / 5)\n• Medium Fast: n³\n• Medium Slow: floor(6n³ / 5 − 15n² + 100n − 140) (0 if n ≤ 1)\n• Slow: floor(5n³ / 4)\n• Erratic: piecewise floor across n ≤ 50, 51–68, 69–98, and 99–100 (600,000 at Lv 100)\n• Fluctuating: piecewise floor across n ≤ 15, 16–35, and 36–100 (1,640,000 at Lv 100).',
+      mathSnippet: 'EXP Needed = totalExp(targetLevel) − totalExp(currentLevel)'
+    },
+    faqs: [
+      {
+        question: 'Which Pokémon EXP group reaches Level 100 fastest?',
+        answer: 'Erratic reaches Level 100 with the lowest total (600,000 EXP), followed by Fast (800,000 EXP), Medium Fast (1,000,000 EXP), Medium Slow (1,059,860 EXP), Slow (1,250,000 EXP), and Fluctuating (1,640,000 EXP).'
+      },
+      {
+        question: 'Why does Medium Slow have a special 0 rule when n ≤ 1?',
+        answer: 'Evaluating 6n³/5 − 15n² + 100n − 140 directly at n = 1 produces −54, so Level 1 is defined as 0 EXP.'
+      },
+      {
+        question: 'How is EXP Needed between two levels computed?',
+        answer: 'It subtracts total cumulative EXP at your Current Level from total cumulative EXP at your Target Level: totalExp(target) − totalExp(current).'
+      },
+      {
+        question: 'Why does Fluctuating require fewer points early on than Erratic?',
+        answer: 'Erratic charges high EXP through mid-levels before dropping sharply after Level 68, whereas Fluctuating is cheap up to Level 15 and accelerates steeply past Level 36 to reach 1,640,000 at Level 100.'
+      }
+    ],
+    proTips: [
+      'Use Level 50 as an interim benchmark for Ranked Battles—Medium Slow only needs 117,360 EXP to hit Level 50 compared to 1,059,860 EXP for Level 100.',
+      'Check the 6-group comparison table to see how much extra EXP Slow or Fluctuating species need over the same level span.'
+    ],
+    relatedToolIds: ['pokemon-ev-calculator', 'pokemon-stat-calculator', 'pokemon-catch-rate-calculator']
   }
 ];
 

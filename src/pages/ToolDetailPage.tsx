@@ -275,6 +275,14 @@ const GtaOnlineMcBusinessProfitCalculator = React.lazy(() => import('../componen
 const GtaOnlineSpecialCargoCrateValueCalculator = React.lazy(() => import('../components/tools/GtaOnlineSpecialCargoCrateValueCalculator'));
 const GtaOnlineHangarCargoCalculator = React.lazy(() => import('../components/tools/GtaOnlineHangarCargoCalculator'));
 const Gta6CheatCodeFinder = React.lazy(() => import('../components/tools/Gta6CheatCodeFinder'));
+const PokemonCatchRateCalculator = React.lazy(() => import('../components/tools/PokemonCatchRateCalculator'));
+const PokemonDamageCalculator = React.lazy(() => import('../components/tools/PokemonDamageCalculator'));
+const PokemonStatCalculator = React.lazy(() => import('../components/tools/PokemonStatCalculator'));
+const PokemonTypeEffectivenessCalculator = React.lazy(() => import('../components/tools/PokemonTypeEffectivenessCalculator'));
+const PokemonTeamTypeCoverageChecker = React.lazy(() => import('../components/tools/PokemonTeamTypeCoverageChecker'));
+const PokemonShinyOddsCalculator = React.lazy(() => import('../components/tools/PokemonShinyOddsCalculator'));
+const PokemonEvCalculator = React.lazy(() => import('../components/tools/PokemonEvCalculator'));
+const PokemonExperienceCalculator = React.lazy(() => import('../components/tools/PokemonExperienceCalculator'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -848,6 +856,22 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <HsrDamageCalculator />;
       case 'honkai-star-rail-relic-scorer':
         return <HsrRelicScorer />;
+      case 'pokemon-catch-rate-calculator':
+        return <PokemonCatchRateCalculator />;
+      case 'pokemon-damage-calculator':
+        return <PokemonDamageCalculator />;
+      case 'pokemon-stat-calculator':
+        return <PokemonStatCalculator />;
+      case 'pokemon-type-effectiveness-calculator':
+        return <PokemonTypeEffectivenessCalculator />;
+      case 'pokemon-team-type-coverage-checker':
+        return <PokemonTeamTypeCoverageChecker />;
+      case 'pokemon-shiny-odds-calculator':
+        return <PokemonShinyOddsCalculator />;
+      case 'pokemon-ev-calculator':
+        return <PokemonEvCalculator />;
+      case 'pokemon-experience-calculator':
+        return <PokemonExperienceCalculator />;
       default:
         return <ModularGamingTool tool={tool} />;
     }

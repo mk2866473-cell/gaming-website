@@ -22,6 +22,7 @@ const OnceHumanHubPage = React.lazy(() => import('./pages/OnceHumanHubPage'));
 const WutheringWavesHubPage = React.lazy(() => import('./pages/WutheringWavesHubPage'));
 const ZenlessZoneZeroHubPage = React.lazy(() => import('./pages/ZenlessZoneZeroHubPage'));
 const HsrHubPage = React.lazy(() => import('./pages/HsrHubPage'));
+const PokemonHubPage = React.lazy(() => import('./pages/PokemonHubPage'));
 const TypeSoulHubPage = React.lazy(() => import('./pages/TypeSoulHubPage'));
 const Bg3HubPage = React.lazy(() => import('./pages/Bg3HubPage'));
 const LethalCompanyHubPage = React.lazy(() => import('./pages/LethalCompanyHubPage'));
@@ -202,6 +203,11 @@ export default function App() {
       return <PokemonGoHubPage onNavigate={navigate} />;
     }
 
+    // 5.1 Dedicated Pokémon (Mainline) Hub
+    if (cleanRoute === '/pokemon' || cleanRoute === '/games/pokemon') {
+      return <PokemonHubPage onNavigate={navigate} />;
+    }
+
     // 6. Dedicated Palworld Hub
     if (cleanRoute === '/games/palworld' || cleanRoute === '/palworld' || cleanRoute === '/games/palworld/') {
       return <PalworldHubPage onNavigate={navigate} />;
@@ -352,6 +358,9 @@ export default function App() {
       }
       if (gameSlug === 'pokemongo') {
         return <PokemonGoHubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'pokemon') {
+        return <PokemonHubPage onNavigate={navigate} />;
       }
       if (gameSlug === 'palworld') {
         return <PalworldHubPage onNavigate={navigate} />;

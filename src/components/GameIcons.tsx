@@ -665,6 +665,23 @@ export function HsrIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
 
 
 /**
+ * Pokémon (Mainline): Master-Crest Poké Ball Emblem
+ */
+export function PokemonIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <circle cx="12" cy="12" r="9.5" fill="#1e1b4b" stroke="#a78bfa" strokeWidth="1.5" />
+      <path d="M2.6 12C2.6 6.8 6.8 2.6 12 2.6C17.2 2.6 21.4 6.8 21.4 12H2.6Z" fill="#7c3aed" />
+      <path d="M8.4 6.6L10.3 8.5M15.6 6.6L13.7 8.5" stroke="#22d3ee" strokeWidth="1.3" strokeLinecap="round" />
+      <line x1="2.5" y1="12" x2="21.5" y2="12" stroke="#090d16" strokeWidth="2.2" />
+      <circle cx="12" cy="12" r="3.4" fill="#e2e8f0" stroke="#090d16" strokeWidth="1.6" />
+      <circle cx="12" cy="12" r="1.3" fill="#22d3ee" />
+    </svg>
+  );
+}
+
+
+/**
      * Helper function to get the appropriate custom vector logo for any game ID
      */
 export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactNode {
@@ -749,6 +766,8 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
     case 'hsr':
     case 'honkai-star-rail':
       return <HsrIcon className={className} />;
+    case 'pokemon':
+      return <PokemonIcon className={className} />;
     default:
       return <MinecraftIcon className={className} />;
   }

@@ -227,6 +227,42 @@ function getTechnicalMetadata(tool: ToolItem): string {
     return '9-Roll Cap · CRIT Weighted';
   }
 
+  if (tool.id === 'pokemon-catch-rate-calculator') {
+    return 'Gen 5–9 · 22 Poké Balls';
+  }
+
+  if (tool.id === 'pokemon-damage-calculator') {
+    return '16 Rolls · Smogon Order';
+  }
+
+  if (tool.id === 'pokemon-stat-calculator') {
+    return '25 Natures · 510 EV Cap';
+  }
+
+  if (tool.id === 'pokemon-type-effectiveness-calculator') {
+    return 'Gen 6–9 · ×4 to ×0';
+  }
+
+  if (tool.id === 'pokemon-team-type-coverage-checker') {
+    return '6-Slot Matrix · Weakness Audit';
+  }
+
+  if (tool.id === 'pokemon-shiny-odds-calculator') {
+    return '1/4096 · Wild & Masuda';
+  }
+
+  if (tool.id === 'pokemon-ev-calculator') {
+    return 'Inverse Target · 0–252 EV';
+  }
+
+  if (tool.id === 'pokemon-experience-calculator') {
+    return 'All 6 Curves · Lv 1–100';
+  }
+
+  if (tool.gameId === 'pokemon') {
+    return 'Mainline Series Math';
+  }
+
   if (tool.gameId === 'genshin') {
     if (tool.id.includes('income')) return 'Daily Income & Guarantee';
     if (tool.id.includes('pity') || tool.id.includes('wish')) return 'Soft Pity & 50/50';

@@ -1023,6 +1023,13 @@ const gameHubConfigs: {
     description: 'Interactive Honkai: Star Rail Character Event (50/50) and Light Cone Event (75/25) Warp simulator with exact soft pity curves and Stellar Jade tracking.',
   },
   {
+    id: 'pokemon',
+    slug: 'pokemon',
+    aliases: ['/pokemon'],
+    title: 'Pokémon Calculators & Tools – Catch Rate, Damage, Stats & EVs | GamingToolsHub',
+    description: 'Mainline Pokémon calculators for Gen 5–9 catch rates, damage rolls, stats, type effectiveness, team type coverage, shiny odds, EVs, and EXP.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],
