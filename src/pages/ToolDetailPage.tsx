@@ -293,6 +293,21 @@ const OsrsPrayerCalculator = React.lazy(() => import('../components/tools/OsrsPr
 const OsrsSlayerPointsCalculator = React.lazy(() => import('../components/tools/OsrsSlayerPointsCalculator'));
 const OsrsDropRateCalculator = React.lazy(() => import('../components/tools/OsrsDropRateCalculator'));
 const OsrsPetChanceCalculator = React.lazy(() => import('../components/tools/OsrsPetChanceCalculator'));
+const OsrsHerbloreCalculator = React.lazy(() => import('../components/tools/OsrsHerbloreCalculator'));
+const OsrsConstructionCalculator = React.lazy(() => import('../components/tools/OsrsConstructionCalculator'));
+const OsrsRunecraftingCalculator = React.lazy(() => import('../components/tools/OsrsRunecraftingCalculator'));
+const OsrsWintertodtCalculator = React.lazy(() => import('../components/tools/OsrsWintertodtCalculator'));
+const OsrsRaidPurpleChanceCalculator = React.lazy(() => import('../components/tools/OsrsRaidPurpleChanceCalculator'));
+const OsrsRangedMaxHitCalculator = React.lazy(() => import('../components/tools/OsrsRangedMaxHitCalculator'));
+const OsrsMagicMaxHitCalculator = React.lazy(() => import('../components/tools/OsrsMagicMaxHitCalculator'));
+const OsrsDpsComparison = React.lazy(() => import('../components/tools/OsrsDpsComparison'));
+const OsrsGeTaxCalculator = React.lazy(() => import('../components/tools/OsrsGeTaxCalculator'));
+const OsrsDropSimulator = React.lazy(() => import('../components/tools/OsrsDropSimulator'));
+const OsrsFarmingPlanner = React.lazy(() => import('../components/tools/OsrsFarmingPlanner'));
+const OsrsFarmingTickTimer = React.lazy(() => import('../components/tools/OsrsFarmingTickTimer'));
+const OsrsBirdhouseCalculator = React.lazy(() => import('../components/tools/OsrsBirdhouseCalculator'));
+const OsrsQuestRequirementsChecker = React.lazy(() => import('../components/tools/OsrsQuestRequirementsChecker'));
+const OsrsPendingToolNotice = React.lazy(() => import('../components/tools/OsrsPendingToolNotice'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -902,6 +917,34 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <OsrsDropRateCalculator />;
       case 'osrs-pet-chance-calculator':
         return <OsrsPetChanceCalculator />;
+      case 'osrs-herblore-calculator':
+        return <OsrsHerbloreCalculator />;
+      case 'osrs-construction-calculator':
+        return <OsrsConstructionCalculator />;
+      case 'osrs-runecrafting-calculator':
+        return <OsrsRunecraftingCalculator />;
+      case 'osrs-wintertodt-calculator':
+        return <OsrsWintertodtCalculator />;
+      case 'osrs-raid-purple-chance-calculator':
+        return <OsrsRaidPurpleChanceCalculator />;
+      case 'osrs-ranged-max-hit-calculator':
+        return <OsrsRangedMaxHitCalculator />;
+      case 'osrs-magic-max-hit-calculator':
+        return <OsrsMagicMaxHitCalculator />;
+      case 'osrs-dps-comparison':
+        return <OsrsDpsComparison />;
+      case 'osrs-ge-tax-calculator':
+        return <OsrsGeTaxCalculator />;
+      case 'osrs-drop-simulator':
+        return <OsrsDropSimulator />;
+      case 'osrs-farming-planner':
+        return <OsrsFarmingPlanner />;
+      case 'osrs-farming-tick-timer':
+        return <OsrsFarmingTickTimer />;
+      case 'osrs-birdhouse-calculator':
+        return <OsrsBirdhouseCalculator />;
+      case 'osrs-quest-requirements-checker':
+        return <OsrsQuestRequirementsChecker />;
       default:
         return <ModularGamingTool tool={tool} />;
     }

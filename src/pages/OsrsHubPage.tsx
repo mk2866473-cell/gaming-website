@@ -77,8 +77,8 @@ export default function OsrsHubPage({ onNavigate }: OsrsHubPageProps) {
   return (
     <>
       <SEOHead
-        title="Old School RuneScape Calculators & Tools – Skill XP, Combat, DPS & Drop Rates"
-        description="Old School RuneScape calculator hub featuring the 23-skill OSRS Skill XP Calculator (verified 1–99 XP curve up to 200,000,000 XP) alongside combat, prayer, slayer, drop rate, and pet chance tools."
+        title="Old School RuneScape Calculators & Tools – 22 Skilling, Combat & Drop Tools"
+        description="Old School RuneScape calculator hub featuring 22 calculators: 23-skill XP planner, Herblore, Construction, Runecrafting, Wintertodt, Raid purples, Farming, Combat, Max Hits, DPS, Prayer, Slayer, GE tax, and Drop tools."
         canonicalPath="/games/osrs"
         breadcrumbs={breadcrumbs}
       />
@@ -102,9 +102,9 @@ export default function OsrsHubPage({ onNavigate }: OsrsHubPageProps) {
                     Old School RuneScape Calculators &amp; Tools
                   </h1>
                   <p className="text-sm sm:text-base text-[var(--text-soft)] leading-relaxed max-w-2xl">
-                    Calculate exact skill XP requirements across all 23 skills using the verified
-                    1–99 cumulative XP curve, and access the complete Old School RuneScape tool
-                    directory.
+                    Calculate exact skill XP, Herblore potions, combat stats, max hits, DPS,
+                    prayer bones, slayer points, and drop odds across the complete Old School
+                    RuneScape tool directory.
                   </p>
                   <p className="text-xs font-mono text-[var(--muted)] tabular-nums">
                     {osrsTools.length} {osrsTools.length === 1 ? 'tool' : 'tools'} · 100% Client-Side
@@ -153,7 +153,7 @@ export default function OsrsHubPage({ onNavigate }: OsrsHubPageProps) {
               aria-label="Search Old School RuneScape tools"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search OSRS tools (e.g. skill xp, combat, max hit, prayer)..."
+              placeholder="Search OSRS tools (e.g. herblore, skill xp, combat, prayer)..."
               className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-[12px] pl-10 pr-4 py-2.5 text-sm text-[var(--text)] placeholder-[var(--muted)] focus:outline-none focus:border-[var(--primary)] transition-all"
             />
           </div>

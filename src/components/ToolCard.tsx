@@ -284,7 +284,7 @@ function getTechnicalMetadata(tool: ToolItem): string {
   }
 
   if (tool.id === 'osrs-dps-calculator') {
-    return 'Melee DPS · 0.6s Ticks · Hit%';
+    return 'Melee · Ranged · Magic · 0.6s Ticks';
   }
 
   if (tool.id === 'osrs-prayer-calculator') {
@@ -303,8 +303,64 @@ function getTechnicalMetadata(tool: ToolItem): string {
     return 'Pet Rolls · Dry % · User Rate';
   }
 
+  if (tool.id === 'osrs-herblore-calculator') {
+    return '32 Potions · 14 Herbs · No GE Prices';
+  }
+
+  if (tool.id === 'osrs-construction-calculator') {
+    return '16 Builds · Mahogany Homes · No GE';
+  }
+
+  if (tool.id === 'osrs-runecrafting-calculator') {
+    return 'Standard · Combo · ZMI · GOTR';
+  }
+
+  if (tool.id === 'osrs-wintertodt-calculator') {
+    return '50 FM · Reward Rolls · Phoenix';
+  }
+
+  if (tool.id === 'osrs-raid-purple-chance-calculator') {
+    return 'ToA · CoX · ToB · Chance Only';
+  }
+
+  if (tool.id === 'osrs-ranged-max-hit-calculator') {
+    return 'Rigour · Void · Crystal · Tbow';
+  }
+
+  if (tool.id === 'osrs-magic-max-hit-calculator') {
+    return 'Spells · Powered Staves · PvM Rolls';
+  }
+
+  if (tool.id === 'osrs-dps-comparison') {
+    return 'Melee · Ranged · Magic · Δ TTK';
+  }
+
+  if (tool.id === 'osrs-ge-tax-calculator') {
+    return '2% Rate · 5M Cap · <50 gp Floor';
+  }
+
+  if (tool.id === 'osrs-drop-simulator') {
+    return '1k–100k Runs · Inverse-CDF RNG';
+  }
+
+  if (tool.id === 'osrs-farming-planner') {
+    return 'Herb · Tree · Fruit Tree · 10 Patches';
+  }
+
+  if (tool.id === 'osrs-farming-tick-timer') {
+    return 'Crop Growth Ticks · Player Offset';
+  }
+
+  if (tool.id === 'osrs-birdhouse-calculator') {
+    return 'Post-19-Aug-2026 XP · 50m Fill';
+  }
+
+  if (tool.id === 'osrs-quest-requirements-checker') {
+    return '192 Quests · 357 QP · Prereq Chains';
+  }
+
   if (tool.gameId === 'osrs') {
-    return 'OSRS Calculator';
+    return 'OSRS Batch 2';
   }
 
   if (tool.gameId === 'genshin') {

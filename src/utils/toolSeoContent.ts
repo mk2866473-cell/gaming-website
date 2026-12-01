@@ -2218,16 +2218,40 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'osrs-dps-calculator') {
     return [
       {
-        title: 'Example 1: 99 Atk/Str (Super Combat, Piety, Aggressive, 4-Tick) vs Target Defence 100 (+50)',
-        scenario: 'Evaluating DPS against a 250 HP user-entered target with Attack 99, Strength 99, +120 Attack bonus, +128 Strength bonus, 4-tick attack speed, Defence 100, and +50 Defence bonus.',
+        title: 'Example 1 (Melee): 99 Atk/Str (Super Combat, Piety, Aggressive, 4-Tick) vs Target Defence 100 (+50)',
+        scenario: 'Evaluating Melee DPS against a 250 HP user-entered target with Attack 99, Strength 99, +120 Attack bonus, +128 Strength bonus, 4-tick attack speed, Defence 100, and +50 Defence bonus.',
         inputValues: {
           'Player Stats & Buffs': 'Atk 99 · Str 99 · Super combat (+19) · Piety (×1.23) · Aggressive',
           'Gear & Speed': '+120 Atk · +128 Str · 4 ticks (2.4s)',
           'User Target Stats': 'Defence 100 · Defence Bonus +50 · 250 HP'
         },
-        calculation: 'E_att = floor(118×1.23) + 0 + 8 = 153 → A = 153 × (120+64) = 28,152. E_str = 156 → MaxHit = 47 (shared Prompt 2 formula). D = (100+9) × (50+64) = 12,426. HitChance = 1 − 12,428 / (2×28,153) = 77.93%. Avg hit = 23.5. DPS = (0.7793 × 47) / (2 × 0.6 × 4) = 7.630.',
-        result: 'Max Hit: 47 · Hit Chance: 77.93% · DPS: 7.630 · TTK: 32.76s (≈ 54.6 ticks)',
+        calculation: 'E_att = floor(118×1.23) + 0 + 8 = 153 → A = 153 × (120+64) = 28,152. E_str = 156 → MaxHit = 47. D = (100+9) × (50+64) = 12,426. HitChance = 77.93%. DPS = (0.7793 × 47) / (2 × 0.6 × 4) = 7.630.',
+        result: 'Max Hit: 47 · Hit Chance: 77.93% · DPS: 7.630 · TTK: 32.76s',
         takeaway: 'Every +1 Attack roll advantage when A > D raises Hit Chance smoothly, while lowering attack speed ticks increases DPS inversely.'
+      },
+      {
+        title: 'Example 2 (D1 Ranged): 99 Ranged, Ranging Potion, Rigour, Accurate, +49 Str / +100 Atk (4-Tick)',
+        scenario: 'Evaluating Ranged DPS with Ranging potion (+13 → 112), Rigour (1.23 Str / 1.20 Atk), Accurate (+3), +49 Ranged Strength, +100 Ranged Attack, and 4-tick speed against Target Defence 100 / +50 Ranged Defence.',
+        inputValues: {
+          'Player Setup': '99 Ranged · Ranging (+13 → 112) · Rigour · Accurate (+3)',
+          'Gear & Speed': '+100 Ranged Atk · +49 Ranged Str · 4 ticks',
+          'Target Stats': 'Defence 100 · Ranged Defence +50'
+        },
+        calculation: 'EffStr = 148 → MaxHit = 26. EffAtt = floor(112×1.20) + 3 + 8 = 145 → A = 145 × 164 = 23,780. D = 109 × 114 = 12,426. HitChance = 1 − 12,428 / (2×23,781) = 73.87% (73.9%). DPS = (0.7387 × 26) / (2 × 0.6 × 4) = 4.001.',
+        result: 'Max Hit: 26 · Hit Chance: 73.9% (73.87%) · DPS: 4.00',
+        takeaway: 'Rigour applies 1.23 to Ranged Strength and 1.20 to Ranged Attack; crossbows keep base speed on Rapid unless explicitly overridden.'
+      },
+      {
+        title: 'Example 3 (D2 PvM Magic): 99 Magic, Augury, Fire Surge (+23% Dmg), +50 Atk vs NPC Magic 150 (+100)',
+        scenario: 'Evaluating PvM Magic DPS with 99 Magic (no boost), Augury (×1.25 Atk, +4% Dmg), +19% verified gear (+23% total), Fire Surge (base 24, 5 ticks), and +50 Magic Attack against an NPC with Magic 150 and +100 Magic Defence.',
+        inputValues: {
+          'Player Setup': '99 Magic · Augury (×1.25) · +50 Magic Atk · +23% Total Dmg',
+          'Spell & Speed': 'Fire Surge (24 base) · 5 ticks',
+          'Target PvM Stats': 'NPC Magic 150 · NPC Magic Defence +100'
+        },
+        calculation: 'MaxHit = floor(24 × 1.23) = 29. EffMagic = floor(99 × 1.25) + 0 + 8 = 131 → A = 131 × 114 = 14,934. D = (150 + 9) × (100 + 64) = 26,076. HitChance = 14,934 / (2 × 26,077) = 28.63% (28.6%). DPS = (0.2863 × 29) / (2 × 0.6 × 5) = 1.384.',
+        result: 'Max Hit: 29 · Hit Chance: 28.6% (28.63%) · DPS: 1.38',
+        takeaway: 'In PvM Magic, NPC Defence level is irrelevant — only the target’s Magic level and Magic Defence bonus set Defence Roll D.'
       }
     ];
   }
@@ -2296,6 +2320,311 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
         calculation: 'Chance of pet by now = 1 − (4999/5000)^5000 = 63.22% (~63.2%). Dry chance = (4999/5000)^5000 = 36.78%. Expected actions = 1/p = 5,000.',
         result: '63.22% (~63.2%) Pet Chance · 36.78% Dry Chance · Expected 5,000 Actions',
         takeaway: 'Because pet rolls have no bad-luck mitigation, going 5,000 actions dry still leaves expected remaining actions at 5,000.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-herblore-calculator') {
+    return [
+      {
+        title: 'Example 1: 10,000 XP Remaining Using Prayer Potions (87.5 XP)',
+        scenario: 'Calculating exact Prayer potions needed to cover 10,000 remaining Herblore XP (XP awarded only when adding Snape grass to Ranarr potion unf).',
+        inputValues: {
+          'XP Remaining': '10,000 XP',
+          'Potion': 'Prayer potion (Lv 38 · 87.5 XP)',
+          'Base + Secondary': 'Ranarr weed (unf) + Snape grass'
+        },
+        calculation: '10,000 ÷ 87.5 = 114.29 → ceil(114.29) = 115 Prayer potions (making the Ranarr unfinished potions gives 0 XP).',
+        result: '115 Prayer potions required',
+        takeaway: 'Unfinished potions yield 0 XP; Herblore XP is granted only when combining the secondary ingredient.'
+      },
+      {
+        title: 'Example 2: Level 66 to Level 81 Using Super Defence (150 XP)',
+        scenario: 'Training from Level 66 (496,254 XP) to Level 81 (2,192,818 XP) using Super defence potions (Cadantine unf + White berries, 150 XP).',
+        inputValues: {
+          'Level Range': 'Level 66 (496,254 XP) → Level 81 (2,192,818 XP)',
+          'XP Delta': '1,696,564 XP',
+          'Potion': 'Super defence (Lv 66 · 150 XP)'
+        },
+        calculation: '2,192,818 − 496,254 = 1,696,564 XP ÷ 150 = 11,310.43 → ceil(11,310.43) = 11,311 Super defence potions.',
+        result: '1,696,564 XP Remaining · 11,311 Super defence potions',
+        takeaway: 'All level deltas reuse the exact Batch-1 1–99 cumulative XP table with zero hardcoded GE prices.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-construction-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 33 to Level 52 Using Oak Larders (480 XP)',
+        scenario: 'Training from Level 33 (18,247 XP) to Level 52 (123,660 XP) by building Oak larders (8 Oak planks each, no nails required).',
+        inputValues: {
+          'Level Range': 'Level 33 (18,247 XP) → Level 52 (123,660 XP)',
+          'XP Delta': '105,413 XP',
+          'Build': 'Oak larder (Lv 33 · 480 XP · 8 Oak planks)'
+        },
+        calculation: '123,660 − 18,247 = 105,413 XP ÷ 480 = 219.61 → ceil(219.61) = 220 oak larders; planks = 220 × 8 = 1,760 oak planks.',
+        result: '105,413 XP Remaining · 220 Oak larders · 1,760 Oak planks',
+        takeaway: 'Oak, teak, and mahogany builds require zero nails; only regular plank builds require "at least" nail counts (~2× assumed for bending).'
+      },
+      {
+        title: 'Example 2: Level 52 to Level 77 Using Mahogany Tables (840 XP)',
+        scenario: 'Training from Level 52 (123,660 XP) to Level 77 (1,475,581 XP) by building Mahogany tables (6 Mahogany planks each).',
+        inputValues: {
+          'Level Range': 'Level 52 (123,660 XP) → Level 77 (1,475,581 XP)',
+          'XP Delta': '1,351,921 XP',
+          'Build': 'Mahogany table (Lv 52 · 840 XP · 6 Mahogany planks)'
+        },
+        calculation: '1,475,581 − 123,660 = 1,351,921 XP ÷ 840 = 1,609.43 → ceil(1,609.43) = 1,610 mahogany tables; planks = 1,610 × 6 = 9,660 mahogany planks.',
+        result: '1,351,921 XP Remaining · 1,610 Mahogany tables · 9,660 Mahogany planks',
+        takeaway: 'All GP inputs are strictly optional and user-entered—zero Grand Exchange prices are embedded.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-runecrafting-calculator') {
+    return [
+      {
+        title: 'Example 1: 10,000 XP Remaining Using Nature Runes (9 XP/Essence)',
+        scenario: 'Calculating pure essence needed for 10,000 XP at the Nature altar and comparing rune output below Level 91 vs at Level 91+.',
+        inputValues: {
+          'XP Remaining': '10,000 XP',
+          'Rune': 'Nature rune (Lv 44 · 9 XP per essence)',
+          '2× Threshold': 'Level 91'
+        },
+        calculation: '10,000 ÷ 9 = 1,111.11 → ceil(1,111.11) = 1,112 pure essence. Runes out: 1,112 below Lv 91, or 2,224 at Lv 91+; XP remains 9 XP/essence.',
+        result: '1,112 Pure essence (1,112 runes <Lv 91; 2,224 runes ≥Lv 91)',
+        takeaway: 'Multiple runes never increase Runecraft XP—standard altar XP is strictly per essence used.'
+      },
+      {
+        title: 'Example 2: Level 1 to Level 99 on Air Runes & GOTR Lv 50 Bonus',
+        scenario: 'Checking total essence from Level 1 (0 XP) to Level 99 (13,034,431 XP) on Air runes (5 XP) alongside the GOTR end-of-game bonus at Level 50.',
+        inputValues: {
+          'Level 1 → 99': '13,034,431 XP ÷ 5 XP (Air rune)',
+          'GOTR Level': 'Level 50 (≥300 total energy)'
+        },
+        calculation: 'Air essence: 13,034,431 ÷ 5 = 2,606,886.2 → 2,606,887 essence. GOTR end-of-game bonus at Lv 50 = 45 × 50 = 2,250 XP/game.',
+        result: '2,606,887 Air essence · 2,250 GOTR bonus XP/game at Lv 50',
+        takeaway: 'Guardians of the Rift requires Level 27 Runecraft and Temple of the Eye, granting 45 × Runecraft level at ≥300 total energy.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-wintertodt-calculator') {
+    return [
+      {
+        title: 'Example 1: Firemaking 50 — Roots Only (12,800 FM XP & 2.05 Rolls)',
+        scenario: 'Lighting 1 brazier and feeding 50 bruma roots at Level 50 Firemaking with no Pyromancer outfit.',
+        inputValues: {
+          'Firemaking Level': '50',
+          'Actions': 'Light 1 brazier (25 pts) + Feed 50 roots (500 pts)',
+          'Total Points': '525 pts (≥500 unlocks 100×50 subdue)'
+        },
+        calculation: 'Action XP = (1 × 6 × 50) + (50 × 3 × 50) = 300 + 7,500 = 7,800 XP. Subdue XP = 100 × 50 = 5,000 XP. Total = 12,800 FM XP. Rolls = 2 guaranteed + (25 ÷ 5) = 5% chance of a 3rd roll.',
+        result: '12,800 FM XP · 2 Guaranteed Rolls + 5% Chance of 3rd',
+        takeaway: '500 points yields 2 Reward Cart rolls, and every 5 leftover points adds a 1% chance of an extra roll.'
+      },
+      {
+        title: 'Example 2: Firemaking 99 — Kindling (25,542 FM XP & 3.05 Rolls)',
+        scenario: 'Lighting 1 brazier and feeding 40 bruma kindling at Level 99 Firemaking.',
+        inputValues: {
+          'Firemaking Level': '99',
+          'Actions': 'Light 1 brazier (25 pts) + Feed 40 kindling (1,000 pts)',
+          'Total Points': '1,025 pts (≥500 unlocks 100×99 subdue)'
+        },
+        calculation: 'Action XP = (1 × 6 × 99) + (40 × 3.8 × 99) = 594 + 15,048 = 15,642 XP. Subdue XP = 100 × 99 = 9,900 XP. Total = 25,542 FM XP. Rolls = 3 guaranteed + (25 ÷ 5) = 5% chance of a 4th roll.',
+        result: '25,542 FM XP · 3 Guaranteed Rolls + 5% Chance of 4th',
+        takeaway: 'Fletching kindling gives 0 points directly (0.6 × Fletching XP) but increases feeding points from 10 to 25 and FM XP from 3× to 3.8×.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-ranged-max-hit-calculator') {
+    return [
+      {
+        title: 'Example 1 (R1 Worked Check): 99 Ranged, Ranging Potion, Rigour, Accurate, +49 Ranged Str',
+        scenario: 'Computing Effective Ranged Strength and Ranged Max Hit with Level 99 Ranged, Ranging potion (+13), Rigour (×1.23 Str), Accurate (+3), No Void, and +49 Equipment Ranged Strength.',
+        inputValues: {
+          'Ranged & Potion': '99 + 13 (4 + floor(99×0.10)) = 112',
+          'Prayer & Stance': 'Rigour (×1.23 Str / ×1.20 Atk) · Accurate (+3)',
+          'Equipment Bonus': '+49 Ranged Strength · +100 Ranged Attack'
+        },
+        calculation: 'After prayer Str = floor(112 × 1.23) = 137. EffStr = 137 + 3 + 8 = 148. MaxHit = floor(0.5 + 148 × (49 + 64) / 640) = floor(0.5 + 26.13125) = 26.',
+        result: 'Effective Ranged Strength = 148 · Ranged Max Hit = 26',
+        takeaway: 'Void (1.10 / 1.125) scales inside EffStr before the floor, while Slayer/Salve (mutually exclusive) and DHCB/Crystal/Tbow multiply Base Max Hit afterwards.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-magic-max-hit-calculator') {
+    return [
+      {
+        title: 'Example 1 (M1 Worked Check): Fire Surge (Base 24) With +23% Total Magic Damage',
+        scenario: 'Computing Magic Max Hit for Fire Surge (base max hit 24) with +23% total Magic Damage (e.g., Augury +4% + 19% verified gear).',
+        inputValues: {
+          'Spell': 'Fire Surge (Base Max Hit = 24)',
+          'Total Magic Damage %': '+23% (Augury +4% + 19% gear)'
+        },
+        calculation: 'MaxHit = floor(24 × (1 + 23 / 100)) = floor(24 × 1.23) = floor(29.52) = 29.',
+        result: 'Fire Surge Magic Max Hit = 29',
+        takeaway: 'Occult necklace (5% vs 10%) and Elite Void Mage (2.5% vs 5%) are left in the Custom Verified Gear Dmg % field due to source conflicts.'
+      },
+      {
+        title: 'Example 2 (M2 Worked Check): Trident of the Swamp at 99 Visible Magic (+10% Damage)',
+        scenario: 'Evaluating Trident of the swamp at 99 visible Magic level with +10% total Magic Damage (e.g., Tormented bracelet +5%, Imbued god cape +2%, 1 Ancestral +2%, +1% custom).',
+        inputValues: {
+          'Visible Magic Level': '99 (no boost)',
+          'Powered Staff': 'Trident of the swamp (floor(L/3) − 2 = 31)',
+          'Total Magic Damage %': '+10%'
+        },
+        calculation: 'Base = floor(99 / 3) − 2 = 31. MaxHit = floor(31 × 1.10) = floor(34.1) = 34.',
+        result: 'Trident of the Swamp Max Hit = 34',
+        takeaway: 'All powered staves scale directly from visible Magic level (including Imbued/Saturated heart or Forgotten brew boosts).'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-dps-comparison') {
+    return [
+      {
+        title: 'Example 1: Ranged Loadout A (4.00 DPS) vs Magic Loadout B (1.38 DPS) on 1,000 HP Target',
+        scenario: 'Comparing Ranged Setup A (Max Hit 26, Hit Chance 73.9%, 4.00 DPS) against Magic Setup B (Max Hit 29, Hit Chance 28.6%, 1.38 DPS) against a shared 1,000 HP target.',
+        inputValues: {
+          'Loadout A (Ranged)': 'Max Hit 26 · Hit Chance 73.9% · 4.00 DPS',
+          'Loadout B (Magic)': 'Max Hit 29 · Hit Chance 28.6% · 1.38 DPS',
+          'Shared Target HP': '1,000 HP'
+        },
+        calculation: 'TTK A = 1,000 ÷ 4.00 = 250.0s. TTK B = 1,000 ÷ 1.38 = 724.6s. ΔDPS = +2.62 (+189.9% for A). Time saved = 724.6 − 250.0 = 474.6s per kill.',
+        result: 'Loadout A Wins · ΔDPS +2.62 (+189.9%) · Saves 474.6s / Kill',
+        takeaway: 'Comparing cross-style loadouts against shared target Defence/Magic rolls prevents misleading single-style comparisons.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-ge-tax-calculator') {
+    return [
+      {
+        title: 'Example 1: 10M Sale, 300M Cap Check, 99 gp & 49 gp Floor Checks (2% Rate)',
+        scenario: 'Evaluating seller-paid 2% Grand Exchange tax across four benchmark sale prices.',
+        inputValues: {
+          '10,000,000 gp': 'floor(10,000,000 × 0.02)',
+          '300,000,000 gp': 'Exceeds 250,000,000 gp cap threshold',
+          '99 gp vs 49 gp': 'Whole-gp floor rounding per item'
+        },
+        calculation: '10M → 200,000 tax (net 9,800,000). 300M → capped at 5,000,000 (net 295,000,000). 99 gp → floor(1.98) = 1 gp tax (net 98). 49 gp → floor(0.98) = 0 gp tax (net 49).',
+        result: '10M: 200k tax · 300M: 5M cap · 99 gp: 1 gp tax · 49 gp: 0 gp tax',
+        takeaway: 'Under the 2% tax rate effective 29 May 2025, zero tax below 50 gp is a floor artefact rather than a <100 gp exemption.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-drop-simulator') {
+    return [
+      {
+        title: 'Example 1: 1/512 and 1/5,000 Monte Carlo Cross-Checks vs Exact Batch-1 Math',
+        scenario: 'Verifying simulated geometric drop distributions (10,000 runs) against closed-form exact Batch-1 formulas for 1/512, 1/5,000, and 1/100.',
+        inputValues: {
+          '1/512 Rate': 'Expected 512 · Exact Median ceil(ln 0.5 / ln(511/512))',
+          '1/5,000 Rate': 'Expected 5,000 · Check within 1× (5k) and dry at 2× (10k)',
+          '1/100 (10,000 runs)': 'Within 100 kills & >5× expected (>500 kills)'
+        },
+        calculation: '1/512: Exact Expected = 512, Exact Median = 355 kills, P(≤512) ≈ 63.25%. 1/5,000: P(≤5,000) ≈ 63.21%, P(dry at 10,000) ≈ 13.53%. 1/100: P(≤100) ≈ 63.4%, >5× (>500) ≈ 0.99^500 ≈ 0.66%.',
+        result: '1/512 Median = 355 · 1/5,000 Dry@2× = 13.53% · 1/100 >5× = 0.66%',
+        takeaway: 'Every simulated estimate converges cleanly to the exact Batch-1 geometric formulas as simulation runs scale to 10,000 or 100,000.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-quest-requirements-checker') {
+    return [
+      {
+        title: 'Example 1: Dragon Slayer II Unboostable Requirements & 192 Quests Integrity',
+        scenario: 'Testing player eligibility for Dragon Slayer II with base 70 stats (Magic 74, Smithing 69, 200+ QP) and validating the 192 quests / 357 QP dataset.',
+        inputValues: {
+          'Player Stats': 'Base 70s across all skills except Magic 74, Smithing 69 · QP 250',
+          'Boost Preference': 'Allow Boosts (+5 where boostable) enabled',
+          'Dragon Slayer II Requirements': 'Magic 75, Smithing 70, Mining 68, Crafting 62, Agility 60, Thieving 60, Con 50, HP 50 · QP 200 · All unboostable'
+        },
+        calculation: 'Despite enabling +5 boosts, Dragon Slayer II strictly enforces unboostable flags: Magic 74 fails the 75 requirement (gap of 1); Smithing 69 fails the 70 requirement (gap of 1). Player meets Mining 68, Crafting 62, Agility 60, Thieving 60, Con 50, HP 50, and 200 QP gate. Across the entire game, 192 quests total 357 QP (25 F2P / 47 QP + 167 members / 310 QP).',
+        result: 'DS2 Status: Blocked by 2 Unboostable Skills (Magic 74/75 & Smithing 69/70) · Dataset: 192 Quests / 357 QP Verified',
+        takeaway: 'Grandmaster quests require true base levels for critical thresholds; unboostable requirements are never bypassed by spicy stews or potions.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-farming-planner') {
+    return [
+      {
+        title: 'Example 1: Guaranteed Minimum Snapdragon vs 99 Ranarr Run Yield Estimates',
+        scenario: 'Verifying minimum guaranteed Snapdragon patch yield and 9-patch Level 99 Ranarr run XP and herb yield estimates.',
+        inputValues: {
+          'Minimum Snapdragon': '1 patch · Farming 62 · Ultracompost (6 harvest lives) · Worst case (0 saves)',
+          'Ranarr 99 Run': '9 patches · Farming 99 · Ultracompost + Magic secateurs (≈8.6 herbs/patch estimate)'
+        },
+        calculation: 'Snapdragon: 3 base + 3 ultra = 6 guaranteed lives → minimum 6 herbs. XP = 87.5 plant + 6 × 98.5 harvest = 87.5 + 591 = 678.5 XP minimum per patch. Ranarr Run: per patch XP = 27 + 8.6 × 30.5 = 289.3 XP → run total = 9 × 289.3 = 2,603.7 XP; expected herbs = 9 × 8.6 = 77.4 herbs (estimates, before disease losses).',
+        result: 'Snapdragon Min = 678.5 XP (6 herbs) · Ranarr 99 Run ≈ 2,603.7 XP (77.4 herbs)',
+        takeaway: 'Ultracompost guarantees at least 6 herbs per patch; realistic yield averages (~8.6 for Ranarr at 99) are labeled as estimates before disease losses.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-farming-tick-timer') {
+    return [
+      {
+        title: 'Example 1: Magic Tree (8h) and Fruit Tree (16h) Simultaneous Planting',
+        scenario: 'Synchronizing crop growth across 40m and 160m tick intervals from a shared 08:00 planting timestamp.',
+        inputValues: {
+          'Herbs': '4 stages × 20 min = 80 min minimum',
+          'Magic Tree': '12 stages × 40 min = 480 min (8 hours)',
+          'Apple Fruit Tree': '6 stages × 160 min = 960 min (16 hours)',
+          'Planting Time': '08:00 (zero offset)'
+        },
+        calculation: 'Magic tree takes 8h minimum: 08:00 + 8h = 16:00. Apple fruit tree takes 16h minimum: 08:00 + 16h = 00:00 next day (exactly 2× the Magic tree duration). Herbs take 80 min: 08:00 + 80m = 09:20.',
+        result: 'Herbs Ready = 09:20 · Magic Tree = 16:00 · Fruit Tree = 00:00 Next Day',
+        takeaway: 'Growth ticks operate on global cycles with player-specific offsets up to ~30 minutes; results represent earliest ready minimum grow times.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-birdhouse-calculator') {
+    return [
+      {
+        title: 'Example 1: Magic 4-Spot Run & Redwood 6 Runs/Day Under Post-19-Aug-2026 XP',
+        scenario: 'Verifying post-rebalance Hunter XP, Crafting XP, supply consumption, and average 50-minute fill spacing.',
+        inputValues: {
+          'Magic Run (4 houses)': 'Hunter 74 / Crafting 75 · 4 Magic logs · 40 low-level seeds',
+          'Redwood Daily (6 runs/day)': 'Hunter 89 / Crafting 90 · 6 runs/day (4 houses each) · 24 Redwood logs'
+        },
+        calculation: 'Magic run: Hunter XP = 4 × 969 = 3,876 XP/run; Crafting XP = 4 × 50 = 200 XP/run; supplies = 4 magic logs + 40 seeds (0 net clockworks consumed). Redwood 6 runs/day: Hunter XP = 6 × (4 × 1,200) = 28,800 XP/day; 24 logs/day; 240 seeds/day; spanning 5 intervals of 50 min = 250 min = 4h 10m average spacing.',
+        result: 'Magic Run = 3,876 Hunter / 200 Crafting XP · Redwood Daily = 28,800 XP (4h 10m spacing)',
+        takeaway: 'Hunter XP reflects the verified 19 August 2026 rebalance; clockworks are returned upon dismantling so only 4 are ever needed.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-raid-purple-chance-calculator') {
+    return [
+      {
+        title: 'Example 1: Tombs of Amascut at RL 300 (4.44%) & RL 400 (10.00%)',
+        scenario: 'Evaluating ToA team purple chance using post-subtraction points (after the 5,000-point-per-player deduction).',
+        inputValues: {
+          'Case A': 'RL 300 · 20,000 team points (post-subtraction)',
+          'Case B': 'RL 400 · 37,000 team points (post-subtraction)'
+        },
+        calculation: 'RL 300: ScaledRL = 300 → 10,500 − 20×300 = 4,500 pts/1% → 20,000 ÷ 4,500 = 4.44%. RL 400: ScaledRL = 310 + (400−310)/3 = 340 → 10,500 − 20×340 = 3,700 pts/1% → 37,000 ÷ 3,700 = 10.00%.',
+        result: 'RL 300 = 4.44% · RL 400 = 10.00%',
+        takeaway: 'ToA caps team purple chance at 55% with at most 1 unique per raid; always confirm whether your points figure is pre- or post-5,000 subtraction.'
+      },
+      {
+        title: 'Example 2: Chambers of Xeric 30,000 Team Points & ToB Deathless Normal',
+        scenario: 'Comparing CoX purple rate at 30,000 team points with deathless Normal Mode Theatre of Blood (4-player team).',
+        inputValues: {
+          'CoX': '30,000 team points (8,676 pts per 1%)',
+          'ToB': '4-player Normal Mode (1/9.1 base, 0 deaths, 0 skips)'
+        },
+        calculation: 'CoX = 30,000 ÷ 8,676 = 3.46% team purple chance. ToB Max Score = 18×4 + 14 = 86; Team Score = 86 → 1/9.1 × (86/86) = 10.99%.',
+        result: 'CoX = 3.46% · ToB Deathless Normal = 10.99%',
+        takeaway: 'CoX supports up to 6 rolls (570,000 points per roll capped at 65.7%); ToB scales down via the calculator-model −4/death and −3/skipped-room rules.'
       }
     ];
   }
@@ -3354,16 +3683,16 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
 
   if (tool.id === 'osrs-dps-calculator') {
     return {
-      title: 'OSRS Melee DPS, Accuracy Rolls & Shared +8 Effective Level Pipeline',
-      summary: 'Combines the Prompt 2 +8 Effective Strength / Max Hit module with Attack Roll A, Defence Roll D, Hit Chance, 0.6s ticks, and user-entered target stats.',
+      title: 'OSRS Unified Melee, Ranged & PvM Magic DPS and Accuracy Rolls',
+      summary: 'Combines verified Melee, Ranged, and PvM Magic combat modules with shared Batch-1 Hit Chance, 0.6s ticks, and user-entered target stats.',
       paragraphs: [
-        'Accuracy compares Attack Roll A = E_att × (AttackBonus + 64) against target Defence Roll D = (Defence + 9) × (DefenceBonus + 64). When A > D, Hit Chance equals 1 − (D + 2) / (2 × (A + 1)); otherwise it equals A / (2 × (D + 1)).',
-        'Damage per second reuses the shared Prompt 2 Max Hit pipeline directly and evaluates DPS = (HitChance × MaxHit) / (2 × 0.6 × AttackSpeedTicks), where Average Damage per Hit is MaxHit / 2 on a uniform 0–MaxHit roll and 1 game tick equals 0.6 seconds.'
+        'Accuracy compares Attack Roll A against target Defence Roll D. When A > D, Hit Chance equals 1 − (D + 2) / (2 × (A + 1)); otherwise it equals A / (2 × (D + 1)). Melee and Ranged defend with (Defence + 9) × (DefenceBonus + 64), whereas PvM Magic ignores NPC Defence level and computes D = (NPC_Magic + 9) × (NPC_MagicDef + 64).',
+        'Damage per second shares DPS = (HitChance × MaxHit) / (2 × 0.6 × SpeedTicks) across all three styles: Melee (Prompt 2 +8 module, e.g., 7.630 DPS), Ranged (Rigour split 1.23/1.20, Rapid weapon-class speed rules, e.g., D1 73.9% hit / 4.00 DPS), and Magic (5t spellbook, 4t Harmonised/Tridents, 5t Shadow, e.g., D2 28.6% hit / 1.38 DPS).'
       ],
       keyPoints: [
-        'Reuses Prompt 2 Max Hit Module: Zero duplicate Effective Strength or Max Hit equations.',
-        'Exact Roll-Off Hit Chance: Models both A > D and A ≤ D branches without approximation.',
-        'Strictly User-Entered Targets: No hardcoded weapon or monster database.'
+        'Worked Checks Verified: Melee 7.630 DPS (47 max), Ranged D1 4.00 DPS (26 max, 73.9%), Magic D2 1.38 DPS (29 max, 28.6%).',
+        'Weapon-Class Rapid Guard: Crossbows default to base speed on Rapid unless the verified exception checkbox is enabled.',
+        'Strictly User-Entered Targets: No hardcoded monster database, weapon database, or GE prices.'
       ]
     };
   }
@@ -3428,6 +3757,230 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         'Separate Pet Framing: Actions/rolls done, next N actions, expected actions, and dry odds.',
         'Zero Preset Pet Tables: All 1-in-X denominators are strictly user-entered.',
         'Verified 1/5,000 Check: 5,000 actions yields ~63.2% pet chance.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-herblore-calculator') {
+    return {
+      title: 'OSRS Herblore Secondary-Step XP, Herb Cleaning Fractions & Batch-1 XP Math',
+      summary: 'Evaluates 32 finished potions and 14 herb-cleaning methods against the shared Batch-1 1–99 XP curve without embedding GE prices.',
+      paragraphs: [
+        'Making unfinished potions from a clean herb and vial of water yields 0 XP; Herblore XP is awarded strictly when adding the secondary ingredient (such as Snape grass to Ranarr potion unf for 87.5 XP or White berries to Cadantine potion unf for 150 XP).',
+        'Cleaning grimy herbs uses exact fractional XP values (Guam 2.5, Marrentill 3.75, Harralander 6.25, Irit 8.75, Kwuarm 11.25, Snapdragon 11.8, Lantadyme 13.1, Dwarf weed 13.75) rather than rounded display numbers. Stamina potions (102 XP across 4 dose-steps) and Sanfew serums (partial XP per secondary) are intentionally excluded from the single-action table.'
+      ],
+      keyPoints: [
+        'Secondary-Only XP: Unfinished potions = 0 XP; XP counted only on secondary step.',
+        'Exact Fractions & Ceil Counts: 10,000 ÷ 87.5 = 115 Prayer potions; Lv 66→81 = 11,311 Super defence.',
+        'User-Entered Optional GP: Zero live or hardcoded GE prices.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-construction-calculator') {
+    return {
+      title: 'OSRS Construction Per-Plank XP, Nail Bending & Mahogany Homes Averages',
+      summary: 'Models 16 verified Standard POH Furniture builds and 4 Mahogany Homes contract tiers against the Batch-1 1–99 XP curve without GE prices.',
+      paragraphs: [
+        'Base per-plank XP is 29 (Plank), 60 (Oak), 90 (Teak), and 140 (Mahogany), with Crude wooden chair awarding 58 XP for 2 planks. Regular plank builds require "at least" 2–8 nails and can bend nails (~2× assumed in Wiki totals), while Oak, Teak, and Mahogany builds require no nails. Mounted mythical cape (Lv 47, 370 XP) explicitly flags Dragon Slayer II completion, which itself requires 50 Construction.',
+        'Mahogany Homes contract modes display average XP per contract (Beginner 865.01 / 9.7 planks, Novice 1,887.44 / 9.84 planks, Adept 3,275.58 / 11.5 planks, Expert 4,373.37 / 12.71 planks, plus 0.5 average steel bars), clearly labelled as contract averages rather than fixed XP.'
+      ],
+      keyPoints: [
+        'Worked Checks: Lv 33→52 = 220 Oak larders (1,760 Oak planks); Lv 52→77 = 1,610 Mahogany tables (9,660 Mahogany planks).',
+        'Verified Exceptions: Crude wooden chair = 58 XP; Mounted mythical cape requires DS2 (50 Construction).',
+        'No GE Prices: Optional user-entered plank price only; MH values explicitly labelled as averages.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-runecrafting-calculator') {
+    return {
+      title: 'OSRS Runecrafting Essence-Used XP, Arceuus Blocks, Combo, ZMI & GOTR Mechanics',
+      summary: 'Covers Standard altars, Daeyalt +50%, Arceuus dense blocks, 7 Combination runes, ZMI ×1.7 averages, GOTR mechanics, and 2×–10× thresholds.',
+      paragraphs: [
+        'Standard Runecrafting awards XP per essence used rather than per rune produced, so crafting multiple runes (up to 10× Air at 99 or 2× Nature at 91) never multiplies XP. Daeyalt essence applies +50% (×1.5) XP on Pure/Rune & ZMI altars, while Arceuus dense blocks grant 2.5 XP at the Dark Altar and chisel into 4 fragments (Blood = 97.7 XP/block, Soul = 121.3 XP/block).',
+        'Combination runes award XP per rune created with a 50% base failure rate without a Binding necklace or Magic Imbue. ZMI / Ourania Altar grants 170% (×1.7) of normal XP of the random rune produced (level-band figures 9.39 / 13.47 / 15.35 are average, level-dependent). Guardians of the Rift (27 Runecraft + Temple of the Eye) grants a 45 × Runecraft level end-of-game bonus at ≥300 total energy.'
+      ],
+      keyPoints: [
+        'Worked Checks: 10,000 ÷ 9 = 1,112 Nature essence; Lv 1→99 Air = 2,606,887 essence; GOTR Lv 50 bonus = 2,250 XP/game.',
+        'Combo vs Standard: Combination runes award XP per rune created; standard runes award XP per essence used.',
+        'ZMI & GOTR Rules: ZMI level-band rates are average, level-dependent; GOTR caps 1,000/type & 1,200 total energy.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-wintertodt-calculator') {
+    return {
+      title: 'OSRS Wintertodt Level-Scaled XP, Reward Cart Rolls & Phoenix Pet Math',
+      summary: 'Models 50 Firemaking Wintertodt mechanics using verified point values, skill multipliers, Reward Cart roll math, and Pyromancer bonuses.',
+      paragraphs: [
+        'Wintertodt requires Level 50 Firemaking and at least 500 points in a round to qualify for rewards and the 100 × Firemaking level subdue XP. Each action awards fixed points (Light brazier 25, Feed root 10, Feed kindling 25, Fix brazier 25, Heal pyromancer 75, Cut/Fletch 0) and scales XP strictly by your current level in that skill (with Construction XP requiring POH ownership).',
+        'Reward Cart rolls follow the 500 = 2 rolls formula (+1 guaranteed roll per extra 500 points, plus a 1% chance of an extra roll per 5 leftover points). Unverified maximum-roll caps (26 vs 28 conflict), the single-source 8,000 storage cap, and whether the +2.5% Pyromancer outfit boosts the 100× subdue XP are intentionally left unasserted.'
+      ],
+      keyPoints: [
+        'Worked Checks: FM 50 roots = 12,800 XP (2 rolls + 5%); FM 99 kindling = 25,542 XP (3 rolls + 5%).',
+        'Phoenix Pet: 1/5,000 per Reward Cart roll (~0.039996% per 2-roll minimum game).',
+        'Zero Loot Prices & No Unverified Caps: Excludes crate GP values and 26/28 or 8,000 caps.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-raid-purple-chance-calculator') {
+    return {
+      title: 'OSRS Raid Purple Chest Mechanics Across ToA, CoX & ToB (Chance Only)',
+      summary: 'Exact probability and unique-split models for Tombs of Amascut, Chambers of Xeric, and Theatre of Blood without GE item values.',
+      paragraphs: [
+        'Tombs of Amascut scales effective Raid Level above 310 (310 + (RL−310)/3 up to 430, then 350 + (RL−430)/6) and computes Team Purple % = Post-Subtraction Points ÷ (10,500 − 20 × ScaledRL), capped at 55% with one unique maximum per raid. Unique split tables interpolate every 5 levels between verified anchors at 150–300, 350, 400, 450, and 500.',
+        'Chambers of Xeric grants 1% per 8,676 team points (not 8,675), capped at 65.7% per 570,000-point block up to 6 rolls, with Normal Mode weights (/60) verified post–12 Aug 2026 change and CM (/56) flagged as partially verified. Theatre of Blood scales deathless Normal (1/9.1) and Hard Mode (1/7.7) rates by team score using the calculator-model −4/death and −3/skipped-room deductions.'
+      ],
+      keyPoints: [
+        'Worked Checks: ToA RL 300 20k = 4.44%; ToA RL 400 37k = 10.00%; CoX 30k = 3.46%.',
+        'CoX Aug 2026 Note: Verify live Wiki Ancient chest page; Normal /60 verified, CM /56 single-sourced.',
+        'ToB Calculator Model Flag: −4 death and −3 skip deductions explicitly labelled as calculator model.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-ranged-max-hit-calculator') {
+    return {
+      title: 'OSRS Ranged Max Hit, Rigour Split Multipliers, Void & Multiplicative Gear',
+      summary: 'Computes EffStr, Base Max Hit, Slayer/Salve, DHCB, Crystal armour, Twisted bow scaling, and Ranged Attack vs Target Defence rolls.',
+      paragraphs: [
+        'Effective Ranged Strength follows EffStr = floor((floor((Ranged + Boost) × PrayerStr) + Style + 8) × VoidMod), where Rigour uses split multipliers (×1.23 Strength, ×1.20 Attack) and Void (×1.10 regular, ×1.125 elite) multiplies only inside EffStr/EffAtt—never twice on final Max Hit.',
+        'Base Max Hit floor(0.5 + EffStr × (EquipRangedStr + 64) / 640) then scales by mutually exclusive Slayer helm (i) / Salve (i)/(ei) and stackable DHCB (×1.30/×1.25), Crystal armour pieces (up to +15%/+30%), or Twisted bow scaling (capped at M = 250 outside CoX, 350 inside). Worked R1 check: 99 Ranged, Ranging potion, Rigour, Accurate, +49 Str gives EffStr = 148 and Max Hit = 26.'
+      ],
+      keyPoints: [
+        'Worked Check R1: 99 Ranged + Ranging pot + Rigour + Accurate +49 Str = EffStr 148, Max Hit 26.',
+        'Ammo Caution: Never double-count an ammo slot for thrown weapons, chinchompas, or blowpipe darts.',
+        'No Ranged Forgotten Brew: Forgotten brew is Magic-only and excluded from Ranged potions.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-magic-max-hit-calculator') {
+    return {
+      title: 'OSRS Magic Max Hit, Powered Staves, Tumeken’s Shadow & PvM Accuracy Rolls',
+      summary: 'Evaluates Standard/Ancient spells, visible-level powered staves, Tumeken’s Shadow scaling, Tome of fire pre-step, and PvM NPC Magic Defence rolls.',
+      paragraphs: [
+        'Magic Max Hit multiplies Base Max Hit by (1 + TotalMagicDamagePct / 100) and floors to an integer. Powered staves compute base max hit directly from visible Magic level: Trident of the seas floor(L/3)−5 (28 @ 99), Swamp floor(L/3)−2 (31 @ 99 → 34 @ +10%), Sanguinesti floor(L/3) (33 @ 99), and Tumeken’s shadow floor(L/3)+1 (34 @ 99, multiplying worn equipment Magic Atk & Dmg% by ×3 outside ToA or ×4 in ToA, capped at 100%).',
+        'Source-conflict items—Occult necklace (5% vs 10%), Elite Void Mage damage (2.5% vs 5%), and Salve (ei) magic accuracy (×1.15 vs ×1.20)—are intentionally excluded as presets in favor of a custom verified gear % field, while Tome of fire (+50% on fire spells) applies as a flagged pre-multiplier step. PvM accuracy roll D = (NPC_Magic + 9) × (NPC_MagicDef + 64) ignores NPC Defence level.'
+      ],
+      keyPoints: [
+        'Worked Checks M1 & M2: Fire Surge (24) +23% = 29; Swamp Trident @ 99 (31) +10% = 34.',
+        'PvM Only Rolls: NPC Defence level is irrelevant vs Magic; only NPC Magic & Magic Defence bonus apply.',
+        'Explicit Exclusions: Occult necklace, Elite Void Mage %, and Salve (ei) magic accuracy are not hardcoded.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-dps-comparison') {
+    return {
+      title: 'OSRS Fair Side-by-Side DPS & TTK Comparison Architecture',
+      summary: 'Evaluates any pair of Melee, Ranged, or PvM Magic setups against shared target stats, conditions, and ΔTTK metrics.',
+      paragraphs: [
+        'Each loadout slot independently runs the verified Melee, Ranged, or PvM Magic pipeline so players can directly compare a Ranged setup against a Magic setup or two variations within the same style. Melee and Ranged roll against Target Defence and their respective defence bonuses, while PvM Magic rolls against Target Magic Level and Magic Defence bonus.',
+        'Target-specific conditions—Slayer task, Undead (Salve), Dragon (DHCB), CoX (Twisted bow 350 cap), ToA (Tumeken’s shadow ×4), and Target Magic Level—live in a single shared panel so neither loadout gains unfair hidden assumptions.'
+      ],
+      keyPoints: [
+        'Worked Check: 4.00 DPS vs 1.38 DPS on 1,000 HP = 250.0s vs 724.6s (+189.9% DPS, 474.6s saved).',
+        'Cross-Style Support: Compare Melee vs Ranged vs Magic using style-appropriate defence rolls.',
+        'Shared Target Conditions: Slayer, Salve, Dragon, CoX, and ToA toggles apply equally to both slots.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-ge-tax-calculator') {
+    return {
+      title: 'OSRS 2% Grand Exchange Tax, 5M Cap, Per-Item Floor & Exempt Items',
+      summary: 'Implements the 29 May 2025 2% seller-paid tax rules, whole-gp per-item flooring, 5,000,000 gp cap, flip ROI, and exempt item categories.',
+      paragraphs: [
+        'Introduced on 9 December 2021 at 1% and raised to 2% on 29 May 2025, the Grand Exchange convenience tax is paid strictly by the seller upon sale completion and equals min(floor(Sell Price × 0.02), 5,000,000) per item. Buyers and cancelled/aborted offers pay 0 tax, and stack trades floor tax per item before multiplying by quantity.',
+        'Because tax is floored to whole gp per item, sales below 50 gp pay 0 tax (floor(49 × 0.02) = 0, while 50 gp and 99 gp pay 1 gp); the "<100 gp exempt" rumour in older guides is incorrect. Exempt categories (Old School bonds, 13 low-level foods, energy potions, mind runes, bronze/iron/steel arrows & darts, teleport tablets, full-charge games necklace(8)/ring of dueling(8), and basic tools) pay 0 gp tax at any price.'
+      ],
+      keyPoints: [
+        'Worked Checks: 10M → 200k tax; 300M → 5M cap; 99 gp → 1 gp tax; 49 gp → 0 gp floor artefact.',
+        'Per-Item Flooring: Tax is floored per unit before multiplying by stack quantity.',
+        'Zero Hardcoded GE Prices: All buy, sell, and quantity figures are user-entered.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-drop-simulator') {
+    return {
+      title: 'OSRS Inverse-CDF Monte Carlo Drop Simulation & Analytic Cross-Checks',
+      summary: 'Simulates 1,000 to 100,000 geometric grinds in O(1) per run while pairing every simulated estimate against Batch-1 exact probability formulas.',
+      paragraphs: [
+        'Instead of simulating slow per-kill coin flips, each Monte Carlo trial draws exact kills-to-first-drop directly from the geometric distribution using inverse-CDF sampling: kills = floor(ln(1 − U) / ln(1 − p)) + 1 with p = 1/X. This runs 100,000 full drop grinds instantaneously in the browser.',
+        'Every simulated summary—mean, median, 10th/25th/75th/90th/95th percentiles, and 7 expected-multiple histogram buckets (≤0.5× to >5× expected)—is explicitly labelled as a simulation estimate and displayed alongside exact closed-form Batch-1 math (expected 1/p, exact median ceil(ln(0.5)/ln(1−p)), and dry streak probabilities (1 − p)^N).'
+      ],
+      keyPoints: [
+        'Worked Checks: 1/512 exact median = 355 kills (63.25% by 512); 1/5,000 dry@10k = 13.53%; 1/100 >5× = 0.66%.',
+        'Honest Labelling: Every stochastic output is clearly marked "simulated estimate (N runs)".',
+        'No Preset Drop Table: Uses strictly user-entered 1-in-X rates in Batch 2.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-quest-requirements-checker') {
+    return {
+      title: 'OSRS Quest Requirements Architecture, Unboostable Flags & Prerequisite Trees',
+      summary: 'Evaluates player levels across all 24 skills against the verified 192 quests / 357 QP catalog with recursive prerequisite dependency tracking.',
+      paragraphs: [
+        'Old School RuneScape features 192 main quests awarding 357 total Quest Points (25 Free-to-Play quests with 47 QP, and 167 Members quests with 310 QP). Ten miniquests (such as Architectural Alliance, Enter the Abyss, and Barbarian Firemaking) are maintained strictly as a separate group per task rules and do not inflate main quest counts.',
+        'Landmark Grandmaster quests enforce strict unboostable skill thresholds: Song of the Elves (70 Agility, Construction, Farming, Herblore, Hunter, Mining, Smithing, Woodcutting), Dragon Slayer II (75 Magic, 70 Smithing, 68 Mining, 62 Crafting, 60 Agility/Thieving, 50 Construction/HP), Desert Treasure II (60–75 skills), and While Guthix Sleeps. The checker evaluates both direct and recursive transitive prerequisite trees to map your complete Quest Cape journey.'
+      ],
+      keyPoints: [
+        'Authoritative Integrity: 192 quests (25 F2P + 167 members) summing to 357 QP (47 F2P + 310 members).',
+        'All 24 Skills Supported: Includes Sailing requirements (e.g. Crab Quest, Current Affairs, Fallen From Grace, The Graveyard) and all combat/special gates.',
+        'Unboostable Enforcement: Accurately blocks boost shortcuts on verified unboostable Grandmaster and Master quest requirements.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-farming-planner') {
+    return {
+      title: 'OSRS Farming Run Planner, Yield Mathematics & Patch Counts',
+      summary: 'Models verified herb harvest lives, chance-to-save scaling, regular tree & fruit tree XP across up to 10 herb / 7 tree patches.',
+      paragraphs: [
+        'Herb harvest mechanics start with 3 base lives and add +1 (Compost), +2 (Supercompost), or +3 (Ultracompost) for up to 6 guaranteed harvest lives. On each pick, a chance-to-save roll interpolates linearly from crop-specific CTSlow at Farming 1 to CTShigh = 80 at Level 99. Equipping Magic secateurs multiplies save chance by 1.10 (not a flat +10% yield), Farming cape adds ×1.05 for herbs, and Attas anima plants add ×1.05.',
+        'Regular tree patches award verified plant and check-health XP from Oak (481.3 XP) to Magic (13,913.8 XP) across 7 patches (including the Varlamore Nemus Retreat patch). Fruit trees award planting, check-health, and 6 fruit harvests across 7 patches up to Dragonfruit (17,895 XP total).'
+      ],
+      keyPoints: [
+        'Ultracompost Guarantee: 6 lives guaranteed minimum yield per patch (678.5 XP minimum for Snapdragon).',
+        'Realistic Estimates: Benchmark ranarr yield of ≈8.6 herbs/patch at 99 with ultra + secateurs is labeled as an estimate before disease losses.',
+        'Current Patch Counts: Models 10 herb patches (9 classic + 1 Varlamore patch), 7 regular tree patches, and 7 fruit tree patches.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-farming-tick-timer') {
+    return {
+      title: 'OSRS Growth Tick Windows & Player Offset Calibration',
+      summary: 'Computes minimum grow times across 8 crop categories based on global tick intervals and personal player offsets.',
+      paragraphs: [
+        'Growth ticks in Old School RuneScape resolve on global server cycles ranging from 5 minutes (flowers) and 20 minutes (herbs) to 40 minutes (trees) and 160 minutes (fruit trees). However, every player has a persistent offset of up to ~30 minutes that shifts when their personal growth window advances.',
+        'Because planting time alone cannot guarantee the exact second a crop finishes, this timer models the verified growth stages multiplied by tick intervals to output the honest earliest ready (minimum grow time) and latest safe window.'
+      ],
+      keyPoints: [
+        'Verified Growth Times: Herbs 80 min (4 × 20m), Magic tree 8h (12 × 40m), Fruit trees 16h (6 × 160m).',
+        'Oak & Willow Resolved: Uses current Wiki Seeds post-planting growth ticks (Oak 2h 40m, Willow 4h).',
+        'Live Multi-Crop Timers: Saves active patch timers to local browser storage with real-time countdown progress.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-birdhouse-calculator') {
+    return {
+      title: 'OSRS Fossil Island Birdhouse Runs & Post-19-Aug-2026 Hunter XP',
+      summary: 'Accurately calculates Hunter & Crafting XP, supply consumption, and average 50-minute fill spacing under current rebalanced rates.',
+      paragraphs: [
+        'Following the 19 August 2026 Hunter rebalance, birdhouse Hunter XP rates were officially updated (Regular 112 XP/house, Oak 168, Willow 224, Teak 280, Maple 369, Mahogany 480, Yew 612, Magic 969, and Redwood 1,200 XP/house). Pre-change sources listing 280 XP for Regular birdhouses are outdated.',
+        'All 4 birdhouse spots reside on Fossil Island. Dismantling a full birdhouse returns the clockwork to your inventory, meaning exactly 4 clockworks are permanently reused with 0 net consumption. Birds arrive randomly averaging 1 every 5 minutes up to 10 birds per house (≈50 minutes average fill time).'
+      ],
+      keyPoints: [
+        'Post-19-Aug-2026 Rebalance: Magic run yields 3,876 Hunter / 200 Crafting XP; 6 Redwood runs/day yield 28,800 XP/day.',
+        'Zero Net Clockworks: 4 permanent clockworks are returned upon dismantle and never consumed.',
+        'Average Fill Spacing: 50 minutes is an average fill duration based on random bird arrival rolls, not a guaranteed timer.'
       ]
     };
   }
@@ -4338,7 +4891,21 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'osrs-prayer-calculator' ||
     slug === 'osrs-slayer-points-calculator' ||
     slug === 'osrs-drop-rate-calculator' ||
-    slug === 'osrs-pet-chance-calculator'
+    slug === 'osrs-pet-chance-calculator' ||
+    slug === 'osrs-herblore-calculator' ||
+    slug === 'osrs-construction-calculator' ||
+    slug === 'osrs-runecrafting-calculator' ||
+    slug === 'osrs-wintertodt-calculator' ||
+    slug === 'osrs-raid-purple-chance-calculator' ||
+    slug === 'osrs-quest-requirements-checker' ||
+    slug === 'osrs-farming-planner' ||
+    slug === 'osrs-ranged-max-hit-calculator' ||
+    slug === 'osrs-magic-max-hit-calculator' ||
+    slug === 'osrs-dps-comparison' ||
+    slug === 'osrs-ge-tax-calculator' ||
+    slug === 'osrs-drop-simulator' ||
+    slug === 'osrs-farming-tick-timer' ||
+    slug === 'osrs-birdhouse-calculator'
   ) {
     return existing.slice(0, 5);
   }
