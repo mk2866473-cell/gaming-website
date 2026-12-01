@@ -682,6 +682,34 @@ export function PokemonIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
 
 
 /**
+ * Old School RuneScape: Shield & Runic Sword Emblem
+ */
+export function OsrsIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <path
+        d="M12 2.5L19.5 5.8V11.8C19.5 16.4 16.3 20.1 12 21.5C7.7 20.1 4.5 16.4 4.5 11.8V5.8L12 2.5Z"
+        fill="#0c122e"
+        stroke="#8b5cf6"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 5.5V16.5M9 13.5H15"
+        stroke="#22d3ee"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 5.5L10.3 8.2H13.7L12 5.5Z"
+        fill="#a78bfa"
+      />
+    </svg>
+  );
+}
+
+
+/**
      * Helper function to get the appropriate custom vector logo for any game ID
      */
 export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactNode {
@@ -768,6 +796,9 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
       return <HsrIcon className={className} />;
     case 'pokemon':
       return <PokemonIcon className={className} />;
+    case 'osrs':
+    case 'old-school-runescape':
+      return <OsrsIcon className={className} />;
     default:
       return <MinecraftIcon className={className} />;
   }

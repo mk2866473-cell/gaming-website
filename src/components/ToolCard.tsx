@@ -271,6 +271,42 @@ function getTechnicalMetadata(tool: ToolItem): string {
     return 'Mainline Series Math';
   }
 
+  if (tool.id === 'osrs-skill-xp-calculator') {
+    return '23 Skills · Lv 1–99 · 200M Cap';
+  }
+
+  if (tool.id === 'osrs-combat-level-calculator') {
+    return '7 Skills · Lv 3–126 · Next-Lv XP';
+  }
+
+  if (tool.id === 'osrs-max-hit-calculator') {
+    return 'Melee · Effective +8 · Spec Mult';
+  }
+
+  if (tool.id === 'osrs-dps-calculator') {
+    return 'Melee DPS · 0.6s Ticks · Hit%';
+  }
+
+  if (tool.id === 'osrs-prayer-calculator') {
+    return '13 Bones · 5 Methods · No GE Prices';
+  }
+
+  if (tool.id === 'osrs-slayer-points-calculator') {
+    return '8 Masters · Streak ×5 to ×50';
+  }
+
+  if (tool.id === 'osrs-drop-rate-calculator') {
+    return '1 − (1−p)^N · User-Entered Rate';
+  }
+
+  if (tool.id === 'osrs-pet-chance-calculator') {
+    return 'Pet Rolls · Dry % · User Rate';
+  }
+
+  if (tool.gameId === 'osrs') {
+    return 'OSRS Calculator';
+  }
+
   if (tool.gameId === 'genshin') {
     if (tool.id.includes('income')) return 'Daily Income & Guarantee';
     if (tool.id.includes('pity') || tool.id.includes('wish')) return 'Soft Pity & 50/50';

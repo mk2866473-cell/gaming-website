@@ -1030,6 +1030,13 @@ const gameHubConfigs: {
     description: 'Mainline Pokémon calculators for Gen 5–9 catch rates, damage rolls, stats, type effectiveness, team type coverage, shiny odds, EVs, and EXP.',
   },
   {
+    id: 'osrs',
+    slug: 'osrs',
+    aliases: ['/osrs', '/old-school-runescape'],
+    title: 'Old School RuneScape Calculators & Tools – Skill XP, Combat & Drop Rates | GamingToolsHub',
+    description: 'Old School RuneScape calculators starting with the 23-skill 1–99 Skill XP Calculator (Level 99 = 13,034,431 XP, cap 200,000,000 XP) and the OSRS hub directory.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],

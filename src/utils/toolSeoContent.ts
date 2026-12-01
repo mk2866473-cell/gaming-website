@@ -2162,6 +2162,144 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // 6c3. OSRS Skill XP Calculator
+  if (slug === 'osrs-skill-xp-calculator') {
+    return [
+      {
+        title: 'Example 1: Planning Level 70 (737,627 XP) to Level 99 (13,034,431 XP) at 100,000 XP/hr',
+        scenario: 'A player starts at Level 70 Attack (737,627 XP) targeting Level 99 (13,034,431 XP) using user-entered rates of 120 XP per action and 100,000 XP per hour.',
+        inputValues: {
+          'Skill': 'Attack (shared 23-skill curve)',
+          'Current XP': '737,627 (Level 70)',
+          'Target Level': '99 (13,034,431 XP)',
+          'User-Entered Rates': '120 XP/action · 100,000 XP/hr'
+        },
+        calculation: 'XP Remaining = 13,034,431 − 737,627 = 12,296,804 XP. XP to Level 71 = 814,445 − 737,627 = 76,818 XP. Actions = ceil(12,296,804 ÷ 120) = 102,474 actions. Hours = 12,296,804 ÷ 100,000 = 122.97 hours.',
+        result: '12,296,804 XP Remaining · 102,474 Actions · 122.97 Hours',
+        takeaway: 'Because Level 92 (6,517,253 XP) is half of Level 99 (13,034,431 XP), hitting Level 70 still leaves roughly 94.3% of the total XP grind ahead.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-combat-level-calculator') {
+    return [
+      {
+        title: 'Example 1: Mid-Game Melee Account Checking Next Combat Level XP',
+        scenario: 'Evaluating Attack 70, Strength 75, Defence 70, Hitpoints 74, Prayer 52, Ranged 60, and Magic 65.',
+        inputValues: {
+          'Base Stats': 'Defence 70 · Hitpoints 74 · Prayer 52',
+          'Melee Stats': 'Attack 70 · Strength 75',
+          'Ranged / Magic': 'Ranged 60 · Magic 65'
+        },
+        calculation: 'Base = 0.25 × (70 + 74 + floor(52/2)) = 0.25 × 170 = 42.50. Melee = 0.325 × (70 + 75) = 47.125. Ranged = 0.325 × 90 = 29.25. Magic = 0.325 × 97 = 31.525. Raw = 42.50 + 47.125 = 89.625 → Combat 89.',
+        result: 'Combat Level 89 · Dominant Style: Melee · +2 Attack (or +2 Prayer) reaches Combat 90',
+        takeaway: 'Comparing exact XP deltas across all 7 skills reveals whether a Prayer, Defence, or Melee upgrade reaches the next integer combat level for the least XP.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-max-hit-calculator') {
+    return [
+      {
+        title: 'Example 1: Maxed Melee Worked Check (99 Str, Super Strength, Piety, Aggressive, +128 Bonus)',
+        scenario: 'Computing Effective Strength E and Base Max Hit under the +8 convention with Strength 99, Super strength, Piety, Aggressive stance, and +128 Strength bonus.',
+        inputValues: {
+          'Strength Level': '99',
+          'Potion & Prayer': 'Super strength (+19 → 118) · Piety (×1.23 → floor 145)',
+          'Stance & Gear Bonus': 'Aggressive (+3) · +128 Strength bonus'
+        },
+        calculation: 'Boosted = 99 + 5 + floor(0.15 × 99) = 118. After Prayer = floor(118 × 1.23) = 145. Effective Strength E = 145 + 3 + 8 = 156. MaxHit = floor((156 × (128 + 64) + 320) / 640) = floor(30,272 / 640) = 47.',
+        result: 'Effective Strength E = 156 · Melee Max Hit = 47',
+        takeaway: 'Every +8 constant in Effective Strength adds directly before gear scaling; entering an optional special multiplier (e.g., 1.375) scales the 47 base hit to 64.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-dps-calculator') {
+    return [
+      {
+        title: 'Example 1: 99 Atk/Str (Super Combat, Piety, Aggressive, 4-Tick) vs Target Defence 100 (+50)',
+        scenario: 'Evaluating DPS against a 250 HP user-entered target with Attack 99, Strength 99, +120 Attack bonus, +128 Strength bonus, 4-tick attack speed, Defence 100, and +50 Defence bonus.',
+        inputValues: {
+          'Player Stats & Buffs': 'Atk 99 · Str 99 · Super combat (+19) · Piety (×1.23) · Aggressive',
+          'Gear & Speed': '+120 Atk · +128 Str · 4 ticks (2.4s)',
+          'User Target Stats': 'Defence 100 · Defence Bonus +50 · 250 HP'
+        },
+        calculation: 'E_att = floor(118×1.23) + 0 + 8 = 153 → A = 153 × (120+64) = 28,152. E_str = 156 → MaxHit = 47 (shared Prompt 2 formula). D = (100+9) × (50+64) = 12,426. HitChance = 1 − 12,428 / (2×28,153) = 77.93%. Avg hit = 23.5. DPS = (0.7793 × 47) / (2 × 0.6 × 4) = 7.630.',
+        result: 'Max Hit: 47 · Hit Chance: 77.93% · DPS: 7.630 · TTK: 32.76s (≈ 54.6 ticks)',
+        takeaway: 'Every +1 Attack roll advantage when A > D raises Hit Chance smoothly, while lowering attack speed ticks increases DPS inversely.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-prayer-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 1 to Level 99 at a Gilded Altar (Dragon vs Superior Dragon Bones)',
+        scenario: 'Comparing total bones required from Level 1 (0 XP) to Level 99 (13,034,431 XP) at a Gilded Altar with both burners lit (3.5×).',
+        inputValues: {
+          'XP Range': 'Level 1 (0 XP) → Level 99 (13,034,431 XP)',
+          'Method': 'Gilded Altar (both burners, 3.5×)',
+          'Bones Compared': 'Dragon bones (252 XP) vs Superior dragon bones (525 XP, req 70 Prayer)'
+        },
+        calculation: 'Dragon bones = ceil(13,034,431 ÷ 252) = 51,724 bones. Superior dragon bones = ceil(13,034,431 ÷ 525) = 24,828 bones (~24,800; Level 70 required).',
+        result: '51,724 Dragon bones · 24,828 Superior dragon bones (Gilded Altar)',
+        takeaway: 'Using Chaos Altar (3.5× with 50% bone-save, ~504 XP per Dragon bone) halves expected bone consumption to 25,862 Dragon bones.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-slayer-points-calculator') {
+    return [
+      {
+        title: 'Example 1: Fresh Streak With Duradel (Tasks 1–10)',
+        scenario: 'Starting from 0 completed tasks with Duradel (15 base points) and projecting 10 tasks to hit the first ×5 milestone.',
+        inputValues: {
+          'Slayer Master': 'Duradel (15 base points)',
+          'Current Streak': '0 (next task is #1)',
+          'Upcoming Tasks': '10'
+        },
+        calculation: 'Tasks #1–4 = 0 pts each. Tasks #5–9 = 5 × 15 = 75 pts. Task #10 (10th milestone ×5) = 15 × 5 = 75 pts. Total = 150 points over 10 tasks.',
+        result: '150 Total Points over 10 Tasks · 0 + 75 + 75 = 150',
+        takeaway: 'Clearing tasks 1–4 pays 0 points, after which every 10th, 50th, 100th, 250th, and 1000th task applies the largest milestone multiplier.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-drop-rate-calculator') {
+    return [
+      {
+        title: 'Example 1: 1/512 Drop Rate Across 512 Kills',
+        scenario: 'Checking cumulative drop probability, dry chance, and expected kills for a 1/512 drop rate after 512 completed kills.',
+        inputValues: {
+          'Drop Rate': '1 in 512 (p = 1/512)',
+          'Kills Already Done': '512',
+          'Next N Kills': '512'
+        },
+        calculation: 'Chance by now = 1 − (511/512)^512 = 63.25% (~63.3%). Dry chance = (511/512)^512 = 36.75%. Expected kills = 1/p = 512.',
+        result: '63.25% Chance to Have Drop · 36.75% Dry Chance · Expected 512 Kills',
+        takeaway: 'Reaching the 1/p mark gives roughly a 63.3% chance to have seen the drop, while future kills still retain independent 1/512 odds.'
+      }
+    ];
+  }
+
+  if (slug === 'osrs-pet-chance-calculator') {
+    return [
+      {
+        title: 'Example 1: 1/5,000 Pet Rate Over 5,000 Actions',
+        scenario: 'Evaluating pet unlock probability, expected actions, and dry chance after 5,000 rolls at a user-entered 1/5,000 rate.',
+        inputValues: {
+          'Pet Rate': '1 in 5,000 (p = 1/5,000)',
+          'Actions Done': '5,000',
+          'Next N Actions': '5,000'
+        },
+        calculation: 'Chance of pet by now = 1 − (4999/5000)^5000 = 63.22% (~63.2%). Dry chance = (4999/5000)^5000 = 36.78%. Expected actions = 1/p = 5,000.',
+        result: '63.22% (~63.2%) Pet Chance · 36.78% Dry Chance · Expected 5,000 Actions',
+        takeaway: 'Because pet rolls have no bad-luck mitigation, going 5,000 actions dry still leaves expected remaining actions at 5,000.'
+      }
+    ];
+  }
+
   // 6d. BG3 Character Build Planner (Point Buy + Multiclass Fixed HP + Spell DC)
   if (slug === 'bg3-character-build-planner') {
     return [
@@ -3166,6 +3304,134 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'osrs-skill-xp-calculator') {
+    return {
+      title: 'How the Old School RuneScape 1–99 XP Curve Works Across All 23 Skills',
+      summary: 'Exact summation formula XP(L) = floor(1/4 × Σ(n=1 to L−1) floor(n + 300 × 2^(n/7))) up to 200,000,000 XP, paired with strictly user-entered XP/action and XP/hr.',
+      paragraphs: [
+        'All 23 skills in Old School RuneScape use the exact same cumulative 1–99 experience curve unchanged since 2001: Level 1 begins at 0 XP, Level 50 sits at 101,333 XP, Level 92 sits at 6,517,253 XP (halfway to mastery), and Level 99 reaches 13,034,431 XP, with a 200,000,000 XP cap per skill.',
+        'Rather than embedding hardcoded training method rates that drift after game updates, this calculator accepts your own XP per action and XP per hour to compute exact remaining actions (XP remaining ÷ XP-per-action) and hours to target (XP remaining ÷ XP/hr).'
+      ],
+      keyPoints: [
+        'All 23 Skills Identical: Attack through Hunter share one verbatim 1–99 XP table.',
+        'Verified Anchors: L2 = 83, L10 = 1,154, L25 = 7,842, L30 = 13,363, L50 = 101,333, L70 = 737,627, L80 = 1,986,068, L92 = 6,517,253, L99 = 13,034,431.',
+        'No Hardcoded Method Rates: Actions and hours depend strictly on your own XP/action and XP/hr inputs.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-combat-level-calculator') {
+    return {
+      title: 'How the Official OSRS Combat Level Formula & Cheapest-Path XP Work',
+      summary: 'Combines Defence, Hitpoints, and floor(Prayer/2) with the highest of Melee, Ranged, or Magic, then evaluates next-level XP costs via the shared 1–99 XP curve.',
+      paragraphs: [
+        'Old School RuneScape calculates combat level by adding a shared Base value — 0.25 × (Defence + Hitpoints + floor(Prayer / 2)) — to whichever offensive style contributes the largest value among Melee (0.325 × (Attack + Strength)), Ranged (0.325 × (floor(Ranged / 2) + Ranged)), and Magic (0.325 × (floor(Magic / 2) + Magic)).',
+        'Because integer combat level floors the sum, only crossing the next whole integer changes your displayed level (3–126). This tool inspects every single-skill upgrade path up to Level 99 and computes exact XP deltas using the shared OSRS 1–99 cumulative XP table.'
+      ],
+      keyPoints: [
+        'Official Formula: Exact 0.25 base weights and 0.325 dominating style weights across Melee, Ranged, and Magic.',
+        'Shared Prompt 1 XP Lookup: Next-level XP costs reuse the exact 1–99 cumulative XP table with zero duplicate curves.',
+        'Single-Level & Cheapest Path: Highlights which +1 level advances combat next and ranks single-skill XP costs.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-max-hit-calculator') {
+    return {
+      title: 'OSRS Melee Effective Strength (+8 Convention) & Max Hit Scaling',
+      summary: 'Step-by-step melee max hit pipeline from base Strength, potion boost, prayer floor, stance bonus, and gear Strength bonus.',
+      paragraphs: [
+        'This calculator strictly uses the +8 Effective Strength convention: first add the potion boost (+3 + floor(10%) for Strength potion, or +5 + floor(15%) for Super strength and Super combat), multiply by the prayer factor (1.05 to 1.23 for Piety) and floor, then add stance (+3 Aggressive, +1 Controlled, +0 Accurate/Defensive) plus 8.',
+        'From Effective Strength E, Base Max Hit equals floor((E × (StrBonus + 64) + 320) / 640). Worked verification: 99 Strength, Super strength (118), Piety (145), Aggressive (+3) yields E = 156, and with +128 Strength bonus yields floor(30,272 / 640) = 47. Optional special-attack multipliers (e.g., 1.375) scale the base hit manually without any hardcoded weapon table.'
+      ],
+      keyPoints: [
+        'Single Stated Convention: E = floor(boosted × prayer) + stance + 8 and MaxHit = floor((E × (StrBonus + 64) + 320) / 640).',
+        'Worked Check Verified: 99 Str + Super str + Piety + Aggressive +128 Str bonus gives E = 156 and MaxHit = 47.',
+        'Manual Gear & Special Multiplier: Zero hardcoded weapon database or GE prices.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-dps-calculator') {
+    return {
+      title: 'OSRS Melee DPS, Accuracy Rolls & Shared +8 Effective Level Pipeline',
+      summary: 'Combines the Prompt 2 +8 Effective Strength / Max Hit module with Attack Roll A, Defence Roll D, Hit Chance, 0.6s ticks, and user-entered target stats.',
+      paragraphs: [
+        'Accuracy compares Attack Roll A = E_att × (AttackBonus + 64) against target Defence Roll D = (Defence + 9) × (DefenceBonus + 64). When A > D, Hit Chance equals 1 − (D + 2) / (2 × (A + 1)); otherwise it equals A / (2 × (D + 1)).',
+        'Damage per second reuses the shared Prompt 2 Max Hit pipeline directly and evaluates DPS = (HitChance × MaxHit) / (2 × 0.6 × AttackSpeedTicks), where Average Damage per Hit is MaxHit / 2 on a uniform 0–MaxHit roll and 1 game tick equals 0.6 seconds.'
+      ],
+      keyPoints: [
+        'Reuses Prompt 2 Max Hit Module: Zero duplicate Effective Strength or Max Hit equations.',
+        'Exact Roll-Off Hit Chance: Models both A > D and A ≤ D branches without approximation.',
+        'Strictly User-Entered Targets: No hardcoded weapon or monster database.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-prayer-calculator') {
+    return {
+      title: 'Verified OSRS Prayer Bone XP Rates, Altar Multipliers & Level 99 Benchmarks',
+      summary: 'Connects verified bone base XP values and training method multipliers to the shared Prompt 1 1–99 XP curve without bundling GE prices.',
+      paragraphs: [
+        'Burying bones awards verified base XP ranging from 4.5 (Bones) and 15 (Big bones) up to 72 (Dragon / Wyvern bones), 125 (Dagannoth bones), 140 (Ourg bones), and 150 (Superior dragon bones, requiring Level 70 Prayer).',
+        'Training methods scale base XP via Gilded Altar with both burners (3.5×), Chaos Altar (3.5× plus 50% bone-save for ~504 XP average per Dragon bone), Ectofuntus (4×), and the Teomat Libation Bowl (348 XP verified specifically for Dragon bones). Optional bone price entry stays hidden unless manually supplied.'
+      ],
+      keyPoints: [
+        'Shared Prompt 1 XP Curve: Level 99 = 13,034,431 XP and Level 70 unlock = 737,627 XP.',
+        'Verified Gilded Altar Checks: 51,724 Dragon bones (252 XP) or 24,828 Superior dragon bones (525 XP) from Level 1 to 99.',
+        'No Embedded GE Prices: Optional price per bone is strictly user-entered and omitted by default.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-slayer-points-calculator') {
+    return {
+      title: 'How OSRS Slayer Streak Milestones & Diary Bonuses Work',
+      summary: 'Applies exact master base points, the 4-task zero-point warmup, and largest-applicable milestone multipliers without task weights or monster lists.',
+      paragraphs: [
+        'In Old School RuneScape, the first 4 tasks of any Slayer streak award 0 points. Starting on task 5, each completion awards the chosen master base points (from Mazchna 6 up to Krystilia 25; Turael/Spria 0 always), while milestone tasks multiply base points by the largest applicable factor: ×5 (10th), ×15 (50th), ×25 (100th), ×35 (250th), or ×50 (1000th).',
+        'Elite Kourend & Kebos boosts Konar from 18 to 20 base points, and Elite Western Provinces boosts Nieve/Steve from 12 to 15 base points. When Turael/Spria is selected with a positive target, targets are unreachable because base points remain 0 on all tasks.'
+      ],
+      keyPoints: [
+        'Exact 8-Master Table: Turael/Spria 0, Mazchna 6, Vannaka 8, Chaeldar 10, Nieve/Steve 12/15, Duradel 15, Konar 18/20, Krystilia 25.',
+        'Largest Milestone Only: 1000th ×50 > 250th ×35 > 100th ×25 > 50th ×15 > 10th ×5.',
+        'Points & Streak Only: Zero task weights, monster lists, or Slayer XP assumptions.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-drop-rate-calculator') {
+    return {
+      title: 'Independent Geometric Drop Probability & Dry Streak Math',
+      summary: 'Computes P(≥1 drop in N) = 1 − (1 − p)^N, P(dry) = (1 − p)^N, and expected kills 1/p strictly from user-entered 1-in-X rates.',
+      paragraphs: [
+        'Every kill with drop rate p = 1/X is an independent Bernoulli trial. Over N kills, the probability of zero drops (going dry) is (1 − p)^N, and the probability of receiving at least one drop is 1 − (1 − p)^N.',
+        'Because drops are memoryless, expected additional kills from any kill count stays 1/p = X. At 1/512 over 512 kills, cumulative chance reaches 63.25% (~63.3%), with no hardcoded drop tables.'
+      ],
+      keyPoints: [
+        'Exact Formulas: 1 − (1 − p)^N, (1 − p)^N, and 1/p.',
+        'User-Entered 1-in-X Only: Zero hardcoded boss or monster drop tables.',
+        'Verified 1/512 Check: 512 kills gives ~63.3% chance to have the drop.'
+      ]
+    };
+  }
+
+  if (tool.id === 'osrs-pet-chance-calculator') {
+    return {
+      title: 'OSRS Pet Roll Odds, Expected Actions & Dry Streak Probability',
+      summary: 'Shares the exact geometric probability formulas framed around skilling actions and pet rolls with zero preset pet rate tables.',
+      paragraphs: [
+        'Pets follow independent roll probability p = 1/X per action or boss kill. After N completed actions, the chance of having unlocked the pet is 1 − (1 − p)^N and the dry chance is (1 − p)^N, with expected actions equal to 1/p.',
+        'For example, at a user-entered 1/5,000 pet rate over 5,000 actions, cumulative pet chance is ~63.2% (36.78% dry). No preset pet rates or boss lists are embedded.'
+      ],
+      keyPoints: [
+        'Separate Pet Framing: Actions/rolls done, next N actions, expected actions, and dry odds.',
+        'Zero Preset Pet Tables: All 1-in-X denominators are strictly user-entered.',
+        'Verified 1/5,000 Check: 5,000 actions yields ~63.2% pet chance.'
+      ]
+    };
+  }
+
   if (tool.id === 'bg3-character-build-planner') {
     return {
       title: 'Baldur\'s Gate 3 Patch 8 Point Buy, Fixed HP & Spell DC Mechanics',
@@ -4064,7 +4330,15 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'pokemon-team-type-coverage-checker' ||
     slug === 'pokemon-shiny-odds-calculator' ||
     slug === 'pokemon-ev-calculator' ||
-    slug === 'pokemon-experience-calculator'
+    slug === 'pokemon-experience-calculator' ||
+    slug === 'osrs-skill-xp-calculator' ||
+    slug === 'osrs-combat-level-calculator' ||
+    slug === 'osrs-max-hit-calculator' ||
+    slug === 'osrs-dps-calculator' ||
+    slug === 'osrs-prayer-calculator' ||
+    slug === 'osrs-slayer-points-calculator' ||
+    slug === 'osrs-drop-rate-calculator' ||
+    slug === 'osrs-pet-chance-calculator'
   ) {
     return existing.slice(0, 5);
   }

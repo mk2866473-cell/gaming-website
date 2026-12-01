@@ -23,6 +23,7 @@ const WutheringWavesHubPage = React.lazy(() => import('./pages/WutheringWavesHub
 const ZenlessZoneZeroHubPage = React.lazy(() => import('./pages/ZenlessZoneZeroHubPage'));
 const HsrHubPage = React.lazy(() => import('./pages/HsrHubPage'));
 const PokemonHubPage = React.lazy(() => import('./pages/PokemonHubPage'));
+const OsrsHubPage = React.lazy(() => import('./pages/OsrsHubPage'));
 const TypeSoulHubPage = React.lazy(() => import('./pages/TypeSoulHubPage'));
 const Bg3HubPage = React.lazy(() => import('./pages/Bg3HubPage'));
 const LethalCompanyHubPage = React.lazy(() => import('./pages/LethalCompanyHubPage'));
@@ -208,6 +209,11 @@ export default function App() {
       return <PokemonHubPage onNavigate={navigate} />;
     }
 
+    // 5.2 Dedicated Old School RuneScape Hub
+    if (cleanRoute === '/osrs' || cleanRoute === '/games/osrs' || cleanRoute === '/old-school-runescape' || cleanRoute === '/games/old-school-runescape') {
+      return <OsrsHubPage onNavigate={navigate} />;
+    }
+
     // 6. Dedicated Palworld Hub
     if (cleanRoute === '/games/palworld' || cleanRoute === '/palworld' || cleanRoute === '/games/palworld/') {
       return <PalworldHubPage onNavigate={navigate} />;
@@ -361,6 +367,9 @@ export default function App() {
       }
       if (gameSlug === 'pokemon') {
         return <PokemonHubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'osrs' || gameSlug === 'old-school-runescape') {
+        return <OsrsHubPage onNavigate={navigate} />;
       }
       if (gameSlug === 'palworld') {
         return <PalworldHubPage onNavigate={navigate} />;

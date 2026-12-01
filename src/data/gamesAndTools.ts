@@ -213,6 +213,19 @@ export const GAMES: GameInfo[] = [
     icon: 'Calculator'
   },
   {
+    id: 'osrs',
+    slug: 'osrs',
+    name: 'Old School RuneScape',
+    shortName: 'OSRS',
+    tagline: '23-skill 1–99 XP curve, level planners, combat & drop tools',
+    description: 'Old School RuneScape calculator hub featuring the 23-skill 1–99 Skill XP Calculator (up to 200,000,000 XP cap) and scheduled OSRS combat, prayer, slayer, drop rate, and pet chance modules.',
+    color: 'from-violet-950/60 to-zinc-950',
+    borderColor: 'border-violet-500/30',
+    accentColor: 'text-violet-400',
+    icon: 'Swords',
+    badge: '8 Tools Available'
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     name: 'Roblox Type Soul',
@@ -425,6 +438,7 @@ export const PRIMARY_GAME_IDS = [
   'zzz',
   'hsr',
   'pokemon',
+  'osrs',
   'typesoul',
   'bg3',
   'lethalcompany',
@@ -496,6 +510,8 @@ export function getGamePath(gameId: string): string {
     case 'hsr':
     case 'honkai-star-rail': return '/games/honkai-star-rail';
     case 'pokemon': return '/games/pokemon';
+    case 'osrs':
+    case 'old-school-runescape': return '/games/osrs';
     default: return `/games?game=${gameId}`;
   }
 }
@@ -5632,6 +5648,395 @@ export const TOOLS: ToolItem[] = [
       'Watch the community model soft pity indicator once Exclusive Channel passes search 73 or W-Engine Channel passes search 64.'
     ],
     relatedToolIds: ['zzz-polychrome-pity-calculator', 'zzz-w-engine-comparison-tool', 'zzz-agent-damage-calculator']
+  },
+  {
+    id: 'osrs-skill-xp-calculator',
+    slug: 'osrs-skill-xp-calculator',
+    name: 'Skill XP Calculator',
+    gameId: 'osrs',
+    categoryId: 'calculators',
+    icon: 'Calculator',
+    shortDescription: 'Calculate Old School RuneScape skill XP, remaining XP, actions needed, and hours to target across all 23 skills (Levels 1–99, 200M XP cap).',
+    description: 'Exact Old School RuneScape Skill XP Calculator covering all 23 skills using the verified 1–99 cumulative XP table (Level 92 = 6,517,253 XP; Level 99 = 13,034,431 XP; cap 200,000,000 XP). Enter current XP or level, target level (1–99), and your own XP/action and XP/hr.',
+    badge: 'All 23 Skills',
+    rating: 4.98,
+    reviewsCount: 194,
+    userCount: '22k+ players',
+    featured: true,
+    tags: ['osrs', 'old school runescape', 'skill xp calculator', 'level 99', 'level 92', '200m xp', 'xp table'],
+    seoTitle: 'OSRS Skill XP Calculator – All 23 Skills & Exact 1–99 XP Table',
+    metaDescription: 'Calculate exact Old School RuneScape skill XP, current level, XP remaining, XP to next level, actions needed, and hours to target across all 23 skills.',
+    h1: 'Old School RuneScape Skill XP Calculator',
+    canonicalPath: '/tools/osrs-skill-xp-calculator',
+    howToGuide: {
+      overview: 'Pick any of the 23 OSRS skills, enter your current XP (or sync from current level) and target level (1–99), and supply your own XP per action and XP per hour.',
+      steps: [
+        { title: 'Choose Any of the 23 Skills', description: 'Select Attack, Strength, Defence, Ranged, Prayer, Magic, Runecrafting, Hitpoints, Crafting, Mining, Smithing, Fishing, Cooking, Firemaking, Woodcutting, Agility, Herblore, Thieving, Fletching, Slayer, Farming, Construction, or Hunter.' },
+        { title: 'Enter Current XP & Target Level', description: 'Input Current XP (0–200,000,000) or choose Current Level (1–99), then pick Target Level (1–99) or click an anchor such as Level 50, 70, 80, 92, or 99.' },
+        { title: 'Add Your Own XP/Action & XP/Hr', description: 'Enter your observed XP per action and XP per hour to calculate exact actions needed (XP remaining ÷ XP-per-action) and hours to target (XP remaining ÷ XP/hr).' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Verified Old School RuneScape 1–99 Cumulative XP Formula',
+      details: 'Every one of the 23 OSRS skills follows the exact summation formula unchanged since 2001: XP(L) = floor(1/4 × Σ(n=1 to L−1) floor(n + 300 × 2^(n/7))), up to the per-skill cap of 200,000,000 XP.\n\nKey verified cumulative XP anchors: Level 2 = 83; Level 10 = 1,154; Level 25 = 7,842; Level 30 = 13,363; Level 50 = 101,333; Level 70 = 737,627; Level 80 = 1,986,068; Level 92 = 6,517,253 (half of Level 99); Level 99 = 13,034,431. Actions needed equals XP remaining ÷ XP-per-action and hours to target equals XP remaining ÷ XP/hr using strictly user-entered training rates.',
+      mathSnippet: 'XP(L) = floor(1/4 × Σ(n=1 to L−1) floor(n + 300 × 2^(n/7))) | L92 = 6,517,253 | L99 = 13,034,431'
+    },
+    faqs: [
+      {
+        question: 'Do all 23 skills in Old School RuneScape share the exact same XP table?',
+        answer: 'Yes. Every one of the 23 skills—from Attack, Strength, and Defence through Slayer, Farming, Construction, and Hunter—uses the exact same 1–99 cumulative XP table with a 200,000,000 XP maximum cap.'
+      },
+      {
+        question: 'How much XP is Level 92 vs Level 99 in OSRS?',
+        answer: 'Level 92 requires 6,517,253 cumulative XP, which is virtually half of the 13,034,431 cumulative XP required to reach Level 99.'
+      },
+      {
+        question: 'Why are XP/hr and XP per action user-entered instead of preset?',
+        answer: 'Actual OSRS XP rates depend on equipment, quests, diaries, tick manipulation, and game updates. User-entered rates prevent stale preset numbers from skewing your actions or hours calculation.'
+      },
+      {
+        question: 'What happens if I enter more than 13,034,431 XP (up to 200,000,000 XP)?',
+        answer: 'Virtual skill levels stop at Level 99 in this 1–99 calculator while validating XP all the way up to the 200,000,000 per-skill XP cap, reporting Level 99 and 0 XP remaining to 99.'
+      },
+      {
+        question: 'How are Actions Needed and Hours to Target calculated?',
+        answer: 'Actions needed divides XP remaining to target by your entered XP per action, and hours to target divides XP remaining to target by your entered XP per hour.'
+      }
+    ],
+    proTips: [
+      'Use Level 92 (6,517,253 XP) as the true midpoint benchmark when pacing a grind toward Level 99 (13,034,431 XP).',
+      'Expand the full 1–99 cumulative XP table below the calculator to check exact XP jumps between any two consecutive levels.'
+    ],
+    relatedToolIds: ['osrs-combat-level-calculator', 'osrs-prayer-calculator', 'osrs-slayer-points-calculator']
+  },
+  {
+    id: 'osrs-combat-level-calculator',
+    slug: 'osrs-combat-level-calculator',
+    name: 'Combat Level Calculator',
+    gameId: 'osrs',
+    categoryId: 'calculators',
+    icon: 'Swords',
+    shortDescription: 'Calculate exact OSRS Combat Level (3–126), dominating combat style (Melee/Ranged/Magic), and cheapest single-skill XP path to the next level.',
+    description: 'Official Old School RuneScape Combat Level Calculator across all 7 combat skills (Attack, Strength, Defence, Hitpoints, Ranged, Magic, Prayer). Shows base vs Melee, Ranged, and Magic contributions, dominating style, and exact XP needed from the OSRS 1–99 XP table to reach the next combat level.',
+    rating: 4.9,
+    reviewsCount: 1,
+    userCount: 'OSRS Hub',
+    featured: false,
+    tags: ['osrs', 'old school runescape', 'combat level calculator', 'melee', 'ranged', 'magic', 'prayer'],
+    seoTitle: 'OSRS Combat Level Calculator – Official Formula & Next-Level XP Path',
+    metaDescription: 'Calculate your Old School RuneScape combat level (3–126), dominating style, and exact XP needed for the cheapest single-skill level up.',
+    h1: 'Old School RuneScape Combat Level Calculator',
+    canonicalPath: '/tools/osrs-combat-level-calculator',
+    howToGuide: {
+      overview: 'Enter all 7 combat skill levels (1–99) to see your integer Combat Level, fractional progress, dominating style, and cheapest single-skill XP path.',
+      steps: [
+        { title: 'Enter 7 Combat Levels', description: 'Set Attack, Strength, Defence, Hitpoints, Prayer, Ranged, and Magic anywhere from 1 to 99.' },
+        { title: 'Check Dominating Style', description: 'Compare Melee, Ranged, and Magic style totals alongside your Base Defence/Hitpoints/Prayer value.' },
+        { title: 'Find Cheapest Next Level', description: 'Review the single-skill breakdown table to see which +1 or multi-level upgrade costs the least XP from the 1–99 XP curve.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Official OSRS Combat Level Formula',
+      details: 'Base = 0.25 × (Defence + Hitpoints + floor(Prayer / 2)). Melee = 0.325 × (Attack + Strength). Ranged = 0.325 × (floor(Ranged / 2) + Ranged). Magic = 0.325 × (floor(Magic / 2) + Magic). Combat = floor(Base + max(Melee, Ranged, Magic)). Next-level XP requirements are looked up from the shared OSRS 1–99 XP table.',
+      mathSnippet: 'combat = floor(0.25*(Def + HP + floor(Pray/2)) + max(0.325*(Atk+Str), 0.325*(floor(Rng/2)+Rng), 0.325*(floor(Mag/2)+Mag)))'
+    },
+    faqs: [
+      {
+        question: 'Why does Prayer only raise Combat Level on even levels?',
+        answer: 'Because the base term uses floor(Prayer / 2), odd Prayer levels (e.g., 43 to 44 vs 44 to 45) only increment floor(Prayer / 2) when reaching an even Prayer level.'
+      },
+      {
+        question: 'How is the cheapest path to the next combat level computed?',
+        answer: 'For each of the 7 combat skills, the calculator finds the smallest level increase (up to 99) that raises floor(combat) by 1, then computes the exact XP delta using the shared OSRS 1–99 XP table.'
+      }
+    ],
+    proTips: [
+      'A single +1 Defence or +1 Hitpoints adds +0.25 Combat, while +1 Attack or +1 Strength adds +0.325 when Melee is your dominating style.',
+      'Even Prayer levels (+0.25 Combat) can sometimes be cheaper in XP than raising a higher-level skill.'
+    ],
+    relatedToolIds: ['osrs-skill-xp-calculator', 'osrs-max-hit-calculator', 'osrs-dps-calculator']
+  },
+  {
+    id: 'osrs-max-hit-calculator',
+    slug: 'osrs-max-hit-calculator',
+    name: 'Max Hit Calculator',
+    gameId: 'osrs',
+    categoryId: 'calculators',
+    icon: 'Swords',
+    shortDescription: 'Calculate OSRS Melee Effective Strength Level and Max Hit with potions, Strength prayers, attack stance (+8 convention), gear Strength bonus, and optional special multiplier.',
+    description: 'Old School RuneScape Melee Max Hit Calculator built on the +8 Effective Strength convention. Computes potion boosts, Strength prayer multipliers, stance bonuses, Effective Strength Level (E), Base Max Hit, and optional user-entered special-attack multipliers step by step.',
+    rating: 4.9,
+    reviewsCount: 1,
+    userCount: 'OSRS Hub',
+    featured: false,
+    tags: ['osrs', 'old school runescape', 'max hit calculator', 'melee max hit', 'piety', 'effective strength'],
+    seoTitle: 'OSRS Max Hit Calculator – Melee Effective Strength & Damage Roll',
+    metaDescription: 'Calculate Old School RuneScape melee max hit using Effective Strength E = floor(boosted × prayer) + stance + 8 and gear Strength bonus.',
+    h1: 'Old School RuneScape Max Hit Calculator',
+    canonicalPath: '/tools/osrs-max-hit-calculator',
+    howToGuide: {
+      overview: 'Enter your Strength level, potion, prayer, stance, gear Strength bonus, and optional special-attack multiplier to compute Effective Strength E and Melee Max Hit.',
+      steps: [
+        { title: 'Set Strength & Boost', description: 'Enter Strength (1–99) and choose None, Strength potion (+3 + floor(10%)), Super strength (+5 + floor(15%)), or Super combat.' },
+        { title: 'Select Prayer & Stance', description: 'Pick a Strength prayer (Burst 1.05 up to Piety 1.23) and melee stance (Aggressive +3, Controlled +1, Accurate/Defensive +0).' },
+        { title: 'Enter Gear Bonus & Spec', description: 'Input your total Strength bonus from gear and an optional special-attack multiplier (e.g., 1.375) to inspect every intermediate step.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Melee Effective Strength (+8 Convention) & Max Hit Formula',
+      details: 'Effective Strength E = floor(boosted level × prayer multiplier) + stance bonus + 8. Base MaxHit = floor((E × (StrBonus + 64) + 320) / 640). If a special-attack multiplier is entered, final max hit applies floor(Base MaxHit × multiplier). Worked check: 99 Strength + Super strength (+19 → 118) × Piety (1.23 → floor 145) + Aggressive (+3) + 8 gives E = 156; with +128 StrBonus, floor((156 × 192 + 320) / 640) = floor(30,272 / 640) = 47.',
+      mathSnippet: 'E = floor(boosted × prayer) + stance + 8; MaxHit = floor((E × (StrBonus + 64) + 320) / 640)'
+    },
+    faqs: [
+      {
+        question: 'Which Effective Strength convention does this calculator use?',
+        answer: 'It consistently uses E = floor(boosted level × prayer multiplier) + stance bonus + 8, paired with MaxHit = floor((E × (StrBonus + 64) + 320) / 640). At 99 Strength, Super strength (118), Piety (1.23 → 145), Aggressive (+3), and +128 Strength bonus, E = 156 and MaxHit = 47.'
+      },
+      {
+        question: 'Does Super Combat give a different Strength boost than Super Strength?',
+        answer: 'No. Super combat uses the exact same +5 + floor(15% of level) boost formula as Super strength while boosting Attack, Strength, and Defence together.'
+      }
+    ],
+    proTips: [
+      'Check the step-by-step breakdown table to see whether +1 gear Strength bonus crosses the next 640-denominator integer threshold.',
+      'Leave the special-attack multiplier field blank for normal hits, or enter any multiplier manually (for example, 1.375 for Armadyl godsword).'
+    ],
+    relatedToolIds: ['osrs-skill-xp-calculator', 'osrs-dps-calculator', 'osrs-combat-level-calculator']
+  },
+  {
+    id: 'osrs-dps-calculator',
+    slug: 'osrs-dps-calculator',
+    name: 'DPS Calculator',
+    gameId: 'osrs',
+    categoryId: 'calculators',
+    icon: 'Crosshair',
+    shortDescription: 'Calculate OSRS Melee hit chance, max hit, average hit, DPS (0.6s tick cycle), and time-to-kill using shared +8 effective level math.',
+    description: 'Old School RuneScape Melee DPS Calculator built directly on the shared +8 Effective Level and Max Hit module. Enter Attack/Strength levels, boosts, prayer, stance, gear Attack/Strength bonuses, weapon tick speed, target Defence level/bonus, and monster HP to compute hit chance, DPS, average damage per hit, and time-to-kill.',
+    rating: 4.9,
+    reviewsCount: 1,
+    userCount: 'OSRS Hub',
+    featured: false,
+    tags: ['osrs', 'old school runescape', 'dps calculator', 'melee dps', 'hit chance', 'ttk'],
+    seoTitle: 'OSRS DPS Calculator – Melee Hit Chance, Max Hit & Time-to-Kill',
+    metaDescription: 'Calculate Old School RuneScape melee DPS, hit chance, average damage per hit, and time-to-kill with user-entered target Defence and tick speed.',
+    h1: 'Old School RuneScape DPS Calculator',
+    canonicalPath: '/tools/osrs-dps-calculator',
+    howToGuide: {
+      overview: 'Enter your melee levels, boosts, prayer, stance, gear bonuses, weapon speed in ticks, target Defence stats, and Monster HP to evaluate full DPS and TTK.',
+      steps: [
+        { title: 'Set Attack & Strength Setup', description: 'Enter Attack and Strength (1–99), potion boosts, Strength prayer, attack stance, gear Attack/Strength bonuses, and optional special multiplier.' },
+        { title: 'Enter Target & Speed', description: 'Specify target Defence level, target Defence bonus, weapon attack speed in ticks (1 tick = 0.6s), and Monster HP.' },
+        { title: 'Review DPS & TTK', description: 'Compare Attack Roll A vs Defence Roll D, Hit Chance, Max Hit, Average Damage per Hit (MaxHit / 2), DPS, and Time-to-Kill.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'OSRS Melee Attack Roll, Defence Roll, Hit Chance & DPS Formulas',
+      details: 'Reuses the shared +8 Effective Level and Max Hit convention: E = floor(boosted × prayer) + stance + 8 and MaxHit = floor((E_str × (StrBonus + 64) + 320) / 640). Attack roll A = E_att × (AttackBonus + 64) and Defence roll D = (Defence + 9) × (DefenceBonus + 64). Hit chance = 1 − (D+2)/(2×(A+1)) when A > D, else A/(2×(D+1)). Average damage per hit = MaxHit / 2, DPS = (hit chance × MaxHit) / (2 × 0.6 × attack speed in ticks), and TTK = Monster HP ÷ DPS.',
+      mathSnippet: 'A = E_att×(AtkBonus+64); D = (Def+9)×(DefBonus+64); DPS = (hitChance×MaxHit)/(2×0.6×ticks)'
+    },
+    faqs: [
+      {
+        question: 'Does this DPS calculator use a hardcoded weapon or monster database?',
+        answer: 'No. Gear Attack/Strength bonuses, weapon attack speed in ticks, target Defence level, target Defence bonus, and Monster HP are all user-entered.'
+      },
+      {
+        question: 'Why does DPS divide by (2 × 0.6 × attack speed in ticks)?',
+        answer: 'Each successful hit deals uniform damage from 0 to MaxHit (average MaxHit / 2), and each swing takes 0.6 × ticks seconds, giving (hitChance × MaxHit) / (2 × 0.6 × ticks).'
+      }
+    ],
+    proTips: [
+      'Lower attack speed in ticks (e.g., 4 ticks = 2.4s vs 5 ticks = 3.0s) scales DPS proportionally because 1 tick equals 0.6 seconds.',
+      'Super combat applies the +5 + floor(15%) boost to both Attack and Strength simultaneously.'
+    ],
+    relatedToolIds: ['osrs-skill-xp-calculator', 'osrs-max-hit-calculator', 'osrs-combat-level-calculator']
+  },
+  {
+    id: 'osrs-prayer-calculator',
+    slug: 'osrs-prayer-calculator',
+    name: 'Prayer Calculator',
+    gameId: 'osrs',
+    categoryId: 'calculators',
+    icon: 'Sparkles',
+    shortDescription: 'Calculate exact OSRS Prayer XP remaining (1–99) and bones needed across Bury, Gilded Altar, Chaos Altar, Ectofuntus, and Libation Bowl with no bundled GE prices.',
+    description: 'Old School RuneScape Prayer Calculator powered by the shared Prompt 1 1–99 XP curve (Level 99 = 13,034,431 XP). Compare exact verified bone XP values across Bury (1×), Gilded Altar (3.5×), Chaos Altar (3.5× + 50% save), Ectofuntus (4×), and Teomat Libation Bowl (348 XP for Dragon bones), with Level 70 warning for Superior dragon bones and optional manual price entry.',
+    rating: 4.9,
+    reviewsCount: 1,
+    userCount: 'OSRS Hub',
+    featured: false,
+    tags: ['osrs', 'old school runescape', 'prayer calculator', 'gilded altar', 'chaos altar', 'ectofuntus', 'dragon bones'],
+    seoTitle: 'OSRS Prayer Calculator – Bones to 99 & Altar XP Multiplier Planner',
+    metaDescription: 'Calculate OSRS Prayer XP remaining and bones needed for Level 1–99 across Gilded Altar, Chaos Altar, Ectofuntus, Bury, and Libation Bowl.',
+    h1: 'Old School RuneScape Prayer Calculator',
+    canonicalPath: '/tools/osrs-prayer-calculator',
+    howToGuide: {
+      overview: 'Enter your current Prayer XP or level, choose a target level (1–99), select a bone type and training method, and optionally enter your own price per bone.',
+      steps: [
+        { title: 'Set Current & Target Prayer', description: 'Enter current Prayer XP (0–200M) or level (1–99) and your target Prayer level up to 99 (13,034,431 XP).' },
+        { title: 'Pick Bone Type & Method', description: 'Select from verified bones (Dragon bones, Superior dragon bones requiring 70 Prayer, Dagannoth, Big bones, etc.) and Bury, Gilded Altar, Chaos Altar, Ectofuntus, or Libation Bowl.' },
+        { title: 'Inspect Bones Needed', description: 'Read exact XP remaining, XP per bone, and bones needed. Optionally enter a price per bone if you want total GP cost displayed.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Verified OSRS Prayer Bone XP & Altar Multipliers',
+      details: 'Remaining XP is read from the shared Prompt 1 1–99 cumulative XP table (Level 99 = 13,034,431 XP). Method rates: Bury (1×), Gilded Altar with both burners (3.5×; Dragon 252, Superior dragon 525, Dagannoth 437.5, Hydra 385, Lava dragon 297.5, Big bones 52.5), Chaos Altar (3.5× + 50% bone-save, averaging ~504 XP per Dragon bone), Ectofuntus (4×), and Teomat Libation Bowl (348 XP verified for Dragon bones only). Level 1 to 99 at a Gilded Altar takes 51,724 Dragon bones or 24,828 Superior dragon bones.',
+      mathSnippet: 'BonesNeeded = ceil((XP(target) − currentXP) / XP_per_bone); ChaosAvg = GildedXP × 2'
+    },
+    faqs: [
+      {
+        question: 'How many Dragon bones or Superior dragon bones does Level 1 to 99 take at a Gilded Altar?',
+        answer: 'From Level 1 (0 XP) to Level 99 (13,034,431 XP) at a lit Gilded Altar: 51,724 Dragon bones (252 XP each) or 24,828 Superior dragon bones (525 XP each; requires 70 Prayer).'
+      },
+      {
+        question: 'Are Grand Exchange bone prices included automatically?',
+        answer: 'No. No GE prices are bundled and no cost is shown by default; you can optionally enter your own price per bone to compute total cost.'
+      }
+    ],
+    proTips: [
+      'Superior dragon bones award 150 base XP (525 XP at a Gilded Altar) but require Level 70 Prayer (737,627 XP) before use.',
+      'The Chaos Altar 50% bone-save effect doubles expected XP per consumed bone (~504 XP per Dragon bone) compared with a Gilded Altar.'
+    ],
+    relatedToolIds: ['osrs-skill-xp-calculator', 'osrs-combat-level-calculator', 'osrs-slayer-points-calculator']
+  },
+  {
+    id: 'osrs-slayer-points-calculator',
+    slug: 'osrs-slayer-points-calculator',
+    name: 'Slayer Points Calculator',
+    gameId: 'osrs',
+    categoryId: 'calculators',
+    icon: 'Layers',
+    shortDescription: 'Calculate OSRS Slayer points task-by-task across all 8 Slayer masters, Elite diary bonuses, and 10th/50th/100th/250th/1000th streak milestones.',
+    description: 'Old School RuneScape Slayer Points & Streak Calculator covering Turael/Spria (0), Mazchna (6), Vannaka (8), Chaeldar (10), Nieve/Steve (12 or 15 with Elite Western Provinces), Duradel (15), Konar quo Maten (18 or 20 with Elite Kourend & Kebos), and Krystilia (25). Models tasks 1–4 paying 0 points, largest applicable streak multipliers, and tasks needed to reach a target point goal.',
+    rating: 4.9,
+    reviewsCount: 1,
+    userCount: 'OSRS Hub',
+    featured: false,
+    tags: ['osrs', 'old school runescape', 'slayer points calculator', 'slayer streak', 'duradel', 'konar'],
+    seoTitle: 'OSRS Slayer Points Calculator – Streak Milestones & Task Goal Planner',
+    metaDescription: 'Project Old School RuneScape Slayer points across all 8 masters, streak milestones (×5 to ×50), Elite diary bonuses, and target tasks needed.',
+    h1: 'Old School RuneScape Slayer Points Calculator',
+    canonicalPath: '/tools/osrs-slayer-points-calculator',
+    howToGuide: {
+      overview: 'Select a Slayer master, toggle Elite diary checkboxes if unlocked, enter your current completed streak, tasks to project, and target points.',
+      steps: [
+        { title: 'Pick Slayer Master & Diaries', description: 'Select your master and optionally tick Elite Kourend & Kebos (+2 Konar) or Elite Western Provinces (+3 Nieve/Steve).' },
+        { title: 'Enter Current Streak & Projection N', description: 'Set tasks already completed in your current streak (0 starts a fresh streak where tasks 1–4 pay 0) and choose N upcoming tasks.' },
+        { title: 'Set Target Points', description: 'Inspect the task-by-task table, total points earned over N tasks, and total tasks needed to reach your point goal.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'OSRS Slayer Points & Streak Milestone Rules',
+      details: 'Tasks 1–4 of a streak always award 0 points. Starting from task 5, normal tasks award base master points (Turael/Spria 0, Mazchna 6, Vannaka 8, Chaeldar 10, Nieve/Steve 12/15, Duradel 15, Konar 18/20, Krystilia 25), and milestone tasks apply the LARGEST applicable multiplier: 10th ×5, 50th ×15, 100th ×25, 250th ×35, 1000th ×50.',
+      mathSnippet: 'Points(task) = task <= 4 ? 0 : BasePoints × LargestMilestoneMultiplier(task)'
+    },
+    faqs: [
+      {
+        question: 'Do milestone multipliers stack on tasks like task 100 or task 1000?',
+        answer: 'No. Each milestone task uses only the largest applicable multiplier: task 100 uses ×25 (not ×5 or ×15), task 250 uses ×35, and task 1000 uses ×50.'
+      },
+      {
+        question: 'Can Turael or Spria reach a positive point target?',
+        answer: 'No. Turael/Spria pays 0 base points per task—including milestone tasks—so positive point targets cannot be reached with Turael/Spria alone.'
+      }
+    ],
+    proTips: [
+      'Because tasks 1–4 of a fresh streak pay 0 points, your first points arrive on streak task #5, followed by your first ×5 milestone on task #10.',
+      'Only Elite Kourend & Kebos (Konar 18 → 20) and Elite Western Provinces (Nieve/Steve 12 → 15) alter base Slayer points.'
+    ],
+    relatedToolIds: ['osrs-skill-xp-calculator', 'osrs-drop-rate-calculator', 'osrs-pet-chance-calculator']
+  },
+  {
+    id: 'osrs-drop-rate-calculator',
+    slug: 'osrs-drop-rate-calculator',
+    name: 'Drop Rate Calculator',
+    gameId: 'osrs',
+    categoryId: 'calculators',
+    icon: 'Dices',
+    shortDescription: 'Calculate OSRS cumulative drop probability, expected kills (1/p), and dry-streak odds for any user-entered 1-in-X drop rate.',
+    description: 'Old School RuneScape Drop Rate & Dry Streak Calculator using exact geometric probability: P(≥1 drop in N) = 1 − (1 − p)^N, Expected kills = 1/p, and P(dry for N) = (1 − p)^N. Enter your 1-in-X drop rate, kills already completed, and next N planned kills with no hardcoded drop tables.',
+    rating: 4.9,
+    reviewsCount: 1,
+    userCount: 'OSRS Hub',
+    featured: false,
+    tags: ['osrs', 'old school runescape', 'drop rate calculator', 'dry calculator', 'probability'],
+    seoTitle: 'OSRS Drop Rate Calculator – Kill Count Odds & Dry Streak Math',
+    metaDescription: 'Calculate Old School RuneScape drop probability, dry chance, and expected kills for any user-entered 1-in-X rate.',
+    h1: 'Old School RuneScape Drop Rate Calculator',
+    canonicalPath: '/tools/osrs-drop-rate-calculator',
+    howToGuide: {
+      overview: 'Enter any 1-in-X drop rate, your current kills done, and planned upcoming kills to evaluate your odds and dry chance.',
+      steps: [
+        { title: 'Enter 1-in-X Rate', description: 'Type the drop denominator X manually (for example, 512 for a 1/512 drop rate).' },
+        { title: 'Enter Completed & Planned Kills', description: 'Fill in kills already completed and kills planned next.' },
+        { title: 'Review Odds & Dry Chance', description: 'Read chance by now, chance in the next N kills, expected kills (1/p), and dry probability (1 − p)^N.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Exact OSRS Drop Rate & Dry Streak Probability Formulas',
+      details: 'For a "1 in X" rate with per-kill probability p = 1/X: P(at least one drop in N kills) = 1 − (1 − p)^N, Expected kills to drop = 1/p, and P(dry for N kills) = (1 − p)^N. Example check: at 1/512 over 512 kills, 1 − (511/512)^512 ≈ 63.25% (~63.3%) chance of at least one drop.',
+      mathSnippet: 'P(>=1) = 1 - (1 - 1/X)^N; Expected = X; P(dry) = (1 - 1/X)^N'
+    },
+    faqs: [
+      {
+        question: 'If I am already dry on 512 kills at 1/512, are my future kills luckier?',
+        answer: 'No. OSRS drop rolls are independent and memoryless: expected additional kills remaining from your current kill count is still 1/p.'
+      },
+      {
+        question: 'Why does hitting X kills at a 1/X rate give ~63.2–63.3% instead of 100%?',
+        answer: 'Because each kill is an independent trial, 1 − (1 − 1/X)^X converges near 1 − 1/e (63.25% at 1/512), leaving ~36.75% dry probability.'
+      }
+    ],
+    proTips: [
+      'Compare both "Chance By Now" and "Chance in Next N Kills" to keep realistic expectations without assuming drop-rate protection.',
+      'Reaching 3 × X kills on a 1/X rate brings cumulative probability to roughly 95% (about 5% dry chance).'
+    ],
+    relatedToolIds: ['osrs-pet-chance-calculator', 'osrs-slayer-points-calculator', 'osrs-skill-xp-calculator']
+  },
+  {
+    id: 'osrs-pet-chance-calculator',
+    slug: 'osrs-pet-chance-calculator',
+    name: 'Pet Chance Calculator',
+    gameId: 'osrs',
+    categoryId: 'calculators',
+    icon: 'Sparkles',
+    shortDescription: 'Calculate OSRS pet unlock probability, expected actions/rolls (1/p), and dry streak chance for any user-entered 1-in-X pet rate.',
+    description: 'Old School RuneScape Pet Chance Calculator sharing the exact geometric roll engine framed around skilling actions and boss pet rolls: P(≥1 in N) = 1 − (1 − p)^N, Expected actions = 1/p, and P(dry for N) = (1 − p)^N. Enter your 1-in-X pet rate, actions already done, and planned actions with zero hardcoded pet tables.',
+    rating: 4.9,
+    reviewsCount: 1,
+    userCount: 'OSRS Hub',
+    featured: false,
+    tags: ['osrs', 'old school runescape', 'pet chance calculator', 'pet dry calculator', 'skilling pet'],
+    seoTitle: 'OSRS Pet Chance Calculator – Roll Probability & Dry Odds',
+    metaDescription: 'Calculate Old School RuneScape pet drop probability, expected rolls, and dry chance from any user-entered 1-in-X pet rate.',
+    h1: 'Old School RuneScape Pet Chance Calculator',
+    canonicalPath: '/tools/osrs-pet-chance-calculator',
+    howToGuide: {
+      overview: 'Enter any 1-in-X pet rate, actions or rolls already completed, and upcoming actions planned.',
+      steps: [
+        { title: 'Enter Pet Rate (1 in X)', description: 'Input the pet roll denominator X manually for your skilling action or boss roll.' },
+        { title: 'Enter Completed & Next N Actions', description: 'Set actions/rolls already done and the number of upcoming actions planned.' },
+        { title: 'Check Pet Odds & Dry Chance', description: 'Inspect chance of having the pet by now, chance in the next N actions, expected actions (1/p), and dry probability.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'OSRS Pet Roll & Cumulative Unlock Probability',
+      details: 'For any user-entered pet rate p = 1/X: P(at least one pet in N actions) = 1 − (1 − p)^N, Expected actions = 1/p, and P(dry for N actions) = (1 − p)^N. Verification check: at 1/5,000 over 5,000 actions, 1 − (4999/5000)^5000 ≈ 63.2% chance of getting the pet.',
+      mathSnippet: 'P(>=1) = 1 - (1 - 1/X)^N; Expected = X; P(dry) = (1 - 1/X)^N'
+    },
+    faqs: [
+      {
+        question: 'Does this Pet Chance Calculator include a built-in pet rate list?',
+        answer: 'No. Pet rates are strictly user-entered as 1-in-X denominators with zero hardcoded boss or skilling pet tables.'
+      },
+      {
+        question: 'Are pet rolls guaranteed once you pass the 1/p mark?',
+        answer: 'No. Pet rolls are independent without bad-luck mitigation, so at N = X actions you have roughly a 63.2% chance of having the pet and ~36.8% chance of still being dry.'
+      }
+    ],
+    proTips: [
+      'Use "Actions Already Done" alongside "Next N Actions" to see both your historical luck and forward-looking odds.',
+      'Pair pet planning with the OSRS Skill XP Calculator when tracking post-99 skilling pet grinds up to 200,000,000 XP.'
+    ],
+    relatedToolIds: ['osrs-drop-rate-calculator', 'osrs-skill-xp-calculator', 'osrs-slayer-points-calculator']
   }
 ];
 

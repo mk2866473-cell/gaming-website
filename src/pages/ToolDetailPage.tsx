@@ -285,6 +285,14 @@ const PokemonTeamTypeCoverageChecker = React.lazy(() => import('../components/to
 const PokemonShinyOddsCalculator = React.lazy(() => import('../components/tools/PokemonShinyOddsCalculator'));
 const PokemonEvCalculator = React.lazy(() => import('../components/tools/PokemonEvCalculator'));
 const PokemonExperienceCalculator = React.lazy(() => import('../components/tools/PokemonExperienceCalculator'));
+const OsrsSkillXpCalculator = React.lazy(() => import('../components/tools/OsrsSkillXpCalculator'));
+const OsrsCombatLevelCalculator = React.lazy(() => import('../components/tools/OsrsCombatLevelCalculator'));
+const OsrsMaxHitCalculator = React.lazy(() => import('../components/tools/OsrsMaxHitCalculator'));
+const OsrsDpsCalculator = React.lazy(() => import('../components/tools/OsrsDpsCalculator'));
+const OsrsPrayerCalculator = React.lazy(() => import('../components/tools/OsrsPrayerCalculator'));
+const OsrsSlayerPointsCalculator = React.lazy(() => import('../components/tools/OsrsSlayerPointsCalculator'));
+const OsrsDropRateCalculator = React.lazy(() => import('../components/tools/OsrsDropRateCalculator'));
+const OsrsPetChanceCalculator = React.lazy(() => import('../components/tools/OsrsPetChanceCalculator'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -878,6 +886,22 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <PokemonEvCalculator />;
       case 'pokemon-experience-calculator':
         return <PokemonExperienceCalculator />;
+      case 'osrs-skill-xp-calculator':
+        return <OsrsSkillXpCalculator />;
+      case 'osrs-combat-level-calculator':
+        return <OsrsCombatLevelCalculator />;
+      case 'osrs-max-hit-calculator':
+        return <OsrsMaxHitCalculator />;
+      case 'osrs-dps-calculator':
+        return <OsrsDpsCalculator />;
+      case 'osrs-prayer-calculator':
+        return <OsrsPrayerCalculator />;
+      case 'osrs-slayer-points-calculator':
+        return <OsrsSlayerPointsCalculator />;
+      case 'osrs-drop-rate-calculator':
+        return <OsrsDropRateCalculator />;
+      case 'osrs-pet-chance-calculator':
+        return <OsrsPetChanceCalculator />;
       default:
         return <ModularGamingTool tool={tool} />;
     }
