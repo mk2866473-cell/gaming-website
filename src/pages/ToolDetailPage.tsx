@@ -308,6 +308,19 @@ const OsrsFarmingTickTimer = React.lazy(() => import('../components/tools/OsrsFa
 const OsrsBirdhouseCalculator = React.lazy(() => import('../components/tools/OsrsBirdhouseCalculator'));
 const OsrsQuestRequirementsChecker = React.lazy(() => import('../components/tools/OsrsQuestRequirementsChecker'));
 const OsrsPendingToolNotice = React.lazy(() => import('../components/tools/OsrsPendingToolNotice'));
+const PubgMobileSensitivityGenerator = React.lazy(() => import('../components/tools/PubgMobileSensitivityGenerator'));
+const PubgMobileSensitivityConverter = React.lazy(() => import('../components/tools/PubgMobileSensitivityConverter'));
+const PubgMobileEmulatorSensitivityConverter = React.lazy(() => import('../components/tools/PubgMobileEmulatorSensitivityConverter'));
+const PubgMobileNicknameGenerator = React.lazy(() => import('../components/tools/PubgMobileNicknameGenerator'));
+const PubgMobileClanNameGenerator = React.lazy(() => import('../components/tools/PubgMobileClanNameGenerator'));
+const PubgMobileUcConverter = React.lazy(() => import('../components/tools/PubgMobileUcConverter'));
+const PubgMobileUcPackOptimizer = React.lazy(() => import('../components/tools/PubgMobileUcPackOptimizer'));
+const PubgMobileGunLabCalculator = React.lazy(() => import('../components/tools/PubgMobileGunLabCalculator'));
+const PubgMobileDamageCalculator = React.lazy(() => import('../components/tools/PubgMobileDamageCalculator'));
+const PubgMobileWeaponDuel = React.lazy(() => import('../components/tools/PubgMobileWeaponDuel'));
+const PubgMobileKdCalculator = React.lazy(() => import('../components/tools/PubgMobileKdCalculator'));
+const PubgMobileRankPointsPlanner = React.lazy(() => import('../components/tools/PubgMobileRankPointsPlanner'));
+const PubgMobileLuckySpinSimulator = React.lazy(() => import('../components/tools/PubgMobileLuckySpinSimulator'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -945,6 +958,32 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <OsrsBirdhouseCalculator />;
       case 'osrs-quest-requirements-checker':
         return <OsrsQuestRequirementsChecker />;
+      case 'pubg-mobile-sensitivity-generator':
+        return <PubgMobileSensitivityGenerator />;
+      case 'pubg-mobile-sensitivity-converter':
+        return <PubgMobileSensitivityConverter />;
+      case 'pubg-mobile-emulator-sensitivity-converter':
+        return <PubgMobileEmulatorSensitivityConverter />;
+      case 'pubg-mobile-nickname-generator':
+        return <PubgMobileNicknameGenerator />;
+      case 'pubg-mobile-clan-name-generator':
+        return <PubgMobileClanNameGenerator />;
+      case 'pubg-mobile-uc-converter':
+        return <PubgMobileUcConverter />;
+      case 'pubg-mobile-uc-pack-optimizer':
+        return <PubgMobileUcPackOptimizer />;
+      case 'pubg-mobile-gun-lab-calculator':
+        return <PubgMobileGunLabCalculator />;
+      case 'pubg-mobile-damage-calculator':
+        return <PubgMobileDamageCalculator />;
+      case 'pubg-mobile-weapon-duel':
+        return <PubgMobileWeaponDuel />;
+      case 'pubg-mobile-kd-calculator':
+        return <PubgMobileKdCalculator />;
+      case 'pubg-mobile-rank-points-planner':
+        return <PubgMobileRankPointsPlanner />;
+      case 'pubg-mobile-lucky-spin-simulator':
+        return <PubgMobileLuckySpinSimulator />;
       default:
         return <ModularGamingTool tool={tool} />;
     }

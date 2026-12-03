@@ -1037,6 +1037,13 @@ const gameHubConfigs: {
     description: 'Old School RuneScape calculators starting with the 23-skill 1–99 Skill XP Calculator (Level 99 = 13,034,431 XP, cap 200,000,000 XP) and the OSRS hub directory.',
   },
   {
+    id: 'pubg-mobile',
+    slug: 'pubg-mobile',
+    aliases: ['/pubg-mobile', '/bgmi', '/games/bgmi'],
+    title: 'PUBG Mobile & BGMI Calculators & Tools – 5-Group Sensitivity Generator & Hub | GamingToolsHub',
+    description: 'PUBG Mobile & BGMI tools featuring the 5-group Sensitivity Generator (Free Look, Camera, ADS, Gyroscope, ADS Gyroscope with §1b sanity bounds and 6x-to-3x zoom awareness) and 13 registered suite utilities.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],

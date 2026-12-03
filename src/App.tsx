@@ -24,6 +24,7 @@ const ZenlessZoneZeroHubPage = React.lazy(() => import('./pages/ZenlessZoneZeroH
 const HsrHubPage = React.lazy(() => import('./pages/HsrHubPage'));
 const PokemonHubPage = React.lazy(() => import('./pages/PokemonHubPage'));
 const OsrsHubPage = React.lazy(() => import('./pages/OsrsHubPage'));
+const PubgMobileHubPage = React.lazy(() => import('./pages/PubgMobileHubPage'));
 const TypeSoulHubPage = React.lazy(() => import('./pages/TypeSoulHubPage'));
 const Bg3HubPage = React.lazy(() => import('./pages/Bg3HubPage'));
 const LethalCompanyHubPage = React.lazy(() => import('./pages/LethalCompanyHubPage'));
@@ -214,6 +215,11 @@ export default function App() {
       return <OsrsHubPage onNavigate={navigate} />;
     }
 
+    // 5.3 Dedicated PUBG Mobile & BGMI Hub
+    if (cleanRoute === '/pubg-mobile' || cleanRoute === '/games/pubg-mobile' || cleanRoute === '/bgmi' || cleanRoute === '/games/bgmi') {
+      return <PubgMobileHubPage onNavigate={navigate} />;
+    }
+
     // 6. Dedicated Palworld Hub
     if (cleanRoute === '/games/palworld' || cleanRoute === '/palworld' || cleanRoute === '/games/palworld/') {
       return <PalworldHubPage onNavigate={navigate} />;
@@ -370,6 +376,9 @@ export default function App() {
       }
       if (gameSlug === 'osrs' || gameSlug === 'old-school-runescape') {
         return <OsrsHubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'pubg-mobile' || gameSlug === 'pubgmobile' || gameSlug === 'bgmi') {
+        return <PubgMobileHubPage onNavigate={navigate} />;
       }
       if (gameSlug === 'palworld') {
         return <PalworldHubPage onNavigate={navigate} />;

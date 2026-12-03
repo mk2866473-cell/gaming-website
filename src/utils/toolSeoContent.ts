@@ -2923,6 +2923,419 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  if (slug === 'pubg-mobile-sensitivity-generator') {
+    return [
+      {
+        title: 'Example 1: §1a Community Preset Default Profile (6.5″ · 90 FPS · 4 Fingers · Always On)',
+        scenario: 'Generating the baseline PUBG Mobile & BGMI profile for a standard 6.5″ phone at 90 FPS with 4-finger claw, Gyroscope Always On, Balanced playstyle, and full 6x zoom.',
+        inputValues: {
+          'Screen & FPS': '6.5″ · 90 FPS',
+          'Layout & Mode': '4 Fingers · Always On · Balanced',
+          '6x Zoom Setting': 'Full 6x Magnification',
+        },
+        calculation: 'Exact §1a Community Preset starting values: TPP No Scope (Cam 120%, ADS 100%, Gyro 300%, ADS Gyro 300%), Red Dot (Cam 55%, ADS 52%, Gyro 290%, ADS Gyro 290%), 3x (Cam 25%, ADS 26%, Gyro 230%, ADS Gyro 230%), 6x (Cam 12%, ADS 14%, Gyro 110%, ADS Gyro 115%), 8x (Cam 9%, ADS 11%, Gyro 85%, ADS Gyro 90%).',
+        result: 'Red Dot ADS = 52% · 8x Gyro = 85% · Free Look Presets Active',
+        takeaway: 'Starting values are labeled as a Community Preset (not official Krafton defaults); upload your entered layout in-game via Settings → Sensitivity → Cloud Management → Search Method.'
+      },
+      {
+        title: 'Example 2: Larger 6.7″ Display at 60 FPS With Gyroscope Enabled',
+        scenario: 'Adapting the Community Preset via the builder’s interpolation model to a 6.7″ phone running at 60 FPS with Gyroscope Always On.',
+        inputValues: {
+          'Screen & FPS': '6.7″ · 60 FPS',
+          'Layout & Mode': '4 Fingers · Always On · Balanced',
+        },
+        calculation: 'Screen factor = 0.996, Camera/ADS FPS factor = 0.966, Gyro FPS factor = 0.988. Red Dot Cam = round(55 × 0.966 × 0.996) = 53%; 3x Cam = round(25 × 0.966 × 0.996) = 24%; 3x ADS = round(26 × 0.966 × 0.996) = 25%; 8x ADS Gyro = round(90 × 0.988) = 89%.',
+        result: 'Red Dot Cam = 53% · 3x Cam = 24% · 3x ADS = 25% · 8x ADS Gyro = 89%',
+        takeaway: 'Per-input multipliers are a builder’s interpolation model reflecting sourced FPS behavior (111 @40 FPS → 114 @60 FPS → 118 @90 FPS).'
+      },
+      {
+        title: 'Example 3: §1b Sanity Range Clamping & Flagging Verification',
+        scenario: 'Verifying §1b range enforcement when high multipliers (small 4.7″ screen, 120 FPS, 2 fingers, or Gyroscope Off +25% ADS rule of thumb) push a scope cell past its verified sanity range.',
+        inputValues: {
+          'Test Case': '4.7″ · 120 FPS · 2 Fingers · Gyro Off (+25% ADS)',
+          '§1b 4x ADS Band': '20–30%',
+        },
+        calculation: 'Raw 4x ADS = round(21 × 1.025 × 1.036 × 1.04 × 1.25) = 29% (within 20–30%), while raw Red Dot ADS = 71% exceeds the §1b Red Dot ADS band (50–70%) and clamps cleanly to 70% with a visible clamp flag.',
+        result: 'Out-of-Range Raw Values Clamped & Flagged to §1b Bounds',
+        takeaway: 'Clamping prevents extreme outliers from exceeding §1b bounds or system caps (1–300% Camera/ADS, 1–400% Gyroscope), and every clamped cell displays raw → clamped percentages.'
+      }
+    ];
+  }
+
+  if (slug === 'pubg-mobile-sensitivity-converter') {
+    return [
+      {
+        title: 'Example 1: Compact 6.1″ Phone to Large 6.9″ Phone (Camera 125%)',
+        scenario: 'Converting a 125% TPP Camera sensitivity from a compact 6.1″ phone to a larger 6.9″ phone at matching 90 FPS.',
+        inputValues: {
+          'Source Device': '6.1″ Phone · 90 FPS',
+          'Target Device': '6.9″ Phone · 90 FPS',
+          'Source Camera': '125%',
+        },
+        calculation: 'Damped inverse diagonal scaling factor = 0.8957 (pure inverse 6.1/6.9 = 0.8841 would give 110.5%; community damped factor gives 125 × 0.8957 = 111.96%).',
+        result: 'Target Camera Sensitivity = 112%',
+        takeaway: 'Matches the published 125% (6.1″) → 112% (6.9″) community phone conversion anchor cleanly.'
+      },
+      {
+        title: 'Example 2: Baseline 6.7″ Phone to 11″ Tablet (Red Dot ADS 52%)',
+        scenario: 'Transferring a baseline 6.7″ phone Red Dot ADS setting (52%) onto an 11″ iPad Air/Pro class tablet.',
+        inputValues: {
+          'Source Device': '6.7″ Baseline Phone (×1.00)',
+          'Target Device': '11″ Tablet (×0.78 anchor midpoint)',
+          'Source Red Dot ADS': '52%',
+        },
+        calculation: 'Touch anchor factor for 10.9–11″ tablets spans ×0.75–0.80 (midpoint ×0.78). 52 × 0.78 = 40.56%.',
+        result: 'Target Red Dot ADS = 41%',
+        takeaway: 'Preserves physical swipe travel across the larger tablet glass; keep the phone-only §1b clamp off so tablet reductions are not pushed up.'
+      },
+      {
+        title: 'Example 3: 6.1″ Phone Gyroscope (400%) to 11″ Tablet (Conflicting Sources)',
+        scenario: 'Testing gyroscope conversion from a 6.1″ phone running 400% Red Dot Gyro onto an 11″ tablet.',
+        inputValues: {
+          'Source Device & Gyro': '6.1″ Phone · 400% Gyro',
+          'Target Device': '11″ Tablet',
+          'Strategy': '217G Worked Table (×0.88) vs. Touch Damped Default',
+        },
+        calculation: 'At 217G’s ×0.88 worked factor: 400 × 0.88 = 352% (217G published table rounds to 353%; 380 → 334/335, 350 → 308/309, 285 → 251, 220 → 194, 140 → 123, 85 → 75).',
+        result: 'Target Gyro = 352% (×0.88) — Always Adjust to Taste',
+        takeaway: '217G prose mentions +15% gyro while its worked table decreases by ×0.88 and gamingsensi uses ×0.90; no +15% boost is ever hard-coded.'
+      }
+    ];
+  }
+
+  if (slug === 'pubg-mobile-emulator-sensitivity-converter') {
+    return [
+      {
+        title: 'Example 1: Standard 800 DPI GameLoop Pro Baseline',
+        scenario: 'Setting up PUBG Mobile & BGMI on the official GameLoop emulator using a common 800 DPI gaming mouse.',
+        inputValues: {
+          'Emulator & DPI': 'GameLoop · 800 DPI',
+          'Free Look & Camera TPP': '100% Free Look · 85% Camera TPP',
+        },
+        calculation: 'Reads directly from the editable single-source pro-settings preset table: Red Dot/Holo = 36%, 2x = 32%, 3x = 28%, 4x = 22%, 6x = 18%, 8x = 12%.',
+        result: 'Red Dot ADS = 36% (Inside Corroborating 35–40% Range)',
+        takeaway: '800 DPI Red Dot ADS (36%) aligns with the second guide’s overlapping 35–40% baseline without needing an unverified mobile conversion formula.'
+      },
+      {
+        title: 'Example 2: Switching From 400 DPI to 800 DPI (Empirical vs. Strict Halving)',
+        scenario: 'Comparing what happens when a GameLoop player raises mouse DPI from 400 DPI to 800 DPI on Red Dot / Holo.',
+        inputValues: {
+          '400 DPI Red Dot Preset': '42%',
+          '800 DPI Red Dot Preset': '36%',
+        },
+        calculation: 'Strict inverse-DPI halving (42 ÷ 2) would yield 21%, whereas the verified empirical preset table specifies 36%.',
+        result: 'Uses Empirical Table Value 36% (Not 21%)',
+        takeaway: 'Doubling DPI roughly lowers needed sliders in general, but pro emulator settings are non-linear—present the empirical table as-is.'
+      },
+      {
+        title: 'Example 3: Higher-Speed 1200 DPI Sniping & 4x Control',
+        scenario: 'Inspecting mid- and long-range scope values on GameLoop at 1200 DPI.',
+        inputValues: {
+          'Mouse DPI': '1200 DPI',
+          'Scopes Inspected': '4x · 6x · 8x',
+        },
+        calculation: 'Reads directly from the verified 1200 DPI column: Red Dot = 28%, 2x = 24%, 3x = 20%, 4x = 16%, 6x = 12% (verify Full 6x vs. Zoomed 3x), 8x = 8%.',
+        result: '1200 DPI 4x ADS = 16% · 6x = 12% · 8x = 8%',
+        takeaway: 'Upload edited values in-game via Settings → Sensitivity → Cloud Management → Search Method.'
+      }
+    ];
+  }
+
+  if (slug === 'pubg-mobile-nickname-generator') {
+    return [
+      {
+        title: 'Example 1: Styling "Shadow" (6 Chars) With a 4-Char Prefix + 2-Char Suffix',
+        scenario: 'Adding an ornate wing frame to a 6-character base name "Shadow" while checking the 16-character limit and UTF-16 unit count.',
+        inputValues: {
+          'Base Name': 'Shadow (6 chars)',
+          'Prefix & Suffix Frame': '꧁༺★『 (4 chars) + 』༻ (2 chars)',
+        },
+        calculation: 'Total Unicode characters = 4 (prefix) + 6 (Shadow) + 2 (suffix) = 12 characters. In Clean Plain Text or Small Caps, UTF-16 units = 12; in Unicode Serif Bold, UTF-16 units = 4 + 12 + 2 = 18 units (wide-glyph warning surfaced).',
+        result: '12 / 16 Characters — Within Limit (Watch UTF-16 Units on Astral Styles)',
+        takeaway: 'Everything counts toward the unofficial 16-character cap; checking both counts protects your Rename Card.'
+      },
+      {
+        title: 'Example 2: Over-Limit Pre-Spend Warning on 17+ Character Result',
+        scenario: 'Combining a longer base name (e.g. "NightShadow" = 11 chars) with a 4-char prefix + 2-char suffix before attempting an in-game rename.',
+        inputValues: {
+          'Base Name': 'NightShadow (11 chars)',
+          'Frame': '4-char prefix + 2-char suffix (6 chars)',
+        },
+        calculation: 'Total length = 4 + 11 + 2 = 17 characters, exceeding the 16-character maximum by 1 character.',
+        result: 'Flagged: OVER 16-CHAR LIMIT (17 / 16 Chars) Before Spending Rename Card',
+        takeaway: 'Never risk burning a Rename Card (180 UC in Shop → Treasures; first free from Level 10 Growth / Progress Mission; once per day limit) on a 17+ char result.'
+      },
+      {
+        title: 'Example 3: Replacing Normal ASCII Spaces With the Invisible-Space Glyph',
+        scenario: 'Formatting a two-word nickname ("Night Wolf") when normal spaces are rejected by PUBG Mobile & BGMI.',
+        inputValues: {
+          'Input Text': 'Night Wolf (contains normal space)',
+          'Spacing Workaround': 'Invisible Space Glyph ㅤ (U+3164)',
+        },
+        calculation: 'Normal ASCII space is replaced by 1 invisible-space glyph: "NightㅤWolf" = 10 characters total (10 UTF-16 units in plain text).',
+        result: 'Valid Spacing Workaround (10 / 16 Chars · No Normal Spaces)',
+        takeaway: 'The invisible-space glyph (U+3164) satisfies the space restriction while counting cleanly as 1 character.'
+      }
+    ];
+  }
+
+  if (slug === 'pubg-mobile-clan-name-generator') {
+    return [
+      {
+        title: 'Example 1: Formatting a Compact Clan Tag Frame Within 16 Characters',
+        scenario: 'Pairing a 3-character generic clan tag (IVG) with a 6-character player name (Shadow) using the TAG丨Name divider.',
+        inputValues: {
+          'Clan Tag': 'IVG (3 chars)',
+          'Divider & Player Name': '丨 (1 char) + Shadow (6 chars)',
+        },
+        calculation: 'Total tagged name length = 3 + 1 + 6 = 10 characters (10 UTF-16 units in Plain/Small Caps, 19 UTF-16 units in astral bold styles).',
+        result: 'IVG丨Shadow = 10 / 16 Chars (Tag Display Rule Checked)',
+        takeaway: 'Shows both character count and UTF-16 units while leaving separate clan-name limits unstated because no second-source confirmation exists.'
+      },
+      {
+        title: 'Example 2: Styling a Ready-Made Builder-Written Clan Name With Invisible Spacing',
+        scenario: 'Picking "Iron Vanguard" from the builder-written Tactical & Recon list and preparing a space-free styled variant.',
+        inputValues: {
+          'Selected Clan Name': 'Iron Vanguard',
+          'Spacing Rule': 'Normal ASCII space → ㅤ (U+3164)',
+        },
+        calculation: 'Applies the shared §5 Unicode style engine across 10 styles and computes exact char count (13 chars) and UTF-16 unit count for wide-glyph awareness.',
+        result: '13 / 16 Tag Display Check + Wide-Glyph & Rename Card Notes',
+        takeaway: 'Uses generic builder-written clan lists without stating unverified clan-specific character limits.'
+      }
+    ];
+  }
+
+  if (tool.id === 'pubg-mobile-uc-converter') {
+    return [
+      {
+        title: 'Example 1: Global USD 660 UC Pack Rate',
+        scenario: 'Converting the mid-tier 600 + 60 = 660 UC global pack ($9.99) to unit UC cost.',
+        inputValues: {
+          Ladder: 'Global PUBG Mobile (USD)',
+          Pack: '600 Base + 60 Bonus = 660 Total UC',
+          'Pack Price': '$9.99',
+        },
+        calculation: 'Unit rate = $9.99 / 660 Total UC = $0.01513636…',
+        result: '$0.01514 per UC',
+        takeaway: 'Comparing on Total UC (Base + Bonus) shows the true savings of the 60 bonus UC over the entry $0.99 pack ($0.01650/UC).'
+      },
+      {
+        title: 'Example 2: BGMI India INR 660 UC Official Channel Rate',
+        scenario: 'Evaluating the 600 + 60 = 660 UC pack at the verified BGMI official top-up channel price of ₹750.',
+        inputValues: {
+          Ladder: 'BGMI India (INR)',
+          Pack: '600 Base + 60 Bonus = 660 Total UC',
+          'Pack Price': '₹750',
+        },
+        calculation: 'Unit rate = ₹750 / 660 Total UC = ₹1.13636… (BGMI UC cannot transfer to global PUBG Mobile accounts).',
+        result: '₹1.136 per UC',
+        takeaway: 'If your in-app Play Store or App Store shows ₹899 for 660 UC, edit that row directly to recalculate your exact store cost.'
+      }
+    ];
+  }
+
+  if (tool.id === 'pubg-mobile-uc-pack-optimizer') {
+    return [
+      {
+        title: 'Example 1: Cheapest Bundle for 720 UC (Royale Pass Elite Lv 1–100)',
+        scenario: 'Finding the minimum-cost Global USD pack combination to reach the current A-series 720 UC Royale Pass Elite tier.',
+        inputValues: {
+          'Target UC': '720 UC',
+          Ladder: 'Global PUBG Mobile (USD)',
+          Preset: 'Royale Pass — Elite (Lv 1–100)',
+        },
+        calculation: '1 × 660 UC ($9.99) + 1 × 60 UC ($0.99) = 720 Total UC for $10.98 ($0.01525/UC). Single overshooting 1,800 UC pack would cost $24.99.',
+        result: '$10.98 Total ($0.01525/UC · 0 Leftover UC)',
+        takeaway: 'Completing Elite Lv 1–100 also returns up to 720 UC, avoiding unnecessary overspend on the 1,800 UC pack.'
+      },
+      {
+        title: 'Example 2: Cheapest Bundle for 1,920 UC (Elite Pass Plus)',
+        scenario: 'Optimizing top-up packs for the current A-series 1,920 UC Elite Pass Plus preset.',
+        inputValues: {
+          'Target UC': '1,920 UC',
+          Ladder: 'Global PUBG Mobile (USD)',
+          Preset: 'Royale Pass — Elite Pass Plus',
+        },
+        calculation: '1 × 1,800 UC ($24.99) + 2 × 60 UC ($1.98) = 1,920 Total UC for $26.97 ($0.01405/UC), compared to $49.99 for a single 3,850 UC pack.',
+        result: '$26.97 Total ($0.01405/UC · Saves $23.02 vs. 3,850 Pack)',
+        takeaway: 'Combining the 1,800 UC pack with two 60 UC packs hits 1,920 UC exactly without paying for extra unused UC.'
+      }
+    ];
+  }
+
+  if (tool.id === 'pubg-mobile-gun-lab-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 1 → Level 4 (Elimination Broadcast / Kill Message)',
+        scenario: 'Planning the upgrade path from Level 1 Basic Appearance to Level 4 Elimination Broadcast (Kill Message) with 0 owned Materials and Paints.',
+        inputValues: {
+          'Current Level': 'Lv 1 (Basic Appearance)',
+          'Target Level': 'Lv 4 (Elimination Broadcast (Kill Message))',
+          'Owned Inventory': '0 Materials · 0 Paints',
+        },
+        calculation: 'Materials: 2 (Lv 2) + 3 (Lv 3) + 4 (Lv 4) = 9. Paints: 25 (Lv 2) + 40 (Lv 3) + 55 (Lv 4) = 120.',
+        result: '9 Materials · 120 Paints Needed',
+        takeaway: 'Level 4 unlocks the Kill Message for 9 Materials and 120 Paints—an achievable mid-track milestone before high-tier costs escalate.'
+      },
+      {
+        title: 'Example 2: Level 1 → Level 7 (Full Max Track to Loot Crate) & Level 5 → Level 7',
+        scenario: 'Comparing the full 7-level standard upgrade track (M416 Glacier canonical pattern) against finishing from Level 5 On-Hit Effect.',
+        inputValues: {
+          'Full Track (Lv 1 → Lv 7)': '0 owned Materials · 0 owned Paints',
+          'Finish Max (Lv 5 → Lv 7)': 'Lv 5 (14M / 190P already applied)',
+        },
+        calculation: 'Lv 1 → Lv 7 = 2+3+4+5+6+7 = 27 Materials and 25+40+55+70+80+100 = 370 Paints. Lv 5 → Lv 7 = 6+7 = 13 Materials and 80+100 = 180 Paints.',
+        result: '27M / 370P (Lv 1→7) · 13M / 180P (Lv 5→7)',
+        takeaway: 'Levels 6 and 7 alone account for 13 of the 27 Materials (nearly half the track) and 180 of the 370 Paints.'
+      }
+    ];
+  }
+
+  if (tool.id === 'pubg-mobile-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: M416 vs Lv2 Vest (Chest Shots)',
+        scenario: 'Evaluating M416 chest shots (41 base damage, 700 RPM / 85.7ms interval) against a 100 HP target wearing a Lv2 vest (40% reduction).',
+        inputValues: {
+          Weapon: 'M416 (41 Base Dmg · 700 RPM)',
+          Armor: 'Lv2 Vest (-40%)',
+          'Hit Zone': 'Chest (Verified Core)',
+        },
+        calculation: '41 × 0.60 = 24.6/hit → ceil(100 / 24.6) = 5 shots → TTK = 4 × 85.7ms = 343ms; DPS = 24.6 × 700 / 60 = 287.',
+        result: '24.6 Dmg/Hit · 5 Shots · 343ms TTK · 287 DPS',
+        takeaway: 'Because 4 hits deal 98.4 damage, M416 stops 1.6 HP short of a 4-shot kill against Lv2 armor.'
+      },
+      {
+        title: 'Example 2: AKM & Kar98k vs Lv3 Vest (Chest Shots)',
+        scenario: 'Comparing AKM (48 base, 600 RPM) and Kar98k (79 base, 1.9s cycle) chest hits against a Lv3 vest (55% reduction).',
+        inputValues: {
+          'AKM vs Lv3': '48 Base · 600 RPM (100ms)',
+          'Kar98k vs Lv3': '79 Base · 1.9s bolt cycle',
+        },
+        calculation: 'AKM: 48 × 0.45 = 21.6/hit → 5 shots → 4 × 100ms = 400ms (216 DPS). Kar98k: 79 × 0.45 = 35.55 (35.6) → 3 shots → 2 × 1.9s = 3.8s.',
+        result: 'AKM: 21.6/hit · 5 shots · 400ms | Kar98k: 35.6/hit · 3 shots · 3.8s',
+        takeaway: 'Lv3 vests force bolt-action SRs into 3 chest shots (3.8s TTK on Kar98k), underscoring why headshots matter for sniper rifles.'
+      }
+    ];
+  }
+
+  if (tool.id === 'pubg-mobile-weapon-duel') {
+    return [
+      {
+        title: 'Example 1: Beryl M762 vs M416 on Lv2 Vest (Chest Shots)',
+        scenario: 'Head-to-head chest TTK duel on a Lv2 vest (40% reduction) between Beryl M762 (44 base, 698 RPM) and M416 (41 base, 700 RPM).',
+        inputValues: {
+          'Weapon A': 'Beryl M762 (44 Dmg · 698 RPM)',
+          'Weapon B': 'M416 (41 Dmg · 700 RPM)',
+          Armor: 'Lv2 Vest (-40% · Chest Core)',
+        },
+        calculation: 'Beryl: 44 × 0.60 = 26.4/hit → 4 shots → 3 × 86.0ms = 258ms TTK. M416: 41 × 0.60 = 24.6/hit → 5 shots → 4 × 85.7ms = 343ms TTK.',
+        result: 'Beryl M762 wins by 85ms (258ms vs 343ms)',
+        takeaway: 'Crossing the 25-damage threshold per Lv2 chest hit lets Beryl kill in 4 bullets instead of 5, creating an 85ms lead.'
+      },
+      {
+        title: 'Example 2: Groza vs AKM on Lv2 Vest (Chest Shots)',
+        scenario: 'Comparing airdrop 7.62 AR Groza (48 base, 750 RPM) against AKM (48 base, 600 RPM) on Lv2 armor.',
+        inputValues: {
+          'Weapon A': 'Groza (48 Dmg · 750 RPM)',
+          'Weapon B': 'AKM (48 Dmg · 600 RPM)',
+          Armor: 'Lv2 Vest (-40% · Chest Core)',
+        },
+        calculation: 'Both deal 48 × 0.60 = 28.8/hit (4 shots to kill). Groza TTK = 3 × 80ms = 240ms; AKM TTK = 3 × 100ms = 300ms.',
+        result: 'Groza wins by 60ms (240ms vs 300ms)',
+        takeaway: 'With identical base damage, Groza’s faster fire rate saves 20ms per bullet interval after shot 1.'
+      }
+    ];
+  }
+
+  if (tool.id === 'pubg-mobile-kd-calculator') {
+    return [
+      {
+        title: 'Example 1: Computing KD Ratio, Win %, Headshot % & Avg Damage',
+        scenario: 'Evaluating a player profile with 850 matches, 96 wins, 3,400 kills, 754 deaths, 1,020 headshots, and 512,350 total damage.',
+        inputValues: {
+          'Matches / Wins': '850 matches · 96 wins',
+          'Kills / Deaths': '3,400 kills · 754 deaths',
+          'Headshots / Damage': '1,020 headshots · 512,350 damage',
+        },
+        calculation: 'KD = 3400 / 754 = 4.51; Win % = 96 / 850 × 100 = 11.29%; Headshot % = 1020 / 3400 × 100 = 30.00%; Avg Damage = 512350 / 850 = 602.8.',
+        result: '4.51 KD · 11.29% Win · 30.00% HS · 602.8 Avg Dmg',
+        takeaway: 'When deaths = 0, the calculator safely displays kills as KD instead of failing on division by zero.'
+      },
+      {
+        title: 'Example 2: Additional Kills Needed for 5.00 Target KD',
+        scenario: 'Finding how many additional kills are needed to raise 3,400 / 754 (4.51 KD) to 5.00 KD with deaths held constant.',
+        inputValues: {
+          'Current Kills / Deaths': '3,400 kills · 754 deaths',
+          'Target KD': '5.00',
+        },
+        calculation: 'Total required kills = ceil(5.00 × 754) = 3,770. Additional kills needed = 3,770 − 3,400 = 370.',
+        result: '+370 More Kills Needed',
+        takeaway: 'Holding deaths constant shows the exact kill deficit needed cleanly without guessing win survival variance.'
+      }
+    ];
+  }
+
+  if (tool.id === 'pubg-mobile-rank-points-planner') {
+    return [
+      {
+        title: 'Example 1: Diamond (3,450 RP) to Ace (4,200 RP) at +18 RP/Match',
+        scenario: 'Planning a rank push from 3,450 RP to Ace (4,200 RP) averaging +18 RP and 22 minutes per match.',
+        inputValues: {
+          'Current → Target RP': '3,450 → 4,200 (Ace)',
+          'Avg RP / Match': '+18 RP',
+          'Avg Match Time': '22 min',
+        },
+        calculation: 'RP Needed = 4,200 − 3,450 = 750 RP. Matches = ceil(750 / 18) = 42. Hours = (42 × 22) / 60 = 15.4 hours.',
+        result: '750 RP · 42 Matches · 15.4 Hours (+ Ace Promotion Gate)',
+        takeaway: 'Reaching 4,200 RP also requires completing the Ace Promotion Match streak (Top 15 Erangel / Top 8 Livik × 3).'
+      },
+      {
+        title: 'Example 2: Crown V (3,700 RP) to Ace Master (4,700 RP) at +25 RP/Match',
+        scenario: 'Calculating exact match volume from Crown V (3,700 RP) to Ace Master (4,700 RP) at +25 RP per match.',
+        inputValues: {
+          'Current → Target RP': '3,700 → 4,700 (Ace Master)',
+          'Avg RP / Match': '+25 RP',
+        },
+        calculation: 'RP Needed = 4,700 − 3,700 = 1,000 RP. Matches = ceil(1,000 / 25) = 40 matches exactly.',
+        result: '1,000 RP · 40 Matches (+ Ace & Ace Master Gates)',
+        takeaway: 'Because Conqueror is a live Top 500 server/mode leaderboard gate, no static RP number is hard-coded for Conqueror.'
+      }
+    ];
+  }
+
+  if (tool.id === 'pubg-mobile-lucky-spin-simulator') {
+    return [
+      {
+        title: 'Example 1: 1% Drop Rate, 50 Spins (No Pity) & 100-Spin Pity at 60 UC/Spin',
+        scenario: 'Simulating a 60 UC/spin event with 1% odds across 50 planned spins vs. a 100-spin hard guarantee.',
+        inputValues: {
+          'Drop Rate / Cost': '1% (0.01) · 60 UC/spin',
+          'Planned / Pity': '50 spins · Optional 100-spin hard pity',
+        },
+        calculation: 'P(≥1 in 50) = 1 − 0.99^50 = 39.50%; Expected = 1/0.01 = 100 spins (6,000 UC); Median = ceil(ln 0.5 / ln 0.99) = 69 spins (4,140 UC); Hard pity = 100 spins (6,000 UC).',
+        result: '39.50% at 50 Spins · 69 Median (4,140 UC) · 100 Pity (6,000 UC)',
+        takeaway: 'Even at 50 spins (3,000 UC), more than 60% of players will miss a 1% drop without hitting pity.'
+      },
+      {
+        title: 'Example 2: 10 UC First Daily Draw + Flat 60 UC for 10 Spins',
+        scenario: 'Summing spin costs when the first draw is discounted to 10 UC followed by 9 spins at 60 UC each.',
+        inputValues: {
+          '1st Draw / Regular': '10 UC first · 60 UC spins 2–10',
+          'Spin Count': '10 spins',
+        },
+        calculation: 'Total Cost = 10 + (9 × 60) = 10 + 540 = 550 UC (saving 50 UC vs 600 UC standard 10-spin bundle).',
+        result: '550 UC Total for 10 Spins',
+        takeaway: 'Supports both discounted-first-draw flat ladders and fully custom escalating per-spin schedules.'
+      }
+    ];
+  }
+
+  if (tool.gameId === 'pubg-mobile' && tool.badge === 'Scheduled') {
+    return [];
+  }
+
   // 7b. Parse embedded worked examples directly from tool.formulaExplained.details when available
   const embedded = parseEmbeddedWorkedExamples(tool);
   if (embedded && embedded.length > 0) {
@@ -4594,6 +5007,230 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'pubg-mobile-sensitivity-generator') {
+    return {
+      title: 'PUBG Mobile & BGMI 5-Group Sensitivity Architecture, §1b Bounds & Cloud Codes',
+      summary: 'Anchored to a Community Preset across Free Look, Camera, ADS (1–300%), Gyroscope, and ADS Gyroscope (1–400%) with explicit 6x-to-3x zoom awareness and §1b sanity clamping.',
+      paragraphs: [
+        'Krafton publishes no official default sensitivity presets, and no public source provides a complete multi-variable formula. This generator starts from a verified §1a Community Preset (6.5″ display, 90 FPS, 4 fingers, Gyroscope Always On, Balanced playstyle) and applies a clearly labeled builder’s interpolation model that preserves sourced behavior: higher FPS raises values modestly (111 @40 FPS → 114 @60 FPS → 118 @90 FPS for TPP No Scope Camera), and non-gyro ADS runs 15–25% higher as a single-source rule of thumb.',
+        'All generated values obey PUBG Mobile and BGMI’s hard system limits (1% minimum floor, 300% cap for Free Look/Camera/ADS, 400% cap for Gyroscope/ADS Gyroscope) and are bounded by the §1b sanity ranges, with any clamped value clearly flagged. Because a 6x scope can be zoomed down to 3x in-game, the 6x row tracks whether you tune it for full 6x sniping or zoomed-down 3x sprays. Finally, 19-digit cloud share codes are generated solely by Krafton’s servers—enter these numbers in-game and upload via Settings → Sensitivity → Cloud Management → Search Method.'
+      ],
+      keyPoints: [
+        '5 Slider Groups & Bounds: Free Look (preset values), Camera, and ADS (1–300%); Gyroscope (Off / Scope On / Always On) and ADS Gyroscope (1–400%).',
+        '§1b Sanity Clamping & Flags: Any interpolated or manual value outside verified §1b bounds is flagged clearly with one-click clamp recovery.',
+        'No Fake Share Codes: Explains Krafton’s server-issued 19-digit cloud upload flow instead of inventing invalid codes.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-sensitivity-converter') {
+    return {
+      title: 'Device-to-Device Thumb-Travel Conversion & Tablet Gyroscope Conflicts',
+      summary: 'Community phone-to-phone and phone-to-tablet scaling across 6.1″–11″+ displays, with manual FPS selection, 6x-to-3x zoom awareness, and transparent handling of conflicting tablet gyroscope sources.',
+      paragraphs: [
+        'This converter uses the labeled community thumb-travel model to preserve physical finger sweep distance per degree of turn across different screen diagonals. Baseline 6.5–6.7″ phones carry a ×1.00 reference factor, compact 6.1–6.3″ phones scale up by ×1.08–1.12, larger phones follow a damped inverse diagonal curve (matching 125% on 6.1″ → 112% Camera on 6.9″), 8.3″ iPad Mini class tablets scale by ×0.85, and 10.9–11″ tablets scale by ×0.75–0.80 on Camera and ADS (for instance, Red Dot ADS 52% → 41% at ×0.78).',
+        'On tablets, published sources conflict over gyroscope behavior: 217G prose suggests +15% gyro, while 217G’s own worked table applies ×0.88 (decreasing 400% → 352/353%), gamingsensi applies ×0.90, and bgmisensitivity caps TPP gyro at 200–260%. To prevent surprises, gyroscope ships with the same damped factor as touch and an adjust-to-taste notice rather than hard-coding +15%. Cross-game conversions are excluded.'
+      ],
+      keyPoints: [
+        'Verified Presets + Custom Diagonals: Supports 6.1″, 6.5″, 6.7″, 6.78″, 6.9″, 8.3″, 11″, or any custom screen diagonal with manual FPS selection.',
+        'Transparent Tablet Gyro Handling: Defaults to same damped factor as touch with selectable ×0.88, ×0.90, and 200–260% cap comparisons.',
+        '6x-to-3x & Cloud Upload Ready: Confirms Full 6x vs. Zoomed-to-3x intent and explains Settings → Sensitivity → Cloud Management → Search Method.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-emulator-sensitivity-converter') {
+    return {
+      title: 'Official GameLoop Emulator DPI Presets vs. Unverified Mobile Conversion Formulas',
+      summary: 'Editable single-source GameLoop pro-settings ADS table across 400, 800, and 1200 mouse DPI paired with corroborating Camera Free Look and Camera TPP baselines.',
+      paragraphs: [
+        'GameLoop is the official Krafton / Level Infinite emulator, and emulator accounts play in matchmaking-separated queues using the same 1–300% in-game sliders alongside mouse DPI. Rather than guess an unverified mobile-to-emulator base coefficient formula, this utility surfaces the verified empirical single-source pro-settings ADS table (playpubgmobile, interviewed across 12 Indian pro players) directly across 400, 800, and 1200 DPI.',
+        'Supporting baselines give emulator players clear starting anchors: Camera (Free Look) ranges from 80–120% (start at 100%), while a second corroborating guide lists Camera TPP at 80–90% and Red Dot ADS at 35–40% for 800–1200 DPI (matching the 800 DPI preset of 36%). Although doubling DPI roughly halves slider percentages in theory, empirical tables like Red Dot 42 → 36 → 28 are non-linear, so every row stays editable as-is.'
+      ],
+      keyPoints: [
+        'Verified Single-Source DPI Table: Editable ADS presets across 400, 800, and 1200 DPI (bounds 1–300%).',
+        'No Invented Mobile→Emulator Formula: Explicitly omits unverified base-coefficient formulas.',
+        'Corroborating Baselines & Cloud Path: Includes 80–120% Free Look, 80–90% TPP Camera, 6x-to-3x toggle, and Krafton cloud upload path.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-nickname-generator') {
+    return {
+      title: '16-Character Rule, Wide Unicode UTF-16 Units & Rename Card Protection',
+      summary: 'Unicode style maps, frames, and invisible-space handling built around PUBG Mobile & BGMI’s unofficial 16-character limit and Rename Card rules.',
+      paragraphs: [
+        'Krafton does not publish an official character cap for player nicknames, so community testing treats 16 characters as the practical ceiling—counting every base letter, symbol, frame bracket, and invisible-space character. Because many stylish Unicode fonts (such as Bold, Script, and Squared) reside outside the Basic Multilingual Plane and consume 2 UTF-16 units per glyph, wide glyphs can count double inside the game client.',
+        'To protect players from wasting a Rename Card (180 UC in Shop → Treasures; first Rename Card free from the Level 10 Growth / Progress Mission; name changes limited to once per day), every output row displays both Unicode character count and UTF-16 code units alongside automatic invisible-space (ㅤ, U+3164) conversion and clear over-limit flags at 17+ characters.'
+      ],
+      keyPoints: [
+        'Dual Length Readout: Shows exact code-point count (≤ 16 vs. 17+) and UTF-16 units per style.',
+        'Spacing Workaround: Replaces rejected normal spaces with the invisible-space glyph (ㅤ, U+3164).',
+        'Verified Rename Card Rules: 180 UC in Shop → Treasures, first free at Level 10 Growth / Progress Mission, once-per-day limit.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-clan-name-generator') {
+    return {
+      title: 'Shared §5 Unicode Engine, Clan-Tag Frames & Unverified Separate Limit Transparency',
+      summary: 'Generates unified clan tags and generic clan name variations using §5 Unicode styling and the 16-character tag display check without inventing an unverified clan-name limit.',
+      paragraphs: [
+        'Built as a dedicated companion mode to the §5 Nickname styling engine, this Clan Name Generator pairs clan-tag frames (TAG丨Name, [TAG]·Name, 『TAG』Name, 么TAG么Name, ★TAG★·Name, and invisible-space separators) with builder-written ready-made generic clan name lists.',
+        'Every generated string reports both character count against the 16-character tag display rule and UTF-16 units with wide-glyph double-count warnings. Because a separate standalone character limit specifically for clan names could not be confirmed across two independent sources, no separate clan-name limit is stated.'
+      ],
+      keyPoints: [
+        'Shared §5 Engine: Full Unicode font map, invisible-space workaround, and UTF-16 wide-glyph check.',
+        'No Unverified Separate Limit: Explicitly refrains from inventing an unconfirmed clan-name character limit.',
+        'Generic Ready-Made Lists: Builder-written Tactical, Predator, and Cosmic clan concepts with compact squad tags.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-uc-converter') {
+    return {
+      title: 'Editable Global USD & BGMI INR Store Ladders with Bonus-UC Rate Math',
+      summary: 'Converts Unknown Cash bi-directionally and computes exact $/UC and ₹/UC across verified 6-pack ladders while keeping regional nuances and account separation clear.',
+      paragraphs: [
+        'Official PUBG Mobile Global (USD) and BGMI India (INR) UC packs award bonus UC alongside base UC across six verified tiers: 60, 325 (300+25), 660 (600+60), 1,800 (1,500+300), 3,850 (3,000+850), and 8,100 (6,000+2,100). Evaluating price against Total UC shows exact efficiency gains—from $0.01650/UC on the entry pack down to $0.01234/UC on the 8,100 UC bundle globally.',
+        'Because regional stores sometimes list a 180 UC / $2.99 pack globally or higher Play Store / App Store INR tiers (₹89 / ₹449 / ₹899 / ₹2,400 / ₹4,999 / ₹9,999) in India, all pack prices are editable right inside the table. The excluded single-source 16,200 UC (~$199.99) tier is omitted, and BGMI UC never transfers to global PUBG Mobile accounts.'
+      ],
+      keyPoints: [
+        'Total-UC Rate Basis: Divides pack cost by Base + Bonus UC for accurate $/UC and ₹/UC comparison.',
+        'Editable Regional Tables: Adjust Global USD or BGMI INR store prices live to match any storefront.',
+        'Strict Data Hygiene: Excludes the unverified 16,200 UC tier and clearly flags BGMI vs. Global account separation.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-uc-pack-optimizer') {
+    return {
+      title: 'Exact Dynamic-Programming Bundle Solver & Current A-Series Royale Pass Presets',
+      summary: 'Finds the lowest-cost combination of 6 verified packs to meet any UC goal in Global USD or BGMI INR without relying on superseded legacy Royale Pass numbers.',
+      paragraphs: [
+        'Instead of guessing pack combinations or buying a single oversized pack, the optimizer runs an exact minor-currency integer dynamic program over your active Global USD or BGMI INR pack table to find the cheapest combination achieving Total UC ≥ Target UC.',
+        'Verified presets cover current A-series Royale Pass goals—Elite Lv 1–50 (360 UC), Elite Lv 1–100 (720 UC, which returns up to 720 UC by Lv 100), and Elite Pass Plus (1,920 UC)—plus Rename Cards (180 UC) and Lucky Spin / Premium Crate benchmarks (60 UC single / 600 UC for 10 spins with no bulk discount, while noting ~10 UC daily first draws where available).'
+      ],
+      keyPoints: [
+        'Zero Rounding Drift: Integer cents/paise DP solves exact optimal pack counts for any target from 1 to 250,000 UC.',
+        'Single-Pack Comparison: Shows exact savings versus overshooting with a single larger tier.',
+        'Current Verified Presets: Uses current A-series 360 / 720 / 1,920 UC tiers and excludes superseded legacy rates.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-gun-lab-calculator') {
+    return {
+      title: 'Verified 7-Level Materials + Paints Track & Honest RNG Estimate Scope',
+      summary: 'Calculates exact Materials (up to 27) and Paints (up to 370) across the verified 7-level Gun Lab track without inventing fixed UC-per-level fees.',
+      paragraphs: [
+        'On the verified standard 7-level upgradable track—with M416 Glacier as the canonical example and the same step pattern published for The Fool—each level unlocks a distinct visual or gameplay perk using Materials and Paints: Basic Appearance (Lv 1: 0/0), Kill Effect (Lv 2: 2/25), Advanced Form (Lv 3: 3/40), Elimination Broadcast (Kill Message) (Lv 4: 4/55), On-Hit Effect (Lv 5: 5/70), Final Form (Lv 6: 6/80), and Loot Crate (Lv 7: 7/100), totaling 27 Materials and 370 Paints.',
+        'Because Materials come from lucky spins, crates, and Royale Pass while Paints come from the pass, events, and dismantling, there is no fixed UC price per material. Published estimates for spinning to 27 Materials range roughly from ~45,000 to ~100,000 UC across sources due to RNG, so any money/UC projection remains off until you enter your own UC-per-material assumption—and only this verified 7-level track is modeled, noting other weapon classes or skins may use different step tables.'
+      ],
+      keyPoints: [
+        'Verified 7-Level Totals: Exactly 27 Materials and 370 Paints from Level 1 to Level 7 Loot Crate.',
+        'Inventory Subtraction: Subtracts owned Materials and Paints cleanly and clamps deficits at zero.',
+        'No Hard-Coded Material UC Price: Optional RNG-labelled spend projection activates only when you enter your own UC/material estimate.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-damage-calculator') {
+    return {
+      title: 'Cross-Verified 24-Weapon Matrix (v4.7 / 3.8/3.9) & Chest-Core Ballistics',
+      summary: 'Calculates exact damage per hit, shots to kill, TTK, and DPS across 24 weapons and Lv0–Lv3 armor with full single-source and patch disclosures.',
+      paragraphs: [
+        'Krafton does not publish an official weapon damage spreadsheet, so this calculator restricts its roster to the 24 weapons where at least two independent sources agree (cross-verified to patch v4.7; ballistics matrix 3.8/3.9). Chest shots form the verified core across Lv0 (0%), Lv1 (30%), Lv2 (40%), and Lv3 (55%) vests against a 100 HP unhealed target.',
+        'Weapons with unresolved base-damage or fire-rate conflicts are excluded outright alongside range falloff curves. Where an alternate source disagrees cleanly on a single value (Beryl M762 44 vs ZG 46; SLR 58 vs PC guide 56) or RPM comes from a single matrix source († Vector 1200, UMP45 650), the tool flags those entries inline.'
+      ],
+      keyPoints: [
+        'Exact TTK & DPS Equations: TTK = (ceil(100 / Dmg) − 1) × (60 / RPM), with shot 1 landing at t = 0.',
+        '217G Model-Assumption Zones: Optional Head (2.3× AR/SMG, 2.5× bolt SR) and Limbs (0.60×, SMG 0.95×) kept separate from the verified Chest core.',
+        'Per-Pellet Shotguns: S686 (24 × 9 = 216) and S12K (22 × 9 = 198) model individual pellet impacts accurately.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-weapon-duel') {
+    return {
+      title: 'Side-by-Side TTK Margin Analysis & Multi-Vest Breakpoint Comparison',
+      summary: 'Compares any two of the 24 cross-verified PUBG Mobile & BGMI weapons head-to-head across Lv0–Lv3 armor to pinpoint TTK winners and shot-to-kill breakpoints.',
+      paragraphs: [
+        'Raw weapon DPS tells only half the story in 100 HP gunfights because Time-to-Kill depends on discrete whole bullets starting at t = 0. Crossing a damage breakpoint—such as Beryl M762 dealing 26.4 damage per Lv2 chest hit for a 4-shot kill versus M416 dealing 24.6 for 5 shots—produces an immediate 85ms TTK advantage (258ms vs 343ms).',
+        'Every duel evaluates both weapons on the exact same Lv0–Lv3 protection (0%, 30%, 40%, 55%) and tabulates TTK across all four armor levels so you can spot where higher-damage 7.62 rifles pull ahead of 5.56 weapons as vest tier increases.'
+      ],
+      keyPoints: [
+        'Exact Millisecond Margins: Declares the faster TTK winner and exact ms/s gap when both weapons have verified fire intervals.',
+        'All-Armor Matrix: Displays Lv0 through Lv3 outcomes simultaneously to reveal shot-count breakpoints.',
+        'Verified Scope Transparency: Surfaces patch v4.7 (3.8/3.9), single-source RPM (†), and Beryl/SLR conflict notes.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-kd-calculator') {
+    return {
+      title: 'Pure Match Arithmetic, Zero-Division Safety & Target KD Kill Projections',
+      summary: 'Calculates exact KD ratio, Win %, Headshot %, Average Damage, and kills required for a higher target KD directly from your in-game profile totals.',
+      paragraphs: [
+        'Every statistic is evaluated with exact arithmetic on your entered profile numbers: KD ratio = kills / deaths, Win % = wins / matches × 100, Headshot % = headshots / kills × 100, and Average Damage = total damage / matches. When deaths = 0, total kills are displayed as your KD with an explanatory notice, and zero matches or zero kills safely display N/A.',
+        'Target KD projections hold current deaths constant (max(0, ceil(Target_KD × deaths) − kills)) so you see the exact remaining kill deficit required to reach benchmarks like 4.00, 5.00, or 6.00 KD.'
+      ],
+      keyPoints: [
+        'Exact Zero-Division Handling: Cleanly handles 0 deaths, 0 kills, and 0 matches.',
+        'Target KD Deficit Solver: Computes exact additional kills needed with deaths fixed.',
+        'Zero Guessed Mechanics: Pure user-input match math without speculative formulas.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-rank-points-planner') {
+    return {
+      title: 'Editable Season Tier Table, Ace Promotion Match Gates & Live Top 500 Conqueror Rule',
+      summary: 'Plans push matches and hours from your personal RP/match rate across verified Gold–Ace Dominator thresholds while respecting seasonal Promotion Match streaks.',
+      paragraphs: [
+        'Because Krafton does not publish a fixed per-match RP formula, this planner computes exact matches needed (ceil(RP needed / avg RP)) and grind hours from your own realistic RP/match and match duration. Verified tier floors agree from Gold upward (Gold 2,200 through Ace Dominator 5,200), while Bronze and Silver default to the most-published 1,000 / 1,700 pair in an editable table with full conflict transparency (1,000 vs 1,200 vs 1,500; 1,700 vs 1,800).',
+        'Under v4.2 / Season 28+ (Jan 2026) rules, hitting Ace (4,200), Ace Master (4,700), or Ace Dominator (5,200) RP floors also requires completing consecutive placement Promotion Match streaks—and Conqueror remains strictly a live Top 500 per server/mode leaderboard gate with no hard-coded RP number.'
+      ],
+      keyPoints: [
+        'No Hard-Coded Conqueror Points: Explicitly treats Conqueror as live Top 500 per server/mode.',
+        'Promotion Match Gates Surfaced: Ace (Top 15/8 × 3), Ace Master (Top 12/6 × 4), Ace Dominator (Top 10/5 × 5).',
+        'Editable Seasonal Table: Adjust any Bronze–Ace Dominator floor RP in-place.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pubg-mobile-lucky-spin-simulator') {
+    return {
+      title: 'Geometric Spin Odds, Hard-Pity Budgets & Escalating Cost Summation',
+      summary: 'Models any Lucky Spin or crate event using user-entered drop rates, pity limits, spins already done, first-draw discounts, and escalating price schedules.',
+      paragraphs: [
+        'Because every PUBG Mobile & BGMI Lucky Spin and crate event uses distinct probabilities and pity rules, the simulator keeps all event parameters user-editable around standard 60 UC/spin (600 UC 10-spin) defaults. Geometric math computes P(≥1 success in n spins) = 1 − (1 − p)^n, expected spins (1/p), and 50% median spins (ceil(ln 0.5 / ln(1 − p))).',
+        'When a hard pity guarantee G is enabled, worst-case remaining spins and UC costs adjust cleanly for spins already completed, optional 10 UC first-draw discounts, or full escalating per-spin schedules—and link directly to USD/INR top-up pack bundles.'
+      ],
+      keyPoints: [
+        'Exact Probability Formulas: Computes hit probability, 1/p mean, and ceil(ln 0.5 / ln(1 − p)) median.',
+        'Flexible Cost Engines: Handles flat 60 UC, 10 UC first-draw discounts, and escalating price schedules.',
+        'Pity & Progress Aware: Adjusts worst-case remaining UC for spins already completed.'
+      ]
+    };
+  }
+
+  if (tool.gameId === 'pubg-mobile' && tool.badge === 'Scheduled') {
+    return {
+      title: `${tool.name} — Scheduled PUBG Mobile & BGMI Module`,
+      summary: 'Registered in the PUBG Mobile & BGMI hub directory and scheduled for upcoming implementation with verified game data.',
+      paragraphs: [
+        `${tool.name} is registered under the PUBG Mobile & BGMI suite at its permanent URL so hub navigation and sitemap coverage stay consistent across batches. No placeholder calculations or unverified numbers are shown until its dedicated data module is built.`,
+        'While this module is scheduled, the live PUBG Mobile & BGMI Sensitivity Generator is ready to configure all five sensitivity slider groups, ±5% Training Ground tuning, and §1b sanity checks.'
+      ],
+      keyPoints: [
+        'Registered Route: Permanently indexed in the PUBG Mobile & BGMI hub and sitemap.',
+        'Zero Invented Data: Scheduled modules avoid approximate or placeholder formulas.',
+        'Live Companion Tool: Visit /tools/pubg-mobile-sensitivity-generator for full 5-group sensitivity profiles.'
+      ]
+    };
+  }
+
   const game = getGameById(tool.gameId);
   const gameName = game?.name || tool.gameId;
   const name = tool.name;
@@ -4905,7 +5542,8 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'osrs-ge-tax-calculator' ||
     slug === 'osrs-drop-simulator' ||
     slug === 'osrs-farming-tick-timer' ||
-    slug === 'osrs-birdhouse-calculator'
+    slug === 'osrs-birdhouse-calculator' ||
+    slug.startsWith('pubg-mobile-')
   ) {
     return existing.slice(0, 5);
   }

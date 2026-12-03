@@ -39,7 +39,8 @@ import {
   GtaOnlineIcon,
   Gta6Icon,
   HsrIcon,
-  PokemonIcon
+  PokemonIcon,
+  PubgMobileIcon
 } from './GameIcons';
 
 interface NavbarProps {
@@ -76,7 +77,8 @@ const GAME_NAV_ICONS: Record<string, React.ReactNode> = {
   gtaonline: <GtaOnlineIcon className="w-4 h-4" />,
   gta6: <Gta6Icon className="w-4 h-4" />,
   hsr: <HsrIcon className="w-4 h-4" />,
-  pokemon: <PokemonIcon className="w-4 h-4" />
+  pokemon: <PokemonIcon className="w-4 h-4" />,
+  'pubg-mobile': <PubgMobileIcon className="w-4 h-4" />
 };
 
 export default function Navbar({ currentPath, onNavigate, onOpenSearch }: NavbarProps) {

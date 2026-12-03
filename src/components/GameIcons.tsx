@@ -710,6 +710,27 @@ export function OsrsIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
 
 
 /**
+ * PUBG Mobile & BGMI: Tactical Level-3 Helmet & Precision Reticle Emblem
+ */
+export function PubgMobileIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <path
+        d="M5 11.5C5 7 8 4 12 4C16 4 19 7 19 11.5V16.5C19 18.2 17.7 19.5 16 19.5H8C6.3 19.5 5 18.2 5 16.5V11.5Z"
+        fill="#0c122e"
+        stroke="#f59e0b"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <rect x="7" y="10" width="10" height="5" rx="1.2" fill="#070b19" stroke="#22d3ee" strokeWidth="1.2" />
+      <line x1="8.5" y1="12.5" x2="15.5" y2="12.5" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="12" cy="7" r="1" fill="#a78bfa" />
+    </svg>
+  );
+}
+
+
+/**
      * Helper function to get the appropriate custom vector logo for any game ID
      */
 export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactNode {
@@ -799,6 +820,10 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
     case 'osrs':
     case 'old-school-runescape':
       return <OsrsIcon className={className} />;
+    case 'pubg-mobile':
+    case 'pubgmobile':
+    case 'bgmi':
+      return <PubgMobileIcon className={className} />;
     default:
       return <MinecraftIcon className={className} />;
   }
