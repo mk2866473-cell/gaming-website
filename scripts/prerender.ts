@@ -1044,6 +1044,13 @@ const gameHubConfigs: {
     description: 'PUBG Mobile & BGMI tools featuring the 5-group Sensitivity Generator (Free Look, Camera, ADS, Gyroscope, ADS Gyroscope with §1b sanity bounds and 6x-to-3x zoom awareness) and 13 registered suite utilities.',
   },
   {
+    id: 'free-fire',
+    slug: 'free-fire',
+    aliases: ['/free-fire', '/free-fire-max', '/games/free-fire-max'],
+    title: 'Free Fire & Free Fire MAX Calculators & Tools – 0–200 Sensitivity Generator & Hub | GamingToolsHub',
+    description: 'Free Fire & Free Fire MAX hub featuring the live OB44 0–200 Sensitivity Generator & Headshot Tuner with §1a/§1c Community Presets and §1b sanity bounds, plus 15 registered suite tools.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],

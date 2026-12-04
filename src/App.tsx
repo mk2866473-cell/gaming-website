@@ -25,6 +25,7 @@ const HsrHubPage = React.lazy(() => import('./pages/HsrHubPage'));
 const PokemonHubPage = React.lazy(() => import('./pages/PokemonHubPage'));
 const OsrsHubPage = React.lazy(() => import('./pages/OsrsHubPage'));
 const PubgMobileHubPage = React.lazy(() => import('./pages/PubgMobileHubPage'));
+const FreeFireHubPage = React.lazy(() => import('./pages/FreeFireHubPage'));
 const TypeSoulHubPage = React.lazy(() => import('./pages/TypeSoulHubPage'));
 const Bg3HubPage = React.lazy(() => import('./pages/Bg3HubPage'));
 const LethalCompanyHubPage = React.lazy(() => import('./pages/LethalCompanyHubPage'));
@@ -220,6 +221,11 @@ export default function App() {
       return <PubgMobileHubPage onNavigate={navigate} />;
     }
 
+    // 5.4 Dedicated Free Fire & Free Fire MAX Hub
+    if (cleanRoute === '/free-fire' || cleanRoute === '/games/free-fire' || cleanRoute === '/free-fire-max' || cleanRoute === '/games/free-fire-max') {
+      return <FreeFireHubPage onNavigate={navigate} />;
+    }
+
     // 6. Dedicated Palworld Hub
     if (cleanRoute === '/games/palworld' || cleanRoute === '/palworld' || cleanRoute === '/games/palworld/') {
       return <PalworldHubPage onNavigate={navigate} />;
@@ -379,6 +385,9 @@ export default function App() {
       }
       if (gameSlug === 'pubg-mobile' || gameSlug === 'pubgmobile' || gameSlug === 'bgmi') {
         return <PubgMobileHubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'free-fire' || gameSlug === 'freefire' || gameSlug === 'free-fire-max') {
+        return <FreeFireHubPage onNavigate={navigate} />;
       }
       if (gameSlug === 'palworld') {
         return <PalworldHubPage onNavigate={navigate} />;

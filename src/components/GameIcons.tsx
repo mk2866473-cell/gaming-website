@@ -729,6 +729,29 @@ export function PubgMobileIcon({ className = 'w-5 h-5', size = 20 }: IconProps) 
   );
 }
 
+/**
+ * Free Fire & Free Fire MAX: Stylized Blaze Emblem & Precision Reticle
+ */
+export function FreeFireIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <path
+        d="M12.5 2.5C14.8 5.2 16.5 7.4 16.5 10.2C16.5 11.4 16 12.4 15.2 13.1C16.4 12.2 17.5 10.6 17.8 8.8C19.2 10.5 20 12.6 20 14.5C20 18.7 16.4 21.5 12 21.5C7.6 21.5 4 18.6 4 14.3C4 10.9 6.2 8.2 8.8 5.8C10.1 4.6 11.4 3.6 12.5 2.5Z"
+        fill="#0c122e"
+        stroke="#f97316"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 10.5C13.6 12.2 14.5 13.7 14.5 15.2C14.5 16.8 13.4 18 12 18C10.6 18 9.5 16.8 9.5 15.2C9.5 13.7 10.4 12.2 12 10.5Z"
+        fill="#fb923c"
+        stroke="#22d3ee"
+        strokeWidth="1.1"
+      />
+    </svg>
+  );
+}
+
 
 /**
      * Helper function to get the appropriate custom vector logo for any game ID
@@ -824,6 +847,10 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
     case 'pubgmobile':
     case 'bgmi':
       return <PubgMobileIcon className={className} />;
+    case 'free-fire':
+    case 'freefire':
+    case 'free-fire-max':
+      return <FreeFireIcon className={className} />;
     default:
       return <MinecraftIcon className={className} />;
   }

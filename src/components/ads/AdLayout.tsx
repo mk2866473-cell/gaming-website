@@ -28,7 +28,7 @@ export const AdLayout = {
   HomeTop: ({ className = '' }: { className?: string }) => {
     if (!isPlacementEnabled('home-top')) return null;
     return (
-      <div className={`max-w-5xl mx-auto px-4 my-6 ${className}`}>
+      <div className={`max-w-5xl mx-auto px-4 my-6 min-h-[70px] md:min-h-[110px] ${className}`}>
         <AdSlot placement="home-top" />
       </div>
     );
@@ -37,7 +37,7 @@ export const AdLayout = {
   HomeAboveFooter: ({ className = '' }: { className?: string }) => {
     if (!isPlacementEnabled('home-above-footer')) return null;
     return (
-      <div className={`max-w-5xl mx-auto px-4 my-8 ${className}`}>
+      <div className={`max-w-5xl mx-auto px-4 my-8 min-h-[70px] md:min-h-[110px] ${className}`}>
         <AdSlot placement="home-above-footer" />
       </div>
     );
@@ -49,7 +49,7 @@ export const AdLayout = {
   HubTop: ({ currentPath, className = '' }: AdLayoutProps) => {
     if (!isPlacementEnabled('hub-top', currentPath)) return null;
     return (
-      <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2 ${className}`}>
+      <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2 min-h-[94px] md:min-h-[134px] ${className}`}>
         <AdSlot placement="hub-top" currentPath={currentPath} />
       </div>
     );
@@ -58,7 +58,7 @@ export const AdLayout = {
   HubInFeed: ({ className = '' }: { className?: string }) => {
     if (!isPlacementEnabled('hub-infeed')) return null;
     return (
-      <div className={`col-span-full py-4 my-2 flex justify-center ${className}`}>
+      <div className={`col-span-full py-4 my-2 min-h-[102px] md:min-h-[142px] flex justify-center ${className}`}>
         <AdSlot placement="hub-infeed" />
       </div>
     );
@@ -67,7 +67,7 @@ export const AdLayout = {
   HubAboveFooter: ({ className = '' }: { className?: string }) => {
     if (!isPlacementEnabled('hub-above-footer')) return null;
     return (
-      <div className={`my-8 w-full max-w-4xl mx-auto ${className}`}>
+      <div className={`my-8 w-full max-w-4xl mx-auto min-h-[70px] md:min-h-[110px] ${className}`}>
         <AdSlot placement="hub-above-footer" />
       </div>
     );
@@ -79,7 +79,7 @@ export const AdLayout = {
   ToolTop: ({ className = '' }: { className?: string }) => {
     if (!isPlacementEnabled('tool-top')) return null;
     return (
-      <div className={`w-full max-w-5xl mx-auto mb-6 ${className}`}>
+      <div className={`w-full max-w-5xl mx-auto mb-6 min-h-[70px] md:min-h-[110px] ${className}`}>
         <AdSlot placement="tool-top" />
       </div>
     );
@@ -88,7 +88,7 @@ export const AdLayout = {
   ToolAfterResult: ({ className = '' }: { className?: string }) => {
     if (!isPlacementEnabled('tool-after-result')) return null;
     return (
-      <div className={`mt-8 pt-6 border-t border-slate-800/80 ${className}`}>
+      <div className={`mt-8 pt-6 border-t border-slate-800/80 min-h-[95px] md:min-h-[135px] ${className}`}>
         <AdSlot placement="tool-after-result" />
       </div>
     );
@@ -97,7 +97,7 @@ export const AdLayout = {
   ToolMidContent: ({ className = '' }: { className?: string }) => {
     if (!isPlacementEnabled('tool-mid-content')) return null;
     return (
-      <div className={`my-6 pt-4 border-t border-slate-800/80 ${className}`}>
+      <div className={`my-6 pt-4 border-t border-slate-800/80 min-h-[87px] md:min-h-[127px] ${className}`}>
         <AdSlot placement="tool-mid-content" />
       </div>
     );
@@ -106,7 +106,7 @@ export const AdLayout = {
   ToolAboveFooter: ({ className = '' }: { className?: string }) => {
     if (!isPlacementEnabled('tool-above-footer')) return null;
     return (
-      <div className={`my-8 w-full max-w-4xl mx-auto ${className}`}>
+      <div className={`my-8 w-full max-w-4xl mx-auto min-h-[70px] md:min-h-[110px] ${className}`}>
         <AdSlot placement="tool-above-footer" />
       </div>
     );
@@ -115,7 +115,7 @@ export const AdLayout = {
   ToolSidebar1: ({ className = '' }: { className?: string }) => {
     if (!isPlacementEnabled('tool-sidebar-1')) return null;
     return (
-      <div className={`w-full flex justify-center ${className}`}>
+      <div className={`w-full min-h-[270px] flex justify-center ${className}`}>
         <AdSlot placement="tool-sidebar-1" />
       </div>
     );
@@ -124,7 +124,7 @@ export const AdLayout = {
   ToolSidebar2: ({ className = '' }: { className?: string }) => {
     if (!isPlacementEnabled('tool-sidebar-2')) return null;
     return (
-      <div className={`w-full flex justify-center ${className}`}>
+      <div className={`w-full min-h-[270px] flex justify-center ${className}`}>
         <AdSlot placement="tool-sidebar-2" />
       </div>
     );
@@ -142,7 +142,7 @@ export const AdLayout = {
     if (!isPlacementEnabled('header-banner', currentPath)) return null;
 
     return (
-      <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2 ${className}`}>
+      <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2 min-h-[94px] md:min-h-[134px] ${className}`}>
         <AdSlot placement="header-banner" currentPath={currentPath} />
       </div>
     );
@@ -152,7 +152,7 @@ export const AdLayout = {
     if (!isPlacementEnabled('calculator-results')) return null;
 
     return (
-      <div className={`mt-8 pt-6 border-t border-slate-800/80 ${className}`}>
+      <div className={`mt-8 pt-6 border-t border-slate-800/80 min-h-[95px] md:min-h-[135px] ${className}`}>
         <AdSlot placement="calculator-results" />
       </div>
     );
@@ -162,9 +162,10 @@ export const AdLayout = {
     const unit1Enabled = isPlacementEnabled('desktop-sidebar');
     const unit2Enabled = isPlacementEnabled('desktop-sidebar-2');
     if (!unit1Enabled && !unit2Enabled) return null;
+    const minHeightClass = unit1Enabled && unit2Enabled ? 'min-h-[548px]' : 'min-h-[270px]';
 
     return (
-      <div className={`space-y-2 ${className}`}>
+      <div className={`space-y-2 ${minHeightClass} ${className}`}>
         {unit1Enabled && <AdSlot placement="desktop-sidebar" />}
         {unit2Enabled && <AdSlot placement="desktop-sidebar-2" />}
       </div>
@@ -175,7 +176,7 @@ export const AdLayout = {
     if (!isPlacementEnabled('in-article-banner')) return null;
 
     return (
-      <div className={`my-6 pt-4 border-t border-slate-800/80 ${className}`}>
+      <div className={`my-6 pt-4 border-t border-slate-800/80 min-h-[87px] md:min-h-[127px] ${className}`}>
         <AdSlot placement="in-article-banner" />
       </div>
     );
@@ -185,7 +186,7 @@ export const AdLayout = {
     if (!isPlacementEnabled('faq-banner')) return null;
 
     return (
-      <div className={`my-6 pt-4 border-t border-slate-800/80 ${className}`}>
+      <div className={`my-6 pt-4 border-t border-slate-800/80 min-h-[87px] md:min-h-[127px] ${className}`}>
         <AdSlot placement="faq-banner" />
       </div>
     );
@@ -195,7 +196,7 @@ export const AdLayout = {
     if (!isPlacementEnabled('content-bottom')) return null;
 
     return (
-      <div className={`my-8 w-full max-w-4xl mx-auto ${className}`}>
+      <div className={`my-8 w-full max-w-4xl mx-auto min-h-[70px] md:min-h-[110px] ${className}`}>
         <AdSlot placement="content-bottom" />
       </div>
     );

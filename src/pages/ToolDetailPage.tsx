@@ -321,6 +321,18 @@ const PubgMobileWeaponDuel = React.lazy(() => import('../components/tools/PubgMo
 const PubgMobileKdCalculator = React.lazy(() => import('../components/tools/PubgMobileKdCalculator'));
 const PubgMobileRankPointsPlanner = React.lazy(() => import('../components/tools/PubgMobileRankPointsPlanner'));
 const PubgMobileLuckySpinSimulator = React.lazy(() => import('../components/tools/PubgMobileLuckySpinSimulator'));
+const FreeFireSensitivityGenerator = React.lazy(() => import('../components/tools/FreeFireSensitivityGenerator'));
+const FreeFireSensitivityScaleConverter = React.lazy(() => import('../components/tools/FreeFireSensitivityScaleConverter'));
+const FreeFireDeviceSensitivityConverter = React.lazy(() => import('../components/tools/FreeFireDeviceSensitivityConverter'));
+const FreeFireEvoGunTokenCalculator = React.lazy(() => import('../components/tools/FreeFireEvoGunTokenCalculator'));
+const FreeFireDiamondsMoneyConverter = React.lazy(() => import('../components/tools/FreeFireDiamondsMoneyConverter'));
+const FreeFireDiamondCostCalculator = React.lazy(() => import('../components/tools/FreeFireDiamondCostCalculator'));
+const FreeFireDiamondPackOptimizer = React.lazy(() => import('../components/tools/FreeFireDiamondPackOptimizer'));
+const FreeFireNicknameGenerator = React.lazy(() => import('../components/tools/FreeFireNicknameGenerator'));
+const FreeFireGuildNameGenerator = React.lazy(() => import('../components/tools/FreeFireGuildNameGenerator'));
+const FreeFireDamageTtkCalculator = React.lazy(() => import('../components/tools/FreeFireDamageTtkCalculator'));
+const FreeFireWeaponComparison = React.lazy(() => import('../components/tools/FreeFireWeaponComparison'));
+const FreeFirePendingToolNotice = React.lazy(() => import('../components/tools/FreeFirePendingToolNotice'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -984,7 +996,34 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <PubgMobileRankPointsPlanner />;
       case 'pubg-mobile-lucky-spin-simulator':
         return <PubgMobileLuckySpinSimulator />;
+      case 'free-fire-sensitivity-generator':
+        return <FreeFireSensitivityGenerator />;
+      case 'free-fire-headshot-sensitivity-tuner':
+        return <FreeFireSensitivityGenerator initialFocusTuner />;
+      case 'free-fire-sensitivity-scale-converter':
+        return <FreeFireSensitivityScaleConverter />;
+      case 'free-fire-device-sensitivity-converter':
+        return <FreeFireDeviceSensitivityConverter />;
+      case 'free-fire-evo-gun-token-calculator':
+        return <FreeFireEvoGunTokenCalculator />;
+      case 'free-fire-diamonds-money-converter':
+        return <FreeFireDiamondsMoneyConverter />;
+      case 'free-fire-diamond-cost-calculator':
+        return <FreeFireDiamondCostCalculator />;
+      case 'free-fire-diamond-pack-optimizer':
+        return <FreeFireDiamondPackOptimizer />;
+      case 'free-fire-nickname-generator':
+        return <FreeFireNicknameGenerator />;
+      case 'free-fire-guild-name-generator':
+        return <FreeFireGuildNameGenerator />;
+      case 'free-fire-damage-ttk-calculator':
+        return <FreeFireDamageTtkCalculator />;
+      case 'free-fire-weapon-comparison':
+        return <FreeFireWeaponComparison />;
       default:
+        if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
+          return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;
+        }
         return <ModularGamingTool tool={tool} />;
     }
   };

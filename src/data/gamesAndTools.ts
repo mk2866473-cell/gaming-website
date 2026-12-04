@@ -6,6 +6,7 @@ import { EXTRA_TOOLS_PART_2 } from './extraToolsDataPart2';
 import { EXTRA_TOOLS_PART_3 } from './extraToolsDataPart3';
 import { COIN_MASTER_TOOLS } from './coinMasterData';
 import { PUBG_MOBILE_GAME, PUBG_MOBILE_TOOLS } from './pubgMobileToolsData';
+import { FREE_FIRE_GAME, FREE_FIRE_TOOLS } from './freeFireToolsData';
 
 export const GAMES: GameInfo[] = [
   {
@@ -421,7 +422,8 @@ export const GAMES: GameInfo[] = [
     icon: 'Shield',
     badge: '3 Tools Available'
   },
-  PUBG_MOBILE_GAME
+  PUBG_MOBILE_GAME,
+  FREE_FIRE_GAME
 ];
 
 export const PRIMARY_GAME_IDS = [
@@ -454,7 +456,8 @@ export const PRIMARY_GAME_IDS = [
   'cm',
   'gtaonline',
   'gta6',
-  'pubg-mobile'
+  'pubg-mobile',
+  'free-fire'
 ] as const;
 
 export function getPrimaryGames(): GameInfo[] {
@@ -518,6 +521,9 @@ export function getGamePath(gameId: string): string {
     case 'pubg-mobile':
     case 'pubgmobile':
     case 'bgmi': return '/games/pubg-mobile';
+    case 'free-fire':
+    case 'freefire':
+    case 'free-fire-max': return '/games/free-fire';
     default: return `/games?game=${gameId}`;
   }
 }
@@ -6783,7 +6789,8 @@ export const TOOLS: ToolItem[] = [
     ],
     relatedToolIds: ['osrs-skill-xp-calculator', 'osrs-farming-tick-timer', 'osrs-farming-planner']
   },
-  ...PUBG_MOBILE_TOOLS
+  ...PUBG_MOBILE_TOOLS,
+  ...FREE_FIRE_TOOLS
 ];
 
 export function getToolBySlug(slug: string): ToolItem | undefined {

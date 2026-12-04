@@ -145,15 +145,20 @@ function parseEmbeddedWorkedExamples(tool: ToolItem): ToolWorkedExample[] | null
     const body = (hasShortLabel ? chunk.slice(colonIdx + 1) : chunk).trim();
     const sentences = splitSentencesSafe(body);
 
+    const rawClause = (sentences[0] || body).split(/[,=]|results in|gives|yields|reduces/i)[0].trim();
     const shortTitle = label
       ? label
-      : body.split(/[.!?]/)[0].trim().slice(0, 62).replace(/\s+\S*$/, '') || `${tool.name} Case`;
+      : rawClause.length <= 68
+        ? rawClause
+        : body.split(/[.!?]/)[0].trim().slice(0, 72).replace(/\s+\S*$/, '') || `${tool.name} Case`;
 
     const scenario = label
       ? sentences.length > 1
         ? `${label} — ${sentences.slice(0, -1).join(' ')}`
-        : label
-      : ensurePeriod(sentences[0] || body);
+        : `Evaluating ${label} in ${tool.name}`
+      : sentences.length > 1
+        ? ensurePeriod(sentences[0])
+        : `Testing ${rawClause} in ${tool.name}`;
 
     const arrowIdx = body.lastIndexOf('->');
     const eqIdx = body.lastIndexOf('=');
@@ -174,15 +179,14 @@ function parseEmbeddedWorkedExamples(tool: ToolItem): ToolWorkedExample[] | null
     if (label) {
       inputValues[step0Title] = label;
     } else {
-      const firstClause = (sentences[0] || body).split(/[,=]|results in|gives|yields|reduces/i)[0].trim();
-      inputValues[step0Title] = firstClause.slice(0, 64);
+      inputValues[step0Title] = rawClause.length <= 68 ? rawClause : rawClause.slice(0, 68).replace(/\s+\S*$/, '');
     }
     if (mathSnippet) {
-      inputValues['Formula'] = mathSnippet.slice(0, 64);
+      inputValues['Formula'] = mathSnippet;
     }
 
     const calculation = mathSnippet && !chunk.includes('=')
-      ? `${stripTrailingPeriod(chunk)} (Formula: ${mathSnippet})`
+      ? `${stripTrailingPeriod(chunk)} (${mathSnippet})`
       : ensurePeriod(chunk);
 
     const takeaway =
@@ -1985,12 +1989,8 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
-  // 4. Roblox Robux Tax / DevEx / Developer Earnings Calculator
-  if (
-    slug === 'robux-tax-calculator' ||
-    slug === 'roblox-devex-calculator' ||
-    slug === 'roblox-gamepass-revenue-calculator'
-  ) {
+  // 4. Roblox Robux Tax / DevEx / Developer Earnings Calculators (per-slug unique ex1)
+  if (slug === 'robux-tax-calculator') {
     return [
       {
         title: 'Example 1: Setting Gamepass Price to Receive Exactly 100 Robux',
@@ -2001,31 +2001,60 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
         takeaway: 'If you priced it at 130 Robux, you would only receive 91 Robux due to 30% tax on the gross total.'
       },
       {
-        title: 'Example 2: Cashing Out 50,000 Robux via DevEx (Developer Exchange)',
-        scenario: 'A creator meets the 30,000 Robux minimum DevEx threshold and submits an exchange request for 50,000 earned Robux.',
-        inputValues: { 'Robux Amount': '50,000 R$', 'Official DevEx Rate': '$0.0038 USD per Robux' },
-        calculation: 'USD Payout = 50,000 × $0.0038 = $190.00 USD.',
-        result: 'Net Cash Payout: $190.00 USD (Sent to Tipalti account)',
-        takeaway: 'DevEx requires 13+ age verification, an active ID, and clean earned Robux from game passes or developer products.'
-      },
-      {
-        title: 'Example 3: Calculating Monthly Gamepass Revenue from 1,200 Sales',
-        scenario: 'An experience sells 1,200 VIP gamepasses in a month at 250 Robux each.',
-        inputValues: { 'Total Sales': '1,200 units', 'Item Price': '250 R$' },
-        calculation: 'Gross Revenue = 1,200 × 250 = 300,000 R$. Net Revenue (70%) = 300,000 × 0.70 = 210,000 Robux.',
-        result: 'Net Creator Earnings: 210,000 R$ (Equivalent to $798.00 USD via DevEx)',
-        takeaway: 'Offering bundled tiers (e.g., 250 R$ VIP + 99 R$ Trail Pass) increases average revenue per paying user by 35%.'
+        title: 'Example 2: Selling a 500 R$ Developer Product After 30% Fee',
+        scenario: 'A creator prices an in-experience Developer Product at 500 Robux and checks net creator proceeds.',
+        inputValues: { 'Listed Price': '500 R$', 'Creator Share': '70%' },
+        calculation: 'Net Robux = floor(500 × 0.70) = 350 Robux. Marketplace Fee = 500 − 350 = 150 Robux.',
+        result: 'Net Creator Earnings: 350 Robux (150 R$ Marketplace Fee)',
+        takeaway: 'Every Roblox gamepass and developer product retains 70% for the creator, floored to the nearest whole Robux.'
       }
     ];
   }
 
-  // 5. Fortnite XP / Battle Pass Level Progression Calculators
-  if (
-    slug === 'fortnite-xp-calculator' ||
-    slug === 'fortnite-battle-pass-calculator' ||
-    slug === 'fortnite-level-calculator' ||
-    slug === 'fortnite-xp-required-calculator'
-  ) {
+  if (slug === 'roblox-devex-calculator') {
+    return [
+      {
+        title: 'Example 1: Cashing Out 50,000 Earned Robux via DevEx',
+        scenario: 'A creator meets the 30,000 Robux minimum DevEx threshold and submits an exchange request for 50,000 earned Robux.',
+        inputValues: { 'Earned Robux': '50,000 R$', 'Official DevEx Rate': '$0.0038 USD per Robux' },
+        calculation: 'Gross DevEx Payout = 50,000 × $0.0038 = $190.00 USD.',
+        result: 'Gross Cash Payout: $190.00 USD (Before local W-9 / W-8BEN tax)',
+        takeaway: 'DevEx requires 13+ age verification, government ID, and clean Earned Robux from gamepasses or UGC sales.'
+      },
+      {
+        title: 'Example 2: Checking the 30,000 Robux Minimum DevEx Threshold',
+        scenario: 'An emerging developer checks the exact USD value of Roblox’s 30,000 Earned Robux minimum DevEx cash-out tier.',
+        inputValues: { 'Minimum Threshold': '30,000 R$', 'DevEx Multiplier': '$0.0038/R$' },
+        calculation: 'Minimum Payout = 30,000 × $0.0038 = $114.00 USD.',
+        result: 'Minimum Eligible DevEx Cashout: $114.00 USD',
+        takeaway: 'Robux purchased directly or received from limited trading cannot be submitted through DevEx.'
+      }
+    ];
+  }
+
+  if (slug === 'roblox-gamepass-revenue-calculator') {
+    return [
+      {
+        title: 'Example 1: Monthly Gamepass Revenue from 1,200 VIP Pass Sales',
+        scenario: 'An experience sells 1,200 VIP gamepasses in a month at 250 Robux each.',
+        inputValues: { 'Monthly Sales': '1,200 units', 'Gamepass Price': '250 R$' },
+        calculation: 'Gross Revenue = 1,200 × 250 = 300,000 R$. Net Revenue (70%) = 300,000 × 0.70 = 210,000 Robux ($798.00 USD at $0.0038/R$).',
+        result: 'Net Creator Earnings: 210,000 R$ (~$798.00 USD DevEx)',
+        takeaway: 'Offering tiered passes (e.g., 250 R$ VIP + 99 R$ Trail Pass) lifts average revenue per paying visitor.'
+      },
+      {
+        title: 'Example 2: Projecting Visitor Conversion at 10,000 Daily Visits',
+        scenario: 'An experience averages 10,000 daily visits with a 1.5% gamepass conversion rate on a 149 R$ pass.',
+        inputValues: { 'Daily Visits': '10,000', 'Conversion Rate': '1.5%', 'Pass Price': '149 R$' },
+        calculation: 'Monthly Sales = 10,000 × 30 × 0.015 = 4,500 sales. Net per sale = floor(149 × 0.70) = 104 R$. Monthly Net = 4,500 × 104 = 468,000 R$.',
+        result: 'Monthly Net: 468,000 R$ (~$1,778.40 USD DevEx)',
+        takeaway: 'Floor rounding on individual gamepass prices affects high-volume totals—149 R$ yields 104 R$, whereas 150 R$ yields 105 R$.'
+      }
+    ];
+  }
+
+  // 5. Fortnite XP / Battle Pass / Level / XP Required Calculators (per-slug unique ex1, zero eDPI)
+  if (slug === 'fortnite-xp-calculator') {
     return [
       {
         title: 'Example 1: Level 1 to Level 100 Battle Pass Daily Target Pacing',
@@ -2050,6 +2079,69 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
         calculation: 'Levels remaining = 100 − 90 = 10. Total XP needed = 10 × 80,000 = 800,000 XP. Days needed = 800,000 ÷ 50,000 = 16 days.',
         result: '800,000 XP total — about 16 days at 50,000 XP per day',
         takeaway: 'Work backwards from the season end date: if fewer than 16 days remain, add XP sources (Creative maps, LEGO/Festival passive XP) or the target level will be missed.'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-battle-pass-calculator') {
+    return [
+      {
+        title: 'Example 1: Mid-Season Battle Pass Pacing Toward Level 200 Super Styles',
+        scenario: 'A player is at Level 95 with 30 days left in a 75-day Fortnite season and checks their daily level pacing for Level 200.',
+        inputValues: { 'Current Level': '95', 'Target Level': '200', 'Days Remaining': '30 of 75 days' },
+        calculation: 'Expected Level Today = (45 ÷ 75) × 200 = Level 120 (25 levels behind). Required Daily Pace = (200 − 95) ÷ 30 = 3.5 levels/day (280,000 XP/day).',
+        result: 'Behind Pace by 25 Levels · Need 3.5 Levels / Day (280,000 XP)',
+        takeaway: 'Stack Weekly Quests alongside daily Creative XP caps whenever your current level trails Expected Level Today.'
+      },
+      {
+        title: 'Example 2: Checking Standard Tier 100 Trajectory on Day 25',
+        scenario: 'A casual player at Level 40 checks whether they are on track for Level 100 on Day 25 of a 75-day season.',
+        inputValues: { 'Current Level': '40', 'Target Level': '100', 'Season Progress': 'Day 25 of 75' },
+        calculation: 'Expected Level Today = (25 ÷ 75) × 100 = 33.3. Remaining Pace = (100 − 40) ÷ 50 = 1.2 levels/day (96,000 XP/day).',
+        result: 'Ahead by 6.7 Levels · Only 1.2 Levels / Day Needed',
+        takeaway: 'Staying above the linear season line early prevents late-season grind pressure.'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-level-calculator') {
+    return [
+      {
+        title: 'Example 1: Converting 4,425,000 Total Season XP into Exact Level',
+        scenario: 'A player checks their exact Fortnite season level, remainder progress, and Battle Stars earned from 4,425,000 cumulative XP.',
+        inputValues: { 'Total Season XP': '4,425,000 XP', 'XP Per Level': '80,000 XP' },
+        calculation: 'Current Level = floor(4,425,000 ÷ 80,000) + 1 = 55 + 1 = Level 56. Remainder = 4,425,000 mod 80,000 = 25,000 XP (31.25% to Lv 57); XP to Next = 55,000 XP; Battle Stars = 55 × 5 = 275.',
+        result: 'Level 56 (31.25%) · 55,000 XP to Lv 57 · 275 Battle Stars',
+        takeaway: 'Every 80,000 XP milestone adds +1 season level and +5 Battle Stars uniformly from Level 1 to Level 1000.'
+      },
+      {
+        title: 'Example 2: Verifying Level 101 & Battle Star Total at 8,000,000 XP',
+        scenario: 'Checking cumulative rank progress once a player crosses 8,000,000 season XP.',
+        inputValues: { 'Total Season XP': '8,000,000 XP', 'XP Per Level': '80,000 XP' },
+        calculation: 'Level = floor(8,000,000 ÷ 80,000) + 1 = 100 + 1 = Level 101. Remainder = 0 XP. Battle Stars unlocked = 100 × 5 = 500 Stars.',
+        result: 'Level 101 · 80,000 XP to Lv 102 · 500 Battle Stars',
+        takeaway: 'Crossing 7,920,000 XP reaches Level 100 (all main Battle Pass pages), while 8,000,000 XP begins Bonus Rewards.'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-xp-required-calculator') {
+    return [
+      {
+        title: 'Example 1: Calculating Exact XP & Matches from Level 50 to Level 100',
+        scenario: 'A player at Level 50 wants to know how many Battle Royale matches or Creative hours are needed to reach Level 100.',
+        inputValues: { 'Start Level': '50', 'End Level': '100', 'XP Per Level': '80,000 XP' },
+        calculation: 'Delta XP = (100 − 50) × 80,000 = 4,000,000 XP. BR Matches (~15k XP/match) = ceil(4,000,000 ÷ 15,000) = 267 matches. Creative Hours = 4,000,000 ÷ 240,000 = 16.67 hours.',
+        result: '4,000,000 XP Needed (~267 BR Matches or 16.7 Creative Hours)',
+        takeaway: 'Combining Story and Weekly quests (25k–40k XP each) sharply cuts the raw match count required.'
+      },
+      {
+        title: 'Example 2: Bridging the Final 25 Levels (175 → 200)',
+        scenario: 'Estimating the remaining grind between Level 175 and the Level 200 Super Styles cap.',
+        inputValues: { 'Start Level': '175', 'End Level': '200' },
+        calculation: 'Delta XP = (200 − 175) × 80,000 = 2,000,000 XP. Equivalent to ceil(2,000,000 ÷ 15,000) = 134 matches or 8.33 Creative hours.',
+        result: '2,000,000 XP Needed (~134 BR Matches or 8.3 Creative Hours)',
+        takeaway: 'Use daily 400k Creative XP resets across 5 days to clear the final 25 levels without burnout.'
       }
     ];
   }
@@ -2685,78 +2777,194 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
-  // 6. Pokémon GO CP / IV / Evolution / Level / Stardust / Candy / Power-up / PvP Calculator
-  if (
-    slug === 'pokemon-go-cp-calculator' ||
-    slug === 'pokemon-go-iv-calculator' ||
-    slug === 'pokemon-go-evolution-cp-calculator' ||
-    slug === 'pokemon-go-level-calculator' ||
-    slug === 'pokemon-go-stardust-calculator' ||
-    slug === 'pokemon-go-candy-calculator' ||
-    slug === 'pokemon-go-power-up-cost-calculator' ||
-    slug === 'pokemon-go-pvp-calculator' ||
-    slug === 'pokemon-go-catch-cp-calculator' ||
-    slug === 'pokemon-go-level-50-max-cp-calculator'
-  ) {
+  // 6. Pokémon GO Tools (per-slug unique ex1 matching each tool's actual mechanic)
+  if (slug === 'pokemon-go-cp-calculator') {
     return [
       {
-        title: 'Example 1: Appraising a 15/15/14 (98%) Legendary Raid Boss',
-        scenario: 'Catching a weather-boosted Rayquaza after a 5-star raid at Level 25 and calculating its max Master League CP.',
-        inputValues: { 'Base Stats': 'Rayquaza (284 Atk, 170 Def, 216 HP)', 'IVs': '15 Atk, 15 Def, 14 Sta', 'Current Level': '25' },
-        calculation: 'Current Catch CP: ~2,730 CP. At Level 50 (CP Multiplier 0.84029): CP = floor((299 * sqrt(185) * sqrt(230) * 0.84029^2) / 10) = 4,324 CP.',
-        result: 'Max CP at Level 50: 4,324 CP (98.2% Stat Product)',
-        takeaway: 'Missing 1 Stamina IV results in exactly 1 less HP point at Level 50, performing identically to a 100% Hundo in 99% of PvP matchups.'
-      },
-      {
-        title: 'Example 2: Optimizing a Great League (1,500 CP Cap) Swampert',
-        scenario: 'Choosing between a 15/15/15 Swampert and a 0/14/14 Swampert for competitive GO Battle League Great League.',
-        inputValues: { 'Candidate A': '15/15/15 (Reaches 1498 CP at Level 13.5)', 'Candidate B': '0/14/14 (Reaches 1498 CP at Level 19)' },
-        calculation: 'Candidate B powers up 5.5 levels higher because Attack contributes twice as heavily to the CP formula. Candidate B has +12% more total bulk (HP × Def).',
-        result: 'Optimal Pick: 0/14/14 (Rank #1 Great League stat product)',
-        takeaway: 'In CP-capped leagues (Great 1500 & Ultra 2500), low Attack with high Defense and Stamina always yields superior bulk and win rates.'
-      },
-      {
-        title: 'Example 3: Stardust & Candy Budget from Level 20 to Level 40',
-        scenario: 'Budgeting resources to max out a raid-caught Mewtwo from Level 20 to Level 40.',
-        inputValues: { 'Start Level': '20', 'Target Level': '40', 'Lucky Pokémon?': 'No (Standard)' },
-        calculation: 'Power-ups required = 40 half-levels. Stardust progression = 225,000 Stardust. Candy progression = 248 Rare Candies.',
-        result: 'Total Cost: 225,000 Stardust + 248 Candies (or 112,500 Stardust if Lucky)',
-        takeaway: 'Lucky trades halve the Stardust cost from 225k to 112.5k, saving immense resources on Master League legendaries.'
+        title: 'Example 1: Computing Level 50 CP for a 15/15/14 Rayquaza',
+        scenario: 'Calculating exact Combat Power at Level 50 for Rayquaza (284 Atk, 170 Def, 216 HP) with 15/15/14 IVs.',
+        inputValues: { 'Base Stats': 'Rayquaza (284 / 170 / 216)', 'IVs': '15 / 15 / 14', 'Level': '50 (CPM 0.84029)' },
+        calculation: 'CP = floor((299 × sqrt(185) × sqrt(230) × 0.84029^2) / 10) = 4,324 CP.',
+        result: 'Max CP at Level 50: 4,324 CP',
+        takeaway: 'Attack contributes linearly while Defense and Stamina enter under square roots, making Attack IV weighted twice as heavily in CP.'
       }
     ];
   }
 
-  // 7. Palworld Breeding / Reverse Breeding / Path Finder / Condensation Calculator
-  if (
-    slug === 'palworld-breeding-calculator' ||
-    slug === 'palworld-reverse-breeding-calculator' ||
-    slug === 'palworld-breeding-path-finder' ||
-    slug === 'palworld-condensation-calculator'
-  ) {
+  if (slug === 'pokemon-go-iv-calculator') {
+    return [
+      {
+        title: 'Example 1: Appraising a 15/15/14 (97.8%) Legendary Appraisal',
+        scenario: 'Evaluating Individual Values (44 out of 45 IV points) on a raid-caught Rayquaza versus a 15/15/15 hundo.',
+        inputValues: { 'IV Spread': '15 Atk · 15 Def · 14 Sta', 'Total IV Points': '44 / 45' },
+        calculation: 'IV Percentage = (15 + 15 + 14) ÷ 45 = 97.78% (Stat Product 98.2% at Level 50).',
+        result: '97.8% IV Appraisal (Only 1 HP behind a 100% Hundo)',
+        takeaway: 'A 15/15/14 spread often functions as an effective hundo when Stamina rounds to the exact same HP integer.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-evolution-cp-calculator') {
+    return [
+      {
+        title: 'Example 1: Projecting Evolved CP for an 850 CP Dragonair → Dragonite',
+        scenario: 'Estimating final Combat Power after evolving a Level 25 Dragonair into Dragonite at the same Pokémon Level.',
+        inputValues: { 'Pre-Evolution': 'Dragonair (850 CP)', 'Target Evolution': 'Dragonite (263 Atk, 198 Def, 209 HP)' },
+        calculation: 'Evolution preserves Pokémon Level and IVs while replacing Base Stats: multiplier ~2.12× elevates 850 CP Dragonair to ~2,705 CP Dragonite.',
+        result: 'Projected Dragonite CP: ~2,705 CP (Same Level & IVs)',
+        takeaway: 'Check post-evolution CP before evolving if you want the evolved form to remain under the 1,500 Great League or 2,500 Ultra League cap.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-level-calculator') {
+    return [
+      {
+        title: 'Example 1: Identifying Exact Level from 4,000 Stardust Power-Up Cost',
+        scenario: 'Matching a Pokémon whose next power-up costs 4,000 Stardust and 3 Candy alongside its observed CP and HP.',
+        inputValues: { 'Power-Up Cost': '4,000 Stardust · 3 Candy', 'Arc Position': 'Level 25–26.5 bracket' },
+        calculation: 'A 4,000 Stardust tier spans half-levels 25.0 through 26.5; testing CPM = 0.667934 at Level 25 matches the exact CP/HP pair.',
+        result: 'Confirmed Pokémon Level: 25.0 (CPM 0.667934)',
+        takeaway: 'Using exact Stardust tier brackets narrows candidate levels down to just 4 half-levels.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-stardust-calculator') {
+    return [
+      {
+        title: 'Example 1: Stardust Budget from Level 20 to Level 40 (Normal vs Lucky)',
+        scenario: 'Budgeting total Stardust to power up a raid-caught Mewtwo from Level 20 to Level 40.',
+        inputValues: { 'Start Level': '20', 'Target Level': '40', 'Trade Status': 'Standard vs Lucky' },
+        calculation: '40 half-level power-ups sum to 225,000 Stardust standard, or ceil(225,000 × 0.5) = 112,500 Stardust if Lucky.',
+        result: '225,000 Stardust Standard · 112,500 Stardust Lucky',
+        takeaway: 'Lucky trades halve the Stardust bill from 225k to 112.5k, saving massive resources on Master League legendaries.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-candy-calculator') {
+    return [
+      {
+        title: 'Example 1: Candy & Candy XL Totals from Level 20 to Level 50',
+        scenario: 'Calculating both Regular Candy (Lv 20→40) and Candy XL (Lv 40→50) needed to max a Raid Boss.',
+        inputValues: { 'Level Range': '20 → 50', 'Shadow / Purified?': 'Standard Pokémon' },
+        calculation: 'Lv 20→40 requires 248 Regular Candy across 40 power-ups; Lv 40→50 requires 296 Candy XL across 20 power-ups.',
+        result: '248 Regular Candy + 296 Candy XL (Total 60 Power-Ups)',
+        takeaway: 'Purified Pokémon gain a 10% Candy discount, while Shadow Pokémon cost +20% more Candy and Candy XL.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-power-up-cost-calculator') {
+    return [
+      {
+        title: 'Example 1: Combined Power-Up Cost from Level 25 to Level 50',
+        scenario: 'Computing the full Stardust, Candy, and Candy XL package for a weather-boosted Level 25 catch going to Level 50.',
+        inputValues: { 'Start Level': '25 (Weather Boosted)', 'Target Level': '50', 'Power-Ups': '50 half-levels' },
+        calculation: 'Lv 25→40 = 194,000 Stardust + 220 Candy; Lv 40→50 = 250,000 Stardust + 296 Candy XL. Combined = 444,000 Stardust + 220 Candy + 296 XL.',
+        result: '444,000 Stardust · 220 Candy · 296 Candy XL',
+        takeaway: 'Weather-boosted catches start at Level 25 instead of Level 20, immediately saving 31,000 Stardust and 28 Regular Candy.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-pvp-calculator') {
+    return [
+      {
+        title: 'Example 1: Optimizing a Great League (1,500 CP Cap) Swampert',
+        scenario: 'Choosing between a 15/15/15 Swampert and a 0/14/14 Swampert for competitive GO Battle League Great League.',
+        inputValues: { 'Candidate A': '15/15/15 (Reaches 1498 CP at Level 13.5)', 'Candidate B': '0/14/14 (Reaches 1498 CP at Level 19)' },
+        calculation: 'Candidate B powers up 5.5 half-levels higher because Attack contributes twice as heavily to CP, delivering +12% more total bulk (Atk × Def × HP stat product).',
+        result: 'Optimal Pick: 0/14/14 (Rank #1 Great League Stat Product)',
+        takeaway: 'In CP-capped leagues (Great 1500 & Ultra 2500), low Attack with high Defense and Stamina maximizes total stat product.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-catch-cp-calculator') {
+    return [
+      {
+        title: 'Example 1: 5-Star Raid Hundo Catch CP for Level 20 vs Level 25 Rayquaza',
+        scenario: 'Checking the 100% IV (15/15/15) catch CP range for Rayquaza after a 5-Star Raid under normal vs windy weather.',
+        inputValues: { 'Boss': 'Rayquaza (284 / 170 / 216)', 'IV Floor': '10/10/10 to 15/15/15' },
+        calculation: 'At Level 20 (CPM 0.5974): 15/15/15 = 2,191 CP (10/10/10 = 2,102 CP). At Level 25 Weather Boost (CPM 0.667934): 15/15/15 = 2,739 CP (15/15/14 = ~2,730 CP).',
+        result: 'Lv 20 Hundo: 2,191 CP · Lv 25 Boosted Hundo: 2,739 CP',
+        takeaway: 'Raid encounters enforce a 10/10/10 IV floor, so seeing the exact Level 20 or 25 ceiling immediately identifies a 100% catch.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-level-50-max-cp-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 50 Max CP vs Best Buddy Level 51 Boost',
+        scenario: 'Comparing Level 50 maximum Combat Power against the +1 Level Best Buddy ribbon boost (Level 51) for a 15/15/15 Mewtwo.',
+        inputValues: { 'Species': 'Mewtwo (300 Atk, 182 Def, 214 HP)', 'IVs': '15 / 15 / 15' },
+        calculation: 'Level 50 (CPM 0.84029999): floor((315 × sqrt(197) × sqrt(229) × 0.8403^2) / 10) = 4,724 CP. Level 51 (CPM 0.8453): 4,780 CP.',
+        result: 'Level 50 Max: 4,724 CP · Best Buddy Lv 51: 4,780 CP',
+        takeaway: 'Best Buddy raises CPM from 0.8403 to 0.8453 while active as your buddy, giving Master League leads crucial mirror-match CMP tie wins.'
+      }
+    ];
+  }
+
+  // 7. Palworld Breeding / Reverse Breeding / Path Finder / Condensation (per-slug unique ex1)
+  if (slug === 'palworld-breeding-calculator') {
     return [
       {
         title: 'Example 1: Breeding Anubis Early Game via Cross-Species Pairing',
-        scenario: 'A Level 19 player wants to obtain Anubis (Breeding Power 570) without fighting the Level 47 Alpha field boss.',
+        scenario: 'A Level 19 player pairs Relaxaurus and Sparkit to obtain Anubis (Breeding Power 570) without fighting the Level 47 Alpha boss.',
         inputValues: { 'Parent 1': 'Relaxaurus (Power 280)', 'Parent 2': 'Sparkit (Power 860)' },
-        calculation: 'Offspring Power = floor((280 + 860 + 1) / 2) = floor(1141 / 2) = 570. The Pal with Breeding Power 570 is Anubis.',
-        result: 'Target Offspring: Anubis (Tier 4 Handiwork & Mining)',
-        takeaway: 'Cross-species breeding allows obtaining late-game Tier 4 work Pals dozens of hours before reaching high player levels.'
+        calculation: 'Offspring Power = floor((280 + 860 + 1) / 2) = floor(1141 / 2) = 570. The Pal closest to CombiRank 570 is Anubis.',
+        result: 'Target Offspring: Anubis (Tier 4 Handiwork & Tier 3 Mining)',
+        takeaway: 'Cross-species breeding unlocks late-game Tier 4 base workers dozens of levels early.'
       },
       {
-        title: 'Example 2: Passing Down the "God Roll" 4-Passive Combat Loadout',
-        scenario: 'Breeding a Jetragon with Legend (+20% Atk, +20% Def, +15% Speed), Musclehead (+30% Atk), Ferocious (+20% Atk), and Swift (+30% Speed).',
+        title: 'Example 2: Fixed Special Combo Override (Suzaku + Relaxaurus)',
+        scenario: 'Testing a unique fixed breeding recipe that bypasses CombiRank numerical averaging.',
+        inputValues: { 'Parent A': 'Suzaku', 'Parent B': 'Relaxaurus' },
+        calculation: 'Fixed special-combo table overrides standard CombiRank math whenever this exact pair is placed in the Breeding Farm.',
+        result: 'Guaranteed Special Offspring: Astegon',
+        takeaway: 'Certain endgame Pals (such as Frostallion Noct or Astegon) require exact special recipes checked before CombiRank averaging.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-reverse-breeding-calculator') {
+    return [
+      {
+        title: 'Example 1: Finding All Parent Combos That Hatch Anubis (Power 570)',
+        scenario: 'Searching backwards from desired target Anubis (CombiRank 570) to find accessible early-game parents.',
+        inputValues: { 'Target Pal': 'Anubis (CombiRank 570)', 'Target Sum Range': 'Power_A + Power_B ≈ 1,140' },
+        calculation: 'Pairs whose average rounds to 570 include Relaxaurus (280) + Sparkit (860) → 570 and Penking (520) + Bushi (640) → 580 (closest available rank = Anubis).',
+        result: 'Top Accessible Pairs: Relaxaurus + Sparkit or Penking + Bushi',
+        takeaway: 'Reverse lookup lets you choose parents you already captured in low-level Sealed Realms.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-breeding-path-finder') {
+    return [
+      {
+        title: 'Example 1: Multi-Step Passive Chain for a 4-Trait Combat Jetragon',
+        scenario: 'Planning a 2+2 breeding chain to combine Legend (+20% Atk/Def), Musclehead (+30% Atk), Ferocious (+20% Atk), and Swift (+30% Speed).',
         inputValues: { 'Parent A': 'Legend + Musclehead (2 passives)', 'Parent B': 'Ferocious + Swift (2 passives)' },
-        calculation: 'A 2+2 passive pairing has a ~10.4% mathematical probability of perfectly inheriting all 4 desired passives with zero mutations.',
+        calculation: 'A 2+2 passive pairing has a ~10.4% probability per egg of inheriting all 4 target traits without random filler mutations.',
         result: 'Expected Cakes Needed: ~10 to 14 Cakes on average',
-        takeaway: 'Ensure both parents have zero "junk" red or neutral passives; clean parent pools drastically increase 4-trait inheritance rates.'
-      },
+        takeaway: 'Keep parent passive pools completely clean of unwanted red or neutral traits to avoid diluting the 4-slot inheritance roll.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-condensation-calculator') {
+    return [
       {
-        title: 'Example 3: Pal Essence Condenser Star Upgrades (4-Star Max)',
-        scenario: 'Calculating how many duplicate Pals are required to upgrade an artisan Frostallion from 0-Star to 4-Star maximum potential.',
+        title: 'Example 1: Condensing an Artisan Frostallion from 0-Star to 4-Star',
+        scenario: 'Calculating total duplicate sacrifice Pals required across all four Pal Essence Condenser tiers.',
         inputValues: { '1-Star': '4 duplicates', '2-Star': '16 duplicates', '3-Star': '32 duplicates', '4-Star': '64 duplicates' },
-        calculation: 'Total duplicates needed = 4 + 16 + 32 + 64 = 116 identical Pals + 1 base Pal = 117 Pals total.',
-        result: 'Total Pals Required: 116 duplicate sacrifice Pals',
-        takeaway: '4-star condensation grants +1 level to ALL partner skills and work suitabilities (e.g., Level 4 Lumbering upgrades to Level 5).'
+        calculation: 'Total Sacrifices = 4 + 16 + 32 + 64 = 116 identical Pals (plus 1 base Pal = 117 total).',
+        result: '116 Duplicate Pals Required for Full 4-Star Max',
+        takeaway: 'Reaching 4-star condensation adds +1 to every Partner Skill rank and raises Work Suitabilities (e.g., Level 4 → Level 5).'
       }
     ];
   }
@@ -3336,39 +3544,389 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     return [];
   }
 
+  if (slug === 'free-fire-sensitivity-generator') {
+    return [
+      {
+        title: 'Example 1: §1a Community Preset Default Profile (6.5″ · 60 FPS · 3 Fingers · Balanced)',
+        scenario: 'Generating the OB44 0–200 sensitivity baseline on a standard 6.5″ phone at 60 FPS with 3-finger layout and Balanced playstyle.',
+        inputValues: {
+          'RAM & Baseline': '§1a Community Reference (6.5″ · 60 FPS)',
+          'Layout & Style': '3 Fingers · Balanced · Fire Button 49%',
+        },
+        calculation: 'Equals §1a Community Preset verbatim: General 180, Red Dot 172, 2x 160, 4x 145, Sniper 90, Free Look 75, Fire Button 49%. No gyroscope setting exists in Free Fire.',
+        result: 'General 180 · Red Dot 172 · 2x 160 · 4x 145 · Sniper 90 · Free Look 75 · Fire Button 49%',
+        takeaway: 'Starting baselines are labeled COMMUNITY PRESET (no official Garena defaults), and sliders save per-device.'
+      },
+      {
+        title: 'Example 2: §1c 2–3 GB RAM Tier Midpoints vs. §1b Sanity Bounds',
+        scenario: 'Selecting the 2–3 GB low-end RAM tier (Android DPI ~390–460) under Balanced playstyle.',
+        inputValues: {
+          'RAM Tier': '2–3 GB RAM (Android DPI ~390–460)',
+          'Playstyle': 'Balanced',
+        },
+        calculation: 'Raw §1c midpoints (half-up): General (190+196)/2 = 193; Red Dot (186+192)/2 = 189; 2x (182+188)/2 = 185; 4x (175+180)/2 = 177.5 → 178; Sniper (110+115)/2 = 112.5 → 113; Free Look (86+90)/2 = 88. With §1b bounds enabled, out-of-range outputs clamp cleanly (e.g. 4x 178 → 145) and display clamp flags.',
+        result: '§1c Midpoints: 193 / 189 / 185 / 178 / 113 / 88 (DPI ~390–460)',
+        takeaway: 'Lower-RAM devices scale higher to offset touch latency and lower frame pacing, while §1b clamping protects controllability.'
+      },
+      {
+        title: 'Example 3: §1b Sanity Bounds Verification (4x = 165 Clamped & Flagged)',
+        scenario: 'Checking an out-of-range 4x Scope value of 165 against the verified §1b 4x sanity band (120–145).',
+        inputValues: {
+          'Scope & Raw Input': '4x Scope = 165',
+          '§1b 4x Sanity Range': '120–145 (System Cap 0–200)',
+        },
+        calculation: '165 exceeds the §1b 4x ceiling of 145, so it clamps to 145 and raises an explicit clamp flag.',
+        result: 'Clamped: 165 → 145 (§1b 120–145)',
+        takeaway: 'Every generated or tuned slider stays inside [0, 200] and verified §1b sanity ranges.'
+      }
+    ];
+  }
+
+  if (slug === 'free-fire-headshot-sensitivity-tuner') {
+    return [
+      {
+        title: 'Example 1: Drag Flies Over the Head (Red Dot 172 → 167)',
+        scenario: 'Your upward headshot drag overshoots the enemy head while using the §1a Red Dot baseline of 172.',
+        inputValues: {
+          'Active Slider': 'Red Dot = 172',
+          'Observed Symptom': 'Drag flies over the head (−5 on that scope)',
+        },
+        calculation: '172 − 5 = 167 (within §1b Red Dot sanity range 160–185).',
+        result: 'Red Dot = 167',
+        takeaway: 'Lowering the active optic by 5 keeps the crosshair locked onto the head hitbox instead of sailing above.'
+      },
+      {
+        title: 'Example 2: Drag Stops at the Chest (General 180 → 185 & Red Dot 172 → 177)',
+        scenario: 'Your drag shot stalls on body/chest armor instead of climbing to the head.',
+        inputValues: {
+          'Active Sliders': 'General = 180 · Red Dot = 172',
+          'Observed Symptom': 'Drag stops at the chest (+5 on General & Red Dot)',
+        },
+        calculation: 'General: 180 + 5 = 185 (within 170–190); Red Dot: 172 + 5 = 177 (within 160–185).',
+        result: 'General = 185 · Red Dot = 177',
+        takeaway: 'Boosting General and Red Dot by +5 gives vertical thumb drags enough speed to break chest lock.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-sensitivity-scale-converter') {
+    return [
+      {
+        title: 'Example 1: Pre-OB44 General 95 & 50 → OB44 (0–200) Scale',
+        scenario: 'Converting legacy 0–100 General values across the verified redgame/Trucoman piecewise-linear curve (approximation / builder’s model).',
+        inputValues: {
+          'Direction': '0–100 (Pre-OB44) → 0–200 (OB44+)',
+          'General (Anchor)': '95 (Old)',
+          'General (Mid)': '50 (Old)',
+        },
+        calculation: 'Anchor (95, 185) maps 95 → 185 directly. Below 95, segment [0, 0] → [95, 185] scales 50 × (185 / 95) = 97.37 → 97 (flagged below §1b 170–190 band).',
+        result: '95 → 185 · 50 → 97 (builder’s piecewise approximation)',
+        takeaway: 'OB44 mapping is non-linear per slider rather than a flat 2× multiplier—and outputs below §1b sanity ranges are flagged so players can inspect before copying.'
+      },
+      {
+        title: 'Example 2: Free Look 85 → 120 (Non-Linear Compression) & Reverse Check',
+        scenario: 'Preventing the common 2× mistake on Free Look (where 85 × 2 = 170 overshoots in-game) and verifying exact round-trip inverse mapping.',
+        inputValues: {
+          'Free Look (Old)': '85',
+          'Reverse General (New)': '185 and 200',
+        },
+        calculation: 'Free Look hits published anchor (85, 120) directly (NOT 170). Reversing General along [0,0]→[95,185]→[100,200] returns 185 → 95 and 200 → 100.',
+        result: 'Free Look 85 → 120 · General 185 → 95 & 200 → 100',
+        takeaway: 'Using per-slider published anchors keeps Free Look controllable after OB44 while guaranteeing exact inverse conversion back to 0–100.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-device-sensitivity-converter') {
+    return [
+      {
+        title: 'Example 1: Screen Size Shift at Fixed 120 FPS (6.1″ → 6.7″)',
+        scenario: 'Upgrading from iPhone 14 Pro / 15 (6.1″, 120 FPS) to iPhone 14 Pro Max / 15 Plus (6.7″, 120 FPS) while preserving physical thumb drag distance.',
+        inputValues: {
+          'Source Device': '6.1″ · 120 FPS · General 170',
+          'Target Device': '6.7″ · 120 FPS',
+          'Screen Delta': '+0.6″ diagonal',
+        },
+        calculation: 'Larger screen requires lower slider to keep cm/360° feel steady: 170 + ((6.7 − 6.1) / 0.6) × (−6) = 170 − 6 = 164 (community model).',
+        result: 'General = 164 (Screen Δ −6, FPS Δ 0)',
+        takeaway: 'Moving up +0.6″ in display size reduces General by 6 points at matched refresh rate (6.1″ 170 → 6.7″ 164 matches published §4 iPhone anchors).'
+      },
+      {
+        title: 'Example 2: Combined Size + FPS Shift (120 FPS → 60 FPS)',
+        scenario: 'Testing General 170 on 6.1″/120 FPS moving to 6.7″/60 FPS, and Red Dot 162 moving from 120 FPS to 60 FPS on the same 6.1″ screen.',
+        inputValues: {
+          'Case A (General)': '170 on 6.1″ 120 FPS → 6.7″ 60 FPS',
+          'Case B (Red Dot)': '162 on 6.1″ 120 FPS → 6.1″ 60 FPS',
+        },
+        calculation: 'Case A: 170 − 6 (size) + 15 (FPS drop 120→60) = 179 (within ±1 of published 178 anchor). Case B: 162 + 0 (size) + 14 (FPS drop) = 176.',
+        result: 'General = 179 · Red Dot = 176',
+        takeaway: 'Dropping from 120 FPS to 60 FPS offsets display-size reductions by boosting General (+15) and Red Dot (+14) to counter frame-time drag sluggishness.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-evo-gun-token-calculator') {
+    return [
+      {
+        title: 'Example 1: Classic Full Max Path (L1 → L7)',
+        scenario: 'Maxing a standard 7-level Evo gun from Level 1 to Level 7 with zero spare tokens at the editable 10💎/token Universal Evo rate.',
+        inputValues: {
+          'Upgrade Path': 'L1 (0 spent) → L7',
+          'Inventory Owned': '0 tokens',
+          'Rate (Editable)': '10💎 per token',
+        },
+        calculation: '30 + 60 + 120 + 240 + 400 + 600 = 1,450 tokens × 10💎 = 14,500💎.',
+        result: '1,450 tokens · 14,500💎',
+        takeaway: 'The 14,500💎 L1→L7 token benchmark aligns closely with the ~16,000💎 MP40 "Predatory Cobra" L7 sanity anchor (token cost only, excluding Evo Vault unlock spins).'
+      },
+      {
+        title: 'Example 2: Mid-Track Upgrade (L4 → L7) & Newer Gun L8 Track (L5 → L8)',
+        scenario: 'Finishing a Level 4 gun (210 cumulative tokens already spent) to L7, or pushing a newer Level 5 gun (450 spent) to the 700-token L8 tier.',
+        inputValues: {
+          'Case A': 'Current L4 (210 spent) → L7',
+          'Case B': 'Current L5 (450 spent) → L8 (Newer Evo)',
+        },
+        calculation: 'Case A: 1,450 − 210 = 1,240 tokens × 10💎 = 12,400💎. Case B: 2,150 − 450 = 1,700 tokens (400 + 600 + 700) × 10💎 = 17,000💎.',
+        result: 'L4→L7: 1,240 tokens (12,400💎) · L5→L8: 1,700 tokens (17,000💎)',
+        takeaway: 'Subtracted cumulative tokens at your current level (and any spare inventory tokens, clamped at 0) show the exact remaining token and diamond requirement.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-diamonds-money-converter') {
+    return [
+      {
+        title: 'Example 1: Standard USD Pack Conversions & Per-100💎 Rates',
+        scenario: 'Checking cost and unit rate across entry (100💎), mid (310💎), and max top-up tiers (5,600💎) on the editable USD ladder.',
+        inputValues: {
+          'Ladder': 'USD ($) §6a Dated Reference Defaults',
+          'Amounts': '100💎 · 310💎 · 5,600💎',
+        },
+        calculation: '100💎 → $0.99 ($0.99 / 100💎); 310💎 → $2.99; 5,600💎 → $49.99 (49.99 / 56 = $0.89 per 100💎).',
+        result: '100💎 = $0.99 ($0.99/100💎) · 310💎 = $2.99 · 5,600💎 = $49.99 ($0.89/100💎)',
+        takeaway: 'Stepping up from 100💎 to 5,600💎 lowers unit spend from $0.99 to $0.89 per 100 diamonds.'
+      },
+      {
+        title: 'Example 2: INR Top-Tier Conversion (5,600💎 → ₹4,000)',
+        scenario: 'Pricing 5,600 diamonds on the editable INR ladder to inspect rupees per diamond.',
+        inputValues: {
+          'Ladder': 'INR (₹) §6a Dated Reference Defaults',
+          'Diamonds': '5,600💎',
+        },
+        calculation: '1 × 5,600💎 pack = ₹4,000; per-diamond rate = 4,000 ÷ 5,600 = ₹0.71 per 💎.',
+        result: '5,600💎 → ₹4,000 (₹0.71 per 💎)',
+        takeaway: 'Every pack row remains editable if regional App Store, Google Play, or bonus-diamond promos change.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-diamond-cost-calculator') {
+    return [
+      {
+        title: 'Example 1: Booyah Pass Premium Plus (899💎 USD) & Evo L1→L7 Tokens (14,500💎 USD)',
+        scenario: 'Pricing verified §6b item goals using the cheapest pack bundle on the USD ladder.',
+        inputValues: {
+          'Goal A': 'Booyah Pass Premium Plus — 899💎 (USD)',
+          'Goal B': 'Evo Gun L1→L7 Tokens (10💎 default) — 14,500💎 (USD)',
+        },
+        calculation: 'Goal A: 520 + 310 + 100 = 930💎 ($4.99 + $2.99 + $0.99 = $8.97), leftover 31💎. Goal B: 2×5,600 + 2,180 + 1,060 + 100 = 14,540💎 = $130.95, leftover 40💎.',
+        result: '899💎 → $8.97 (31💎 left) · 14,500💎 → $130.95 (40💎 left)',
+        takeaway: 'Preset goals keep Booyah Pass and Evo token totals synced with Prompt 3 without manual math.'
+      },
+      {
+        title: 'Example 2: Name Change Card (390💎) in INR',
+        scenario: 'Reaching the 390💎 §6b Name Change Card goal at minimum INR store spend.',
+        inputValues: {
+          'Ladder': 'INR (₹)',
+          'Preset': 'Name Change Card (390💎)',
+        },
+        calculation: '310 (₹250) + 100 (₹80) = 410💎 for ₹330; leftover = 410 − 390 = 20💎.',
+        result: '310 + 100 = 410💎 · ₹330 (leftover 20💎)',
+        takeaway: 'Buying 310 + 100 saves ₹70 versus the single 520💎 (₹400) pack while covering the full 390💎 cost.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-diamond-pack-optimizer') {
+    return [
+      {
+        title: 'Example 1: INR 800💎 & USD 399💎 Minimum-Spend Bundles',
+        scenario: 'Minimising spend while keeping leftover diamonds as small as possible across §6a packs.',
+        inputValues: {
+          'Target A': '800💎 (INR)',
+          'Target B': '399💎 (USD)',
+        },
+        calculation: 'Target A: 520 (₹400) + 3×100 (₹240) = 820💎 for ₹640, leftover 20💎. Target B: 310 ($2.99) + 100 ($0.99) = 410💎 for $3.98, leftover 11💎.',
+        result: 'INR 800 → ₹640 (820💎, 20 left) · USD 399 → $3.98 (410💎, 11 left)',
+        takeaway: 'Splitting under the next jump pack avoids paying ₹800 for 1,060💎 when 800💎 is your target.'
+      },
+      {
+        title: 'Example 2: Large Evo Target 14,500💎 (USD)',
+        scenario: 'Bundling official packs cleanly for a full L1→L7 Evo Gun token budget (14,500💎).',
+        inputValues: {
+          'Ladder': 'USD ($)',
+          'Target': '14,500💎',
+        },
+        calculation: '2×5,600 ($99.98) + 2,180 ($19.99) + 1,060 ($9.99) + 100 ($0.99) = 14,540💎 for $130.95; leftover = 40💎.',
+        result: '2×5,600 + 2,180 + 1,060 + 100 = 14,540💎 · $130.95 (40💎 left)',
+        takeaway: 'Multi-pack combination hits 14,540💎 within 40 diamonds of goal at $0.90 per 100💎.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-nickname-generator') {
+    return [
+      {
+        title: 'Example 1: Standard Text + Frame & Wide Bold 12-Unit Boundary',
+        scenario: 'Comparing 1-unit standard characters against 2-unit wide astral bold glyphs inside the 12 stored UTF-16 unit limit.',
+        inputValues: {
+          'Case A': '"Shadow" (6) + 2-unit prefix + 2-unit suffix',
+          'Case B': '5 bold letters (5 × 2 = 10) + 2-unit frame',
+        },
+        calculation: 'Case A: 6 + 2 + 2 = 10 stored units (valid, ≤ 12). Case B: 10 + 2 = 12 stored units (exact limit); adding 1 more letter pushes it to 13+ units (flagged over limit).',
+        result: 'Case A = 10/12 valid · Case B = 12/12 exact limit (+1 letter → Over Limit)',
+        takeaway: 'Check the UTF-16 stored unit count—never just visual characters—before spending a 390💎 Name Change Card.'
+      },
+      {
+        title: 'Example 2: Invisible Spacing With U+3164 ("Dark" + U+3164 + ★)',
+        scenario: 'Adding clean spacing in Free Fire names where normal ASCII spaces fail validation.',
+        inputValues: {
+          'Invalid Input': '"Dark ★" (normal ASCII space)',
+          'Fixed Input': '"Darkㅤ★" (U+3164 Hangul filler)',
+        },
+        calculation: 'Normal space fails immediately (flagged invalid with U+3164 suggested). Replacing with U+3164 gives 4 + 1 + 1 = 6 characters / 6 stored units (valid).',
+        result: 'Darkㅤ★ = 6 valid units · Normal spaces flagged with one-click U+3164 fix',
+        takeaway: 'Always use the U+3164 Hangul filler (1 unit) rather than normal spaces to prevent rejection.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-guild-name-generator') {
+    return [
+      {
+        title: 'Example 1: Bracketed Guild Tag + Standard Guild Name Within 12 Units',
+        scenario: 'Formatting a generic squad tag and guild name within Free Fire’s verified 3–12 character / 12-unit limit.',
+        inputValues: {
+          'Guild Tag': 'IV (2 units)',
+          'Guild Name': 'Vanguard (8 units)',
+          'Frame': '『TAG』Name (+2 units)',
+        },
+        calculation: '2 + 8 + 2 = 12 stored UTF-16 units (valid at cap; avoids unverified 20/25-char dissenting claims).',
+        result: '『IV』Vanguard = 12 / 12 stored units (Valid)',
+        takeaway: 'Keep tags short (2 chars) so styled guild tags + names remain under 12 stored units before spending 500💎 in the Guild Store.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-damage-ttk-calculator') {
+    return [
+      {
+        title: 'Example 1: AK 61 HP / 560 RPM vs Lv0 and Lv2 Vest (50% Preset)',
+        scenario: 'Comparing shots-to-kill, time-to-kill, and burst DPS for an unarmored target versus Level 2 armor under the calculators.games model.',
+        inputValues: {
+          'Weapon': 'AK (61 HP base damage, 560 RPM, 0% AP)',
+          'Target': '200 HP, Level 0 vs Level 2 vest (50% reduction preset)',
+        },
+        calculation: 'Interval = 60 / 560 = 0.1071s. No vest: dmg = 61, shots = ceil(200 / 61) = 4, TTK = (4 − 1) × 0.1071s = 0.32s, DPS = 61 × 560 / 60 = 569. Lv2 vest (50%): dmg = 30.5, shots = ceil(200 / 30.5) = 7, TTK = (7 − 1) × 0.1071s = 0.64s.',
+        result: 'No Vest: 4 shots, 0.32s TTK, 569 DPS · Lv2 Vest (50%): 7 shots, 0.64s TTK, 285 DPS',
+        takeaway: 'Level 2 armor doubles TTK from 0.32s to 0.64s by forcing 3 extra hits; interval math counts 0s for the first bullet.'
+      },
+      {
+        title: 'Example 2: NKB Armor Penetration Interaction (50 Damage vs Lv3 Vest with 77% AP)',
+        scenario: 'Testing the verified NKB AP formula where weapon armor penetration multiplicatively reduces enemy vest mitigation.',
+        inputValues: {
+          'Base Hit': '50 damage',
+          'Enemy Vest': 'Level 3 vest (55% baseline reduction under NKB model)',
+          'Weapon AP': '77% armor penetration',
+        },
+        calculation: 'Net vest mitigation = baseVest × (1 − AP) = 55% × (1 − 0.77) = 12.65%. Net damage per hit = 50 × (1 − 0.1265) = 43.675 ≈ 43.7 HP.',
+        result: 'Net Vest Mitigation = 12.65% (down from 55%) · Damage per Hit = 43.7 HP',
+        takeaway: '77% armor penetration bypasses over three-quarters of Level 3 vest resistance, restoring damage from 22.5 to 43.7 per hit.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-weapon-comparison') {
+    return [
+      {
+        title: 'Example 1: AK (61 dmg, 560 RPM) vs M4A1 (53 dmg, 560 RPM) on 200 HP Target',
+        scenario: 'Head-to-head TTK duel under identical no-vest combat conditions demonstrating the burst DPS tie-breaker.',
+        inputValues: {
+          'Weapon A': 'AK (61 base damage, 560 RPM, DPS 569)',
+          'Weapon B': 'M4A1 (53 base damage, 560 RPM, DPS 495)',
+          'Target': '200 HP, No Vest',
+        },
+        calculation: 'Both weapons fire at 560 RPM (0.1071s interval). AK: ceil(200 / 61) = 4 shots, TTK = 3 × 0.1071 = 0.32s. M4A1: ceil(200 / 53) = 4 shots, TTK = 3 × 0.1071 = 0.32s. With matching 0.32s TTK, AK wins on higher burst DPS (569 vs 495).',
+        result: 'Tie TTK (0.32s) → AK Wins on Burst DPS (569 vs 495 DPS, +74 DPS margin)',
+        takeaway: 'Higher single-bullet damage provides vital overkill margin and secures the duel win even when base TTK cycles match.'
+      },
+      {
+        title: 'Example 2: In-Game Stat-Bar Ratings (0–100) vs Real HP Combat Damage',
+        scenario: 'Comparing official §11c 0–100 rating bars against real combat HP damage anchors to prevent false comparisons.',
+        inputValues: {
+          'AK Rating': 'Damage: 61, Range: 72, RoF: 56, Mag: 30',
+          'MP40 Rating': 'Damage: 48, Range: 22, RoF: 83, Mag: 20',
+          'Distinction': 'Developer 0–100 index vs actual HP loss in Battle Royale',
+        },
+        calculation: 'In-game armory stat bars are relative 0–100 indices rather than raw hitpoint damage or cyclical RPM. Combat duels compute verified HP ballistics, while the stat ratings table provides developer-intended weapon role comparisons.',
+        result: '0–100 Scale = Class Archetype Rating · Combat Engine = Exact Hitpoint Damage & RPM',
+        takeaway: 'Never mistake a 61 damage stat-bar rating for guaranteed 61 HP damage in non-standard modes or custom rooms.'
+      }
+    ];
+  }
+
+  if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
+    return [];
+  }
+
   // 7b. Parse embedded worked examples directly from tool.formulaExplained.details when available
   const embedded = parseEmbeddedWorkedExamples(tool);
   if (embedded && embedded.length > 0) {
     return embedded;
   }
 
-  // 8. Last-resort fallback (never emitted if embedded examples exist)
-  return [
+  // 8. Tool-specific derived fallback (built directly from the tool's own game, formula, steps, and FAQ data)
+  const game = getGameById(tool.gameId);
+  const gameName = game?.name || tool.gameId;
+  const formulaTitle = tool.formulaExplained?.title || tool.name;
+  const formulaDetails = normalizeFormulaDetails(tool.formulaExplained?.details || tool.shortDescription);
+  const mathSnippet = tool.formulaExplained?.mathSnippet
+    ? stripMathDelimiters(tool.formulaExplained.mathSnippet)
+    : '';
+  const steps = tool.howToGuide?.steps || [];
+  const stepInputs: Record<string, string> = {};
+  steps.slice(0, 3).forEach((s) => {
+    stepInputs[s.title] = stripTrailingPeriod(stripMathDelimiters(s.description)).slice(0, 72);
+  });
+  if (mathSnippet) {
+    stepInputs['Formula'] = mathSnippet.slice(0, 72);
+  }
+  const primaryFaq = tool.faqs?.[0];
+  const primaryTip = tool.proTips?.[0];
+
+  const derivedExamples: ToolWorkedExample[] = [
     {
-      title: `Example 1: Standard Casual In-Game Setup`,
-      scenario: `A player executes a baseline calculation using standard survival or default competitive parameters in ${tool.name}.`,
-      inputValues: { 'Primary Input': 'Standard / Default Value', 'Mode': 'Balanced Performance', 'Precision': 'Exact' },
-      calculation: 'Formula evaluates inputs against verified game constants, resolving rounding rules and server-side tick limits.',
-      result: 'Optimal Balanced Output verified against latest patch data',
-      takeaway: 'Use default presets for safe, general-purpose gameplay without running into edge-case resource spikes.'
-    },
-    {
-      title: `Example 2: High-Efficiency Competitive Scenario`,
-      scenario: `Maximizing output or throughput under constrained resources during ranked, speedrun, or high-tier endgame progression.`,
-      inputValues: { 'Input Scale': 'Max / Endgame Tier', 'Optimization': 'Zero Waste', 'Buffer': '+5% Safety Margin' },
-      calculation: 'Applies min-max optimization curves to isolate peak efficiency thresholds while avoiding diminishing returns.',
-      result: 'Maximum Recommended Value with zero wasted materials or cooldowns',
-      takeaway: 'Provides the exact boundary limit before game mechanics apply steep exponential penalties.'
-    },
-    {
-      title: `Example 3: Edge-Case & Error Prevention Scenario`,
-      scenario: `Avoiding common player miscalculations caused by integer truncation, server desync, or floating-point rounding errors.`,
-      inputValues: { 'Boundary Value': 'Near Cap / Threshold', 'System Mode': 'Strict Parity' },
-      calculation: 'Evaluates boundary limits against server tick-rate step functions to ensure consistent results.',
-      result: 'Verified Safe Parameter Set',
-      takeaway: 'Always cross-check boundary values with the formula breakdown above to ensure server-side synchronization.'
+      title: `${tool.name} — ${formulaTitle}`,
+      scenario: ensurePeriod(stripMathDelimiters(tool.howToGuide?.overview || tool.shortDescription)),
+      inputValues: Object.keys(stepInputs).length > 0 ? stepInputs : { Game: gameName, Tool: tool.name },
+      calculation: ensurePeriod(formulaDetails || tool.shortDescription),
+      result: ensurePeriod(stripMathDelimiters(tool.shortDescription)),
+      takeaway: ensurePeriod(stripMathDelimiters(primaryTip || primaryFaq?.answer || tool.description))
     }
   ];
+
+  if (primaryFaq) {
+    derivedExamples.push({
+      title: `${gameName} Reference Case — ${stripTrailingPeriod(stripMathDelimiters(primaryFaq.question))}`,
+      scenario: ensurePeriod(stripMathDelimiters(primaryFaq.question)),
+      inputValues: { Game: gameName, Mechanic: formulaTitle },
+      calculation: ensurePeriod(stripMathDelimiters(primaryFaq.answer)),
+      result: ensurePeriod(stripMathDelimiters(primaryFaq.answer)),
+      takeaway: ensurePeriod(stripMathDelimiters(tool.proTips?.[1] || primaryTip || tool.howToGuide?.overview || tool.shortDescription))
+    });
+  }
+
+  return derivedExamples;
 }
 
 /**
@@ -5231,8 +5789,223 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'free-fire-sensitivity-generator') {
+    return {
+      title: 'OB44 (0–200) Sensitivity Architecture, Community RAM Tiers & Built-In Headshot Tuner',
+      summary: 'Configures all six Free Fire & Free Fire MAX sliders (General, Red Dot, 2x, 4x, Sniper, Free Look) plus Fire Button Size (30–60%) using §1a/§1c Community Presets bounded by §1b sanity ranges.',
+      paragraphs: [
+        'Since the 16 Apr 2024 OB44 patch, Free Fire and Free Fire MAX run on a 0–200 slider scale across six touch sliders—with no gyroscope setting anywhere in the game. Because Garena publishes no official default sensitivity values and saves sliders per-device (not per-account), this tool anchors to the labeled §1a COMMUNITY PRESET (180 / 172 / 160 / 145 / 90 / 75 and 49% Fire Button) alongside SensiAI Pro’s §1c RAM-tier community tables (2–3 GB, 4–6 GB, 8–12 GB+ with Android DPI signals).',
+        'Following the verified direction across four independent sources, weaker/low-RAM/lower-FPS devices scale higher to compensate for touch latency and frame pacing, while stronger flagship phones scale lower. Every generated or adjusted slider stays bounded by [0, 200] and §1b sanity ranges, with out-of-range values clamped and explicitly flagged. The integrated Headshot & Drag Sensitivity Tuner lets players resolve overshoot, chest-lock, scope shake, and slow tracking immediately.'
+      ],
+      keyPoints: [
+        'Six 0–200 OB44 Sliders + Fire Button 30–60%: General, Red Dot, 2x, 4x, Sniper, Free Look (zero gyroscope option).',
+        'Labeled COMMUNITY PRESETS: Exact §1a defaults and §1c RAM-tier midpoints (e.g. 2–3 GB → 193 / 189 / 185 / 178 / 113 / 88).',
+        '§1b Sanity Clamping & Integrated Tuner: Bounds out-of-range outputs and applies verified ±5 / −10 drag symptom fixes.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-headshot-sensitivity-tuner') {
+    return {
+      title: 'Verified Drag-Headshot Symptom Tuning on the Free Fire OB44 0–200 Scale',
+      summary: 'Applies three-source verified symptom rules (−5 over head, +5 General & Red Dot chest stop, −10 scope shake, +5 slow tracking, −5 all too high) inside the live Sensitivity Generator.',
+      paragraphs: [
+        'When drag headshots miss in Free Fire or Free Fire MAX, random slider guessing usually ruins muscle memory across other optics. This tuner applies five cross-verified rules (TalkEsport, redgame, sensitivitygenerator/Trucoman) directly to your active 0–200 profile: −5 on the active scope if your drag flies over the head, +5 to General & Red Dot if your drag stalls at the chest, −10 on a shaky scope, +5 if tracking feels sluggish, and −5 across all sliders if everything feels too fast.',
+        'Every adjustment respects the 0–200 OB44 caps and §1b sanity ranges (for example, preventing 4x Scope from drifting past 120–145), flags clamped sliders clearly, and works alongside the 30–60% Fire Button Size slider without any non-existent gyroscope settings.'
+      ],
+      keyPoints: [
+        'Verified 3-Source Symptom Fixes: −5 over head, +5 General & Red Dot chest lock, −10 scope shake, +5 slow track, −5 all too high.',
+        'Worked Verification: Red Dot 172 → 167 (−5 over head); General 180 → 185 (+5 stops at chest).',
+        'Per-Device & Zero Gyroscope: Built directly into the OB44 Sensitivity Generator with 0–200 bounds and §1b flags.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-sensitivity-scale-converter') {
+    return {
+      title: 'Piecewise-Linear OB44 (0–100 ↔ 0–200) Per-Slider Scale Approximation',
+      summary: 'Converts all six Free Fire & MAX sensitivity sliders bi-directionally between pre-OB44 (0–100) and OB44+ (0–200) using merged redgame & Trucoman anchor pairs—explicitly not a flat 2× multiplier.',
+      paragraphs: [
+        'When Garena doubled the maximum sensitivity slider from 100 to 200 in the 16 Apr 2024 OB44 update, community testing quickly showed that simply doubling legacy values breaks muscle memory—especially on Free Look (where legacy 85 maps to 120 rather than 170) and General (where 95 maps to 185, not 190). This converter implements a builder’s piecewise-linear approximation interpolated through verified anchor pairs from redgame and sensitivitygenerator/Trucoman across General, Red Dot, 2x Scope, 4x Scope, Sniper Scope, and Free Look.',
+        'Because every segment is strictly monotonic between (0, 0) and (100, 200), forward (0–100 → 0–200) and reverse (0–200 → 0–100) conversions invert cleanly. Outputs always stay within [0, 200] (or [0, 100] in reverse), automatically flag values outside §1b phone-average sanity bands (such as General 50 → 97), and offer an optional §1b clamp toggle without any non-existent gyroscope sliders.'
+      ],
+      keyPoints: [
+        'Verified Non-Linear Anchors: General 95 → 185, Free Look 85 → 120 (never 170), General 50 → 97 (50 × 185/95).',
+        'Labeled Approximation Model: Explicitly presents §3 piecewise-linear interpolation as a builder’s model derived from published pairs.',
+        'Exact Round-Trip & §1b Flags: Reverses 185 → 95 and 200 → 100 while flagging out-of-band inputs against §1b ranges.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-device-sensitivity-converter') {
+    return {
+      title: 'Physical Thumb-Travel & FPS Scaling Across Phones and Tablets (Community Model)',
+      summary: 'Translates your OB44 (0–200) Free Fire & MAX sliders between screen diagonals (inches) and frame rates (30–120 FPS) using published iPhone 14/15 anchor deltas.',
+      paragraphs: [
+        'Free Fire saves sensitivity sliders locally per device, not on your account—so switching from a compact 6.1″ 120 FPS phone to a 6.7″ flagship, a 60 FPS mid-ranger, or an 11″ tablet immediately alters how far a swipe moves your crosshair. Anchored to published iPhone 14 Pro / 15 (6.1″) and Pro Max / Plus (6.7″) community tables at 60 FPS and 120 FPS, this community model scales every slider cleanly by diagonal change (−6 per +0.6″ on General/Red Dot, −5 on 4x) and refresh-rate delta (+15 General, +14 Red Dot, +12 4x from 120 → 60 FPS).',
+        'Every conversion keeps all six sliders strictly inside [0, 200], displays the individual Screen Δ and FPS Δ contributions, checks each output against §1b phone-average sanity bands with optional clamping, and excludes gyroscope settings completely since Free Fire has no gyroscope sensitivity slider.'
+      ],
+      keyPoints: [
+        'Published iPhone 14/15 Anchor Deltas: General 170 (6.1″, 120 FPS) → 164 (6.7″, 120 FPS) and 179 (6.7″, 60 FPS, within ±1 of 178).',
+        'Transparent Screen Δ & FPS Δ Split: Separates physical display scaling from 30/40/60/90/120 FPS touch-pacing offsets.',
+        'Strict [0, 200] Bounds & Zero Gyroscope: Enforces OB44 caps, flags §1b outliers, and keeps touch-only Free Fire parity.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-evo-gun-token-calculator') {
+    return {
+      title: 'Verified 8-Level Evo Token Ladder, Universal Tokens & Editable Diamond Rates',
+      summary: 'Computes exact per-step and cumulative Evo gun upgrade tokens (30 to 700 per level) across L1–L8, subtracts already-spent or owned tokens (clamped at 0), and estimates diamonds at an editable 10💎/token baseline.',
+      paragraphs: [
+        'Verified across six independent Free Fire & Free Fire MAX sources, every standard Evo gun follows a strict token curve: 30 (L1→2), 60 (L2→3), 120 (L3→4), 240 (L4→5), 400 (L5→6), and 600 (L6→7) for 1,450 tokens cumulative, with newer Evo weapons adding a 700-token L7→L8 tier for 2,150 total. Each Evo gun has its own signature token, while guns without a special active track rely on Universal Evo tokens.',
+        'At the BitTopup reference rate of ≈10💎 per Universal Evo token (kept fully editable so you can reflect store bundles or discounts), a fresh L1→L7 upgrade totals 14,500💎—the exact figure feeding the Diamond Economy suite—closely matching the ~16,000💎 MP40 "Predatory Cobra" token-only community anchor (excluding Evo Vault unlock spin costs).'
+      ],
+      keyPoints: [
+        'Verified Ladder Totals: L1→L7 = 1,450 tokens (14,500💎 at 10💎/token); L1→L8 newer guns = 2,150 tokens (21,500💎).',
+        'Exact Mid-Track & Owned Math: L4 (210 spent)→L7 = 1,240 tokens (12,400💎); L5→L8 = 1,700 tokens (17,000💎).',
+        'Editable Diamond Rate & Sanity Anchor: Universal Evo ≈10💎/token default plus explicit ~16,000💎 MP40 token-only note.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-diamonds-money-converter') {
+    return {
+      title: 'Editable USD & INR §6a Pack Tables and Bi-Directional Rate Engine',
+      summary: 'Converts Free Fire diamonds to USD or INR via the cheapest §6a pack mix (and budgets back to diamonds), displaying $ per 100💎 and ₹ per 💎 across editable dated reference defaults.',
+      paragraphs: [
+        'Every verified Free Fire top-up ladder uses six official pack sizes: 100, 310, 520, 1,060, 2,180, and 5,600 diamonds. Because live regional prices vary between Google Play, App Store, taxes, and first-top-up double-diamond promos, both USD ($0.99–$49.99) and INR (₹80–₹4,000) tables ship as editable dated reference defaults rather than fixed live quotes.',
+        'Conversions evaluate exact bundle totals and effective rates—matching verified checks such as 100💎 → $0.99 ($0.99 per 100💎), 310💎 → $2.99, and 5,600💎 → $49.99 ($0.89 per 100💎 USD) or ₹4,000 (₹0.71 per 💎 INR)—while excluding reseller 11,500💎 tiers, PKR reseller rates, and unverified BRL/IDR numbers.'
+      ],
+      keyPoints: [
+        'Verified 6-Tier Ladder: 100 / 310 / 520 / 1,060 / 2,180 / 5,600 across editable USD and INR tables.',
+        'Clear Unit Rates: Displays $ per 100💎 ($0.89–$0.99) and ₹ per 💎 (₹0.71) live alongside bonus edits.',
+        'Strict Data Hygiene: Excludes 11,500💎 & PKR reseller pricing; no hardcoded unverified BRL/IDR quotes.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-diamond-cost-calculator') {
+    return {
+      title: 'Goal-to-Money Estimator Synced With §6b Store Goals & Evo L1→L7 Tokens',
+      summary: 'Prices Booyah Pass Premium (399💎), Premium Plus (899💎), Name Change Card (390💎), Guild Rename (500💎), Evo Vault Spins (20💎), and Evo L1→L7 Tokens (14,500💎) into cheapest USD or INR packs.',
+      paragraphs: [
+        'Instead of dividing linearly by a single pack rate, this calculator solves the cheapest discrete pack combination from the editable §6a USD or INR ladder that meets or exceeds your goal—showing real out-of-pocket spend, total diamonds credited, exact leftover diamonds, and effective unit rate.',
+        'Preserving cross-tool parity, its Evo Gun L1→L7 preset pulls the exact 14,500💎 figure (1,450 tokens × 10💎 editable default) from the Evo Gun Token Calculator, resolving cleanly to $130.95 USD with 40💎 leftover, alongside Booyah Pass Plus (899💎 → $8.97) and Name Change Card (390💎 → ₹330).'
+      ],
+      keyPoints: [
+        'All §6b Presets Included: Booyah Pass 399/899, Name Change 390, Guild Rename 500, Evo Spin 20, Evo L1→L7 14,500💎.',
+        'Verified Bundle Outputs: 899💎 USD → $8.97 (31💎 left); 390💎 INR → ₹330 (20💎 left); 14,500💎 USD → $130.95 (40💎 left).',
+        'Editable Dated Reference Ladder: Adjust prices or first-top-up double bonuses anytime.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-diamond-pack-optimizer') {
+    return {
+      title: 'Minimum-Spend Diamond Pack Optimizer With Least-Leftover Tie-Breaking',
+      summary: 'Finds the cheapest §6a USD or INR pack mix reaching any custom diamond target while minimising excess leftover diamonds and showing per-tier unit cost.',
+      paragraphs: [
+        'Garena’s pack denominations leave awkward gaps—buying a single 1,060💎 INR pack for an 800💎 goal wastes ₹160 compared to splitting 520 + 3×100 (820💎 for ₹640), just as hitting 399💎 in USD resolves cleanly to 310 + 100 (410💎 for $3.98).',
+        'The optimizer evaluates the editable USD and INR ladders to minimise total cash spend, tie-break on least leftover diamonds, display effective cost per diamond alongside per-pack unit rates, and keep store price/bonus overrides open to adjust for Play Store vs App Store differences.'
+      ],
+      keyPoints: [
+        'Min-Cost, Min-Leftover Solver: INR 800💎 → 520 + 3×100 = 820💎 (₹640); USD 399💎 → 310 + 100 = 410💎 ($3.98).',
+        'High-Volume Evo Parity: USD 14,500💎 → 2×5,600 + 2,180 + 1,060 + 100 = 14,540💎 ($130.95, 40💎 left).',
+        'Transparent Editable Ladder: Dated USD & INR defaults with custom bonus-diamond fields.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-nickname-generator') {
+    return {
+      title: '12-Unit UTF-16 Nickname Validation, Double-Width Glyphs & U+3164 Spacing',
+      summary: 'Applies Unicode font maps, decorative frames, and symbol sets while tracking exact UTF-16 stored units against Free Fire’s 12-unit ceiling before you spend a 390💎 Name Change Card.',
+      paragraphs: [
+        'Verified across five independent sources, Free Fire and Free Fire MAX enforce a strict 12-unit stored UTF-16 cap on nicknames. Standard letters and BMP symbols count as 1 stored unit, while wide bold, cursive script, and double-struck astral glyphs consume 2 stored UTF-16 units each—meaning five bold letters (10 units) plus a 2-unit frame hits the 12-unit ceiling immediately.',
+        'Because normal ASCII spaces are rejected in Free Fire player names, the generator automatically flags any normal space and provides one-click conversion or copying of the U+3164 Hangul filler invisible-space glyph (1 unit), helping players avoid wasting a Name Change Card (390💎).'
+      ],
+      keyPoints: [
+        'Exact UTF-16 Code-Unit Counter: Flags >12 stored units and warns when wide glyphs count double.',
+        'U+3164 Invisible Space Fix: Detects invalid ASCII spaces and suggests 1-unit Hangul filler.',
+        '390💎 Pre-Spend Guardrail: Built specifically to catch limit or space errors before card consumption.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-guild-name-generator') {
+    return {
+      title: 'Guild Tag Frames, 3–12 Unit Validation & Dissenting Limit Transparency',
+      summary: 'Extends the §10 Unicode styling engine to squad tags and guild names validated at 3–12 characters (12 stored UTF-16 units max), surfacing guild rename costs (500💎) and unverified limit dissent.',
+      paragraphs: [
+        'Verified Free Fire guild naming rules allow symbols across a 3–12 character window validated at 12 stored UTF-16 units—so the same wide-glyph double-counting and U+3164 invisible-space constraints apply equally to guilds and individual nicknames. Claims of 20- or 25-character guild caps in some community guides remain dissenting and unverified.',
+        'Using generic squad presets and compact tag frames (`『TAG』Name`, `TAG·Name`, `TAG丨Name`), guild leaders can verify their exact UTF-16 stored-unit footprint and spacing before paying the 500💎 Guild Store rename fee (§6b & §10).'
+      ],
+      keyPoints: [
+        'Verified 3–12 Char / 12-Unit Rule: Flags dissenting 20/25-char guide claims as unverified.',
+        'Same Unicode & UTF-16 Engine: Tracks double-unit wide fonts and invalid ASCII spaces live.',
+        '500💎 Guild Store Cost Note: Clearly distinguishes Guild rename cost (500💎) from Name Change Card (390💎).'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-damage-ttk-calculator') {
+    return {
+      title: 'OB55 Ballistics Core: NKB Armor Penetration, Fire Intervals & Conflicting Vest Models',
+      summary: 'Calculates combat TTK, shots to kill, and burst DPS for Free Fire & Free Fire MAX weapons using the verified NKB armor mitigation formula and editable community armor presets.',
+      paragraphs: [
+        'Free Fire combat calculations depend on three interacting components: cyclical fire intervals (60 / RPM), discrete shots to kill (ceil(HP / netDamage)), and time-to-kill ((shots − 1) × interval), reflecting the fact that the initial trigger pull inflicts damage immediately at t = 0s. Under the single-source verified AK anchor (61 base damage, 560 RPM) against a standard 200 HP target, 4 shots land with a TTK of 0.32s and burst DPS of 569.',
+        'Because datamined armor values across community sources conflict—calculators.games uses 25%/50%/65% for Level 1–3, older guides cite 33%/50%/66%/70%, and NKB tests show Level 3 at 55%—this engine exposes all three as editable presets with zero invented data. Furthermore, weapon Armor Penetration (AP) multiplicatively reduces the vest’s percentage reduction via the NKB formula: Net Mitigation = Base Vest Reduction × (1 − AP). For instance, a 50-damage hit against a Level 3 vest (55%) with 77% AP suffers only 12.65% net mitigation, delivering 43.7 damage per hit. Craftland head multipliers are excluded in favor of standard Battle Royale body-shot physics, and Patch OB51’s removal of Level 4 vests is fully honored.'
+      ],
+      keyPoints: [
+        'Verified §11a Core Math: Fire interval = 60 / RPM; shots = ceil(200 / netDmg); TTK = (shots − 1) × interval; DPS = dmg × RPM / 60.',
+        'NKB AP Mitigation Formula: Net Vest % = baseVest × (1 − AP); 50 dmg vs Lv3 vest (55%) with 77% AP = 12.65% net mitigation (43.7 dmg).',
+        'Transparent Armor Presets: Editable calculators.games, Old Guides, and NKB models; OB51 removal of Lv4 vest strictly respected.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-weapon-comparison') {
+    return {
+      title: 'Side-by-Side TTK Duels, Overkill Tie-Breakers & §11c In-Game Stat Ratings',
+      summary: 'Pits any two Free Fire loadouts head-to-head on identical armor and target HP conditions while separating confirmed HP combat damage from 0–100 in-game armory rating bars.',
+      paragraphs: [
+        'In Free Fire gunfights, weapons with equal fire cycles can require the exact same number of bullets to eliminate a standard 200 HP opponent. When comparing an AK (61 damage, 560 RPM) and an M4A1 (53 damage, 560 RPM) with no vest, both eliminate the target in exactly 4 shots and 0.32s TTK. Our duel engine breaks this tie by evaluating burst DPS—awarding the victory to the AK (569 DPS vs 495 DPS) because its +74 DPS overkill buffer offers superior lethality against boosted health or defensive abilities.',
+        'Crucially, the tool includes a multi-source verified §11c In-Game Stat-Bar Ratings reference table (covering AK, Groza, M4A1, SCAR, MP40, Vector, and AWM) but explicitly labels these numbers as 0–100 developer ratings rather than raw HP damage. This prevents common misconceptions where players mistake an in-game rating of 61 Damage for raw bullet damage in every mode. Users can also simulate independent armor penetration across weapons to reveal how AP shifts TTK against Level 3 armor.'
+      ],
+      keyPoints: [
+        'Head-to-Head Duel Engine: Winner determined by lowest TTK; ties broken by burst DPS (e.g. AK 569 DPS beats M4A1 495 DPS at matching 0.32s TTK).',
+        'Official §11c Stat-Bar Table: 0–100 ratings displayed for reference alongside 2+ source agreement text and one-click duel loaders.',
+        'Fair Testing Environment: Identical target HP (200), shared vest level presets, and independent weapon AP controls.'
+      ]
+    };
+  }
+
+  if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
+    const stepSummary = (tool.howToGuide?.steps || [])
+      .map(s => `${s.title}: ${stripTrailingPeriod(stripMathDelimiters(s.description))}`)
+      .join(' ');
+    const tagFocus = (tool.tags || []).slice(0, 4).join(', ');
+    const faqNote = tool.faqs?.[0]?.answer ? ensurePeriod(stripMathDelimiters(tool.faqs[0].answer)) : '';
+    return {
+      title: `${tool.name} — Planned ${tool.formulaExplained.title}`,
+      summary: `${ensurePeriod(stripMathDelimiters(tool.shortDescription))} Planned coverage spans ${tagFocus || 'Free Fire & Free Fire MAX'}.`,
+      paragraphs: [
+        `${ensurePeriod(stripMathDelimiters(tool.description))} Within the Free Fire & Free Fire MAX suite, ${tool.name} targets ${tagFocus || tool.name} without relying on unverified community estimates.`,
+        `${stepSummary ? `Planned workflow stages cover ${stepSummary} ` : ''}${ensurePeriod(stripMathDelimiters(tool.formulaExplained.details))} ${faqNote}`.trim()
+      ],
+      keyPoints: [
+        `Module Scope (${tool.name}): ${ensurePeriod(stripMathDelimiters(tool.shortDescription))}`,
+        `Planned Topics: ${tagFocus || 'Verified Free Fire & Free Fire MAX formulas'}`,
+        `Hub Companion: Cross-linked with ${tool.relatedToolIds.slice(0, 2).join(' and ')} inside /games/free-fire.`
+      ]
+    };
+  }
+
   const game = getGameById(tool.gameId);
+  const category = getCategoryById(tool.categoryId);
   const gameName = game?.name || tool.gameId;
+  const categoryLabel = (category?.name || tool.categoryId || 'utilities').toLowerCase();
   const name = tool.name;
   const formulaTitle = tool.formulaExplained.title;
   const mathSnippet = tool.formulaExplained.mathSnippet
@@ -5247,98 +6020,205 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
       : stepTitles[0] || '';
   const cleanDescription = stripMathDelimiters(tool.description || tool.metaDescription || tool.shortDescription);
   const cleanShortDesc = stripMathDelimiters(tool.shortDescription || tool.metaDescription);
-
-  // Paragraph 1: what it calculates, actual inputs/output steps, and its formula
-  const p1Sentences: string[] = [ensurePeriod(cleanDescription)];
-  if (stepList) {
-    p1Sentences.push(
-      `The ${name} guides you through ${steps.length} ${gameName} workflow steps—${stepList}—to compute its output.`
-    );
-  }
-  const formulaClause = coreFormulaDetails
-    ? `${stripTrailingPeriod(coreFormulaDetails)}`
-    : cleanShortDesc;
-  p1Sentences.push(
-    `Under the hood, ${name} uses ${formulaTitle}${formulaClause ? `: ${ensurePeriod(formulaClause)}` : '.'}${mathSnippet ? ` Its core expression is ${mathSnippet}.` : ''}`
+  const overview = stripMathDelimiters(tool.howToGuide?.overview || '');
+  const gameTokens = new Set(
+    gameName
+      .toLowerCase()
+      .split(/[\s/&:-]+/)
+      .filter(w => w.length >= 3)
   );
-  const paragraph1 = p1Sentences.join(' ');
+  const filteredTags = (tool.tags || [])
+    .filter(t => {
+      const tl = t.trim().toLowerCase();
+      if (!tl || tl === gameName.toLowerCase()) return false;
+      const words = tl.split(/\s+/);
+      if (words.length === 1 && gameTokens.has(words[0])) return false;
+      return true;
+    })
+    .slice(0, 4);
+  const tagsPhrase = filteredTags.length > 1
+    ? `${filteredTags.slice(0, -1).join(', ')} and ${filteredTags[filteredTags.length - 1]}`
+    : filteredTags[0] || `${categoryLabel} workflows`;
 
-  // Paragraph 2: walkthrough of the tool's own worked example #1 (or real step/formula flow)
-  const examples = getToolWorkedExamples(tool);
-  const ex1 = examples[0];
-  let paragraph2 = '';
-  if (isRealWorkedExample(ex1)) {
-    const cleanTitle = ex1.title.replace(/^Example\s+\d+:\s*/i, '').trim();
-    const inputPairs = Object.entries(ex1.inputValues || {})
-      .map(([k, v]) => `${k}: ${v}`)
-      .join(', ');
-    const scenarioNorm = stripTrailingPeriod(ex1.scenario);
-    const calcNorm = stripTrailingPeriod(ex1.calculation).replace(/[.!?]+\s+/g, '; ');
-    const resultSentence = ensurePeriod(ex1.result);
-    const calcAlreadyIncludesScenario =
-      scenarioNorm.length >= 12 &&
-      calcNorm.toLowerCase().includes(scenarioNorm.slice(0, 24).toLowerCase());
-    if (calcAlreadyIncludesScenario) {
-      paragraph2 = `Walking through ${cleanTitle} in ${name}${inputPairs ? ` (${inputPairs})` : ''}: ${calcNorm}, producing ${resultSentence}`;
-    } else {
-      paragraph2 = `Walking through ${cleanTitle} in ${name}: ${ensurePeriod(ex1.scenario)} ${inputPairs ? `Using ${inputPairs}, ${name}` : name} evaluates ${calcNorm}, producing ${resultSentence}`;
+  const startsWithVerb = /^(calculate|compute|estimate|convert|simulate|generate|compare|track|plan|optimize|find|check|test|evaluate|determine|build|project|analyze|measure|predict|design|create|preview|decode|solve|scale|balance|map)\b/i.test(cleanShortDesc);
+  const shortDescClause = startsWithVerb
+    ? `is designed to ${lowerFirst(ensurePeriod(cleanShortDesc))}`
+    : `models ${lowerFirst(ensurePeriod(cleanShortDesc))}`;
+
+  let slugHash = 0;
+  for (let i = 0; i < tool.slug.length; i++) {
+    slugHash = (slugHash * 31 + tool.slug.charCodeAt(i)) >>> 0;
+  }
+
+  const descLower = cleanDescription.toLowerCase();
+  const formulaClause = coreFormulaDetails ? stripTrailingPeriod(coreFormulaDetails) : cleanShortDesc;
+  const formulaAlreadyInDesc =
+    formulaClause.length >= 20 && descLower.includes(formulaClause.slice(0, 28).toLowerCase());
+
+  // Paragraph 1: Game-specific mechanic & mathematical model (varied deterministically across 6 structures)
+  const p1Parts: string[] = [];
+  const p1Variant = slugHash % 6;
+  const eqPhrase = mathSnippet ? ` (${mathSnippet})` : '';
+
+  if (p1Variant === 0) {
+    p1Parts.push(ensurePeriod(cleanDescription));
+    if (!formulaAlreadyInDesc) {
+      p1Parts.push(`${gameName} resolves ${tagsPhrase} through ${formulaTitle}: ${ensurePeriod(formulaClause)}${mathSnippet ? ` Its core equation evaluates ${mathSnippet}.` : ''}`);
+    } else if (mathSnippet) {
+      p1Parts.push(`For ${gameName} ${categoryLabel}, ${formulaTitle} evaluates ${mathSnippet}.`);
+    }
+  } else if (p1Variant === 1) {
+    p1Parts.push(`${formulaTitle} drives the ${gameName} logic inside ${name}${eqPhrase}.`);
+    p1Parts.push(ensurePeriod(cleanDescription));
+    if (!formulaAlreadyInDesc && coreFormulaDetails) {
+      p1Parts.push(ensurePeriod(coreFormulaDetails));
+    }
+  } else if (p1Variant === 2) {
+    p1Parts.push(`Focused on ${gameName} ${tagsPhrase}, ${name} ${shortDescClause}`);
+    if (cleanDescription.toLowerCase() !== cleanShortDesc.toLowerCase()) {
+      p1Parts.push(ensurePeriod(cleanDescription));
+    }
+    if (!formulaAlreadyInDesc && formulaClause) {
+      p1Parts.push(`${formulaTitle} works as follows: ${ensurePeriod(formulaClause)}${mathSnippet ? ` Expression: ${mathSnippet}.` : ''}`);
+    }
+  } else if (p1Variant === 3) {
+    p1Parts.push(`In ${gameName}, accurate ${tagsPhrase} planning depends on ${formulaTitle}${eqPhrase}.`);
+    p1Parts.push(ensurePeriod(cleanDescription));
+    if (!formulaAlreadyInDesc && coreFormulaDetails) {
+      p1Parts.push(`Under this model, ${lowerFirst(ensurePeriod(coreFormulaDetails))}`);
+    }
+  } else if (p1Variant === 4) {
+    p1Parts.push(ensurePeriod(cleanDescription));
+    if (!formulaAlreadyInDesc) {
+      p1Parts.push(`Rather than estimating ${tagsPhrase} manually, ${formulaTitle} computes exact ${gameName} values: ${ensurePeriod(formulaClause)}${mathSnippet ? ` Core rule: ${mathSnippet}.` : ''}`);
+    } else if (mathSnippet) {
+      p1Parts.push(`Every ${gameName} calculation resolves ${mathSnippet}.`);
     }
   } else {
-    const stepFlow = steps
-      .map(s => `${s.title} (${stripTrailingPeriod(stripMathDelimiters(s.description))})`)
-      .join('; ');
-    paragraph2 = `To see how ${name} turns ${gameName} inputs into results, trace each stage: ${stepFlow}. Applying ${formulaTitle}${mathSnippet ? ` (${mathSnippet})` : ''} inside ${name} outputs ${stripTrailingPeriod(cleanShortDesc)}.`;
+    p1Parts.push(`Built for ${gameName} ${categoryLabel}, ${name} applies ${formulaTitle}${eqPhrase}.`);
+    if (!formulaAlreadyInDesc && coreFormulaDetails) {
+      p1Parts.push(ensurePeriod(coreFormulaDetails));
+    }
+    if (cleanDescription.slice(0, 30).toLowerCase() !== (coreFormulaDetails || '').slice(0, 30).toLowerCase()) {
+      p1Parts.push(ensurePeriod(cleanDescription));
+    }
+  }
+  const paragraph1 = p1Parts.filter(Boolean).join(' ');
+
+  // Paragraph 2: Tool's own inputs/steps & concrete worked scenario
+  const examples = getToolWorkedExamples(tool);
+  const ex1 = examples[0];
+  const hasRealExample =
+    Boolean(ex1) &&
+    ex1.title !== 'Example 1: Standard Casual In-Game Setup' &&
+    !ex1.title.startsWith(`${tool.name} —`);
+
+  const stepDetails = steps
+    .map(s => `${s.title} (${stripTrailingPeriod(stripMathDelimiters(s.description))})`)
+    .join('; ');
+
+  let paragraph2 = '';
+  const p2Variant = (slugHash >>> 2) % 4;
+
+  if (hasRealExample && ex1) {
+    const cleanTitle = ex1.title.replace(/^Example\s+\d+:\s*/i, '').trim();
+    const inputPairs = Object.entries(ex1.inputValues || {})
+      .filter(([k]) => k !== 'Formula')
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(', ');
+    const calcNorm = stripTrailingPeriod(ex1.calculation).replace(/[.!?]+\s+/g, '; ');
+    const resultNorm = stripTrailingPeriod(ex1.result);
+    const resultSentence = ensurePeriod(ex1.result);
+    const scenarioNorm = stripTrailingPeriod(ex1.scenario);
+    const calcAlreadyIncludesResult =
+      resultNorm.length >= 4 && calcNorm.toLowerCase().includes(resultNorm.toLowerCase());
+    const calcAlreadyIncludesScenario =
+      scenarioNorm.length >= 10 && calcNorm.toLowerCase().includes(scenarioNorm.toLowerCase());
+
+    if (p2Variant === 0) {
+      paragraph2 = calcAlreadyIncludesScenario
+        ? `Consider ${cleanTitle}${inputPairs ? ` (${inputPairs})` : ''}: ${calcNorm}${calcAlreadyIncludesResult ? '.' : `, yielding ${resultSentence}`}`
+        : `Consider ${cleanTitle}${inputPairs ? ` (${inputPairs})` : ''}: ${ensurePeriod(ex1.scenario)} Evaluating ${calcNorm}${calcAlreadyIncludesResult ? '.' : ` yields ${resultSentence}`}`;
+    } else if (p2Variant === 1) {
+      paragraph2 = `${stepList ? `Inputting ${stepList} lets ${name} resolve concrete ${gameName} cases such as ${cleanTitle}. ` : ''}With ${inputPairs || gameName + ' parameters'}, ${calcNorm}${calcAlreadyIncludesResult ? '.' : `, giving ${resultSentence}`}`;
+    } else if (p2Variant === 2) {
+      paragraph2 = `As a ${gameName} benchmark (${cleanTitle}), entering ${inputPairs || stepList} runs ${calcNorm}${calcAlreadyIncludesResult ? '.' : ` and outputs ${resultSentence}`}`;
+    } else {
+      paragraph2 = `${calcAlreadyIncludesScenario ? '' : ensurePeriod(ex1.scenario) + ' '}Using ${inputPairs || stepList}, ${formulaTitle} calculates ${calcNorm}${calcAlreadyIncludesResult ? '.' : ` for a final result of ${resultSentence}`}`;
+    }
+  } else {
+    if (p2Variant === 0) {
+      paragraph2 = `${overview ? ensurePeriod(overview) + ' ' : ''}Each input feeds directly into ${formulaTitle}: ${stepDetails || cleanShortDesc}${mathSnippet ? `, resolving ${mathSnippet}` : ''}.`;
+    } else if (p2Variant === 1) {
+      paragraph2 = `When configuring ${name} for ${gameName}, parameters follow ${steps.length} stages—${stepDetails || cleanShortDesc}. Combining these entries applies ${formulaTitle}${mathSnippet ? ` (${mathSnippet})` : ''} to return ${lowerFirst(ensurePeriod(cleanShortDesc))}`;
+    } else if (p2Variant === 2) {
+      paragraph2 = `Every ${gameName} calculation in ${name} starts from ${stepList || tagsPhrase}: ${stepDetails || overview}. Once entered, ${formulaTitle} transforms those fields into ${lowerFirst(ensurePeriod(cleanShortDesc))}`;
+    } else {
+      paragraph2 = `${overview ? ensurePeriod(overview) + ' ' : ''}By supplying ${stepDetails || tagsPhrase}, players evaluate ${formulaTitle}${mathSnippet ? ` via ${mathSnippet}` : ''} tailored to ${gameName} gameplay.`;
+    }
   }
 
-  // Paragraph 3 (conditional): only emit if tool-specific takeaway, proTip, or mechanic FAQ adds distinct info
+  // Paragraph 3: Game-specific rules, FAQs, and optimization guidance unique to this tool
   const existingText = `${paragraph1} ${paragraph2}`.toLowerCase();
   const p3Parts: string[] = [];
 
-  if (isRealWorkedExample(ex1) && ex1.takeaway) {
-    const takeawayNorm = ex1.takeaway.trim();
+  if (hasRealExample && ex1?.takeaway) {
+    const takeawayNorm = stripMathDelimiters(ex1.takeaway.trim());
     if (takeawayNorm.length > 15 && !existingText.includes(takeawayNorm.slice(0, 32).toLowerCase())) {
-      p3Parts.push(`In ${name}, ${lowerFirst(ensurePeriod(takeawayNorm))}`);
+      p3Parts.push(ensurePeriod(takeawayNorm));
     }
   }
 
-  const uniqueTip = (tool.proTips || []).find(tip => {
-    const t = tip.trim();
-    return t.length > 15 && !existingText.includes(t.slice(0, 32).toLowerCase()) && !p3Parts.join(' ').toLowerCase().includes(t.slice(0, 32).toLowerCase());
-  });
-  if (uniqueTip) {
-    p3Parts.push(`A practical ${name} tip: ${lowerFirst(ensurePeriod(uniqueTip))}`);
+  for (const tip of tool.proTips || []) {
+    const cleanTip = stripMathDelimiters(tip.trim());
+    if (
+      cleanTip.length > 15 &&
+      !existingText.includes(cleanTip.slice(0, 32).toLowerCase()) &&
+      !p3Parts.join(' ').toLowerCase().includes(cleanTip.slice(0, 32).toLowerCase())
+    ) {
+      p3Parts.push(ensurePeriod(cleanTip));
+      if (p3Parts.length >= 2) break;
+    }
   }
 
-  const mechanicFaq = (tool.faqs || []).find(f => {
-    const a = stripMathDelimiters(f.answer);
-    return (
-      /round|floor|ceil|truncat|cap|limit|percent|tax|fee|multiplier|stack|tick|rate|level|pity|fov|dpi|stud|beli|XP|cooldown/i.test(
-        `${f.question} ${a}`
-      ) &&
-      !existingText.includes(a.slice(0, 32).toLowerCase()) &&
-      !p3Parts.join(' ').toLowerCase().includes(a.slice(0, 32).toLowerCase())
-    );
-  });
-  if (mechanicFaq && p3Parts.length < 2) {
-    p3Parts.push(`For ${gameName} parity in ${name}: ${lowerFirst(ensurePeriod(stripMathDelimiters(mechanicFaq.answer)))}`);
+  for (const f of tool.faqs || []) {
+    const cleanAns = stripMathDelimiters(f.answer.trim());
+    if (
+      cleanAns.length > 15 &&
+      !existingText.includes(cleanAns.slice(0, 32).toLowerCase()) &&
+      !p3Parts.join(' ').toLowerCase().includes(cleanAns.slice(0, 32).toLowerCase())
+    ) {
+      p3Parts.push(ensurePeriod(cleanAns));
+      if (p3Parts.length >= 3) break;
+    }
   }
 
   const paragraphs = p3Parts.length > 0 ? [paragraph1, paragraph2, p3Parts.join(' ')] : [paragraph1, paragraph2];
 
-  const title = formulaTitle.toLowerCase().includes(name.toLowerCase())
-    ? formulaTitle
-    : `${name}: ${formulaTitle}`;
-  const summary = `${ensurePeriod(cleanShortDesc)} Powered by ${formulaTitle}${mathSnippet ? ` (${mathSnippet})` : ''}${stepList ? ` across ${stepList}` : ''}.`;
+  const titleVariants = [
+    formulaTitle.toLowerCase().includes(name.toLowerCase()) ? formulaTitle : `${name}: ${formulaTitle}`,
+    `${gameName} ${formulaTitle} Mechanics`,
+    `How ${formulaTitle} Works in ${gameName}`,
+    `${name} — ${gameName} Mechanics & Formula`
+  ];
+  const title = formulaTitle.toLowerCase().includes(gameName.toLowerCase())
+    ? titleVariants[0]
+    : titleVariants[slugHash % titleVariants.length];
+
+  const summaryVariants = [
+    `${ensurePeriod(cleanShortDesc)} Uses ${formulaTitle}${mathSnippet ? ` (${mathSnippet})` : ''}${stepList ? ` across ${stepList}` : ''}.`,
+    `${gameName} ${categoryLabel} engine applying ${formulaTitle}${stepList ? ` from ${stepList}` : ''}: ${lowerFirst(ensurePeriod(cleanShortDesc))}`,
+    `${ensurePeriod(overview || cleanShortDesc)} Driven by ${formulaTitle}${mathSnippet ? ` [${mathSnippet}]` : ''}.`
+  ];
+  const summary = summaryVariants[(slugHash >>> 1) % summaryVariants.length];
 
   const keyPoint1 = `${formulaTitle}: ${mathSnippet || ensurePeriod(coreFormulaDetails || cleanShortDesc)}`;
-  const keyPoint2 = isRealWorkedExample(ex1)
+  const keyPoint2 = hasRealExample && ex1
     ? `${ex1.title.replace(/^Example\s+\d+:\s*/i, '')}: ${ensurePeriod(ex1.result)}`
-    : `${name} Steps (${steps.length}): ${stepTitles.join(' → ')}.`;
-  const keyPoint3 = uniqueTip
-    ? `${gameName} Rule: ${ensurePeriod(uniqueTip)}`
-    : isRealWorkedExample(ex1) && ex1.takeaway
-      ? `${gameName} Takeaway: ${ensurePeriod(ex1.takeaway)}`
-      : `${gameName} Application: ${ensurePeriod(cleanShortDesc)}`;
+    : `${gameName} Inputs (${steps.length}): ${stepTitles.join(' → ') || tagsPhrase}.`;
+  const keyPoint3 = p3Parts[0]
+    ? `${gameName} Insight: ${p3Parts[0]}`
+    : `${gameName} Scope: ${ensurePeriod(cleanShortDesc)}`;
 
   return {
     title,
@@ -5543,35 +6423,97 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'osrs-drop-simulator' ||
     slug === 'osrs-farming-tick-timer' ||
     slug === 'osrs-birdhouse-calculator' ||
-    slug.startsWith('pubg-mobile-')
+    slug.startsWith('pubg-mobile-') ||
+    slug.startsWith('free-fire-')
   ) {
     return existing.slice(0, 5);
   }
 
+  const game = getGameById(tool.gameId);
+  const gameName = game?.name || tool.gameId;
+  const formulaTitle = tool.formulaExplained?.title || tool.name;
+  const coreFormulaDetails = normalizeFormulaDetails(tool.formulaExplained?.details || '');
+  const mathSnippet = tool.formulaExplained?.mathSnippet
+    ? stripMathDelimiters(tool.formulaExplained.mathSnippet)
+    : '';
+  const steps = tool.howToGuide?.steps || [];
+  const overview = stripMathDelimiters(tool.howToGuide?.overview || '');
+  const cleanShortDesc = stripMathDelimiters(tool.shortDescription || tool.metaDescription);
+
   const examples = getToolWorkedExamples(tool);
   const ex1 = examples[0];
+  const hasRealExample =
+    Boolean(ex1) &&
+    ex1.title !== 'Example 1: Standard Casual In-Game Setup' &&
+    !ex1.title.startsWith(`${tool.name} —`);
+
   const generatedFaqs: EnhancedToolFaq[] = [];
-  if (isRealWorkedExample(ex1)) {
+  if (hasRealExample && ex1) {
     generatedFaqs.push(buildWorkedExampleFaq(ex1, tool));
   }
 
-  const privacyFaq: EnhancedToolFaq = {
-    question: 'Are my inputs, coordinates, or calculations saved or tracked?',
-    answer:
-      'No. All calculations run 100% locally inside your browser\'s JavaScript engine. No coordinates, player data, or calculation histories are ever sent to an external server or stored in a database. Your gameplay data remains completely private.'
-  };
+  let slugHash = 0;
+  for (let i = 0; i < tool.slug.length; i++) {
+    slugHash = (slugHash * 31 + tool.slug.charCodeAt(i)) >>> 0;
+  }
 
-  // Merge unique questions (tool.faqs first, then 1 real worked-example FAQ if present, then the 1 shared privacy FAQ)
+  const existingAnswersText = existing.map(e => e.answer.toLowerCase()).join(' ');
+
+  // Formula FAQ specific to this tool
+  if (coreFormulaDetails && !existingAnswersText.includes(coreFormulaDetails.slice(0, 28).toLowerCase())) {
+    const formulaQuestions = [
+      `How does ${tool.name} calculate its ${gameName} results?`,
+      `What ${gameName} formula powers ${tool.name}?`,
+      `How is ${formulaTitle} applied in ${tool.name}?`
+    ];
+    generatedFaqs.push({
+      question: formulaQuestions[slugHash % formulaQuestions.length],
+      answer: `${ensurePeriod(coreFormulaDetails)}${mathSnippet ? ` Core expression: ${mathSnippet}.` : ''}`
+    });
+  }
+
+  // Inputs FAQ specific to this tool's actual steps
+  if (steps.length > 0) {
+    const inputSummary = steps
+      .map(s => `${s.title} (${stripTrailingPeriod(stripMathDelimiters(s.description))})`)
+      .join('; ');
+    const inputQuestions = [
+      `What ${gameName} inputs do I need for ${tool.name}?`,
+      `How do the input fields in ${tool.name} affect the output?`,
+      `Which ${gameName} values does ${tool.name} require?`
+    ];
+    generatedFaqs.push({
+      question: inputQuestions[(slugHash >>> 1) % inputQuestions.length],
+      answer: `${ensurePeriod(overview || cleanShortDesc)} Supply ${inputSummary} to evaluate ${formulaTitle}.`
+    });
+  }
+
+  // Strategy/Tip FAQ specific to this tool
+  const firstTip = tool.proTips?.[0] ? stripMathDelimiters(tool.proTips[0].trim()) : '';
+  if (firstTip && !existingAnswersText.includes(firstTip.slice(0, 28).toLowerCase())) {
+    const tipExtra = hasRealExample && ex1?.takeaway
+      ? ` ${ensurePeriod(stripMathDelimiters(ex1.takeaway))}`
+      : '';
+    generatedFaqs.push({
+      question: `How can I get the most accurate ${gameName} outcome in ${tool.name}?`,
+      answer: `${ensurePeriod(firstTip)}${tipExtra}`.trim()
+    });
+  }
+
+  // Merge unique questions (tool.faqs first, then tool-specific derived FAQs up to 5)
   const seenQuestions = new Set<string>();
+  const seenAnswers = new Set<string>();
   const merged: EnhancedToolFaq[] = [];
 
-  for (const item of [...existing, ...generatedFaqs, privacyFaq]) {
-    const key = item.question.trim().toLowerCase();
-    if (!seenQuestions.has(key)) {
-      seenQuestions.add(key);
+  for (const item of [...existing, ...generatedFaqs]) {
+    const qKey = item.question.trim().toLowerCase();
+    const aKey = item.answer.trim().toLowerCase();
+    if (!seenQuestions.has(qKey) && !seenAnswers.has(aKey)) {
+      seenQuestions.add(qKey);
+      seenAnswers.add(aKey);
       merged.push(item);
     }
-    if (merged.length >= 6) break;
+    if (merged.length >= 5) break;
   }
 
   return merged;

@@ -22,9 +22,14 @@ export interface AdSlotProps {
   children?: React.ReactNode;
 }
 
-const BANNER_RESERVED_CLASS = 'w-full h-[50px] md:h-[90px] overflow-hidden';
-const SIDEBAR_RESERVED_CLASS = 'w-full max-w-[300px] mx-auto h-[250px] overflow-hidden';
-const MOBILE_STICKY_RESERVED_CLASS = 'w-full h-[50px] overflow-hidden';
+const BANNER_RESERVED_CLASS =
+  'w-full h-[50px] min-h-[50px] md:h-[90px] md:min-h-[90px] overflow-hidden';
+const SIDEBAR_RESERVED_CLASS =
+  'w-full max-w-[300px] mx-auto h-[250px] min-h-[250px] overflow-hidden';
+const MOBILE_STICKY_RESERVED_CLASS = 'w-full h-[50px] min-h-[50px] overflow-hidden';
+
+const BANNER_OUTER_RESERVED_CLASS = 'min-h-[70px] md:min-h-[110px]';
+const SIDEBAR_OUTER_RESERVED_CLASS = 'min-h-[270px]';
 
 /**
  * Placement ID -> fixed reserved size classes.
@@ -105,6 +110,11 @@ export default function AdSlot({
   const isEnabled = Boolean(targetPlacement && isPlacementEnabled(targetPlacement, currentPath));
   const isMobileSticky =
     targetPlacement === 'mobile-anchor' || targetPlacement === 'tool-mobile-sticky';
+  const isSidebarUnit =
+    targetPlacement === 'tool-sidebar-1' ||
+    targetPlacement === 'tool-sidebar-2' ||
+    targetPlacement === 'desktop-sidebar' ||
+    targetPlacement === 'desktop-sidebar-2';
   const config = targetPlacement ? ADS_CONFIG.placements[targetPlacement] : undefined;
 
   // Reserve matching 50px (+ safe-area inset) bottom padding on the page shell
@@ -128,6 +138,9 @@ export default function AdSlot({
 
   const reservedSizeClass =
     RESERVED_SLOT_CLASSES[targetPlacement] || BANNER_RESERVED_CLASS;
+  const outerReservedClass = isSidebarUnit
+    ? SIDEBAR_OUTER_RESERVED_CLASS
+    : BANNER_OUTER_RESERVED_CLASS;
 
   // Special presentation for Mobile Sticky / Anchor Ad (only rendered when enabled)
   if (isMobileSticky) {
@@ -138,14 +151,14 @@ export default function AdSlot({
         data-ad-slot={targetPlacement}
         aria-label="Mobile Advertisement"
         role="complementary"
-        className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#080d18]/95 backdrop-blur-md border-t border-slate-800 shadow-2xl h-[calc(50px+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] flex items-center justify-center px-2"
+        className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#080d18]/95 backdrop-blur-md border-t border-slate-800 shadow-2xl h-[calc(50px+env(safe-area-inset-bottom,0px))] min-h-[50px] pb-[env(safe-area-inset-bottom,0px)] flex items-center justify-center px-2"
       >
         <div
           data-ad-wrapper={targetPlacement}
           className={`relative bg-[#090d18] flex justify-center items-center ${reservedSizeClass}`}
         >
           <span className="sr-only">{label || ADS_CONFIG.disclosureLabel}</span>
-          <div className="w-[728px] h-[90px] scale-[0.44] sm:scale-[0.55] origin-center flex items-center justify-center flex-shrink-0">
+          <div className="w-[728px] h-[90px] min-h-[90px] scale-[0.44] sm:scale-[0.55] origin-center flex items-center justify-center flex-shrink-0">
             {children || <AdProviderAdapter placementId={targetPlacement} config={config} />}
           </div>
           <button
@@ -168,14 +181,14 @@ export default function AdSlot({
       data-ad-slot={targetPlacement}
       aria-label="Advertisement"
       role="complementary"
-      className={`w-full select-none ${className}`}
+      className={`w-full select-none ${outerReservedClass} ${className}`}
     >
       {/* Standard IAB disclosure label */}
-      <div className="text-[10px] font-mono uppercase tracking-widest text-[var(--muted)] mb-1 text-center flex items-center justify-center">
+      <div className="h-4 leading-4 text-[10px] font-mono uppercase tracking-widest text-[var(--muted)] mb-1 text-center flex items-center justify-center">
         <span>{label || ADS_CONFIG.disclosureLabel}</span>
       </div>
 
-      {/* Primary reserved ad wrapper with fixed height to eliminate CLS */}
+      {/* Primary reserved ad wrapper with fixed height & min-height to eliminate CLS */}
       <div
         data-ad-wrapper={targetPlacement}
         className={`rounded-[12px] bg-[var(--surface)] border border-dashed border-[var(--border)] flex justify-center items-center ${reservedSizeClass}`}

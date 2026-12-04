@@ -341,27 +341,40 @@ export default function AdProviderAdapter({ placementId, config }: AdProviderAda
     }
   }, [shouldInject, config.customHtml, placementId]);
 
+  const isMobileSticky =
+    placementId === 'mobile-anchor' || placementId === 'tool-mobile-sticky';
+  const isSidebarUnit =
+    placementId === 'tool-sidebar-1' ||
+    placementId === 'tool-sidebar-2' ||
+    placementId === 'desktop-sidebar' ||
+    placementId === 'desktop-sidebar-2';
+
   // Custom HTML / Adsterra slot
   if (config.customHtml) {
     const parsed = parseAdsterraConfig(config.customHtml);
     const targetWidth =
-      parsed.width || (placementId.includes('sidebar') ? 300 : 728);
+      parsed.width || (isSidebarUnit ? 300 : 728);
     const targetHeight =
-      parsed.height || (placementId.includes('sidebar') ? 250 : 90);
+      parsed.height || (isSidebarUnit ? 250 : 90);
     const isHorizontalBanner = targetWidth === 728 && targetHeight === 90;
+    const adapterReservedClass = isMobileSticky
+      ? 'h-[50px] min-h-[50px]'
+      : targetHeight === 250
+        ? 'h-[250px] min-h-[250px]'
+        : 'h-[50px] min-h-[50px] md:h-[90px] md:min-h-[90px]';
 
     return (
       <div
         ref={containerRef}
         data-ad-deferred={shouldInject ? 'injected' : 'waiting'}
-        className="w-full h-full flex justify-center items-center overflow-hidden"
+        className={`w-full ${adapterReservedClass} flex justify-center items-center overflow-hidden`}
       >
         {shouldInject && (
           <div
             className={
               isHorizontalBanner
-                ? 'w-[728px] h-[90px] scale-[0.44] md:scale-100 origin-center flex items-center justify-center flex-shrink-0'
-                : 'flex items-center justify-center flex-shrink-0'
+                ? 'w-[728px] h-[90px] min-h-[90px] scale-[0.44] md:scale-100 origin-center flex items-center justify-center flex-shrink-0'
+                : 'w-full max-w-[300px] h-[250px] min-h-[250px] flex items-center justify-center flex-shrink-0'
             }
           >
             <iframe
@@ -375,6 +388,7 @@ export default function AdProviderAdapter({ placementId, config }: AdProviderAda
                 width: `${targetWidth}px`,
                 maxWidth: '100%',
                 height: `${targetHeight}px`,
+                minHeight: `${targetHeight}px`,
                 display: 'block',
               }}
               scrolling="no"
@@ -385,12 +399,18 @@ export default function AdProviderAdapter({ placementId, config }: AdProviderAda
     );
   }
 
+  const fallbackReservedClass = isMobileSticky
+    ? 'h-[50px] min-h-[50px]'
+    : isSidebarUnit
+      ? 'h-[250px] min-h-[250px]'
+      : 'h-[50px] min-h-[50px] md:h-[90px] md:min-h-[90px]';
+
   // Fallback non-customHtml container (stays strictly inside parent's reserved box)
   return (
     <div
       ref={containerRef}
       data-ad-deferred={shouldInject ? 'injected' : 'waiting'}
-      className="w-full h-full flex items-center justify-center overflow-hidden text-center select-none"
+      className={`w-full ${fallbackReservedClass} flex items-center justify-center overflow-hidden text-center select-none`}
     >
       {shouldInject && (
         <div
