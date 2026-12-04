@@ -332,6 +332,9 @@ const FreeFireNicknameGenerator = React.lazy(() => import('../components/tools/F
 const FreeFireGuildNameGenerator = React.lazy(() => import('../components/tools/FreeFireGuildNameGenerator'));
 const FreeFireDamageTtkCalculator = React.lazy(() => import('../components/tools/FreeFireDamageTtkCalculator'));
 const FreeFireWeaponComparison = React.lazy(() => import('../components/tools/FreeFireWeaponComparison'));
+const FreeFireKdStatsCalculator = React.lazy(() => import('../components/tools/FreeFireKdStatsCalculator'));
+const FreeFireEvoVaultSpinSimulator = React.lazy(() => import('../components/tools/FreeFireEvoVaultSpinSimulator'));
+const FreeFireRankPushPlanner = React.lazy(() => import('../components/tools/FreeFireRankPushPlanner'));
 const FreeFirePendingToolNotice = React.lazy(() => import('../components/tools/FreeFirePendingToolNotice'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
@@ -1020,6 +1023,12 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <FreeFireDamageTtkCalculator />;
       case 'free-fire-weapon-comparison':
         return <FreeFireWeaponComparison />;
+      case 'free-fire-kd-stats-calculator':
+        return <FreeFireKdStatsCalculator />;
+      case 'free-fire-evo-vault-spin-simulator':
+        return <FreeFireEvoVaultSpinSimulator />;
+      case 'free-fire-rank-push-planner':
+        return <FreeFireRankPushPlanner />;
       default:
         if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
           return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;

@@ -3875,6 +3875,86 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  if (tool.id === 'free-fire-kd-stats-calculator') {
+    return [
+      {
+        title: 'Example 1: Career Snapshot & Target 5.0 KD Projection (500 Matches)',
+        scenario: 'Evaluating current KD ratio, Booyah Win %, Headshot %, and exact kills needed to reach a 5.00 KD without adding deaths.',
+        inputValues: {
+          'Career Totals': '500 Matches, 2,150 Kills, 480 Deaths, 62 Booyahs, 860 Headshots',
+          'Target Goal': '5.00 KD (holding 480 deaths constant)',
+        },
+        calculation: 'KD = 2,150 / 480 = 4.479 → 4.48. Win % = (62 / 500) × 100 = 12.4%. Headshot % = (860 / 2,150) × 100 = 40.0%. Target Total Kills = ceil(5.0 × 480) = 2,400 → Extra Kills Needed = 2,400 − 2,150 = 250 kills.',
+        result: 'KD: 4.48 · Win %: 12.4% · Headshot %: 40.0% · +250 Kills Needed for 5.00 KD',
+        takeaway: 'Holding deaths constant shows the exact pure-kill gap; every additional death increases the required kills by +5 to maintain a 5.00 KD.'
+      },
+      {
+        title: 'Example 2: Zero-Deaths Edge Case (18 Kills, 0 Deaths)',
+        scenario: 'Handling fresh season placements where a player has recorded eliminations with zero recorded deaths.',
+        inputValues: {
+          'Session Totals': '3 Matches, 18 Kills, 0 Deaths, 3 Booyahs',
+        },
+        calculation: 'Because dividing by 0 deaths is mathematically undefined, Free Fire displays total kills (18.00) directly as the KD ratio until the first death occurs.',
+        result: 'KD Displayed: 18.00 (Equals Total Kills while Deaths = 0)',
+        takeaway: 'Early undefeated streaks display inflated KD equal to raw eliminations; target-kill projections activate once at least 1 death is logged.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-evo-vault-spin-simulator') {
+    return [
+      {
+        title: 'Example 1: Evo Vault 50-Spin Guarantee — Singles vs Optimal 10+1 Bundles',
+        scenario: 'Comparing worst-case 50-spin pity diamond cost when buying single spins versus mixing 11-spin bundles.',
+        inputValues: {
+          'Event Structure': '20💎 single spin, 200💎 10+1 (11-spin) bundle, 50-spin guarantee',
+          'Combined Option': 'Evo Gun L1→L7 upgrade at 1,450 tokens × 10💎 = 14,500💎',
+        },
+        calculation: 'Singles only: 50 × 20💎 = 1,000💎 (combined with L1→L7 = 15,500💎). Optimal bundle mix: 4 × 11-spin bundles (44 spins @ 800💎) + 6 singles (120💎) = 920💎 worst case (saving 80💎; combined with L1→L7 = 15,420💎). On regional 5-spin @ 90💎 servers: 10 bundles = 900💎.',
+        result: 'Singles: 1,000💎 (15,500💎 w/ L7) · 10+1 Bundles: 920💎 (15,420💎 w/ L7)',
+        takeaway: 'Buying four 10+1 bundles plus six singles cuts guaranteed unlock cost by 80💎 before funding Evo upgrade tokens.'
+      },
+      {
+        title: 'Example 2: User-Entered 2% Drop Rate Over 50 Spins (No Pity)',
+        scenario: 'Calculating cumulative hit probability and expected spend for an illustrative 2% rate without a guarantee.',
+        inputValues: {
+          'User Drop Rate': '2.0% per spin (user-entered; Garena publishes no official Evo Vault odds)',
+          'Spin Budget': '50 spins @ 20💎/spin',
+        },
+        calculation: 'P(≥1 in 50) = 1 − (1 − 0.02)^50 = 1 − 0.98^50 ≈ 63.58%. Expected spins (no pity) = 1 / 0.02 = 50 spins (1,000💎 singles).',
+        result: '63.58% Chance in 50 Spins · Expected Mean = 50 Spins (1,000💎)',
+        takeaway: 'Without a hard pity cap, even hitting the exact mathematical average of 50 spins still leaves a 36.42% miss chance.'
+      }
+    ];
+  }
+
+  if (tool.id === 'free-fire-rank-push-planner') {
+    return [
+      {
+        title: 'Example 1: Diamond II (2,850 RP) to Heroic (3,200 RP) & Diamond I–IV Checks',
+        scenario: 'Planning matches and hours required to reach the Heroic threshold at +22 average RP per 12-minute BR Ranked match.',
+        inputValues: {
+          'Current / Target': '2,850 RP (Diamond II) → 3,200 RP (Heroic)',
+          'Player Pace': '+22 avg RP/match, 12 minutes/match',
+        },
+        calculation: 'RP needed = 3,200 − 2,850 = 350 RP. Matches needed = ceil(350 / 22) = 16 matches. Estimated time = 16 × 12 = 192 minutes = 3.20 hours (crossing Diamond III @ 2,900 and Diamond IV @ 3,050).',
+        result: '350 RP Needed · 16 Matches · 192 Minutes (3.2 Hours)',
+        takeaway: 'Heroic starts at 3,200 RP as a single division using Heroic Stars—entering 3,199 RP places you in Diamond IV (1 point below Heroic).'
+      },
+      {
+        title: 'Example 2: Heroic Stars (5,400 RP) to Master (6,000 RP) Push',
+        scenario: 'Projecting the final climb from mid-Heroic to the static Master floor before entering the live Top 300 Grandmaster leaderboard.',
+        inputValues: {
+          'Current / Target': '5,400 RP (Heroic) → 6,000 RP (Master)',
+          'Player Pace': '+18 avg RP/match',
+        },
+        calculation: 'RP needed = 6,000 − 5,400 = 600 RP. Matches needed = ceil(600 / 18) = 34 matches.',
+        result: '600 RP Needed · 34 Matches to Reach Master (6,000+ RP)',
+        takeaway: 'Master (6,000 RP) is the highest static threshold; Grandmaster has no fixed RP floor and dynamically tracks the Top 300 players in your region.'
+      }
+    ];
+  }
+
   if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
     return [];
   }
@@ -5977,6 +6057,54 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         'Head-to-Head Duel Engine: Winner determined by lowest TTK; ties broken by burst DPS (e.g. AK 569 DPS beats M4A1 495 DPS at matching 0.32s TTK).',
         'Official §11c Stat-Bar Table: 0–100 ratings displayed for reference alongside 2+ source agreement text and one-click duel loaders.',
         'Fair Testing Environment: Identical target HP (200), shared vest level presets, and independent weapon AP controls.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-kd-stats-calculator') {
+    return {
+      title: 'Career Ratio Arithmetic, Zero-Death Handling & Target KD Kill Projections',
+      summary: 'Applies pure profile arithmetic for Free Fire & Free Fire MAX KD ratio, Booyah Win %, Headshot %, Average Damage, and exact kills required to hit a target KD.',
+      paragraphs: [
+        'Free Fire & Free Fire MAX profile statistics derive cleanly from raw cumulative totals without hidden weighting: KD equals Kills divided by Deaths, Booyah Win % equals (Booyahs / Matches) × 100, Headshot % equals (Headshots / Kills) × 100, and Average Damage equals Total Damage divided by Matches. On a typical 500-match Battle Royale profile with 2,150 kills, 480 deaths, 62 Booyahs, and 860 headshots, those equations yield a 4.48 KD, 12.4% Win Rate, and 40.0% Headshot Rate.',
+        'Two built-in guardrails keep ratio tracking accurate. First, when Deaths = 0—common at the start of a ranked reset—division by zero is bypassed and total Kills are displayed directly as KD alongside an explicit notice. Second, the Target KD planner computes ceil(targetKD × deaths) − kills holding deaths constant (for example, +250 kills to turn 2,150/480 into 2,400/480 = 5.00 KD), giving pushers a concrete elimination goal before each session.'
+      ],
+      keyPoints: [
+        'Pure Arithmetic Verification: KD = kills / deaths, Win % = Booyahs / matches × 100, HS % = headshots / kills × 100, Avg Dmg = damage / matches.',
+        'Zero-Division Safety: Displays Kills directly as KD when deaths = 0 and flags mismatched Booyah or headshot totals.',
+        'Target KD Planner: Calculates exact remaining kills via ceil(targetKD × deaths) − kills with deaths held constant.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-evo-vault-spin-simulator') {
+    return {
+      title: 'Rotating Evo Vault Economics, Binomial Spin Odds & Combined §5 L1→L7 Costing',
+      summary: 'Models Luck Royale and Evo Vault spin costs across singles and bundles, cumulative hit odds for user-entered rates, hard pity guarantees, and total diamond budgets with Evo Gun upgrades.',
+      paragraphs: [
+        'Because Free Fire Luck Royale and Evo Vault events rotate monthly—and Garena does not publish official Evo Vault drop percentages—every spin price, bundle structure, guarantee cap, and drop rate in this calculator is editable. Under standard Evo Vault defaults (20💎 single spin, 200💎 10+1 bundle yielding 11 spins, 50-spin guarantee), reaching the 50-spin cap via singles costs 1,000💎, whereas optimizing with 4× 11-spin bundles plus 6 singles reduces the worst-case unlock cost to 920💎 (saving 80💎), and regional servers offering a 5-spin bundle at 90💎 reach 50 spins for 900💎.',
+        'When testing non-pity probability with a user-entered rate p, cumulative odds follow P(≥1 in n) = 1 − (1 − p)^n, with expected mean spins equal to 1 / p (for example, a 2% rate yields 63.58% hit odds in 50 spins and a 50-spin / 1,000💎 single-spin mean). Crucially, unlocking an Evo Gun base skin is only the entry price: pairing the 50-spin guarantee with §5 Evo Token math (1,450 tokens × 10💎 = 14,500💎 for Level 1→7, or 2,150 tokens = 21,500💎 for Level 1→8) exposes the true 15,420💎–15,500💎 L1→L7 total budget before spending.'
+      ],
+      keyPoints: [
+        'Optimal Bundle Mix: Evaluates 10+1 (11-spin @ 200💎 → 920💎) and regional 5-spin (@ 90💎 → 900💎) mixes vs 1,000💎 singles.',
+        'Transparent Pity & Drop Rate Math: P(≥1) = 1 − (1 − p)^n and 1 / p mean spins use only user-entered rates (no fabricated Evo Vault odds).',
+        'Combined §5 Evo Budget: Adds 50-spin unlock guarantee directly to L1→L7 (1,450 tokens = 14,500💎) or L1→L8 (2,150 tokens = 21,500💎) upgrade costs.'
+      ]
+    };
+  }
+
+  if (tool.id === 'free-fire-rank-push-planner') {
+    return {
+      title: 'BR Ranked Sub-Tier Floors, Pacing Math & Regional Top 300 Grandmaster Gate',
+      summary: 'Maps Battle Royale Ranked divisions from Bronze I (1,000 RP) to Master (6,000+ RP) and calculates matches and hours needed using your own average RP per match.',
+      paragraphs: [
+        'Free Fire BR Ranked sub-tier floors from Bronze I (1,000 RP) through Master (6,000+ RP) agree across Dot Esports, freefirehub sub-tier floors, and gamesroid—progressing in 100 RP steps across Bronze and Silver, 125 RP steps across Gold (1,600–2,099) and Platinum (2,100–2,599), and 150 RP steps across Diamond (2,600–3,199). Note that freefirehub’s summary range column conflicts slightly with its own sub-tier floors in a few rows, so verified division floors are used exclusively (for example, 1,975 RP lands in Gold IV, and 3,199 RP lands in Diamond IV—1 point below Heroic).',
+        'Heroic begins at 3,200 RP as a single unified tier tracked by Heroic Stars up to Master at 6,000+ RP, while Grandmaster has NO fixed RP cutoff—it is awarded strictly to the Top 300 players on your regional live leaderboard. Because Garena publishes no official per-match BR Ranked RP formula, this planner avoids synthetic placement/kill point guesses and computes matches = ceil((targetRP − currentRP) / userAvgRpPerMatch) directly from your recorded average RP gain.'
+      ],
+      keyPoints: [
+        'Verified §14 Floors: Bronze I 1,000 · Silver I 1,300 · Gold I 1,600 · Platinum I 2,100 · Diamond I 2,600 · Heroic 3,200 (single tier) · Master 6,000+.',
+        'Grandmaster Gate Warning: Strictly Top 300 on the regional live leaderboard—never a hardcoded RP number.',
+        'Honest Pace Projection: Uses ceil(RP needed / user avg RP per match) and minutes per match with zero invented Garena RP formulas.'
       ]
     };
   }

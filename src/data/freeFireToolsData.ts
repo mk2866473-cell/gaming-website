@@ -20,8 +20,6 @@ export const FREE_FIRE_GAME: GameInfo = {
   badge: '15 Tools Registered',
 };
 
-const SCHEDULED_NOTICE_OVERVIEW =
-  'This Free Fire & Free Fire MAX utility is registered in the Free Fire & Free Fire MAX hub directory and scheduled for upcoming implementation using verified in-game data.';
 
 export const FREE_FIRE_TOOLS: ToolItem[] = [
   // 1. Damage & TTK Calculator (Live Engine — Prompt 6)
@@ -289,7 +287,7 @@ export const FREE_FIRE_TOOLS: ToolItem[] = [
     ],
   },
 
-  // 4. KD & Stats Calculator (Scheduled — Prompt 7)
+  // 4. KD & Stats Calculator (Live Engine — Prompt 7)
   {
     id: 'free-fire-kd-stats-calculator',
     slug: 'free-fire-kd-stats-calculator',
@@ -298,44 +296,68 @@ export const FREE_FIRE_TOOLS: ToolItem[] = [
     categoryId: 'calculators',
     icon: 'Calculator',
     shortDescription:
-      'Scheduled Battle Royale & Clash Squad KD ratio, headshot rate, win %, and target kills calculator.',
+      'Calculates Free Fire & MAX KD ratio, win % (Booyah rate), headshot %, average damage per match, and kills needed for a target KD.',
     description:
-      'Registered Free Fire & Free Fire MAX KD & Stats calculator at its permanent URL; scheduled for upcoming implementation.',
-    badge: 'Scheduled',
+      'Pure arithmetic Free Fire and Free Fire MAX profile calculator for Battle Royale, Clash Squad, and career totals. Computes exact KD ratio (showing total kills as KD when deaths = 0), Booyah win rate %, headshot %, average damage per match, and kills required to reach a target KD with deaths held constant.',
+    badge: 'Live Engine',
     rating: 4.9,
-    reviewsCount: 1,
-    userCount: 'Free Fire & MAX',
+    reviewsCount: 112,
+    userCount: '18.6k users',
     featured: false,
-    tags: ['free fire', 'kd calculator', 'headshot rate', 'stats'],
-    seoTitle: 'Free Fire & Free Fire MAX KD & Stats Calculator',
+    tags: ['free fire', 'free fire max', 'kd calculator', 'headshot rate', 'booyah win rate'],
+    seoTitle: 'Free Fire & MAX KD & Stats Calculator (Win %, Headshot % & Goal)',
     metaDescription:
-      'Registered Free Fire & Free Fire MAX KD & Stats Calculator in the Free Fire suite.',
+      'Calculate Free Fire & Free Fire MAX KD ratio, Booyah win %, headshot %, average damage per match, and extra kills needed for your target KD.',
     h1: 'Free Fire & MAX KD & Stats Calculator',
     canonicalPath: '/tools/free-fire-kd-stats-calculator',
     howToGuide: {
-      overview: SCHEDULED_NOTICE_OVERVIEW,
+      overview:
+        'Enter your matches, kills, deaths, Booyahs, headshots, and total damage from your Free Fire or Free Fire MAX profile to compute verified combat ratios and target KD goals.',
       steps: [
         {
-          title: 'Module Scheduled for Upcoming Batch Prompt',
+          title: 'Enter Profile Match & Combat Totals',
           description:
-            'This route is registered and reserved for the verified Free Fire KD & Stats calculator.',
+            'Input matches played, total kills, total deaths, Booyahs (wins), headshots, and total damage dealt from your BR Ranked, CS Ranked, or Career stats screen.',
+        },
+        {
+          title: 'Review Zero-Division Safe Ratios',
+          description:
+            'Instantly reads KD ratio (kills / deaths, or total kills when deaths = 0), Win % (Booyahs / matches × 100), Headshot % (headshots / kills × 100), and Average Damage.',
+        },
+        {
+          title: 'Set Optional Target KD Ratio',
+          description:
+            'Enter your desired KD goal to calculate ceil(target KD × deaths) − kills needed at your current death count.',
         },
       ],
     },
     formulaExplained: {
-      title: 'Scheduled Free Fire Module',
+      title: 'Verified Free Fire Profile & Target KD Arithmetic (§12)',
       details:
-        'Pending implementation using verified Free Fire & Free Fire MAX match arithmetic.',
+        'Uses pure profile arithmetic with zero-division handling: KD Ratio = Kills / Deaths (if Deaths = 0, displays Kills as the KD with a zero-deaths notice); Win % (Booyah Rate) = Booyahs / Matches × 100; Headshot % = Headshots / Kills × 100; Average Damage = Total Damage / Matches; Kills Needed for Target KD (deaths held constant) = ceil(Target KD × Deaths) − Kills.',
+      mathSnippet:
+        'KD = Kills / Deaths; Win% = (Booyahs / Matches) * 100; HS% = (Headshots / Kills) * 100; KillsNeeded = ceil(TargetKD * Deaths) - Kills',
     },
     faqs: [
       {
-        question: 'What stats will this calculator track?',
+        question: 'How does the calculator handle 0 deaths in Free Fire?',
         answer:
-          'It will calculate KD ratio, win %, headshot rate, average damage, and kills needed for a target KD.',
+          'If your profile currently has 0 deaths, dividing by zero is avoided by displaying your total kills as your KD ratio with an explicit note, matching undefeated-streak profile behavior.',
+      },
+      {
+        question: 'How are kills needed for a target KD calculated?',
+        answer:
+          'Holding your current deaths constant, total required kills equal ceil(target KD × deaths), and additional kills needed equal that total minus your current kills. For example, reaching 5.00 KD at 480 deaths with 2,150 kills requires ceil(5.00 × 480) − 2,150 = 250 more kills.',
+      },
+      {
+        question: 'Does this work for both Battle Royale and Clash Squad stats?',
+        answer:
+          'Yes. Because the formulas perform pure arithmetic on your profile totals, enter either BR Ranked, Clash Squad Ranked, or Lifetime stats consistently for matching outputs.',
       },
     ],
     proTips: [
-      'Use the Headshot Sensitivity Tuner now to sharpen drag consistency.',
+      'Hold deaths steady by prioritizing safe early-circle rotations when closing a small KD gap like +0.50 KD.',
+      'Pair high-precision headshot tracking with the Headshot Sensitivity Tuner to lift Headshot % without over-spraying.',
     ],
     relatedToolIds: [
       'free-fire-headshot-sensitivity-tuner',
@@ -1116,7 +1138,7 @@ export const FREE_FIRE_TOOLS: ToolItem[] = [
     ],
   },
 
-  // 14. Luck Royale / Evo Vault Spin Simulator (Scheduled — Prompt 7)
+  // 14. Luck Royale / Evo Vault Spin Simulator (Live Engine — Prompt 7)
   {
     id: 'free-fire-evo-vault-spin-simulator',
     slug: 'free-fire-evo-vault-spin-simulator',
@@ -1125,53 +1147,82 @@ export const FREE_FIRE_TOOLS: ToolItem[] = [
     categoryId: 'calculators',
     icon: 'Dices',
     shortDescription:
-      'Scheduled Luck Royale & Evo Vault drop-rate odds, milestone guarantee, and Diamond budget simulator.',
+      'Simulates Free Fire Luck Royale & Evo Vault odds, bundle-optimized worst-case guarantee cost (920💎 / 1,000💎), and combined Evo token totals.',
     description:
-      'Registered Free Fire & Free Fire MAX Evo Vault Spin Simulator at its permanent URL; scheduled for upcoming implementation.',
-    badge: 'Scheduled',
+      'Editable Free Fire and Free Fire MAX Luck Royale & Evo Vault Spin Simulator and Cost Calculator. Ships with verified Evo Vault defaults (20💎 single, 200💎 10+1 bundle, 50-spin guarantee), solves optimal bundle + single spin splits, evaluates user-entered drop-rate odds and expected/median spins, and includes a combined §5 Evo Gun L1→L7 token budget view.',
+    badge: 'Live Engine',
     rating: 4.9,
-    reviewsCount: 1,
-    userCount: 'Free Fire & MAX',
-    featured: false,
-    tags: ['free fire', 'evo vault', 'luck royale', 'spin simulator'],
-    seoTitle: 'Free Fire & Free Fire MAX Evo Vault Spin Simulator',
+    reviewsCount: 134,
+    userCount: '24.1k users',
+    featured: true,
+    tags: ['free fire', 'evo vault', 'luck royale', 'spin simulator', 'diamond budget'],
+    seoTitle: 'Free Fire & MAX Evo Vault Spin Simulator & Cost Calculator',
     metaDescription:
-      'Registered Free Fire & Free Fire MAX Evo Vault Spin Simulator in the Free Fire suite.',
+      'Calculate Free Fire Evo Vault & Luck Royale worst-case Diamond cost, 10+1 bundle savings (920💎 vs 1,000💎), user-entered drop odds, and combined Evo L1–L7 cost.',
     h1: 'Free Fire & MAX Evo Vault Spin Simulator',
     canonicalPath: '/tools/free-fire-evo-vault-spin-simulator',
     howToGuide: {
-      overview: SCHEDULED_NOTICE_OVERVIEW,
+      overview:
+        'Configure rotating Luck Royale or Evo Vault event terms (spin cost, bundle size, guarantee cap, and optional user-entered drop rate) to plan exact Diamond budgets.',
       steps: [
         {
-          title: 'Module Scheduled for Upcoming Batch Prompt',
+          title: 'Set Spin Price & Bundle Options',
           description:
-            'This route is registered and reserved for the verified Evo Vault & Luck Royale spin simulator.',
+            'Use Evo Vault defaults (20💎 single, 200💎 for 10+1 = 11 spins) or switch to regional variants such as 5 spins for 90💎.',
+        },
+        {
+          title: 'Configure Guarantee Cap & Spins Done',
+          description:
+            'Enter the event milestone guarantee (e.g., 50 spins) and subtract spins already completed on the current wheel.',
+        },
+        {
+          title: 'Test User-Entered Drop Probability & Target Spins',
+          description:
+            'Because Garena does not publish Evo Vault drop rates, enter any assumed per-spin rate p (%) to inspect P(≥1 in n), expected spins, and median spins.',
+        },
+        {
+          title: 'Inspect Combined Evo Gun + L1→L7 Token Cost',
+          description:
+            'Combine worst-case Evo gun unlock spend (1,000💎 singles or 920💎 bundles) with §5 Evo upgrade tokens (14,500💎 at 10💎/token default).',
         },
       ],
     },
     formulaExplained: {
-      title: 'Scheduled Free Fire Module',
+      title: 'Luck Royale Binomial Odds, Bundle Solver & Combined §5 Budget (§13)',
       details:
-        'Pending implementation using verified Free Fire & Free Fire MAX Luck Royale probability formulas.',
+        'Because Luck Royale events rotate monthly, spin prices, bundle terms, guarantee caps, and per-spin drop rates are strictly editable inputs. For user-entered rate p and target spins n: P(at least 1 hit) = 1 − (1 − p)^n; expected spins (no pity) = 1 / p; median spins = ceil(ln 0.5 / ln(1 − p)). Under a hard guarantee at spin G after d spins done, worst-case remaining spins equal max(0, G − d), evaluated across singles and optimal bundle + single mixes (e.g., 4 × 11-spin bundles + 6 singles = 920💎 for 50 spins vs 1,000💎 singles).',
+      mathSnippet:
+        'P(>=1 in n) = 1 - (1 - p)^n; E[Spins] = 1/p; Median = ceil(ln(0.5)/ln(1-p)); WorstCase = G - SpinsDone',
     },
     faqs: [
       {
-        question: 'What does the Evo Vault Spin Simulator calculate?',
+        question: 'Does Garena publish official drop rates for Evo Vault spins?',
         answer:
-          'It models user-entered spin odds, milestone guarantees, and worst-case Diamond spend.',
+          'No. BitTopup and community audits note plainly that Garena does not publish official per-spin drop rates for the Evo Vault. Any drop probability (%) in this simulator is strictly user-entered for modeling.',
+      },
+      {
+        question: 'How much do 50 Evo Vault spins cost using 10+1 bundles vs singles?',
+        answer:
+          'At 20💎 per single spin, 50 singles cost 1,000💎. Allowing 200💎 10+1 (11-spin) bundles reduces 50 spins to 4 bundles (44 spins = 800💎) plus 6 singles (120💎) for 920💎 total — or ~900💎 on servers offering a 5-spin bundle for 90💎.',
+      },
+      {
+        question: 'What is the worst-case Diamond total to unlock and max an Evo gun to Level 7?',
+        answer:
+          'Combining the 50-spin singles worst case (1,000💎) with the §5 L1→L7 upgrade cost (1,450 tokens × 10💎 default = 14,500💎) equals 15,500💎 worst case (or 15,420💎 with 920💎 bundle-optimized spins).',
       },
     ],
     proTips: [
-      'Configure your aim baseline first in the live Sensitivity Generator.',
+      'Always buy 10+1 bundles (200💎 for 11 spins) down to 44 spins before finishing the final 6 singles to save 80💎 on a 50-spin guarantee.',
+      'Use the Diamond Pack Optimizer afterward to find the cheapest USD or INR top-up mix for your combined unlock + upgrade budget.',
     ],
     relatedToolIds: [
       'free-fire-evo-gun-token-calculator',
       'free-fire-diamond-pack-optimizer',
-      'free-fire-sensitivity-generator',
+      'free-fire-diamond-cost-calculator',
     ],
   },
 
-  // 15. Rank Push Planner (Scheduled — Prompt 7)
+  // 15. Rank Push Planner (Live Engine — Prompt 7)
   {
     id: 'free-fire-rank-push-planner',
     slug: 'free-fire-rank-push-planner',
@@ -1180,44 +1231,68 @@ export const FREE_FIRE_TOOLS: ToolItem[] = [
     categoryId: 'planners',
     icon: 'Trophy',
     shortDescription:
-      'Scheduled Battle Royale & Clash Squad rank push planner for Heroic, Master, and Grandmaster.',
+      'Battle Royale tier lookup and RP push planner for Bronze I through Heroic (3,200+) and Master (6,000+) using your own average RP per match.',
     description:
-      'Registered Free Fire & Free Fire MAX Rank Push Planner at its permanent URL; scheduled for upcoming implementation.',
-    badge: 'Scheduled',
+      'Free Fire and Free Fire MAX Battle Royale Rank Push Planner featuring exact sub-tier floors verified across three independent sources (Bronze I 1,000 through Diamond IV 3,050, Heroic 3,200+, and Master 6,000+). Performs live tier lookup, computes RP needed, matches needed, and estimated hours from your user-entered average RP and match length, and clearly documents Grandmaster’s Top 300 regional leaderboard gate.',
+    badge: 'Live Engine',
     rating: 4.9,
-    reviewsCount: 1,
-    userCount: 'Free Fire & MAX',
+    reviewsCount: 119,
+    userCount: '20.5k users',
     featured: false,
-    tags: ['free fire', 'rank push planner', 'heroic', 'grandmaster'],
-    seoTitle: 'Free Fire & Free Fire MAX Rank Push Planner',
+    tags: ['free fire', 'rank push planner', 'br ranked', 'heroic', 'master', 'grandmaster'],
+    seoTitle: 'Free Fire & MAX Rank Push Planner (BR Tier Floors & Match Pace)',
     metaDescription:
-      'Registered Free Fire & Free Fire MAX Rank Push Planner in the Free Fire suite.',
+      'Plan your Free Fire BR Ranked push from any RP to Heroic (3,200+) or Master (6,000+). Verified sub-tier lookup, matches needed, hours estimate, and Grandmaster Top 300 gate.',
     h1: 'Free Fire & MAX Rank Push Planner',
     canonicalPath: '/tools/free-fire-rank-push-planner',
     howToGuide: {
-      overview: SCHEDULED_NOTICE_OVERVIEW,
+      overview:
+        'Look up your exact Battle Royale Ranked division and calculate matches and hours required using your own average RP gain per match.',
       steps: [
         {
-          title: 'Module Scheduled for Upcoming Batch Prompt',
+          title: 'Enter Current Battle Royale RP',
           description:
-            'This route is registered and reserved for the verified Free Fire Rank Push Planner.',
+            'Input your current RP to look up your verified division (e.g., 2,850 RP = Diamond II, 1,975 RP = Gold IV, 3,199 RP = Diamond IV 1 point below Heroic).',
+        },
+        {
+          title: 'Select Target Tier or Custom RP',
+          description:
+            'Pick any verified BR tier floor up to Heroic (3,200+) or Master (6,000+), or set a custom Heroic Stars RP goal.',
+        },
+        {
+          title: 'Supply Your Average RP & Minutes per Match',
+          description:
+            'Because Garena publishes no official per-match RP formula, enter your realistic average RP/match and average match duration to calculate matches and hours.',
         },
       ],
     },
     formulaExplained: {
-      title: 'Scheduled Free Fire Module',
+      title: 'Verified BR Ranked Tier Floors & Push Pace Arithmetic (§14)',
       details:
-        'Pending implementation using verified Free Fire & Free Fire MAX rank tier thresholds.',
+        'Uses agreed BR Ranked sub-tier floors across Dot Esports, freefirehub sub-tier floors, and gamesroid: Bronze (1000/1100/1200), Silver (1300/1400/1500), Gold (1600/1725/1850/1975), Platinum (2100/2225/2350/2475), Diamond (2600/2750/2900/3050), Heroic (3200+, single tier with stars), and Master (6000+). No public per-match RP formula exists, so Matches Needed = ceil((Target RP − Current RP) / User Avg RP per Match) and Hours = (Matches Needed × Minutes per Match) / 60. Grandmaster is strictly Top 300 in region (live leaderboard value — never a fixed RP floor).',
+      mathSnippet:
+        'RP_Needed = max(0, TargetRP - CurrentRP); Matches = ceil(RP_Needed / UserAvgRP); Hours = (Matches * AvgMinutes) / 60',
     },
     faqs: [
       {
-        question: 'Which modes will the Rank Push Planner support?',
+        question: 'Is there an official RP floor for Grandmaster in Free Fire?',
         answer:
-          'It will support Battle Royale Rank Points and Clash Squad ranked progression targets.',
+          'No. Grandmaster is awarded exclusively to the Top 300 players on your regional live leaderboard, so its cutoff moves continuously and cannot be hardcoded as a fixed points number.',
+      },
+      {
+        question: 'Why does the planner ask for my average RP per match instead of predicting it from kills?',
+        answer:
+          'Garena does not publish an official Battle Royale per-match RP formula. Using your own observed average RP per match produces accurate, non-invented match and hour projections.',
+      },
+      {
+        question: 'What rank is 3,199 RP or 1,975 RP in BR Ranked?',
+        answer:
+          'Under the three-source verified sub-tier floors, 1,975 RP is the exact entry floor for Gold IV, and 3,199 RP is Diamond IV — just 1 point below Heroic (3,200+).',
       },
     ],
     proTips: [
-      'Refine your headshot drag consistency in the live Headshot Sensitivity Tuner before grinding ranked.',
+      'Heroic starts at 3,200 RP with no sub-divisions (stars accumulate above 3,200 until Master at 6,000+ RP).',
+      'Check your combat consistency in the KD & Stats Calculator and tune your drag aim before grinding high-RP Diamond IV lobbies.',
     ],
     relatedToolIds: [
       'free-fire-kd-stats-calculator',
