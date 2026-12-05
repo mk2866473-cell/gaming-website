@@ -3959,6 +3959,611 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     return [];
   }
 
+  if (tool.id === 'lol-rp-to-usd-converter') {
+    return [
+      {
+        title: 'Example 1: 1,820 RP Legendary Skin (Cheapest NA Bundle Mix)',
+        scenario: 'Finding the minimum USD cost across the six verified NA RP bundles (reference prices set 19 Aug 2022) to cover an 1,820 RP Legendary skin.',
+        inputValues: {
+          'Goal Tier': 'Legendary Skin — 1,820 RP',
+          'NA Bundles': '$4.99 (575 RP) + $10.99 (1,380 RP) vs $21.99 (2,800 RP)',
+        },
+        calculation: '575 + 1,380 = 1,955 RP for $4.99 + $10.99 = $15.98 total. Leftover = 1,955 − 1,820 = 135 RP. Buying a single $21.99 (2,800 RP) pack costs $6.01 more.',
+        result: '$15.98 Total (575 + 1,380 = 1,955 RP · 135 RP Leftover)',
+        takeaway: 'Combining the $4.99 and $10.99 bundles beats both a single $21.99 bundle and two $10.99 bundles ($21.98).'
+      },
+      {
+        title: 'Example 2: 1,350 RP Epic Skin (Single NA Bundle & Minimum Leftover)',
+        scenario: 'Pricing a 1,350 RP Epic skin using the cheapest NA bundle reaching 1,350 RP.',
+        inputValues: {
+          'Goal Tier': 'Epic Skin — 1,350 RP',
+          'NA Bundle': '1 × $10.99 (1,380 RP)',
+        },
+        calculation: '1 × 1,380 RP = 1,380 RP for $10.99 (125.57 RP per $). Leftover = 1,380 − 1,350 = 30 RP.',
+        result: '$10.99 Total (1 × 1,380 RP · 30 RP Leftover)',
+        takeaway: 'A single $10.99 pack covers 1,350 RP cleanly with only 30 RP remaining.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-lp-calculator') {
+    return [
+      {
+        title: 'Example 1: Gold II (50 LP) → Platinum IV at +20 / −20 LP and 55% Win Rate',
+        scenario: 'Calculating total LP distance, expected LP per match, and games needed across division boundaries without promotion series.',
+        inputValues: {
+          'Current → Target': 'Gold II (50 LP) → Platinum IV (0 LP)',
+          'Pace Inputs': '+20 LP win / −20 LP loss · 55% win rate · 30 min/game',
+        },
+        calculation: 'LP distance = (100 − 50) to finish Gold II + 100 for Gold I = 150 net LP. Net LP/game = (0.55 × 20) − (0.45 × 20) = 11 − 9 = +2.0 LP/game. Games = ceil(150 / 2) = 75 games (37.5 hours).',
+        result: '150 Net LP · +2 LP/Game · 75 Games (37.5 Hours)',
+        takeaway: 'LP overflow carries straight into the next division with zero promotion series between Gold I and Platinum IV.'
+      },
+      {
+        title: 'Example 2: Break-Even Win Rate Check (+20 / −20 LP at 50% Win Rate)',
+        scenario: 'Testing whether a higher tier can be reached when your win rate matches the break-even threshold.',
+        inputValues: {
+          'Pace Inputs': '+20 LP win / −20 LP loss · 50% win rate',
+        },
+        calculation: 'Break-even win rate = 20 / (20 + 20) × 100 = 50%. At 50% win rate, net LP/game = (0.50 × 20) − (0.50 × 20) = 0 LP/game.',
+        result: 'Unreachable at 50% Win Rate (Net 0 LP/Game · Break-Even = 50%)',
+        takeaway: 'A climb requires strictly exceeding your break-even win rate rather than relying on predicted MMR changes.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-rank-decay-calculator') {
+    return [
+      {
+        title: 'Example 1: Diamond II (60 LP, Full 28-Day Bank) Decay Timeline',
+        scenario: 'Tracking exact day-by-day decay progression after stopping play with a full Diamond bank.',
+        inputValues: {
+          'Tier & LP': 'Diamond II · 60 LP · 28 Banked Days (Max)',
+          'Rules': '1 banked day consumed/night · −50 LP per decay day',
+        },
+        calculation: 'Days 1–28 consume the 28 banked days. First −50 LP decay strikes on Day 29 (leaving 10 LP); second −50 LP decay strikes on Day 30, wiping out the full 60 LP and triggering demotion per division rules.',
+        result: 'First Decay: Day 29 (−50 LP) · 60 LP Gone: Day 30 (2 Decay Days)',
+        takeaway: 'Every banked day protects one night, so LP drops begin on day (banked days + 1).'
+      },
+      {
+        title: 'Example 2: Refilling Partial Banks in Master vs Diamond',
+        scenario: 'Computing exact ranked games needed to top up a partial decay bank back to its cap.',
+        inputValues: {
+          'Master Example': '4 Banked Days (Max 14 · +1 day/game)',
+          'Diamond Example': '7 Banked Days (Max 28 · +7 days/game)',
+        },
+        calculation: 'Master refill = ceil((14 − 4) / 1) = 10 games. Diamond refill = ceil((28 − 7) / 7) = 3 games.',
+        result: 'Master (4d) = 10 Games to Full · Diamond (7d) = 3 Games to Full',
+        takeaway: 'Master+ refills at 1 day per game (max 14), while Diamond grants a full week of protection per game (max 28).'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-champion-mastery-calculator') {
+    return [
+      {
+        title: 'Example 1: Fresh Champion to Mastery Level 10 (Title Unlock)',
+        scenario: 'Tracking total Mastery Points, Marks of Mastery, and Season Milestones needed from Level 1 to Level 10.',
+        inputValues: {
+          'Start': 'Mastery Level 1 · 0 MP · 0 Marks',
+          'Target': 'Mastery Level 10 (Champion Title)',
+        },
+        calculation: 'Cumulative Lv 10 thresholds require 75,600 MP and 7 Marks. Milestones I–IV provide 1 + 1 + 2 + 2 = 6 Marks total, leaving 1 remaining Mark from a Milestone V repeat (two S− or better games).',
+        result: '75,600 MP + 7 Marks (Milestones I–IV = 6 Marks + 1 Milestone V Repeat)',
+        takeaway: 'Points never decay and keep banking even if your Mark milestone is still in progress.'
+      },
+      {
+        title: 'Example 2: Mastery Level 5 (21,600 MP, 1 Mark) to Level 7',
+        scenario: 'Computing remaining Mastery Points and Marks from an existing Level 5 champion.',
+        inputValues: {
+          'Current': 'Mastery Level 5 · 21,600 MP · 1 Mark earned',
+          'Target': 'Mastery Level 7 (42,600 cum MP · 3 cum Marks)',
+        },
+        calculation: 'MP needed = 42,600 − 21,600 = 21,000 MP. Marks needed = 3 cumulative − 1 earned = 2 more Marks (10,000 MP + 1 Mark for Lv 6, plus 11,000 MP + 1 Mark for Lv 7).',
+        result: '21,000 MP Needed · 2 More Marks Needed',
+        takeaway: 'Mastery 6 adds 10,000 MP and Mastery 7–10 add 11,000 MP apiece.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-account-level-calculator') {
+    return [
+      {
+        title: 'Example 1: Fresh Account to Level 30 at Riot 50% Win Rate (185.5 XP/Game)',
+        scenario: 'Estimating games and hours from 0 XP using Riot’s 30-minute match averages (~204 win / ~167 loss).',
+        inputValues: {
+          'XP Target': '39,936 Total XP (Level 1 → Level 30)',
+          'Pace': '185.5 XP/game · 30 min/game',
+        },
+        calculation: 'Games needed = ceil(39,936 / 185.5) = ceil(215.29) = 216 games. At 30 minutes per match, 216 × 30 / 60 = 108 hours.',
+        result: '216 Games (~108 Hours)',
+        takeaway: 'Roughly half of the 39,936 XP climb happens after Level 22 as earn rates taper to 80%.'
+      },
+      {
+        title: 'Example 2: Fresh Account at 200 XP per Game Benchmark',
+        scenario: 'Calculating exact games required from 0 XP at an average pace of 200 XP per match.',
+        inputValues: {
+          'XP Remaining': '39,936 XP (0 XP earned)',
+          'Average XP/Game': '200 XP',
+        },
+        calculation: 'Games needed = ceil(39,936 / 200) = ceil(199.68) = 200 games.',
+        result: '200 Games to Level 30',
+        takeaway: 'Level 30 alone accounts for 2,688 XP, and Ranked also requires 20 owned champions plus 10 Swiftplay/Normal Draft games.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-ability-haste-calculator') {
+    return [
+      {
+        title: 'Example 1: 10s Ability at 100 AH & Reverse 40% CDR Check',
+        scenario: 'Converting Ability Haste to cooldown seconds and solving AH needed for a target 40% CDR.',
+        inputValues: {
+          'Mode A': '10s Base CD · 100 Ability Haste',
+          'Mode B': 'Target Effective CDR = 40%',
+        },
+        calculation: 'Mode A: 10 × 100 / (100 + 100) = 5.00s (50.0% effective CDR). Mode B: 100 × 40 / (100 − 40) = 66.7 → 67 AH needed.',
+        result: '5.00s (50% CDR) · 67 AH for 40% CDR',
+        takeaway: 'Every +100 AH adds +100% cast frequency while capping at 500 AH (83.3% CDR).'
+      },
+      {
+        title: 'Example 2: Flash (300s) with Cosmic Insight & Lucidity Boots',
+        scenario: 'Applying Data Dragon 26.23 summoner haste presets using the §5/§11 haste formula.',
+        inputValues: {
+          'Flash + Cosmic Insight (+18)': '300 × 100 / 118',
+          'Flash + Cosmic Insight (+18) + Lucidity (+10)': '300 × 100 / 128',
+        },
+        calculation: 'With Cosmic Insight alone: 300 × 100 / 118 = 254.2s → 254s. Stacking Ionian Boots of Lucidity (+10 = 28 haste): 300 × 100 / 128 = 234.4s → 234s.',
+        result: '254s (Cosmic Insight) · 234s (Cosmic Insight + Lucidity)',
+        takeaway: 'Exhaust, Ghost, Cleanse, and Heal all use a 240s base cooldown in Data Dragon 26.23.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: 500 Raw Physical vs 200 Armor & 2,000 HP EHP',
+        scenario: 'Computing damage mitigation at 200 Armor and Effective HP at 100 Armor.',
+        inputValues: {
+          'Hit Check': '500 Raw Physical Damage vs 200 Armor',
+          'EHP Check': '2,000 HP with 100 Armor',
+        },
+        calculation: 'Damage = 500 × 100 / (100 + 200) = 166.7 damage (200 / 300 × 100 = 66.7% reduction). EHP = 2,000 × (1 + 100 / 100) = 4,000 Effective HP vs physical.',
+        result: '166.7 Damage (66.7% Reduction) · 4,000 Effective HP',
+        takeaway: 'Armor/MR reduction % scales with diminishing returns, while Effective HP grows linearly by +100% HP per +100 resistance.'
+      },
+      {
+        title: 'Example 2: 500 Raw Damage vs Negative Resistance (−20 Armor)',
+        scenario: 'Applying Riot’s negative-resistance formula when Armor drops below zero.',
+        inputValues: {
+          'Raw Damage': '500 Physical',
+          'Target Armor': '−20',
+        },
+        calculation: 'Multiplier = 2 − 100 / (100 − (−20)) = 2 − 100 / 120 = 1.1667. Post-mitigation damage = 500 × 1.1667 = 583.3 damage.',
+        result: '583.3 Damage (+16.7% Amplification)',
+        takeaway: 'Percentage and flat penetration apply in standard order (% first, then flat) on positive armor, while negative armor uses 2 − 100/(100 − R).'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-movement-speed-calculator') {
+    return [
+      {
+        title: 'Example 1: Wiki Raw 600 MS & Mid-Band Raw 450 MS Soft Caps',
+        scenario: 'Applying League’s 415 (80%) and 490 (50%) soft-cap brackets to high speed buffs.',
+        inputValues: {
+          'Wiki Benchmark': '600 Raw MS (> 490 Band)',
+          'Mid Band': '450 Raw MS (415–490 Band)',
+        },
+        calculation: '600 Raw: (600 − 490) × 0.5 + (490 − 415) × 0.8 + 415 = 55 + 60 + 415 = 530 Final MS (or 600 × 0.5 + 230). 450 Raw: 450 × 0.8 + 83 = 443 Final MS.',
+        result: '600 Raw → 530 Final MS · 450 Raw → 443 Final MS',
+        takeaway: 'Speed stays unpenalized up to 415, loses 20% efficiency between 415–490, and loses 50% efficiency past 490.'
+      },
+      {
+        title: 'Example 2: 340 Base MS Under a 40% Slow (< 220 Floor Dampening)',
+        scenario: 'Calculating floor dampening when slows push Raw Movement Speed below 220.',
+        inputValues: {
+          'Base MS': '340 (0 flat, 0% buffs)',
+          'Strongest Slow': '40% (0% Slow Resist)',
+        },
+        calculation: 'Raw MS = 340 × (1 − 0.40) = 204 (< 220). Final MS = 110 + 204 × 0.5 = 212.',
+        result: 'Raw 204 MS → 212 Final MS',
+        takeaway: 'Only the strongest slow applies, Slow Resist shrinks it multiplicatively, and <220 dampening lifts heavy slows.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-objective-timer') {
+    return [
+      {
+        title: 'Example 1: Elemental Drake at 7:30 & 4th Drake Elder Trigger at 22:10',
+        scenario: 'Tracking Season 16 Drake respawns and Dragon Soul → Elder transition on Standard Summoner’s Rift.',
+        inputValues: {
+          'Drake Kill': '7:30 (5:00 Respawn)',
+          '4th Drake Kill': '22:10 (6:00 Elder Delay)',
+        },
+        calculation: '7:30 + 5:00 = 12:30 for the next Elemental Drake. Once a team claims its 4th drake at 22:10, Elder Dragon spawns at 22:10 + 6:00 = 28:10.',
+        result: 'Next Drake: 12:30 · Elder Dragon: 28:10',
+        takeaway: 'Dragon Soul requires 4 Elemental Drakes on one team and locks Elemental Drakes for the rest of the match.'
+      },
+      {
+        title: 'Example 2: Baron Nashor at 26:00 & One-Time Despawn Windows',
+        scenario: 'Calculating Season 16 Baron respawn and checking Voidgrubs/Rift Herald cutoff clocks.',
+        inputValues: {
+          'Baron Kill': '26:00 (20:00 First Spawn · 6:00 Respawn)',
+          'Cutoff Check': 'Voidgrubs 14:45 · Rift Herald 19:45',
+        },
+        calculation: 'Baron killed at 26:00 + 6:00 = 32:00 next spawn. Past 14:45 and 19:45 respectively, Voidgrubs and Rift Herald show Despawned / Gone with no respawn.',
+        result: 'Baron: 32:00 · Grubs/Herald: Gone After Cutoff',
+        takeaway: 'Baron awards 100g killer + 150g per teammate + 650 XP team-wide (matched by Elder Dragon).'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-jungle-timer') {
+    return [
+      {
+        title: 'Example 1: Buff Camp (3:00) & Small Camp (4:00) Respawn Clocks',
+        scenario: 'Adding Season 16 camp respawn durations on Standard Summoner’s Rift.',
+        inputValues: {
+          'Blue / Red Buff Cleared': '3:00 (5:00 Respawn)',
+          'Small Camp Cleared': '4:00 (2:15 Respawn)',
+        },
+        calculation: 'Buff camp: 3:00 + 5:00 = 8:00 respawn. Small camp (Wolves, Raptors, Gromp, or Krugs): 4:00 + 2:15 = 6:15 respawn.',
+        result: 'Buff Up: 8:00 · Small Camp Up: 6:15',
+        takeaway: 'Season 16 (26.1+) first spawns are 0:55 for buffs/Wolves/Raptors and 1:07 for Gromp/Krugs.'
+      },
+      {
+        title: 'Example 2: Scuttle Crab Killed at 3:30 (2:30 Respawn)',
+        scenario: 'Tracking river Scuttle Crab respawns alongside §16 Smite upgrade stages.',
+        inputValues: {
+          'Scuttler Killed': '3:30 (First Spawn 2:55 · Respawn 2:30)',
+          'Smite Stages': '600 → 1,000 (15 treats) → 1,400 (35 stacks)',
+        },
+        calculation: 'Scuttle Crab killed at 3:30 + 2:30 = 6:00 next river spawn.',
+        result: 'Next Scuttler: 6:00',
+        takeaway: 'Evolving your 450g jungle pet at 15 treats raises Smite from 600 to 1,000 true damage.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-summoner-spell-timer') {
+    return [
+      {
+        title: 'Example 1: Flash Cast at 10:00 with No Haste vs +18 / +28 Haste',
+        scenario: 'Tracking when an enemy’s 300s Flash returns across Summoner Spell Haste combinations.',
+        inputValues: {
+          'Base Flash (10:00)': '300s (0 Summoner Haste)',
+          'Cosmic Insight / +Lucidity': '+18 Haste vs +28 Haste',
+        },
+        calculation: '0 haste: 10:00 + 300s = 15:00. Cosmic Insight (+18): 300 × 100 / 118 = 254s (14:14). Cosmic Insight + Lucidity (+28): 300 × 100 / 128 = 234s (13:54).',
+        result: '15:00 (300s) · 14:14 (254s) · 13:54 (234s)',
+        takeaway: 'Cosmic Insight (+18) and Ionian Boots of Lucidity (+10) cut 46s and 66s off Flash.'
+      },
+      {
+        title: 'Example 2: Data Dragon 26.23 240s Spells (Exhaust / Ghost / Cleanse / Heal)',
+        scenario: 'Timing 240-second enemy defensive and combat spells with Lucidity Boots (+10 haste).',
+        inputValues: {
+          'Spell Base CD': '240s (Heal / Exhaust / Ghost / Cleanse)',
+          'Summoner Haste': '+10 (Ionian Boots of Lucidity)',
+        },
+        calculation: 'Adjusted CD = round(240 × 100 / (100 + 10)) = 218s (3:38 cooldown window).',
+        result: '218s Adjusted Cooldown (3:38)',
+        takeaway: 'Base Teleport is 300s, while Unleashed Teleport accepts only an optional user-entered value.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-blue-essence-planner') {
+    return [
+      {
+        title: 'Example 1: Fixed Tiers Total (238,875 BE) & Cheapest 20-Champ Ranked Minimum (5,850 BE)',
+        scenario: 'Summing the halved patch 25.05 fixed BE tiers and finding the cheapest path to 20 owned champions.',
+        inputValues: {
+          'Fixed Tiers': '17×225 + 62×675 + 16×1,575 + 70×2,400',
+          'Ranked Minimum (20)': 'Cheapest 20 champions from 0 owned',
+        },
+        calculation: 'Fixed tiers = 3,825 + 41,850 + 25,200 + 168,000 = 238,875 BE (+ 3,150 BE per current new release). Cheapest 20 for Ranked = 17×225 + 3×675 = 3,825 + 2,025 = 5,850 BE.',
+        result: '238,875 BE Fixed Tiers · 5,850 BE Ranked 20 Min',
+        takeaway: 'Upgrading a shard costs 60% of the tier price (save 40% vs store), while disenchanting yields 40%.'
+      },
+      {
+        title: 'Example 2: Shard Upgrade vs Disenchant Efficiency (2,400 & 675 Tiers)',
+        scenario: 'Comparing shard upgrade costs (60%) and surplus disenchant yields (40%) under current §8 rules.',
+        inputValues: {
+          '2,400 BE Tier Shard': 'Upgrade vs Disenchant',
+          '675 BE Tier Shard': 'Upgrade vs Disenchant',
+        },
+        calculation: '2,400 tier: upgrade = 2,400 × 60% = 1,440 BE; disenchant = 2,400 × 40% = 960 BE. 675 tier: upgrade = 675 × 60% = 405 BE; disenchant = 675 × 40% = 270 BE.',
+        result: '2,400: 1,440 Up / 960 Dis · 675: 405 Up / 270 Dis',
+        takeaway: 'Always upgrade matching shards first before disenchanting duplicates toward remaining champions.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-battle-pass-planner') {
+    return [
+      {
+        title: 'Example 1: Full 48-Milestone Season 3 Pass (24,000 BXP vs 4,560 RP Skip Cost)',
+        scenario: 'Comparing total BXP required from milestone 0 to 48 against buying every level with RP.',
+        inputValues: {
+          'Pass Track': 'Milestone 0 → 48 · 500 BXP/milestone',
+          'Level Skip Price': '95 RP per level vs 1,650 RP Base Pass',
+        },
+        calculation: 'Total BXP = 48 × 500 = 24,000 BXP. Buying all 48 levels = 48 × 95 = 4,560 RP—far higher than the 1,650 RP pass itself.',
+        result: '24,000 BXP · 4,560 RP Level-Skip Cost',
+        takeaway: 'Because milestone BXP varies by Act (500 Season 3 vs 400 Pandemonium Act I), edit the milestone BXP box to match the live Act.'
+      },
+      {
+        title: 'Example 2: Milestone 20 at 800 BXP/Game (18 Games or 2,660 RP)',
+        scenario: 'Projecting remaining games and level-skip cost partway through a 500-BXP Act.',
+        inputValues: {
+          'Current Progress': 'Milestone 20 / 48 (14,000 BXP remaining)',
+          'Avg Pace': '800 BXP per game',
+        },
+        calculation: 'Games needed = ceil(14,000 / 800) = 18 games. Buying the remaining 28 levels instead = 28 × 95 = 2,660 RP.',
+        result: '18 Games Remaining · 2,660 RP if Bought',
+        takeaway: 'Playing 18 games saves 2,660 RP in skip fees while still earning free chests and repeatables.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-hextech-chest-simulator') {
+    return [
+      {
+        title: 'Example 1: Expected Drops Across 10 Free Per-Act Chests',
+        scenario: 'Computing Riot’s March 2026 published expectations across 10 Hextech Chests (8 Pass + 2 Honor).',
+        inputValues: {
+          'Chests Opened': '10 Hextech Chests',
+          'Published Odds': 'Skin 50% · Champ 25% · Bonus Chest 10%',
+        },
+        calculation: 'Expected Skin Shards = 10 × 50% = 5. Expected Champion Shards = 10 × 25% = 2.5. P(at least one bonus chest in 10) = 1 − 0.9^10 ≈ 65.1%.',
+        result: '5 Skin Shards · 2.5 Champ Shards · 65.1% Bonus Chest Chance',
+        takeaway: 'Triggered 10% bonus chests cascade with their own key and can trigger extra rolls too.'
+      },
+      {
+        title: 'Example 2: 10 Single Chest+Keys (1,950 RP) vs 11-Pack Bundle (1,950 RP)',
+        scenario: 'Comparing single-chest store cost against the 11-chest bundle price.',
+        inputValues: {
+          'Single Purchase': '10 × 195 RP (Chest + Key)',
+          'Bundle Purchase': '11 Chests + Keys Pack',
+        },
+        calculation: '10 × 195 RP = 1,950 RP, which equals the exact 1,950 RP price of the 11-pack bundle.',
+        result: '1,950 RP for 10 Single = 1,950 RP for 11-Pack',
+        takeaway: 'Never buy 10 individual Chest + Key bundles—the 11-pack gives the 11th chest + key free.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-cs-calculator') {
+    return [
+      {
+        title: 'Example 1: 95 CS at 10:00 vs 120 Max Spawned Minions (Season 16)',
+        scenario: 'Evaluating CS/min and efficiency % under the Patch 26.1+ 0:30 wave spawn schedule.',
+        inputValues: {
+          'Game Time': '10:00 (19 waves, 0:30 → 9:30)',
+          'Player CS': '95 CS',
+        },
+        calculation: '19 waves × 6 + 6 cannons (waves 3/6/9/12/15/18) = 120 CS spawned. CS/min = 95 / 10 = 9.5; Efficiency = 95 / 120 = 79.2% of spawned max.',
+        result: '9.5 CS/min · 79.2% of 120 Spawned Max',
+        takeaway: 'Theoretical max CS counts total minions spawned before lane travel time under Season 16 timings.'
+      },
+      {
+        title: 'Example 2: Minion, Turret Plate & Level-10 Kill Gold Breakdown',
+        scenario: 'Adding 60 melee, 30 caster, and 5 base cannons alongside 3 early outer turret plates and a level-10 kill.',
+        inputValues: {
+          'CS Split': '60 melee (20g) + 30 caster (14g) + 5 cannon (50g base)',
+          'Combat & Plates': '3 plates (<11:00 @ 120g) · Level-10 kill / First Blood Lv1–6',
+        },
+        calculation: 'CS gold = 60×20 + 30×14 + 5×50 = 1,200 + 420 + 250 = 1,870g. Plates = 3×120 = 360g. Level-10 kill = 300 + 4×10 = 340g; Lv1–6 First Blood = 300 + 100 = 400g.',
+        result: '1,870g CS · 360g Plates · 340g Lv10 Kill / 400g FB',
+        takeaway: 'Outer turret plates decay −10g/min starting at 11:00 (floor 80g at 15:00), while inner and inhibitor plates stay 120g.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-win-rate-calculator') {
+    return [
+      {
+        title: 'Example 1: Reaching 60.0% Win Rate from 120 Wins / 100 Losses',
+        scenario: 'Finding the exact consecutive win streak required to raise a 54.5% record to 60.0%.',
+        inputValues: {
+          'Current Record': '120 Wins / 100 Losses (220 Games · 54.5%)',
+          'Target Win Rate': '60.0%',
+        },
+        calculation: 'x = ceil((0.60 × 220 − 120) / (1 − 0.60)) = ceil(12 / 0.40) = 30 consecutive wins → (120 + 30) / (220 + 30) = 150 / 250 = 60.0%.',
+        result: '30 Wins in a Row (150W / 100L = 60.0%)',
+        takeaway: 'Inverted loss-drop math uses the exact same ratio to check how many straight losses lower you below a floor.'
+      },
+      {
+        title: 'Example 2: Standard 8/3/11 KDA & KP% vs 8/0/11 Perfect KDA',
+        scenario: 'Computing KDA and Kill Participation with 25 team kills, plus clean zero-death handling.',
+        inputValues: {
+          'Line A': '8 / 3 / 11 (25 Team Kills)',
+          'Line B': '8 / 0 / 11 (Zero Deaths)',
+        },
+        calculation: 'Line A: KDA = (8 + 11) / 3 = 6.33; KP% = 19 / 25 = 76.0%. Line B (0 deaths): displays 8 + 11 = 19 with “Perfect — no deaths”.',
+        result: '6.33 KDA · 76.0% KP% | 19 Perfect KDA',
+        takeaway: 'Avoiding zero-division errors keeps undefeated games cleanly comparable alongside standard KDA lines.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-role-quest-calculator') {
+    return [
+      {
+        title: 'Example 1: Top Lane Season 16 Progress (510 / 1,200 Points)',
+        scenario: 'Scoring Top Lane quest progress from own-lane farm, plates, and champion takedowns.',
+        inputValues: {
+          'Role': 'Top Lane (Threshold: 1,200 pts)',
+          'Stats': '100 own-lane CS · 4 own-lane plates · 10 takedowns',
+        },
+        calculation: '100 × 2 (own lane) = 200 + 4 × 40 (own-lane plates) = 160 + 10 × 15 (takedowns) = 150 → 510 total points (510 / 1,200 = 42.5%, 690 remaining).',
+        result: '510 Points (42.5% · 690 Remaining)',
+        takeaway: 'Farming and breaking plates in your assigned lane applies the ×2 multiplier over out-of-lane activity.'
+      },
+      {
+        title: 'Example 2: Jungle 35 Pet Stacks Quest Completion',
+        scenario: 'Verifying the lowered Patch 26.1 Jungle Role Quest stack requirement and rewards.',
+        inputValues: {
+          'Role': 'Jungle (Threshold: 35 Pet Stacks)',
+          'Old vs Season 16': '40 Pre-26.1 → 35 Season 16',
+        },
+        calculation: '35 / 35 pet stacks = 100.0% (Complete, 0 remaining), unlocking +4% MS in jungle/river (+8% out of combat) and +10g/+10 XP per large monster.',
+        result: '35 Stacks = Quest Complete (100%)',
+        takeaway: 'Thresholds and weights live in one editable Season 16 config object for future patch adjustments.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-honor-calculator') {
+    return [
+      {
+        title: 'Example 1: Honor 3 Baseline (20 Hours per Chest) vs Honor 5 (2 Hours per Chest)',
+        scenario: 'Comparing playtime required to unlock a 1,200-point Honor Objective chest from 0 points.',
+        inputValues: {
+          'Honor 3 Rate': '1 pt/min (Starting level baseline)',
+          'Honor 5 Rate': '10 pts/min (Top standing rate)',
+        },
+        calculation: 'Honor 3: 1,200 pts ÷ 1 pt/min = 1,200 minutes = 20.0 hours (~40 games at 30 min); both chests = 2,400 minutes = 40.0 hours (~80 games). Honor 5: 1,200 ÷ 10 = 120 minutes = 2.0 hours (~4 games at 30 min); both chests = 240 minutes = 4.0 hours (~8 games).',
+        result: 'H3: 20.0h (1 Chest) / 40.0h (Both) | H5: 2.0h (1 Chest) / 4.0h (Both)',
+        takeaway: 'Honor 5 cuts chest grind time by 90% (10× faster point generation) while granting Three Honors skins and recall.'
+      },
+      {
+        title: 'Example 2: Honor 4 with 600 Points Banked (5 Hours to Next Chest)',
+        scenario: 'Projecting remaining playtime for an Honor 4 player halfway through an objective.',
+        inputValues: {
+          'Honor Level': 'Honor 4 (2 pts/min)',
+          'Points Banked': '600 / 1,200 points (600 points remaining)',
+        },
+        calculation: '600 points remaining ÷ 2 pts/min = 300 minutes = 5.0 hours (~10 games at 30 min average).',
+        result: '300 Minutes = 5.0 Hours (~10 Games)',
+        takeaway: 'Honor 1 and 2 earn 0 pts/min with progress paused, no all-chat access, and ineligibility for seasonal ranked rewards.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-dodge-penalty-checker') {
+    return [
+      {
+        title: 'Example 1: Ranked Gold Player Second Dodge in 24 Hours (−15 LP & 30m Lockout)',
+        scenario: 'Evaluating the penalty for a second dodge made within a rolling 24-hour window.',
+        inputValues: {
+          'Queue': 'Ranked Solo/Duo (Gold)',
+          'Previous Dodges': '1 dodge earlier today (next is 2nd dodge / Tier 2)',
+        },
+        calculation: 'Tier 2 penalty: −15 LP and 30-minute queue lockout. Dodge LP loss cannot trigger division demotion (enters negative LP down to −100 cap).',
+        result: 'Tier 2: −15 LP · 30-Minute Lockout · No Demotion',
+        takeaway: 'Penalty tiers drop by 1 tier for every 24 hours elapsed without a dodge across all shared queues.'
+      },
+      {
+        title: 'Example 2: Master+ First Dodge (−20 LP + MMR) vs ARAM First Dodge (15m Lockout)',
+        scenario: 'Contrasting elite ranked queue penalties with casual ARAM queue consequences.',
+        inputValues: {
+          'Line A': 'Master+ Ranked Solo/Duo (1st dodge)',
+          'Line B': 'ARAM Howling Abyss (1st dodge)',
+        },
+        calculation: 'Line A (Master+): −20 LP, 6-minute lockout, and MMR is directly affected (since Patch 26.1). Line B (ARAM): 0 LP, 15-minute lockout, and forfeits Blessed Card (bonus champion option).',
+        result: 'Master+: −20 LP + MMR Impact | ARAM: 15m Lockout + Blessed Card Lost',
+        takeaway: 'Failing or declining a ready check escalates into the exact same penalty tiers (first offence = warning only).'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-random-champion-generator') {
+    return [
+      {
+        title: 'Example 1: Mid Lane Constrained Draw (100% Mid-Tagged Champion)',
+        scenario: 'Restricting the generator pool to Mid lane champions for single animated rolls.',
+        inputValues: {
+          'Role Filter': 'Mid Lane',
+          'Complexity': 'Any Difficulty',
+          'Draw Mode': 'Single Roll'
+        },
+        calculation: 'Filters shared roster strictly to champions with the Mid role tag; draws 1 pick uniformly from the eligible subset.',
+        result: 'Guaranteed Mid-Tagged Champion Draw',
+        takeaway: 'Lane role filtering ensures zero off-role champions appear in roll results.'
+      },
+      {
+        title: 'Example 2: Bench Mode 5 Distinct Mid Champions (ARAM / Drafting)',
+        scenario: 'Drawing 5 non-repeating champions for team drafting or ARAM bench swaps.',
+        inputValues: {
+          'Role Filter': 'Mid Lane',
+          'Draw Mode': 'Roll 5 (Bench Mode)',
+          'Selection Logic': 'Sample without replacement'
+        },
+        calculation: 'Extracts 5 distinct champions from the Mid-tagged pool without replacement.',
+        result: '5 Unique Mid-Tagged Champions (Zero Duplicates)',
+        takeaway: 'Bench mode ensures every champion in the 5-pick array is distinct.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-champion-quiz') {
+    return [
+      {
+        title: 'Example 1: Aggressive Mechanical Mid Player Archetype Profiling',
+        scenario: 'Answering questions with high aggression, flashy combos, and early-game snowball options.',
+        inputValues: {
+          'Preferred Lane': 'Mid Lane',
+          'Combat Mentality': 'High Aggression & Bloodthirsty',
+          'Mechanical APM': 'High APM & Flashy Combos',
+          'Power Curve': 'Early Game Snowball (Minutes 1–15)'
+        },
+        calculation: 'Weights aggregate into the Lethal Burst Assassin and Skirmisher archetypes; cross-matches against Mid lane roster.',
+        result: 'Primary Archetype: Lethal Burst Assassin (Top 3: Ekko, LeBlanc, Akshan)',
+        takeaway: 'Every recommended champion displays a verified archetype reason with zero tier rankings or patch win rates.'
+      },
+      {
+        title: 'Example 2: Patient Late-Game Ranged Carry Profiling',
+        scenario: 'Answering with patient scaling, precision spacing, and late-game teamfight carry priorities.',
+        inputValues: {
+          'Preferred Lane': 'Bot Lane (ADC / Marksman)',
+          'Combat Mentality': 'Patient & Late-Game Scaling',
+          'Damage Delivery': 'Relentless Sustained DPS',
+          'Macro Focus': '5v5 Front-to-Back Teamfighting'
+        },
+        calculation: 'Weights aggregate heavily into the Sustained Ranged Marksman archetype; filters eligible Bot lane marksmen.',
+        result: 'Primary Archetype: Sustained Ranged Marksman (Top 3: Jinx, Kog\'Maw, Aphelios)',
+        takeaway: 'Matches core playstyle instincts to champion kit designs for enduring champion mains.'
+      }
+    ];
+  }
+
+  if (tool.id === 'lol-name-generator') {
+    return [
+      {
+        title: 'Example 1: Dark & Edgy Thematic Generation with Custom Keyword',
+        scenario: 'Generating dark-themed names with an optional embedded keyword.',
+        inputValues: {
+          'Thematic Style': 'Dark & Edgy',
+          'Custom Keyword': 'Wolf',
+          'Batch Count': '12 Names'
+        },
+        calculation: 'Blends keyword into curated dark prefixes, roots, and suffixes; evaluates exact string lengths.',
+        result: 'Thematic Handles Generated with Exact Plain Character Counts',
+        takeaway: 'Character counts reflect pure string length without stating or implying official in-game limits.'
+      },
+      {
+        title: 'Example 2: One-Word Clean Handle Generation',
+        scenario: 'Generating high-impact single vocabulary words for minimalist aesthetics.',
+        inputValues: {
+          'Thematic Style': 'One-Word Clean',
+          'Keyword': 'None',
+          'Length Preference': 'Short'
+        },
+        calculation: 'Selects sleek single vocabulary roots and attaches string length counters.',
+        result: 'Single-Word Handles (e.g., Zenith [6 chars], Cipher [6 chars])',
+        takeaway: 'Features one-tap clipboard copy and session bookmarking for favorite handle concepts.'
+      }
+    ];
+  }
+
+  if (tool.gameId === 'league-of-legends' && tool.badge === 'Scheduled') {
+    return [];
+  }
+
   // 7b. Parse embedded worked examples directly from tool.formulaExplained.details when available
   const embedded = parseEmbeddedWorkedExamples(tool);
   if (embedded && embedded.length > 0) {
@@ -6130,6 +6735,379 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'lol-rp-to-usd-converter') {
+    return {
+      title: 'Verified NA RP Bundle Ladder, Least-Leftover Optimization & Skin Tiers',
+      summary: 'Solves the lowest-cost combination across the six verified NA RP bundles ($4.99–$99.99, set 19 Aug 2022) for any RP target, or maximizes purchasable RP for any USD budget.',
+      paragraphs: [
+        'League of Legends uses six discrete NA Riot Points packs: $4.99 (575 RP, 115 RP/$), $10.99 (1,380 RP, 126 RP/$), $21.99 (2,800 RP, 127 RP/$), $34.99 (4,500 RP, 129 RP/$), $49.99 (6,500 RP, 130 RP/$), and $99.99 (13,500 RP, 135 RP/$). Set on 19 August 2022 and untouched by Riot’s 2024 regional adjustments, these NA tiers remain valid through 2026 (EUR stores share the same numbers in €). Uncorroborated single-source mega-packs are intentionally excluded.',
+        'Rather than dividing your target RP by an approximate flat rate, the converter solves the exact integer bundle combination minimizing out-of-pocket USD while tie-breaking equal costs on the least leftover RP. That surfaces exact savings such as 1,820 RP Legendary skins costing $15.98 (575 + 1,380 = 1,955 RP, 135 RP leftover) instead of $21.99, and 1,350 RP Epic skins costing $10.99 (1 × 1,380 RP, 30 RP leftover). One-tap skin presets also highlight Gun Goddess Miss Fortune (2,775 RP) alongside standard Ultimate skins (3,250 RP) and Champion BE RP tiers (260–975 RP).'
+      ],
+      keyPoints: [
+        'Verified 6-Tier NA Ladder: $4.99 (575) up to $99.99 (13,500 RP, 135 RP/$) — reference prices set 19 Aug 2022.',
+        'Exact Worked Checks: 1,820 RP Legendary → $15.98 (135 RP left); 1,350 RP Epic → $10.99 (30 RP left).',
+        'Complete Skin & Champion Tiers: Chroma 290 to Ultimate 3,250 (plus 2,775 RP GG Miss Fortune) and 260–975 RP champion tiers.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-lp-calculator') {
+    return {
+      title: 'Season 3 2026 Division Distance, Net LP Expected Value & Break-Even Win Rate',
+      summary: 'Projects exact net LP, games required, estimated hours, and break-even win rates from user-entered LP gains and losses across Iron–Challenger.',
+      paragraphs: [
+        'League of Legends spans 10 ranked tiers (Iron, Bronze, Silver, Gold, Platinum, Emerald, Diamond, Master, Grandmaster, Challenger). Iron through Diamond each contain 4 divisions (IV lowest to I) of 100 LP apiece with full LP overflow carry and no promotion series, while Master begins at 100 LP in Diamond I with 3 demotion-protected games (falling below 0 LP drops to Diamond I at 25 / 50 / 75 LP depending on games played and MMR). In Season 3 2026, Grandmaster carries a 400 LP floor (raised from 200 in Season 2 2026) and Challenger carries an 800 LP floor (raised from 500), both also requiring more LP than the region’s lowest-ranked occupant on a 24-hour refresh cycle.',
+        'Because LP gains and losses depend on hidden MMR and cannot be honestly predicted from rank alone, this calculator takes your observed average +LP per win, −LP per defeat, win rate %, and average game length directly. Expected LP per game equals (Win Rate × Gain) − ((1 − Win Rate) × Loss), giving games needed = ceil(Net LP / Net LP per Game) when positive—or flagging targets as unreachable alongside exact break-even win rate = Loss / (Gain + Loss) × 100 when net LP per game is zero or negative.'
+      ],
+      keyPoints: [
+        'Verified Worked Check: Gold II 50 LP → Platinum IV = 150 LP; at +20/−20 LP & 55% WR (+2/game) → 75 games; 50% WR = unreachable.',
+        'Season 3 2026 Apex Floors: Grandmaster 400 LP & Challenger 800 LP (plus regional cutoff; NA/EUW/KR/SEA 700 GM / 300 Chall seats).',
+        'Zero MMR Fabrication: Uses user-entered LP gain/loss strictly; placements = 5 games/queue, no placement LP loss, Diamond III cap.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-rank-decay-calculator') {
+    return {
+      title: 'Nightly Bank Consumption, Tier Decay Penalties & Demotion Destinations',
+      summary: 'Calculates exact decay start calendar dates, idle-day LP losses, demotion floors, and games needed to refill your Diamond or Master+ queue decay bank.',
+      paragraphs: [
+        'Rank decay applies exclusively to Diamond (7 banked days per game, 28-day cap & start, −50 LP per decay day) and Master / Grandmaster / Challenger (1 banked day per game, 14-day cap & start, −75 LP per decay day); Iron through Emerald never decay. One banked day is consumed every night after your last ranked match, and decay only triggers once the bank reaches empty—so a full 28-day Diamond bank suffers its first −50 LP loss on day 29, depleting 60 LP by day 30.',
+        'Each ranked queue (Solo/Duo vs Flex) tracks its banked days independently. Decaying or demoting out of Master, Grandmaster, or Challenger places you at Diamond II, while decaying out of Diamond IV drops you to Emerald I where decay stops completely. Refilling any partial bank requires ceil((Max Bank − Current Bank) / Banked Days per Game) matches—such as 10 games for a Master player at 4 days, or 3 games for a Diamond player at 7 days.'
+      ],
+      keyPoints: [
+        'Diamond vs Master+ Caps: Diamond (+7d/game, 28d max, −50 LP/day) · Master/GM/Chall (+1d/game, 14d max, −75 LP/day).',
+        'Verified Timeline Checks: Full 28d Diamond bank starts −50 LP on day 29; Master 4d = 10 games to full; Diamond 7d = 3 games.',
+        'Queue Separation & Floors: Separate bank per queue; Master+ drops to Diamond II; Diamond IV drops to Emerald I.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-champion-mastery-calculator') {
+    return {
+      title: 'Post-Patch 14.10 Uncapped Mastery Thresholds, Point Banking & Season Milestones',
+      summary: 'Calculates remaining Mastery Points (MP) and Marks of Mastery from Level 1 to Level 10 (75,600 MP + 7 Marks) and uncapped Level 11+ tiers without guessing per-game MP.',
+      paragraphs: [
+        'Since League of Legends Patch 14.10 (live May 2024 and unchanged in structure through 2026), Champion Mastery levels are uncapped and require both cumulative Mastery Points and Marks of Mastery: Level 2 takes 1,800 MP (1,800 cum), Level 3 takes 4,200 (6,000 cum), Level 4 takes 6,600 (12,600 cum), Level 5 takes 9,000 (21,600 cum, 1 Mark), Level 6 takes 10,000 (31,600 cum, 2 Marks cum), and Levels 7–10 each take 11,000 MP with 1 Mark at 7–9 and 2 Marks at Level 10—totaling 75,600 MP and 7 Marks to unlock the champion’s title. Every level from 11 onward adds +11,000 MP and +2 Marks.',
+        'Mastery Points never decay or reset and keep banking even while you wait on Marks, so progress toward future levels is never wasted. Season Milestones I–IV grant 6 Marks total per champion per season (I: A− for 1 Mark; II: A− for 1; III: S− for 2; IV: S− for 2 plus crest highlight), meaning a fresh push to Level 10 also requires at least 1 Milestone V repeat (two S− or better games per Mark). Grades use regional percentile comparisons on the same champion and position in Summoner’s Rift Normal/Ranked and ARAM, whereas raw MP is earned across all matchmade queues.'
+      ],
+      keyPoints: [
+        'Verified Worked Checks: Fresh → Lv 10 = 75,600 MP + 7 Marks (I–IV = 6 + 1 repeat); Lv 5 (21,600 MP, 1 Mark) → Lv 7 = 21,000 MP + 2 Marks.',
+        'Continuous Banking & Uncapped Lv 11+: Points never decay; Levels 11+ require +11,000 MP & 2 Marks each.',
+        'No Speculative MP/Game Math: Computes strictly from your current level, MP, and earned Marks.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-account-level-calculator') {
+    return {
+      title: 'Road to Level 30 (39,936 Total XP), Earn-Rate Bands & Ranked Prerequisites',
+      summary: 'Projects remaining summoner XP, match count, and hours to Level 30 using Riot’s 39,936 XP budget, level earn-rate bands, and the 3-step Ranked unlock checklist.',
+      paragraphs: [
+        'Reaching Account Level 30 in League of Legends takes 39,936 total XP, with Level 29 to 30 alone requiring 2,688 XP. Because Riot scales XP earn rates downward by account band—100% across Levels 1–9, 90% across Levels 10–19, and 80% across Levels 20–29—roughly half of the 39,936 XP climb sits after Level 22. Using Riot’s 30-minute match averages (~204 XP per win, ~167 XP per loss, or 185.5 XP/game at a 50% win rate), a fresh account needs ceil(39,936 / 185.5) = 216 games (~108 hours), or exactly 200 games at 200 XP/game.',
+        'Matches must last at least 7 minutes to grant summoner XP, and custom games award zero XP. Unlocking Ranked also requires meeting two extra prerequisites alongside Level 30: owning at least 20 champions permanently (free weekly rotation champions do not count toward Ranked) and completing 10 Swiftplay or Normal Draft games on Summoner’s Rift. By contrast, Normal Draft Pick unlocks earlier at Level 10 with 20 available champions, where free rotation champions do count.'
+      ],
+      keyPoints: [
+        'Exact Level 30 Budget: 39,936 total XP (2,688 XP for Lv 30 alone; ~half of total XP after Lv 22).',
+        'Verified Pace Checks: 185.5 XP/game → 216 games (~108 hrs); 200 XP/game → 200 games.',
+        'Complete Ranked Checklist: Lv 30 + 20 owned champs (rotation excluded) + 10 Swiftplay/Normal Draft SR games.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-ability-haste-calculator') {
+    return {
+      title: 'Linear Cast Frequency, Reverse CDR% Solver & Data Dragon 26.23 Summoner Haste',
+      summary: 'Converts Ability Haste (0–500 cap) to cooldowns and CDR%, solves reverse AH for any target CDR%, and computes Summoner Spell cooldowns with Cosmic Insight and Lucidity Boots.',
+      paragraphs: [
+        'Ability Haste in League of Legends scales spell cast frequency linearly rather than exponentially: New Cooldown = Base CD × 100 / (100 + AH), and Effective CDR% = AH / (100 + AH) × 100, capped at 500 AH (83.3% CDR). Key reference milestones are 25 AH (20% CDR), 67 AH (≈40% CDR; reverse formula 100 × 40 / 60 = 66.7 AH), and 100 AH (50% CDR, cutting a 10s ability to 5.00s). Because ability cooldowns vary by patch and rank, all four ability rows accept user-entered base seconds directly.',
+        'Summoner spells follow the exact same haste formula using verified Data Dragon 26.23 base cooldowns: Flash (300s), base Teleport (300s), Ignite (180s), Barrier (180s), and 240s for Heal, Exhaust, Ghost, and Cleanse. Toggling stackable Cosmic Insight (+18) and Ionian Boots of Lucidity (+10) trims Flash from 300s to 254s (+18 haste) or 234s (+28 haste). Unleashed Teleport’s variable post-10:00 cooldown is handled separately in the Summoner Spell Timer.'
+      ],
+      keyPoints: [
+        'Two-Way Conversion: Mode A (up to 4 abilities + 1 summoner) & Mode B reverse solver (40% CDR = 67 AH).',
+        'Verified §11 Summoners: Cosmic Insight (+18) & Lucidity (+10) presets across all 8 Data Dragon 26.23 spells.',
+        'Patch-Safe Inputs: Zero hardcoded champion ability values; cap 500 AH = 83.3% CDR.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-damage-calculator') {
+    return {
+      title: 'Positive & Negative Armor/MR Formulas, Penetration Order & Effective HP',
+      summary: 'Calculates post-mitigation Physical or Magic damage, standard % → flat penetration order, negative-resistance amplification, hits to kill, and Effective HP from custom stats.',
+      paragraphs: [
+        'For any non-negative effective resistance R ≥ 0, League of Legends multiplies incoming damage by 100 / (100 + R), yielding Reduction% = R / (100 + R) × 100: 100 Armor cuts damage by 50.0%, and 200 Armor cuts 500 raw physical damage down to 166.7 (66.7% reduction). Effective HP equals HP × (1 + R / 100) for the chosen damage type, meaning 2,000 HP with 100 Armor yields 4,000 Effective HP vs physical damage and every +100 resistance adds another full bar of max HP.',
+        'When penetration is supplied for a positive target resistance, percentage penetration applies first and flat penetration/lethality applies second (floored at 0). If direct resistance reduction pushes effective Armor or MR below 0, Riot uses Multiplier = 2 − 100 / (100 − R), amplifying 500 raw damage vs −20 Armor by ×1.1667 to 583.3 damage. All raw damage, resistance, penetration, and HP numbers are user-entered so results never go stale on balance patches.'
+      ],
+      keyPoints: [
+        'Verified Mitigation Checks: 500 vs 200 Armor = 166.7 dmg (66.7%); 2,000 HP @ 100 Armor = 4,000 EHP.',
+        'Negative Resistance Support: 500 vs −20 Armor uses 2 − 100/120 = ×1.1667 (583.3 dmg).',
+        'Standard Penetration Order: % Penetration first, then Flat Penetration/Lethality—all user-entered.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-movement-speed-calculator') {
+    return {
+      title: 'Additive vs Multiplicative Buff Stacking, Slow Resist & Soft-Cap Bands',
+      summary: 'Applies Riot’s exact Raw Movement Speed order and four piecewise soft-cap formulas (<220 floor, 220–415 uncapped, 415–490 at 80%, and >490 at 50%).',
+      paragraphs: [
+        'Raw Movement Speed in League of Legends is computed as (Base MS + Flat Bonuses) × (1 + Σ Additive %) × Π (1 + Each Multiplicative %) × (1 − Strongest Slow % × (1 − Slow Resist %)). Only the single strongest active slow applies at any instant, and Slow Resist shrinks that slow percentage multiplicatively rather than subtracting flat points.',
+        'Riot then runs Raw MS through four diminishing-returns tiers: speeds from 220 through 415 remain untouched; speeds between 415 and 490 convert via Raw × 0.8 + 83 (80% scaling, turning 450 raw into 443 final); speeds above 490 convert via Raw × 0.5 + 230 (50% scaling, turning the Wiki’s 600 raw benchmark into 530 final); and slows below 220 cushion via 110 + Raw × 0.5 (lifting 340 base under a 40% slow from 204 raw to 212 final).'
+      ],
+      keyPoints: [
+        'Three Verified Worked Checks: 600 raw → 530; 450 raw → 443; 340 base + 40% slow (204 raw) → 212.',
+        'Exact Modifier Order: Additive % summed first, multiplicative % multiplied individually, strongest slow only.',
+        'Zero Champion/Item Tables: Accepts any base MS, flat bonus, buff list, and slow/resist % directly.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-objective-timer') {
+    return {
+      title: 'Season 16 Standard Summoner’s Rift Objectives, Dragon Soul & Gold/XP Rewards',
+      summary: 'Live browser countdowns for Season 16 Elemental Drakes, Dragon Soul → Elder transition, once-only Voidgrubs & Rift Herald despawns, and 20:00 Baron Nashor.',
+      paragraphs: [
+        'Verified for Season 16 (patch 26.1–26.23) on Standard Summoner’s Rift only (excluding Swiftplay’s separate rules), Elemental Drakes first spawn at 5:00 and respawn 5:00 after each kill (75g to killer), transitioning into Dragon Soul once either team reaches 4 drakes. Elder Dragon unlocks 6:00 after the 4th drake dies, respawns every 6:00, and grants a 150-second buff alongside Baron-tier rewards (100g killer + 150g per teammate + 650 XP team-wide).',
+        'Baron Nashor spawns at 20:00 in Season 16 (moved from 25:00 in patch 26.1) with a 6:00 respawn and 180-second Hand of Baron buff. Voidgrubs (8:00 once only, camp of 3, 30g killer + 65 XP each) and Rift Herald (15:00 once only, 100g killer + 240 XP) automatically switch to Despawned / Gone with no respawn countdown after 14:45 and 19:45 respectively (14:55 and 19:55 if still in combat).'
+      ],
+      keyPoints: [
+        'Verified Respawn Checks: Drake 7:30 → 12:30; 4th Drake 22:10 → Elder 28:10; Baron 26:00 → 32:00.',
+        'Once-Only Despawns: Voidgrubs gone ≥14:45; Rift Herald gone ≥19:45 with zero respawn timer.',
+        'Season 16 Standard Rift Only: Explicitly omits Swiftplay timings to prevent mixed-mode errors.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-jungle-timer') {
+    return {
+      title: 'Season 16 (26.1+) Jungle First Spawns, Respawn Alerts & Smite Damage Stages',
+      summary: 'Tracks all seven Standard Summoner’s Rift jungle camps using Season 16 patch 26.1 spawn timings (0:55 / 1:07 / 2:55), respawn countdowns, and §16 Smite references.',
+      paragraphs: [
+        'Under Season 16 (patch 26.1–26.23) Standard Summoner’s Rift timings, Blue Buff, Red Buff, Wolves, and Raptors first spawn at 0:55, Gromp and Krugs spawn at 1:07, and River Scuttle Crabs spawn at 2:55 (replacing legacy 1:30 and 3:15 timings). Tapping any camp when cleared runs its exact respawn clock: 5:00 for Buff camps (3:00 clear → 8:00), 2:15 for small camps (4:00 clear → 6:15), and 2:30 for Scuttlers (3:30 kill → 6:00), surfacing SOON and READY alerts.',
+        'Alongside the camp grid, the §16 reference panel tracks Smite’s Season 16 true damage upgrades (600 → 1,000 at 15 pet treats → 1,400 at 35 quest stacks, plus 40 true damage and 20% 2s slow vs champions) and all three 450g jungle pets: Scorchclaw Pup (burn), Gustwalker Hatchling (brush MS), and Mosstomper Seedling (shield + tenacity while shielded).'
+      ],
+      keyPoints: [
+        'Season 16 Spawn Table: 0:55 Buffs/Wolves/Raptors · 1:07 Gromp/Krugs · 2:55 Scuttle Crabs.',
+        'Worked Respawns: Buff 3:00 → 8:00 · Small Camp 4:00 → 6:15 · Scuttler 3:30 → 6:00.',
+        '§16 Smite Reference: 600 / 1,000 / 1,400 true damage across 0 / 15 / 35 pet stacks.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-summoner-spell-timer') {
+    return {
+      title: 'Five-Slot Enemy Cooldown Tracker, Data Dragon 26.23 & Summoner Haste',
+      summary: 'Live five-lane enemy Summoner Spell timer applying Data Dragon 26.23 base cooldowns, Cosmic Insight (+18), Lucidity Boots (+10), and optional Unleashed Teleport input.',
+      paragraphs: [
+        'Track all five enemy roles (Top, Jungle, Mid, Bot / ADC, Support) against a synchronized match clock using current Data Dragon 26.23 base cooldowns: Flash (300s), base Teleport (300s), Ignite (180s), Barrier (180s), and 240s for Heal, Exhaust, Ghost, and Cleanse (plus Smite’s 15s cast / 90s recharge reference). Tapping Cast Now computes exact comeback clock times and formats a one-click Copy Enemy CDs chat string.',
+        'Per-slot checkboxes toggle Cosmic Insight (+18) and Ionian Boots of Lucidity (+10) using Adjusted CD = Base CD × 100 / (100 + Haste)—turning a 10:00 Flash from 15:00 (300s) into 14:14 (254s) with Cosmic Insight or 13:54 (234s) with both. Because external sources conflict on post-10:00 Unleashed Teleport values, Teleport defaults strictly to 300s unless you manually enter your own custom Unleashed seconds.'
+      ],
+      keyPoints: [
+        'Verified Flash Checks (10:00): 0 SH → 15:00 (300s); +18 → 14:14 (254s); +28 → 13:54 (234s).',
+        'Current DD 26.23 Values: Exhaust, Ghost, Cleanse, and Heal all use 240s base cooldown.',
+        'Zero Unverified Teleport Numbers: Unleashed Teleport only uses an optional user-supplied value.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-blue-essence-planner') {
+    return {
+      title: 'Patch 25.05+ Halved BE Tiers, 40%/60% Shard Math & Ranked 20-Champ Minimum',
+      summary: 'Optimizes champion unlocks across League’s halved patch 25.05 Blue Essence tiers using 60% shard upgrades first, 40% disenchants second, and cheapest Ranked paths.',
+      paragraphs: [
+        'Halved in patch 25.05 (5 March 2025) and unchanged since, League of Legends organizes permanent champions into four fixed BE tiers—Beginner 225 BE / 260 RP (17 champions), Early 675 BE / 585 RP (62 champions), Mid 1,575 BE / 790 RP (16 champions), and Majority 2,400 BE / 880 RP (70 champions)—plus a 3,150 BE / 975 RP tier for champions in their first two seasons. The fixed tiers sum to 238,875 BE before adding user-entered 3,150 BE releases, while reaching the 20-champion Ranked minimum from zero owned costs just 5,850 BE (17 × 225 + 3 × 675). Note that Ryze, Singed, Kayle, and Twisted Fate cost 2,400 BE / 260 RP, and Vel’Koz and Jhin follow the 2,400 BE default with their unverified joke prices noted.',
+        'Under the post-25.05 shard economy, upgrading a matching champion shard to permanent costs 60% of the store BE price (1,440 BE for a 2,400-tier shard, 405 BE for 675-tier), whereas disenchanting a surplus shard returns 40% (960 BE and 270 BE respectively). Because per-level Champion Capsules past level 30 were removed in January 2025, Battle Pass tracks are the primary BE income source in 2026 alongside ≥ 2,400 BE champion shards inside Hextech Chests.'
+      ],
+      keyPoints: [
+        'Verified Tier Totals: 238,875 BE across fixed tiers; cheapest 20 Ranked champions = 5,850 BE.',
+        'Current Shard Percentages: 60% upgrade cost & 40% disenchant yield (avoiding stale 20% labels).',
+        'No Speculative Roster Claims: Leaves current 3,150 BE count user-editable without guessing total roster size.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-battle-pass-planner') {
+    return {
+      title: 'Editable Milestone BXP, 48+8 Act Structure & RP Level-Skip Comparison',
+      summary: 'Projects BXP, matches, and days to complete a 48-milestone Act pass with an editable BXP-per-milestone field, Standard vs Worlds 2026 BE tracks, and 95 RP skip comparisons.',
+      paragraphs: [
+        'Each League of Legends Battle Pass Act spans 48 main milestones plus 8 repeatable milestones (49–56). Because milestone BXP changes across Acts—500 BXP in Season 3 Acts vs 400 BXP in Pandemonium Act I—the planner keeps Milestone BXP editable with a 500 default: finishing all 48 Season 3 milestones from zero requires 24,000 BXP, while someone at milestone 20 with 14,000 BXP remaining finishes in ceil(14,000 / 800) = 18 games at 800 BXP/game.',
+        'For worth-it comparisons, skipping levels individually costs 95 RP apiece (4,560 RP for all 48 levels, or 2,660 RP for 28 remaining levels), compared against the 1,650 RP base pass, 2,650 RP bundle, and 3,650 RP premium bundle (+10 levels and +25 Mythic Essence). Standard Acts grant 9,000 free-track BE at milestones 3/14/21 plus 750 BE per free repeatable (25 OE on paid repeatables), whereas Worlds 2026 Act doubled free-track BE to 20,250 BE total alongside 8 track chests (+2 Honor chests = 10/Act).'
+      ],
+      keyPoints: [
+        'Verified Pace Checks: 48 × 500 = 24,000 BXP (4,560 RP skip); Lv 20 @ 800/game = 18 games (2,660 RP skip).',
+        'Per-Act RP Ladder: 1,650 Base · 2,650 Bundle · 3,650 Premium (+10 levels + 25 ME) · 95 RP/level.',
+        'Dual Act Variants: Supports both Standard Act (9,000 BE+) and Worlds 2026 Act (20,250 BE free total).'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-hextech-chest-simulator') {
+    return {
+      title: 'Riot Published Hextech Chest Odds (Mar 2026), Cascading Bonus Chests & 11-Pack Math',
+      summary: 'Simulates 1–1,000 Hextech Chest openings using Riot’s published March 2026 Crafting FAQ drop rates, cascading 10% bonus chests, and 195 RP vs 1,950 RP 11-pack comparisons.',
+      paragraphs: [
+        'Built exclusively around Riot Support’s Hextech Crafting FAQ (6 March 2026), every simulated chest rolls the primary drop table: 50% Skin Shard, 25% Champion Shard (restricted to champions worth ≥ 2,400 BE), 11.5% Ward Skin Shard + 150 bonus Orange Essence, 10% Permanent Emote, and 3.5% Permanent Summoner Icon + 150 bonus Orange Essence. Alongside the primary drop, each chest independently rolls for an Extra Chest + Key (10%—recursively opened in the simulation), 10 Mythic Essence (3.6%), and rare Hextech-exclusive content (1 in 2,500).',
+        'Side-by-side expected values display exact N × published % projections—10 chests average 5 skin shards, 2.5 champion shards, and a 1 − 0.9^10 ≈ 65.1% chance of triggering at least one bonus chest. In the store view, 10 single Chest + Key purchases at 195 RP equal 1,950 RP—matching the exact 1,950 RP price of the 11-pack—while free players earn 10 chests per Act (8 Battle Pass + 2 Honor Objectives; S-grade chest drops ended in January 2025).'
+      ],
+      keyPoints: [
+        'Exact Mar 2026 Odds: 50% Skin · 25% Champ (≥2,400 BE) · 11.5% Ward+150 OE · 10% Emote · 3.5% Icon+150 OE.',
+        '10-Chest Expectations: 5.0 Skins, 2.5 Champs, 65.1% chance of ≥1 cascading 10% bonus chest.',
+        '11-Pack Efficiency: 10 single Chest+Keys = 1,950 RP = same price as the 11 Chests+Keys bundle.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-cs-calculator') {
+    return {
+      title: 'Season 16 (26.1+) Wave Spawns, §17 Plate Decay & Champion XP Reference Table',
+      summary: 'Evaluates CS/min and efficiency % against Season 16 spawned minion totals (0:30 start), breaks down §7/§17 gold, and includes the labelled XP reference curve.',
+      paragraphs: [
+        'Introduced in patch 26.1 and valid across Season 16 (26.1–26.23), League of Legends minion waves begin spawning at 0:30 rather than 1:05, arriving every 30s early, every 25s starting at 14:00, and every 20s from 30:00. Each wave contains 3 melee (20g / 62 XP) and 3 caster minions (14g / 31 XP), while cannon minions (50g base + 1g per 90s / 75 XP) spawn every 3rd wave from wave 3, every 2nd wave from 14:00, and every wave from 25:00—producing 19 waves (0:30–9:30) and 120 spawned CS by 10:00 before lane travel time.',
+        'Optional gold accounting combines §7 minion values with §17 combat and turret plate rules: champion kills pay 300g at levels 1–6 (+10g per level up to 420g at level 18), First Blood adds +100g, assists split 50% of the kill pool, and First Turret adds +300g shared nearby. Outer, inner, and inhibitor turrets each feature 5 permanent 120g plates (outer plates decay −10g/min from 11:00 to an 80g floor at 15:00), while ambient gold remains optional user-entered and the §7 Level 2–18 XP curve ships strictly as a labelled reference table.'
+      ],
+      keyPoints: [
+        'Season 16 10:00 Benchmark: 19 waves + 6 cannons = 120 spawned CS (95 CS = 9.5 CS/min, 79.2%).',
+        'Verified §17 Gold Rules: 300–420g kills, +100g FB, 120g plates decaying to 80g at 15:00, no bounty table.',
+        'Strict Data Hygiene: Ambient gold rate default OFF/0, no Nexus plate claims, and XP curve as reference only.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-win-rate-calculator') {
+    return {
+      title: 'Win-Streak Inversion Formula, Perfect KDA & Kill Participation Math',
+      summary: 'Pure-arithmetic calculator solving consecutive wins to hit any target Win %, consecutive losses to drop below a floor, KDA with zero-death handling, and KP%.',
+      paragraphs: [
+        'Rather than guessing how many games separate a 54.5% record (120 wins / 100 losses) from 60.0%, the Win Rate calculator solves (Wins + x) / (Total + x) ≥ Target directly as x = ceil((Target × Total − Wins) / (1 − Target)), returning 30 consecutive wins (150 / 250 = 60.0%) and flagging unreachable 100% targets cleanly whenever losses already exist. The optional lower-target check inverts the same inequality to show consecutive losses required to fall to a lower percentage.',
+        'For single-game or multi-game performance lines, KDA computes (Kills + Assists) / Deaths rounded to two decimal places—turning an 8/3/11 game into 6.33 KDA and 19 / 25 = 76.0% Kill Participation. Whenever Deaths equal 0 (such as 8/0/11), the calculator prevents zero-division errors and outputs Kills + Assists (19) marked explicitly as “Perfect — no deaths”.'
+      ],
+      keyPoints: [
+        'Verified Streak Math: 120W / 100L (54.5%) needs 30 consecutive wins to reach 150 / 250 = 60.0%.',
+        'Zero-Division Safety: 0 deaths displays Kills + Assists as Perfect KDA; 0 team kills handled cleanly.',
+        'Dual-Mode Utility: Combines climb-streak planning with KDA and Kill Participation % in one view.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-role-quest-calculator') {
+    return {
+      title: 'Season 16 (Patch 26.1) Role Quest Point Weights, Rewards & Single Editable Config',
+      summary: 'Tracks Season 16 Top, Mid, Bot, Support, and Jungle role quests using one unified editable config object for all thresholds, multipliers, and completion rewards.',
+      paragraphs: [
+        'Introduced in Patch 26.1 for Season 16, Role Quests reward each position upon hitting its completion threshold: lane roles earn +1 per minion (+2 own lane; Bot earns +1.5 and +3 own lane), +20 per turret plate (+40 own lane), +25 per turret (+50 own lane), +30 per epic-monster takedown, and +15 per champion takedown, while Mid additionally converts 1.5% (ranged) or 3% (melee) of champion damage dealt into quest points. For instance, a Top laner with 100 own-lane minions (200), 4 own-lane plates (160), and 10 takedowns (150) reaches 510 / 1,200 points (42.5%, 690 left).',
+        'Upon completion, Top (1,200 pts) unlocks level cap 20, +600 XP, +12.5% XP from all sources, and Unleashed Teleport or a 30% max-HP shield; Mid (1,350 pts) upgrades Tier-2 boots to Tier-3 free with 4s empowered Recall; Bot (1,350 pts) gains +300g, +2g/minion, +50g/takedown, and a 7th-slot boot pouch; Support stacks World Atlas charges for 40g Control Wards (2 stored); and Jungle completes at 35 pet stacks (+4%/+8% MS and +10g/+10 XP per large monster). All thresholds and weights live in one editable Season 16 config object.'
+      ],
+      keyPoints: [
+        'Verified Top & Jungle Checks: Top 510 / 1,200 (42.5%, 690 left); Jungle 35 pet stacks complete (was 40).',
+        'All 5 Season 16 Roles: Includes Mid damage % toggle, Bot +3/+1.5 minion rate, and Support charge reward.',
+        'One Editable Config Object: Adjust thresholds and weights directly inside the Season 16 config editor.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-honor-calculator') {
+    return {
+      title: 'Patch 25.04 Rebuilt Honor System, Objective Chest Timers & Ranked Eligibility',
+      summary: 'Models playtime and match pacing to unlock the two 1,200-point Honor Objective Hextech chests per Act across Honor Levels 1–5, persistent standing, and ranked rules.',
+      paragraphs: [
+        'Rebuilt from the ground up in Patch 25.04, League of Legends starts every player at Honor 3, and Honor standing no longer resets between seasons. Each Act features two distinct Honor Objectives requiring 1,200 points apiece, each granting 50 Battle Pass XP plus 1 Hextech Chest and Key (providing 2 free chests per Act alongside the 8 on the pass track). Progression speed scales strictly with Honor level: Honor 5 generates 10 points per minute played (unlocking each chest in just 2.0 hours / 120 minutes), Honor 4 generates 2 points per minute (10.0 hours / 600 minutes), and Honor 3 generates 1 point per minute (20.0 hours / 1,200 minutes).',
+        'Conversely, players at Honor 1 or 2 earn 0 points per minute played, placing all Honor Objective chest progression on hold until their behavioral standing recovers back to Honor 3. Furthermore, Honor 1–2 accounts lose access to in-game all-chat and are disqualified from earning end-of-season ranked rewards (which require Honor 3+ alongside 15 ranked wins in the season). Meanwhile, Honor 5 players enjoy exclusive Three Honors skins, the Honor recall animation, accelerated Battle Pass XP drops, and targeted ally pings.'
+      ],
+      keyPoints: [
+        'Verified Point Pacing: H5 = 10 pts/min (2h/chest); H4 = 2 pts/min (10h/chest); H3 = 1 pt/min (20h/chest).',
+        'Persistent Standing: Everyone starts at Honor 3, and Honor no longer resets each season (since Patch 25.04).',
+        'Honor 1–2 Safeguards: 0 pts/min (paused), all-chat disabled, and seasonal ranked rewards forfeit.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-dodge-penalty-checker') {
+    return {
+      title: 'Rolling 24-Hour Queue Dodge Escalation, Master+ MMR Impacts & Demotion Protection',
+      summary: 'Calculates exact queue lockouts and LP losses across 3 escalation tiers for Ranked, Normal, and ARAM queues with rolling 24-hour decay and the −100 LP floor.',
+      paragraphs: [
+        'Queue dodging on Summoner’s Rift and the Howling Abyss escalates across three tiers within a rolling 24-hour window, with your penalty tier dropping by 1 tier for every 24 hours elapsed without dodging. In Ranked Solo/Duo and Flex (Iron through Diamond), the 1st dodge incurs −5 LP and a 6-minute lockout, the 2nd dodge jumps to −15 LP and 30 minutes, and 3rd or subsequent dodges impose −15 LP and a 720-minute (12-hour) lockout. However, in Master, Grandmaster, and Challenger, dodging costs −20 LP across all tiers and directly damages matchmaking rating (MMR) since Patch 26.1.',
+        'Normal games apply standard lockout timers (6m, 30m, 12h) with zero LP loss, whereas ARAM imposes a longer 15-minute lockout on the 1st dodge (escalating to 30m and 12h) and forfeits the player’s Blessed Card (bonus champion option). Crucially, dodge LP losses cannot cause a division demotion (even at 0 LP, a player simply displays negative LP down to a hard floor of −100 LP), and failing or declining a ready check escalates into the exact same penalty tiers after an initial warning.'
+      ],
+      keyPoints: [
+        'Verified Escalation Tiers: Ranked 1st = −5 LP / 6m; 2nd = −15 LP / 30m; 3rd+ = −15 LP / 12h.',
+        'Master+ & ARAM Rules: Master+ = −20 LP and affects MMR; ARAM 1st = 15m lockout and Blessed Card lost.',
+        'Demotion & Reset Safeguards: Cannot cause demotion (cap −100 LP); tier drops 1 per 24h without dodging.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-random-champion-generator') {
+    return {
+      title: 'League of Legends Random Champion Generator & Bench Selection Mechanics',
+      summary: 'Provides uniform random champion draws with role and difficulty filtering and 5-champion bench drafting without embedding patch-volatile stat tables.',
+      paragraphs: [
+        'The League of Legends Random Champion Generator provides an unbiased selection engine for players looking to break out of comfort picks, organize custom games, run in-house draft challenges, or decide ARAM bench rerolls. Filtering allows players to constrain candidates strictly by lane role (Top, Jungle, Mid, Bot, Support) and mechanical complexity (Easy, Medium, Hard), or roll completely open across all positions.',
+        'Built on uniform random sampling with optional session exclusion, the engine ensures every eligible champion possesses equal probability of being selected. The Roll 5 Bench mode executes sampling without replacement to deliver five distinct champions, allowing teams to agree on non-overlapping pools or prioritize ARAM bench swaps without duplicate draws.'
+      ],
+      keyPoints: [
+        'Role & Complexity Filters: Filter by any individual lane role and mechanical difficulty tier.',
+        'Distinct Bench Mode: Samples 5 unique non-repeating champions for team drafting and ARAM benches.',
+        'Clean Architecture: Built exclusively on verified champion names, roles, and difficulty tags without patch-volatile stats.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-champion-quiz') {
+    return {
+      title: 'League of Legends Champion Main Profiler & Playstyle Archetype Matching',
+      summary: 'Matches your preferred combat aggression, lane positioning, mechanical complexity, and macro responsibilities to three ideal champion mains with archetype explanations.',
+      paragraphs: [
+        'Finding your true League of Legends champion main requires aligning personal playstyle instincts with champion kit design. Rather than relying on fleeting patch tier lists or win-rate spikes, the Which Champion Should You Main? Quiz evaluates twelve fundamental combat archetypes—ranging from lethal burst assassins and high-APM skirmishers to unyielding juggernauts, engage vanguards, protective wardens, and scaling marksmen.',
+        'Across eight structured assessment questions, players define their preferred lane territory, combat aggression, mechanical APM comfort, power spike timing, and macro win conditions. The engine scores answers against the shared champion roster, outputting an archetype profile and a curated shortlist of three recommended champions complete with one-line playstyle justifications.'
+      ],
+      keyPoints: [
+        '12 Playstyle Archetypes: Evaluates assassins, skirmishers, burst mages, vanguards, marksmen, and enchanters.',
+        'Objective Profiling: Recommendations derive from combat kit identity rather than temporary balance patches.',
+        'Top 3 Shortlist: Delivers 3 curated champion recommendations with concise archetype reasons and one-tap copy.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lol-name-generator') {
+    return {
+      title: 'League of Legends Summoner & Riot ID Thematic Name Generator',
+      summary: 'Generates creative, original League of Legends name concepts across six distinct styles with keyword integration and plain character counts.',
+      paragraphs: [
+        'The League of Legends Summoner & Riot ID Name Generator produces creative, distinctive handle ideas across six curated thematic vocabularies: Dark & Edgy, Funny & Banter, One-Word Clean, Pro & Esports, Cute & Whimsical, and Mythic & Celestial. Whether building an identity around shadow assassins, witty banter, or clean esports aesthetics, players can instantly generate fresh batches of memorable names.',
+        'Optional keyword integration allows players to embed their favorite words or nicknames seamlessly into generated concepts as prefixes, roots, or suffixes. Every generated name includes a plain character count indicating its exact string length, alongside one-tap clipboard copying and session bookmarking.'
+      ],
+      keyPoints: [
+        '6 Thematic Vocabularies: Dark, funny, one-word, pro-style, cute, and mythic word sets.',
+        'Plain Character Counting: Exact string length displayed alongside each handle for aesthetic evaluation.',
+        'Keyword Blending: Seamlessly weave custom words into thematic prefixes and roots.'
+      ]
+    };
+  }
+
+  if (tool.gameId === 'league-of-legends' && tool.badge === 'Scheduled') {
+    const stepSummary = (tool.howToGuide?.steps || [])
+      .map(s => `${s.title}: ${stripTrailingPeriod(stripMathDelimiters(s.description))}`)
+      .join(' ');
+    const tagFocus = (tool.tags || []).slice(0, 4).join(', ');
+    const faqNote = tool.faqs?.[0]?.answer ? ensurePeriod(stripMathDelimiters(tool.faqs[0].answer)) : '';
+    return {
+      title: `${tool.name} — Planned ${tool.formulaExplained.title}`,
+      summary: `${ensurePeriod(stripMathDelimiters(tool.shortDescription))} Planned coverage spans ${tagFocus || 'League of Legends'}.`,
+      paragraphs: [
+        `${ensurePeriod(stripMathDelimiters(tool.description))} Within the League of Legends suite, ${tool.name} targets ${tagFocus || tool.name} using strictly verified formulas.`,
+        `${stepSummary ? `Planned workflow stages cover ${stepSummary} ` : ''}${ensurePeriod(stripMathDelimiters(tool.formulaExplained.details))} ${faqNote}`.trim()
+      ],
+      keyPoints: [
+        `Module Scope (${tool.name}): ${ensurePeriod(stripMathDelimiters(tool.shortDescription))}`,
+        `Planned Topics: ${tagFocus || 'Verified League of Legends formulas'}`,
+        `Hub Companion: Cross-linked with ${tool.relatedToolIds.slice(0, 2).join(' and ')} inside /games/league-of-legends.`
+      ]
+    };
+  }
+
   const game = getGameById(tool.gameId);
   const category = getCategoryById(tool.categoryId);
   const gameName = game?.name || tool.gameId;
@@ -6552,7 +7530,8 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'osrs-farming-tick-timer' ||
     slug === 'osrs-birdhouse-calculator' ||
     slug.startsWith('pubg-mobile-') ||
-    slug.startsWith('free-fire-')
+    slug.startsWith('free-fire-') ||
+    slug.startsWith('lol-')
   ) {
     return existing.slice(0, 5);
   }

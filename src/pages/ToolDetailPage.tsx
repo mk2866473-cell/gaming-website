@@ -336,6 +336,29 @@ const FreeFireKdStatsCalculator = React.lazy(() => import('../components/tools/F
 const FreeFireEvoVaultSpinSimulator = React.lazy(() => import('../components/tools/FreeFireEvoVaultSpinSimulator'));
 const FreeFireRankPushPlanner = React.lazy(() => import('../components/tools/FreeFireRankPushPlanner'));
 const FreeFirePendingToolNotice = React.lazy(() => import('../components/tools/FreeFirePendingToolNotice'));
+const LolRpToUsdConverter = React.lazy(() => import('../components/tools/LolRpToUsdConverter'));
+const LolLpCalculator = React.lazy(() => import('../components/tools/LolLpCalculator'));
+const LolRankDecayCalculator = React.lazy(() => import('../components/tools/LolRankDecayCalculator'));
+const LolChampionMasteryCalculator = React.lazy(() => import('../components/tools/LolChampionMasteryCalculator'));
+const LolAccountLevelCalculator = React.lazy(() => import('../components/tools/LolAccountLevelCalculator'));
+const LolAbilityHasteCalculator = React.lazy(() => import('../components/tools/LolAbilityHasteCalculator'));
+const LolDamageCalculator = React.lazy(() => import('../components/tools/LolDamageCalculator'));
+const LolMovementSpeedCalculator = React.lazy(() => import('../components/tools/LolMovementSpeedCalculator'));
+const LolObjectiveTimer = React.lazy(() => import('../components/tools/LolObjectiveTimer'));
+const LolJungleTimer = React.lazy(() => import('../components/tools/LolJungleTimer'));
+const LolSummonerSpellTimer = React.lazy(() => import('../components/tools/LolSummonerSpellTimer'));
+const LolBlueEssencePlanner = React.lazy(() => import('../components/tools/LolBlueEssencePlanner'));
+const LolBattlePassPlanner = React.lazy(() => import('../components/tools/LolBattlePassPlanner'));
+const LolHextechChestSimulator = React.lazy(() => import('../components/tools/LolHextechChestSimulator'));
+const LolCsCalculator = React.lazy(() => import('../components/tools/LolCsCalculator'));
+const LolWinRateCalculator = React.lazy(() => import('../components/tools/LolWinRateCalculator'));
+const LolRoleQuestCalculator = React.lazy(() => import('../components/tools/LolRoleQuestCalculator'));
+const LolHonorCalculator = React.lazy(() => import('../components/tools/LolHonorCalculator'));
+const LolDodgePenaltyChecker = React.lazy(() => import('../components/tools/LolDodgePenaltyChecker'));
+const LolRandomChampionGenerator = React.lazy(() => import('../components/tools/LolRandomChampionGenerator'));
+const LolChampionQuiz = React.lazy(() => import('../components/tools/LolChampionQuiz'));
+const LolNameGenerator = React.lazy(() => import('../components/tools/LolNameGenerator'));
+const LolPendingToolNotice = React.lazy(() => import('../components/tools/LolPendingToolNotice'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -1029,9 +1052,56 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <FreeFireEvoVaultSpinSimulator />;
       case 'free-fire-rank-push-planner':
         return <FreeFireRankPushPlanner />;
+      case 'lol-rp-to-usd-converter':
+        return <LolRpToUsdConverter />;
+      case 'lol-lp-calculator':
+        return <LolLpCalculator />;
+      case 'lol-rank-decay-calculator':
+        return <LolRankDecayCalculator />;
+      case 'lol-champion-mastery-calculator':
+        return <LolChampionMasteryCalculator />;
+      case 'lol-account-level-calculator':
+        return <LolAccountLevelCalculator />;
+      case 'lol-ability-haste-calculator':
+        return <LolAbilityHasteCalculator />;
+      case 'lol-damage-calculator':
+        return <LolDamageCalculator />;
+      case 'lol-movement-speed-calculator':
+        return <LolMovementSpeedCalculator />;
+      case 'lol-objective-timer':
+        return <LolObjectiveTimer />;
+      case 'lol-jungle-timer':
+        return <LolJungleTimer />;
+      case 'lol-summoner-spell-timer':
+        return <LolSummonerSpellTimer />;
+      case 'lol-blue-essence-planner':
+        return <LolBlueEssencePlanner />;
+      case 'lol-battle-pass-planner':
+        return <LolBattlePassPlanner />;
+      case 'lol-hextech-chest-simulator':
+        return <LolHextechChestSimulator />;
+      case 'lol-cs-calculator':
+        return <LolCsCalculator />;
+      case 'lol-win-rate-calculator':
+        return <LolWinRateCalculator />;
+      case 'lol-role-quest-calculator':
+        return <LolRoleQuestCalculator />;
+      case 'lol-honor-calculator':
+        return <LolHonorCalculator />;
+      case 'lol-dodge-penalty-checker':
+        return <LolDodgePenaltyChecker />;
+      case 'lol-random-champion-generator':
+        return <LolRandomChampionGenerator />;
+      case 'lol-champion-quiz':
+        return <LolChampionQuiz />;
+      case 'lol-name-generator':
+        return <LolNameGenerator />;
       default:
         if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
           return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;
+        }
+        if (tool.gameId === 'league-of-legends' && tool.badge === 'Scheduled') {
+          return <LolPendingToolNotice tool={tool} onNavigate={onNavigate} />;
         }
         return <ModularGamingTool tool={tool} />;
     }

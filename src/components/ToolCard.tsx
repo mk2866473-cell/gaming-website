@@ -427,6 +427,32 @@ function getTechnicalMetadata(tool: ToolItem): string {
     return 'Browser Native';
   }
 
+  if (tool.gameId === 'league-of-legends') {
+    if (tool.id === 'lol-rp-to-usd-converter') return '6 NA Bundles · 19 Aug 2022';
+    if (tool.id === 'lol-lp-calculator') return 'Season 3 2026 · 10 Tiers';
+    if (tool.id === 'lol-rank-decay-calculator') return 'Diamond −50 · Apex −75 LP/d';
+    if (tool.id === 'lol-champion-mastery-calculator') return 'Patch 14.10+ · Uncapped MP';
+    if (tool.id === 'lol-account-level-calculator') return '39,936 XP · Road to Ranked';
+    if (tool.id === 'lol-ability-haste-calculator') return 'Cap 500 AH · §11 Summoners';
+    if (tool.id === 'lol-damage-calculator') return 'Pen Order · Negative R · EHP';
+    if (tool.id === 'lol-movement-speed-calculator') return 'Soft Caps 415 / 490 · <220';
+    if (tool.id === 'lol-objective-timer') return 'Season 16 · Baron 20:00';
+    if (tool.id === 'lol-jungle-timer') return '26.1 Spawns · Smite 600–1400';
+    if (tool.id === 'lol-summoner-spell-timer') return '5 Enemy Slots · DD 26.23';
+    if (tool.id === 'lol-blue-essence-planner') return 'Patch 25.05+ · 40% / 60% Shards';
+    if (tool.id === 'lol-battle-pass-planner') return 'Per-Act · 48+8 Milestones';
+    if (tool.id === 'lol-hextech-chest-simulator') return 'Published Odds (Mar 2026)';
+    if (tool.id === 'lol-cs-calculator') return 'Season 16 · Spawned & §17 Gold';
+    if (tool.id === 'lol-win-rate-calculator') return 'Win Streak · KDA · KP%';
+    if (tool.id === 'lol-role-quest-calculator') return 'Season 16 · 5 Role Quests';
+    if (tool.id === 'lol-honor-calculator') return 'Patch 25.04 · 1.2k Pts/Chest';
+    if (tool.id === 'lol-dodge-penalty-checker') return 'Rolling 24h · Cap −100 LP';
+    if (tool.id === 'lol-random-champion-generator') return 'Role & Difficulty · Bench 5';
+    if (tool.id === 'lol-champion-quiz') return 'Archetype Matching · Top 3';
+    if (tool.id === 'lol-name-generator') return '6 Styles · Plain Char Count';
+    return 'LoL Suite · Live Engine';
+  }
+
   return 'Client-Side Instant';
 }
 

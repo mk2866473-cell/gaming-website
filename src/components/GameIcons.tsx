@@ -752,6 +752,25 @@ export function FreeFireIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
   );
 }
 
+/**
+ * League of Legends: Hexagonal Runic Crest & Stylized "L" Pillar
+ */
+export function LolIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <circle cx="12" cy="12" r="9.5" fill="#0c122e" stroke="#f59e0b" strokeWidth="1.5" />
+      <circle cx="12" cy="12" r="7" stroke="#22d3ee" strokeWidth="1" strokeOpacity="0.6" />
+      <path
+        d="M8.5 6.5H11.5V15.5H16.5V18H8.5V6.5Z"
+        fill="#fbbf24"
+        stroke="#fef08a"
+        strokeWidth="0.6"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 
 /**
      * Helper function to get the appropriate custom vector logo for any game ID
@@ -851,6 +870,9 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
     case 'freefire':
     case 'free-fire-max':
       return <FreeFireIcon className={className} />;
+    case 'league-of-legends':
+    case 'lol':
+      return <LolIcon className={className} />;
     default:
       return <MinecraftIcon className={className} />;
   }

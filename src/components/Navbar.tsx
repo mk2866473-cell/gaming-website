@@ -41,7 +41,8 @@ import {
   HsrIcon,
   PokemonIcon,
   PubgMobileIcon,
-  FreeFireIcon
+  FreeFireIcon,
+  LolIcon
 } from './GameIcons';
 
 interface NavbarProps {
@@ -80,7 +81,8 @@ const GAME_NAV_ICONS: Record<string, React.ReactNode> = {
   hsr: <HsrIcon className="w-4 h-4" />,
   pokemon: <PokemonIcon className="w-4 h-4" />,
   'pubg-mobile': <PubgMobileIcon className="w-4 h-4" />,
-  'free-fire': <FreeFireIcon className="w-4 h-4" />
+  'free-fire': <FreeFireIcon className="w-4 h-4" />,
+  'league-of-legends': <LolIcon className="w-4 h-4" />
 };
 
 export default function Navbar({ currentPath, onNavigate, onOpenSearch }: NavbarProps) {
@@ -225,7 +227,9 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
     currentPath.startsWith('/honkai-star-rail') ||
     currentPath.startsWith('/hsr') ||
     currentPath === '/pokemon' ||
-    currentPath.startsWith('/pokemon/');
+    currentPath.startsWith('/pokemon/') ||
+    currentPath.startsWith('/league-of-legends') ||
+    currentPath === '/lol';
 
   const isCategoriesActive = currentPath.startsWith('/categories') || currentPath.includes('category=');
 

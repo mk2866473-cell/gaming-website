@@ -1051,6 +1051,13 @@ const gameHubConfigs: {
     description: 'Free Fire & Free Fire MAX hub featuring the live OB44 0–200 Sensitivity Generator & Headshot Tuner with §1a/§1c Community Presets and §1b sanity bounds, plus 15 registered suite tools.',
   },
   {
+    id: 'league-of-legends',
+    slug: 'league-of-legends',
+    aliases: ['/league-of-legends', '/lol', '/games/lol'],
+    title: 'League of Legends Calculators & Tools – NA RP to USD Converter & 22-Tool Hub | GamingToolsHub',
+    description: 'League of Legends hub featuring the live NA RP to USD Converter & Cheapest Bundle Calculator (§1 reference prices set 19 Aug 2022, unchanged through 2026) and 22 registered Summoner’s Rift utilities.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],
