@@ -359,6 +359,24 @@ const LolRandomChampionGenerator = React.lazy(() => import('../components/tools/
 const LolChampionQuiz = React.lazy(() => import('../components/tools/LolChampionQuiz'));
 const LolNameGenerator = React.lazy(() => import('../components/tools/LolNameGenerator'));
 const LolPendingToolNotice = React.lazy(() => import('../components/tools/LolPendingToolNotice'));
+const ValorantVpConverter = React.lazy(() => import('../components/tools/ValorantVpConverter'));
+const ValorantRrCalculator = React.lazy(() => import('../components/tools/ValorantRrCalculator'));
+const ValorantAccountLevelCalculator = React.lazy(() => import('../components/tools/ValorantAccountLevelCalculator'));
+const ValorantSensitivityConverter = React.lazy(() => import('../components/tools/ValorantSensitivityConverter'));
+const ValorantEdpiCalculator = React.lazy(() => import('../components/tools/ValorantEdpiCalculator'));
+const ValorantCrosshairBuilder = React.lazy(() => import('../components/tools/ValorantCrosshairBuilder'));
+const ValorantEconomyPlanner = React.lazy(() => import('../components/tools/ValorantEconomyPlanner'));
+const ValorantSpikeTimer = React.lazy(() => import('../components/tools/ValorantSpikeTimer'));
+const ValorantUltimatePointTracker = React.lazy(() => import('../components/tools/ValorantUltimatePointTracker'));
+const ValorantBattlePassPlanner = React.lazy(() => import('../components/tools/ValorantBattlePassPlanner'));
+const ValorantRadianitePlanner = React.lazy(() => import('../components/tools/ValorantRadianitePlanner'));
+const ValorantKingdomCreditsPlanner = React.lazy(() => import('../components/tools/ValorantKingdomCreditsPlanner'));
+const ValorantDamageCalculator = React.lazy(() => import('../components/tools/ValorantDamageCalculator'));
+const ValorantWinRateCalculator = React.lazy(() => import('../components/tools/ValorantWinRateCalculator'));
+const ValorantRandomAgentGenerator = React.lazy(() => import('../components/tools/ValorantRandomAgentGenerator'));
+const ValorantAgentQuiz = React.lazy(() => import('../components/tools/ValorantAgentQuiz'));
+const ValorantNameGenerator = React.lazy(() => import('../components/tools/ValorantNameGenerator'));
+const ValorantPendingToolNotice = React.lazy(() => import('../components/tools/ValorantPendingToolNotice'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -1096,12 +1114,49 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <LolChampionQuiz />;
       case 'lol-name-generator':
         return <LolNameGenerator />;
+      case 'valorant-vp-to-usd-converter':
+        return <ValorantVpConverter />;
+      case 'valorant-rr-calculator':
+        return <ValorantRrCalculator />;
+      case 'valorant-account-level-calculator':
+        return <ValorantAccountLevelCalculator />;
+      case 'valorant-sensitivity-converter':
+        return <ValorantSensitivityConverter />;
+      case 'valorant-edpi-calculator':
+        return <ValorantEdpiCalculator />;
+      case 'valorant-crosshair-builder':
+        return <ValorantCrosshairBuilder />;
+      case 'valorant-economy-planner':
+        return <ValorantEconomyPlanner />;
+      case 'valorant-spike-timer':
+        return <ValorantSpikeTimer />;
+      case 'valorant-ultimate-point-tracker':
+        return <ValorantUltimatePointTracker />;
+      case 'valorant-battle-pass-planner':
+        return <ValorantBattlePassPlanner />;
+      case 'valorant-radianite-planner':
+        return <ValorantRadianitePlanner />;
+      case 'valorant-kingdom-credits-planner':
+        return <ValorantKingdomCreditsPlanner />;
+      case 'valorant-damage-calculator':
+        return <ValorantDamageCalculator />;
+      case 'valorant-win-rate-calculator':
+        return <ValorantWinRateCalculator />;
+      case 'valorant-random-agent-generator':
+        return <ValorantRandomAgentGenerator />;
+      case 'valorant-agent-quiz':
+        return <ValorantAgentQuiz />;
+      case 'valorant-name-generator':
+        return <ValorantNameGenerator />;
       default:
         if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
           return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;
         }
         if (tool.gameId === 'league-of-legends' && tool.badge === 'Scheduled') {
           return <LolPendingToolNotice tool={tool} onNavigate={onNavigate} />;
+        }
+        if (tool.gameId === 'valorant' && tool.badge === 'Scheduled') {
+          return <ValorantPendingToolNotice tool={tool} onNavigate={onNavigate} />;
         }
         return <ModularGamingTool tool={tool} />;
     }

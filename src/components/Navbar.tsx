@@ -42,7 +42,8 @@ import {
   PokemonIcon,
   PubgMobileIcon,
   FreeFireIcon,
-  LolIcon
+  LolIcon,
+  ValorantIcon
 } from './GameIcons';
 
 interface NavbarProps {
@@ -82,7 +83,8 @@ const GAME_NAV_ICONS: Record<string, React.ReactNode> = {
   pokemon: <PokemonIcon className="w-4 h-4" />,
   'pubg-mobile': <PubgMobileIcon className="w-4 h-4" />,
   'free-fire': <FreeFireIcon className="w-4 h-4" />,
-  'league-of-legends': <LolIcon className="w-4 h-4" />
+  'league-of-legends': <LolIcon className="w-4 h-4" />,
+  valorant: <ValorantIcon className="w-4 h-4" />
 };
 
 export default function Navbar({ currentPath, onNavigate, onOpenSearch }: NavbarProps) {
@@ -229,7 +231,8 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
     currentPath === '/pokemon' ||
     currentPath.startsWith('/pokemon/') ||
     currentPath.startsWith('/league-of-legends') ||
-    currentPath === '/lol';
+    currentPath === '/lol' ||
+    currentPath.startsWith('/valorant');
 
   const isCategoriesActive = currentPath.startsWith('/categories') || currentPath.includes('category=');
 

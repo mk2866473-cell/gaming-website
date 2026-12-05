@@ -450,11 +450,11 @@ export const EXTRA_TOOLS: ToolItem[] = [
       { question: 'What is "cm/360"?', answer: 'It is the physical distance (in centimeters) your mouse must travel on the mousepad to complete a full 360-degree rotation in-game.' }
     ],
     proTips: ['Maintaining consistent cm/360 across all tactical and arena shooters builds permanent flick muscle memory.'],
-    relatedToolIds: ['valorant-edpi-calculator', 'crosshair-generator', 'headshot-percentage-calculator']
+    relatedToolIds: ['fps-valorant-edpi-benchmark', 'crosshair-generator', 'headshot-percentage-calculator']
   },
   {
-    id: 'valorant-edpi-calculator',
-    slug: 'valorant-edpi-calculator',
+    id: 'fps-valorant-edpi-benchmark',
+    slug: 'fps-valorant-edpi-benchmark',
     name: 'Valorant eDPI & Pro Sensitivity Benchmark',
     gameId: 'fps',
     categoryId: 'converters',
@@ -468,7 +468,7 @@ export const EXTRA_TOOLS: ToolItem[] = [
     seoTitle: 'Valorant eDPI Calculator – Compare with VCT Pro Players',
     metaDescription: 'Calculate your Valorant eDPI and see where you rank compared to professional VCT tournament players.',
     h1: 'Valorant eDPI & Pro Sensitivity Benchmark',
-    canonicalPath: '/tools/valorant-edpi-calculator',
+    canonicalPath: '/tools/fps-valorant-edpi-benchmark',
     howToGuide: {
       overview: 'Enter your mouse hardware DPI and in-game sensitivity to calculate eDPI and turn distance.',
       steps: [
@@ -787,7 +787,7 @@ export const EXTRA_TOOLS: ToolItem[] = [
       { question: 'How big of a mousepad do I need?', answer: 'Measure your cm/360. Your mousepad should ideally be wide enough to accommodate at least a 180-degree turn without lifting the mouse.' }
     ],
     proTips: ['Low sensitivity (40–55 cm/360) provides greater micro-adjustment stability in tactical shooters like Valorant and CS2.'],
-    relatedToolIds: ['universal-mouse-sensitivity-converter', 'valorant-edpi-calculator']
+    relatedToolIds: ['universal-mouse-sensitivity-converter', 'fps-valorant-edpi-benchmark']
   },
   {
     id: 'mouse-polling-rate-test',

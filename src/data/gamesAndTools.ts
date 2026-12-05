@@ -8,6 +8,7 @@ import { COIN_MASTER_TOOLS } from './coinMasterData';
 import { PUBG_MOBILE_GAME, PUBG_MOBILE_TOOLS } from './pubgMobileToolsData';
 import { FREE_FIRE_GAME, FREE_FIRE_TOOLS } from './freeFireToolsData';
 import { LOL_GAME, LOL_TOOLS } from './lolToolsData';
+import { VALORANT_GAME, VALORANT_TOOLS } from './valorantToolsData';
 
 export const GAMES: GameInfo[] = [
   {
@@ -425,7 +426,8 @@ export const GAMES: GameInfo[] = [
   },
   PUBG_MOBILE_GAME,
   FREE_FIRE_GAME,
-  LOL_GAME
+  LOL_GAME,
+  VALORANT_GAME
 ];
 
 export const PRIMARY_GAME_IDS = [
@@ -460,7 +462,8 @@ export const PRIMARY_GAME_IDS = [
   'gta6',
   'pubg-mobile',
   'free-fire',
-  'league-of-legends'
+  'league-of-legends',
+  'valorant'
 ] as const;
 
 export function getPrimaryGames(): GameInfo[] {
@@ -529,6 +532,7 @@ export function getGamePath(gameId: string): string {
     case 'free-fire-max': return '/games/free-fire';
     case 'league-of-legends':
     case 'lol': return '/games/league-of-legends';
+    case 'valorant': return '/games/valorant';
     default: return `/games?game=${gameId}`;
   }
 }
@@ -6796,7 +6800,8 @@ export const TOOLS: ToolItem[] = [
   },
   ...PUBG_MOBILE_TOOLS,
   ...FREE_FIRE_TOOLS,
-  ...LOL_TOOLS
+  ...LOL_TOOLS,
+  ...VALORANT_TOOLS
 ];
 
 export function getToolBySlug(slug: string): ToolItem | undefined {

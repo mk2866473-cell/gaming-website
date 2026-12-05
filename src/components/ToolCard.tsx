@@ -35,6 +35,7 @@ function getStatusBadge(tool: ToolItem): StatusBadgeType | null {
     'minecraft-3d-portal-linker',
     'fortnite-weapon-dps-calculator',
     'valorant-edpi-calculator',
+    'fps-valorant-edpi-benchmark',
     'roblox-tax-calculator'
   ]);
   if (popularIds.has(tool.id) || popularIds.has(tool.slug) || tool.badge === 'Popular') {
@@ -451,6 +452,61 @@ function getTechnicalMetadata(tool: ToolItem): string {
     if (tool.id === 'lol-champion-quiz') return 'Archetype Matching · Top 3';
     if (tool.id === 'lol-name-generator') return '6 Styles · Plain Char Count';
     return 'LoL Suite · Live Engine';
+  }
+
+  if (tool.gameId === 'valorant') {
+    if (tool.id === 'valorant-vp-to-usd-converter') {
+      return '6 Packs · Night Market §16';
+    }
+    if (tool.id === 'valorant-rr-calculator') {
+      return '9 Ranks · 25 Tiers · 5 Regions';
+    }
+    if (tool.id === 'valorant-account-level-calculator') {
+      return '5,000 AP/Lv · 95k to Lv 20';
+    }
+    if (tool.id === 'valorant-sensitivity-converter') {
+      return 'Yaw 0.07 / 0.022 / 0.0066';
+    }
+    if (tool.id === 'valorant-edpi-calculator') {
+      return '0.07 Yaw · eDPI & cm/360';
+    }
+    if (tool.id === 'valorant-crosshair-builder') {
+      return 'Live Canvas · P/A/S Import Codec';
+    }
+    if (tool.id === 'valorant-economy-planner') {
+      return 'Patch 13.11 · 5-Player Sim';
+    }
+    if (tool.id === 'valorant-spike-timer') {
+      return '45s Live · 3.5s Half-Defuse';
+    }
+    if (tool.id === 'valorant-ultimate-point-tracker') {
+      return 'Patch 13.11 · 30 Agents (7–9 Pts)';
+    }
+    if (tool.id === 'valorant-battle-pass-planner') {
+      return 'Tiers 1–55 · 980k / 1.16M XP';
+    }
+    if (tool.id === 'valorant-radianite-planner') {
+      return '20/40/80 RP Solver · §1 VP';
+    }
+    if (tool.id === 'valorant-kingdom-credits-planner') {
+      return '10k Cap · 600 KC Checkpoints';
+    }
+    if (tool.id === 'valorant-damage-calculator') {
+      return '66%/100% Absorb · 4-Shield Sim';
+    }
+    if (tool.id === 'valorant-win-rate-calculator') {
+      return 'Win Streak · KDA · KP% · HS%';
+    }
+    if (tool.id === 'valorant-random-agent-generator') {
+      return '30 §15 Agents · Roll 1 or 5';
+    }
+    if (tool.id === 'valorant-agent-quiz') {
+      return '9 Archetypes · Top 3 Match';
+    }
+    if (tool.id === 'valorant-name-generator') {
+      return '6 Styles · Plain Char Count';
+    }
+    return 'Valorant Suite · Live Engine';
   }
 
   return 'Client-Side Instant';

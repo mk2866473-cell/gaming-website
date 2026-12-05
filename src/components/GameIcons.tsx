@@ -771,6 +771,19 @@ export function LolIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
   );
 }
 
+/**
+ * Valorant: Geometric Dual-Wing Tactical "V" Emblem
+ */
+export function ValorantIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#180a14" stroke="#f43f5e" strokeWidth="1.5" />
+      <path d="M5.5 7.5L11.2 16.5H14.5L5.5 11.2V7.5Z" fill="#fb7185" />
+      <path d="M18.5 7.5L14.2 13.8H17.2L18.5 11.5V7.5Z" fill="#22d3ee" />
+    </svg>
+  );
+}
+
 
 /**
      * Helper function to get the appropriate custom vector logo for any game ID
@@ -873,6 +886,8 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
     case 'league-of-legends':
     case 'lol':
       return <LolIcon className={className} />;
+    case 'valorant':
+      return <ValorantIcon className={className} />;
     default:
       return <MinecraftIcon className={className} />;
   }

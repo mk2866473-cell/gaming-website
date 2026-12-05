@@ -153,7 +153,7 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
     }
 
     // 5. Valorant eDPI
-    if (tool.id === 'valorant-edpi-calculator') {
+    if (tool.id === 'valorant-edpi-calculator' || tool.id === 'fps-valorant-edpi-benchmark') {
       const dpi = val1;
       const sens = val2;
       const edpi = Math.round(dpi * sens);

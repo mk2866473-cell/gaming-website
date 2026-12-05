@@ -4564,6 +4564,469 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     return [];
   }
 
+  if (tool.id === 'valorant-vp-to-usd-converter') {
+    return [
+      {
+        title: 'Example 1: 1,775 VP Premium Skin (Cheapest Pack Mix Beats $19.99)',
+        scenario: 'Finding the lowest USD total across the six verified US VP packs (checked 1 Dec 2026) for a 1,775 VP Premium Edition skin.',
+        inputValues: {
+          'Goal Tier': 'Premium Skin — 1,775 VP',
+          'US Packs': '4 × $4.99 (475 VP) vs 1 × $19.99 (2,050 VP)',
+        },
+        calculation: '4 × 475 VP = 1,900 VP for 4 × $4.99 = $19.96 total (125 VP leftover), beating a single $19.99 pack (2,050 VP) by $0.03.',
+        result: '$19.96 Total (4 × 475 = 1,900 VP · 125 VP Leftover)',
+        takeaway: 'Exact DP optimization also resolves 2,475 VP (2×1,000 + 475 = $24.97) and 7,100 VP (2×2,050 + 3×1,000 = $69.95) with zero leftover VP.'
+      },
+      {
+        title: 'Example 2: 10,000 VP Goal & Night Market Offer Savings (§1 & §16)',
+        scenario: 'Combining multi-pack optimization for 10,000 VP alongside a two-slot Night Market calculation (1,775 VP @ 30% off + 875 VP @ 10% off).',
+        inputValues: {
+          '10,000 VP Goal': '1 × 5,350 ($49.99) + 1 × 3,650 ($34.99) + 1 × 1,000 ($9.99)',
+          'Night Market Offers': '1,775 VP @ 30% off & 875 VP @ 10% off',
+        },
+        calculation: '10,000 VP = 5,350 + 3,650 + 1,000 = $94.97 exact (beats 11,000 VP @ $99.99 by $5.02). Night Market: round(1,775 × 0.70) = 1,243 VP (−532 VP) and round(875 × 0.90) = 788 VP (−87 VP), totaling 2,031 VP pay and 619 VP saved.',
+        result: '$94.97 for 10,000 VP Exact · 619 VP Saved in Night Market',
+        takeaway: 'In reverse budget mode, $20.00 buys one $19.99 pack for 2,050 VP with $0.01 unspent.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-rr-calculator') {
+    return [
+      {
+        title: 'Example 1: Silver 2 (40 RR) to Gold 1 at +20 / −15 RR and 55% Win Rate',
+        scenario: 'Climbing two 100-RR divisions (Silver 2 at 40 RR through Silver 3 into Gold 1) with user-entered gain/loss pacing.',
+        inputValues: {
+          'Start → Target': 'Silver 2 (40 RR) → Gold 1 (0 RR entry)',
+          'User Pacing': '+20 Win / −15 Loss · 55% Win Rate',
+        },
+        calculation: 'Net RR distance = (100 − 40) + 100 = 160 RR. Net RR/game = (0.55 × 20) − (0.45 × 15) = 11.00 − 6.75 = +4.25 RR/game. Games needed = ceil(160 / 4.25) = 38 games.',
+        result: '160 Net RR · +4.25 RR/Game · 38 Games',
+        takeaway: 'In actual match play, promoting at 100 RR carries forward into the next tier at ≥10 RR; entering Gold 1 grants 2 Rank Shields.'
+      },
+      {
+        title: 'Example 2: Break-Even Win Rate Guardrail (+20 / −15 → 42.9%)',
+        scenario: 'Checking the minimum win rate required before expected RR per game turns positive at +20 win / −15 loss.',
+        inputValues: {
+          'Avg Gain / Loss': '+20 RR Win / −15 RR Loss',
+          'Win Rate Tested': '42.9% vs 55.0%',
+        },
+        calculation: 'Break-even win rate = 15 / (20 + 15) = 15 / 35 = 42.857% (42.9%). At or below break-even, net RR per game is ≤ 0, triggering the "Unreachable at current win rate" guardrail.',
+        result: 'Break-Even = 42.9% WR (Unreachable at or below 42.9%)',
+        takeaway: 'Any win rate strictly above 42.9% yields positive expected RR/game; below it, no positive game count can reach the target rank.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-account-level-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 17 with 2,000 / 5,000 AP at 4,000 AP/Day (§3 Worked Check)',
+        scenario: 'Calculating remaining Account Points and calendar days to unlock Competitive mode (Level 20) mid-grind.',
+        inputValues: {
+          'Current Progress': 'Account Level 17 · 2,000 / 5,000 AP',
+          'User Pace': '4,000 AP / day (Toward Level 20)',
+        },
+        calculation: 'AP remaining = (20 − 17) × 5,000 − 2,000 = 15,000 − 2,000 = 13,000 AP. Estimated days = ceil(13,000 / 4,000) = 4 days.',
+        result: '13,000 AP Remaining · 4 Days to Level 20',
+        takeaway: 'During Levels 16–20, community-measured VALORANT Wiki estimates put First-Win-of-Day around 2,000 AP plus ~20 AP/match min and ~100 AP/win.'
+      },
+      {
+        title: 'Example 2: Fresh Level 1 Account (0 AP) to Level 20 Competitive Unlock',
+        scenario: 'Measuring the full baseline AP required from a brand-new account to Competitive queue eligibility.',
+        inputValues: {
+          'Start → Target': 'Level 1 (0 AP) → Level 20 Competitive Unlock',
+          'Fixed Requirement': '5,000 AP per level',
+        },
+        calculation: 'Total AP = (20 − 1) × 5,000 − 0 = 19 × 5,000 = 95,000 AP.',
+        result: '95,000 Total AP Required (Level 1 → 20)',
+        takeaway: 'Account Points never reset (except shard transfers), while Custom games earn 0 AP.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-sensitivity-converter') {
+    return [
+      {
+        title: 'Example 1: Valorant 0.35 @ 800 DPI to CS2, Overwatch 2 & 1600 DPI',
+        scenario: 'Converting a 0.35 @ 800 DPI Valorant setup across yaw constants and higher mouse DPI while preserving identical cm/360.',
+        inputValues: {
+          'Source Setup': 'Valorant 0.35 @ 800 DPI (Yaw 0.07)',
+          'Targets': 'CS2 (0.022), Overwatch 2 (0.0066), Valorant @ 1600 DPI',
+        },
+        calculation: 'CS2 = 0.35 × (0.07 ÷ 0.022) = 1.114 (1.11 at 2 d.p.). Overwatch 2 = 0.35 × (0.07 ÷ 0.0066) = 3.712 (3.71 at 2 d.p.). At 1600 DPI in Valorant = 0.35 × (800 ÷ 1600) = 0.175. Physical distance stays identical at 46.7 cm/360.',
+        result: 'CS2: 1.114 · OW2: 3.712 · 1600 DPI Val: 0.175 (46.7 cm/360)',
+        takeaway: 'CS2, CS:GO, Apex Legends, and TF2 share the 0.022° yaw and convert 1:1 between themselves at equal DPI.'
+      },
+      {
+        title: 'Example 2: Reverse Conversion (CS2 1.11 @ 800 DPI → Valorant)',
+        scenario: 'Importing a CS2 sensitivity directly back into Valorant at equal 800 DPI.',
+        inputValues: {
+          'Source Setup': 'CS2 1.11 @ 800 DPI (Yaw 0.022)',
+          'Target': 'Valorant @ 800 DPI (Yaw 0.07)',
+        },
+        calculation: 'Valorant = 1.11 × (0.022 ÷ 0.07) = 0.349 (3 d.p.), matching identical before-and-after cm/360 distance.',
+        result: 'Valorant Sensitivity: 0.349 (Identical Source & Target cm/360)',
+        takeaway: 'Matching yaw ratio preserves physical 360° turn travel across every desktop title in the §4 yaw suite.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-edpi-calculator') {
+    return [
+      {
+        title: 'Example 1: 800 DPI × 0.35 vs 800 DPI × 0.40 Turn Distance (§4 Worked Checks)',
+        scenario: 'Computing effective DPI and physical mousepad turn distance for two common 800 DPI Valorant sensitivities.',
+        inputValues: {
+          'Setup A': '800 DPI × 0.35 Valorant Sensitivity',
+          'Setup B': '800 DPI × 0.40 Valorant Sensitivity',
+        },
+        calculation: 'Setup A: eDPI = 800 × 0.35 = 280; cm/360 = 360 ÷ (0.07 × 0.35 × 800) × 2.54 = 46.7 cm. Setup B: eDPI = 800 × 0.40 = 320; cm/360 = 40.8 cm.',
+        result: '280 eDPI = 46.7 cm/360 · 320 eDPI = 40.8 cm/360',
+        takeaway: 'Against 100 tracked pros (ProSettings via SteamDB, 1 Dec 2026: median 60.5 cm/360, middle half 46.7–72.9 cm/360), 46.7 cm sits at the lower edge while 40.8 cm is below the middle half.'
+      },
+      {
+        title: 'Example 2: Cross-DPI Equivalence (400 / 800 / 1600 DPI)',
+        scenario: 'Matching the 46.7 cm/360 lower bound and 60.5 cm/360 tracked median across standard DPI steps.',
+        inputValues: {
+          '46.7 cm/360': '400 / 800 / 1600 DPI',
+          '60.5 cm/360': '400 / 800 / 1600 DPI',
+        },
+        calculation: 'Sens = 360 × 2.54 ÷ (0.07 × DPI × cm/360): 46.7 cm gives 0.699 / 0.350 / 0.175; 60.5 cm gives 0.540 / 0.270 / 0.135.',
+        result: '800 DPI: 0.350 (46.7 cm) · 0.270 (60.5 cm) · 0.224 (72.9 cm)',
+        takeaway: 'Doubling DPI halves the required sensitivity to preserve identical cm/360.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-crosshair-builder') {
+    return [
+      {
+        title: 'Example 1: Classic Cyan Plus Round-Trip Parse & Export (§5 Worked Check)',
+        scenario: 'Importing a semicolon-delimited Valorant code into the live canvas and re-exporting without emitting default keys.',
+        inputValues: {
+          'Profile Code': '0;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0',
+          'Decoded Rules': 'Cyan (5), Outlines Off, Inner 1–4–2–2, Firing Error Off, Outer Off',
+        },
+        calculation: 'Parses P section non-defaults (c=5, h=0, 0l=4, 0o=2, 0a=1, 0f=0, 1b=0), renders on canvas, and re-exports the exact identical string.',
+        result: '0;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0 (Exact Round-Trip)',
+        takeaway: 'Any unmentioned keys stay at game defaults (such as 0.8-6-2-3 inner lines when omitted) and are never emitted into the serialized code.'
+      },
+      {
+        title: 'Example 2: Game Default (0) & Custom RRGGBBFF Hex Serialization',
+        scenario: 'Verifying full-default export behavior vs selecting Custom colour (8) with opaque red FF0000FF.',
+        inputValues: {
+          'All Defaults': 'Inner 0.8–6–2–3 · Outer 0.35–2–2–10 · White (0)',
+          'Custom Hex': 'Colour = 8 (Custom) · Hex = FF0000FF',
+        },
+        calculation: 'Full defaults omit general, P, A, and S sections to produce strictly "0"; selecting Custom FF0000FF writes c;8 and u;FF0000FF inside section P.',
+        result: 'Defaults → "0" · Custom Red → P contains c;8 & u;FF0000FF',
+        takeaway: 'Import in-game via Settings → Crosshair → Import Profile Code (up to 15 saved profiles).'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-economy-planner') {
+    return [
+      {
+        title: 'Example 1: Pistol Round Win → Round 2 Force/Bonus Loss & 3-Loss Eco Progression',
+        scenario: 'Tracking R1 Ghost buy (800 → 300) through Win + 1 kill (3,500), then R2 Spectre + Light Armor loss (3,400), alongside a pure 3-loss zero-buy trajectory.',
+        inputValues: {
+          'R1 → R2 Script': '800 - 500 (Ghost) = 300; +3,000 Win +200 Kill = 3,500; R2 -1,600 (Spectre) -400 (Light) +1,900 Loss = 3,400',
+          'Pure 3-Loss Streak': '800 → +1,900 = 2,700 → +2,400 = 5,100 → +2,900 = 8,000 (0 buys, 0 kills, no plant)',
+        },
+        calculation: 'Each round computes min(9,000, credits - buy + income), resetting loss streak to 0 on win and climbing +1,900 → +2,400 → +2,900 on consecutive losses.',
+        result: 'Script R3 Start: 3,400 Credits · Pure 3-Loss Eco: 8,000 Credits',
+        takeaway: 'Every +200 kill or +300 attacker Spike plant shifts round thresholds directly—for example, Plant + 1st Loss pays +2,200 total.'
+      },
+      {
+        title: 'Example 2: Full-Buy Agent Utility, Survivor Exception & 9,000 Credit Cap',
+        scenario: 'Comparing agent-specific Full-Buy guidance (2,900 Rifle + 1,000 Heavy Armor + utility), the +1,000 loss-survivor rule, and the 9,000 cap.',
+        inputValues: {
+          'Full Buy (Sova / Skye)': 'Sova: 2,900 + 1,000 + 700 = 4,600 · Skye: 2,900 + 1,000 + 950 = 4,850',
+          'Survivor & Cap Checks': 'Survive 1st Loss (no plant): +1,000 (streak 0 → 1) · Cap: 8,500 + 3,700 = 12,200 → 9,000',
+        },
+        calculation: 'Surviving a lost round grants +1,000 instead of the loss bonus while advancing loss streak so the next regular loss pays +2,400; earnings past 9,000 clamp cleanly to 9,000.',
+        result: 'Sova 4,600 / Skye 4,850 · Survivor +1,000 (Streak 1) · Max 9,000',
+        takeaway: 'Buy-type calls (Full Buy / Force / Eco) are planner guidance built on patch 13.11 (Dec 2026) §7/§8 pricing.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-spike-timer') {
+    return [
+      {
+        title: 'Example 1: Half-Defuse Checkpoint at 33.5s & Exact 45.0s Resume',
+        scenario: 'Starting a defuse at 30.0s post-plant (15.0s left, 2/s beep phase), releasing at 33.5s once banked, and resuming at 41.5s.',
+        inputValues: {
+          'Start & Release': 'Defuse started 30.0s post-plant → held 3.5s → released at 33.5s post-plant',
+          'Second-Player Resume': '3.5s banked · 3.5s remaining · resumed at 41.5s post-plant',
+        },
+        calculation: 'Holding 3.5s banks the halfway checkpoint so remaining defuse drops from 7.0s to 3.5s. Resuming at 41.5s finishes at 41.5 + 3.5 = 45.0s.',
+        result: '3.5s Remaining · Exact Detonation Cutoff: 41.5s (Full Safe Cutoff: 38.0s)',
+        takeaway: 'Visual & device-audio beep stages step cleanly through 1/s (25s left), 2/s (15s left), 4/s (7s left), and 7/s (3s left).'
+      },
+      {
+        title: 'Example 2: Verified §9 Round, Plant & Post-Round Timings',
+        scenario: 'Tracking full round pacing from barrier drop through plant channel, detonation countdown, and post-round cleanup.',
+        inputValues: {
+          'Pre-Plant & Plant': 'Round Timer = 100.0s · Plant Channel = 4.0s',
+          'Detonation & Post': 'Detonation = 45.0s · Post-Round = 7.0s · Full Defuse = 7.0s',
+        },
+        calculation: 'Last safe unbanked defuse start equals 45.0 − 7.0 = 38.0s post-plant; last safe banked half-defuse finish equals 45.0 − 3.5 = 41.5s.',
+        result: '38.0s Full Cutoff · 41.5s Half Cutoff · 4 Beep Stages (1/s → 7/s)',
+        takeaway: 'Switch between the 45.0s Spike clock and the 100s / 4s / 7s secondary clock using the same shared timer engine.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-ultimate-point-tracker') {
+    return [
+      {
+        title: 'Example 1: Killjoy (9 Pts) Midway Projection at 2 Points/Round',
+        scenario: 'Tracking Killjoy Lockdown (9 pts) after 2 kills (+2), 1 death (+1), and 1 Ult Orb pickup (+1).',
+        inputValues: {
+          'Agent & Events': 'Killjoy (9 pts) · 2 Kills + 1 Death + 1 Orb = 4 Points Earned',
+          'User Pace': 'Average 2.0 Points / Round',
+        },
+        calculation: 'Remaining points = 9 − 4 = 5 points. Estimated rounds = ceil(5 ÷ 2.0) = 3 more rounds.',
+        result: '4 / 9 Earned · 5 Remaining · 3 More Rounds to Lockdown',
+        takeaway: 'Most maps spawn 2 fixed Ult Orbs per round, letting high-cost controllers and sentinels accelerate 9-point ultimates.'
+      },
+      {
+        title: 'Example 2: Sage (7 Pts in Patch 13.11) Ready & Ult Reset',
+        scenario: 'Carrying 6 banked points on Sage Resurrection across rounds/halves, logging 1 death (+1), then casting ult.',
+        inputValues: {
+          'Agent & Banked': 'Sage (7 pts in patch 13.11 — not 8) · 6 Banked Points + 1 Death',
+          'Spend Flow': 'Tap Ult Used after reaching 7 / 7 Ready',
+        },
+        calculation: '6 + 1 = 7 points (0 remaining → Resurrection Ready). Points persist across New Round and New Half until Ult Used resets counter to 0.',
+        result: '7 / 7 Ultimate Ready → Resets to 0 on Ult Used',
+        takeaway: 'Special rule (patch 13.09): killing a Clove who activated Not Dead Yet grants +1 ult point, and completed half-defuses grant +1 to the defuser.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-battle-pass-planner') {
+    return [
+      {
+        title: 'Example 1: Tier 30 → Tier 50 Pace at 5 Matches/Day (13–7 Win Avg)',
+        scenario: 'Climbing from Tier 30 (362,500 cumulative XP) to Tier 50 (980,000 cumulative XP) with 5 games/day and 4,000 daily checkpoint XP.',
+        inputValues: {
+          'Remaining XP & Match': '980,000 − 362,500 = 617,500 XP · 13–7 Win = 20×100 + 13×200 = 4,600 XP',
+          'Daily Income': '5 × 4,600 + 4,000 Daily Checkpoints = 27,000 XP/day (0 weekly input)',
+        },
+        calculation: 'Days needed = ceil(617,500 ÷ 27,000) = 23 days. Buying Tiers 31–50 outright at the editable 300 VP rate = 20 × 300 = 6,000 VP.',
+        result: '617,500 XP Left · 23 Days Needed · 6,000 VP Buyout (Editable Tier Price)',
+        takeaway: 'With Premium Pass (+3%), a 13–7 win increases from 4,600 to 4,738 XP (non-retroactive).'
+      },
+      {
+        title: 'Example 2: Tier Thresholds (2, 50 & Epilogue) and Full-Pass Total',
+        scenario: 'Checking individual tier formulas (750n + 500 for Tiers 2–50) and the 5 Epilogue tiers.',
+        inputValues: {
+          'Tier Formula': 'Tier 2 = 750(2) + 500 = 2,000 XP · Tier 50 = 750(50) + 500 = 38,000 XP',
+          'Epilogue (51–55)': '5 × 36,500 = 182,500 XP added on top of 980,000 XP main pass',
+        },
+        calculation: 'Total pass XP = 980,000 (Tiers 1–50) + 182,500 (Epilogue 51–55) = 1,162,500 XP.',
+        result: 'Tier 2: 2,000 · Tier 50: 38,000 · Full Pass: 1,162,500 XP',
+        takeaway: 'Weekly mission XP is not published by Riot and is entered directly by the user; Spike Rush (≈1,000) and Deathmatch (≈900) are secondary-source estimates only.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-radianite-planner') {
+    return [
+      {
+        title: 'Example 1: 3 Upgrade Levels + 1 Variant (45 RP) vs Full 4 Levels + 1 Variant (55 RP)',
+        scenario: 'Optimising 20 / 40 / 80 RP pack bundles when purchasing Radianite with Valorant Points.',
+        inputValues: {
+          'Case A (3 Levels + 1 Var)': '3 × 10 + 15 = 45 RP needed (0 balance, 0 pass RP)',
+          'Case B (4 Levels + 1 Var)': '4 × 10 + 15 = 55 RP needed (0 balance, 0 pass RP)',
+        },
+        calculation: 'Buying 40 RP (2,800 VP) + 20 RP (1,600 VP) yields 60 RP for 4,400 VP—beating a single 80 RP pack (4,800 VP) in both cases.',
+        result: '4,400 VP (40 + 20 RP) · Leftover: 15 RP (for 45 RP) or 5 RP (for 55 RP)',
+        takeaway: 'Variants (15 RP) unlock only after all skin upgrade levels are unlocked; the §1 VP solver also shows the cheapest USD pack combo for 4,400 VP.'
+      },
+      {
+        title: 'Example 2: Covering 45 RP Upgrades with 60 Free-Track Battle Pass RP',
+        scenario: 'Accounting for free Battle Pass RP (60 RP/Act) or banked balance before buying VP packs.',
+        inputValues: {
+          'Wanted vs Banked': '45 RP Wanted (3 Levels + 1 Variant) · 60 Free-Track RP Banked',
+          'Pass Yields (§12)': 'Free Track = 60 RP/Act · Premium Track = +100 RP (160 Total)',
+        },
+        calculation: 'Net RP to buy = max(0, 45 − 60) = 0 RP, leaving 15 unspent RP in balance.',
+        result: '0 RP Purchased · 0 VP Spent · 15 RP Remaining',
+        takeaway: 'One 1,000 VP Premium Battle Pass yields 160 RP total per Act, offering far lower VP-per-RP cost than direct store RP bundles.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-kingdom-credits-planner') {
+    return [
+      {
+        title: 'Example 1: Unlocking an 8,000 KC Agent (Checkpoints Only vs +2 Daily Matches)',
+        scenario: 'Comparing days needed from 0 KC using checkpoints alone vs adding two 13–11 round-based matches per day.',
+        inputValues: {
+          'Checkpoints Only': '4 checkpoints × 150 KC = 600 KC/day · Target = 8,000 KC',
+          '+2 Matches (13–11)': 'Match KC = 13×4 + 24×2 = 100 KC → 600 + 200 = 800 KC/day',
+        },
+        calculation: 'Checkpoints alone require ceil(8,000 ÷ 600) = 14 days; adding two 100-KC matches/day lowers it to ceil(8,000 ÷ 800) = 10 days.',
+        result: 'Checkpoints Only: 14 Days · With 2 Matches/Day: 10 Days',
+        takeaway: 'Daily checkpoint steps progress 1/round won in round-based modes or 2/match in Spike Rush, TDM, and Escalation (0 in Deathmatch).'
+      },
+      {
+        title: 'Example 2: 10,000 KC Cap Overflow Alert & 28-Day Launch Rules',
+        scenario: 'Starting at 9,600 KC while earning 800 KC/day, plus checking unlock options for brand-new vs older agents.',
+        inputValues: {
+          'Cap Overflow Test': 'Balance = 9,600 KC · Daily Income = 800 KC/day · Cap = 10,000 KC',
+          'Unlock Rules (§13)': 'Standard: 8,000 KC / 1,000 VP / Token · Launch (≤28d): 200k XP or VP only',
+        },
+        calculation: '9,600 + 800 = 10,400 KC crosses the 10,000 cap on Day 1, wasting 400 KC unless spent before earning.',
+        result: 'Cap Warning Triggered on Day 1 (400 KC Wasted)',
+        takeaway: 'Agent Gear Tier 5 costs 2,000 KC, while Basic Training awards 2 Free Agent Tokens for non-launch agents.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: 40 Damage/Shot vs Heavy Armor (50 Pool, 66% Absorb) & 100 HP',
+        scenario: 'Tracking exact shield depletion, HP split, and overkill waste at 40 user-entered damage per shot.',
+        inputValues: {
+          'Heavy Armor Inputs': '40 Dmg/Shot · 100 Base HP · 50 Shield Pool @ 66% Absorb',
+          'Shot Progression': 'Shot 1: S 50→23.6, HP 100→86.4 · Shot 2: S→0, HP→70.0 · Shot 3: 30.0 · Shot 4: 0',
+        },
+        calculation: 'Shot 1 puts 26.4 into shield and 13.6 into HP; Shot 2 breaks remaining 23.6 shield and deals 16.4 to HP. Total effective HP = 150.',
+        result: '4 Shots to Kill · 150 Effective HP · 10 Overkill Damage Wasted',
+        takeaway: 'Even though Light Armor (125 eff. HP) also takes 4 shots at 40 dmg, Heavy Armor leaves less overkill margin (10 vs 35).'
+      },
+      {
+        title: 'Example 2: Light Armor vs Regen Shield vs No Armor at 40 Damage/Shot',
+        scenario: 'Comparing all four §14 shield types side-by-side at identical user-entered per-shot damage.',
+        inputValues: {
+          'Light (25 / 66%) & Regen (50 / 100%)': 'Light breaks Shot 1 (HP→85.0, 4 shots) · Regen Shot 1: S→10, HP 100; Shot 2: HP→70 (4 shots)',
+          'No Armor (0 Pool)': 'No shield absorption → 100→60→20→0 (3 shots = 120 ≥ 100)',
+        },
+        calculation: 'Total effective HP equals Base HP + Pool (100 / 125 / 150 / 150); Regen Shield regeneration is excluded (rate unverified).',
+        result: 'No Armor: 3 Shots · Light / Regen / Heavy: 4 Shots Each @ 40 Dmg',
+        takeaway: 'Enter any custom damage-per-shot figure to evaluate exact shield breakpoints without relying on hardcoded weapon stats.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-win-rate-calculator') {
+    return [
+      {
+        title: 'Example 1: Solving Consecutive Wins from 120W / 100L to 60% Win Rate',
+        scenario: 'Climbing from 54.5% (120 wins out of 220 games) up to a 60.0% win rate target.',
+        inputValues: {
+          'Current Record': '120 Wins · 100 Losses (220 Games = 54.5%)',
+          'Target Rate': '60.0% (T = 0.60)',
+        },
+        calculation: 'x = ceil((0.60 × 220 − 120) / (1 − 0.60)) = ceil(12 / 0.4) = 30; Check: (120 + 30) / (220 + 30) = 150 / 250 = 60.0%.',
+        result: '30 Consecutive Wins Needed → 150W / 250 Games (60.0%)',
+        takeaway: 'When your current win rate already equals or exceeds your target, consecutive wins needed immediately drops to 0.'
+      },
+      {
+        title: 'Example 2: KDA (Including Perfect Zero-Death Line), KP% & Headshot %',
+        scenario: 'Evaluating an 8/3/11 match with 25 team kills and 45 headshots out of 180 total shots.',
+        inputValues: {
+          'Match Stat Line': '8 Kills · 3 Deaths (or 0 for Perfect) · 11 Assists · 25 Team Kills',
+          'Shot Accuracy': '45 Headshots · 180 Total Shots',
+        },
+        calculation: 'KDA = (8 + 11) / 3 = 6.33 (or 19 with "perfect — no deaths" at 0 deaths); KP = 19 / 25 = 76.0%; HS% = 45 / 180 = 25.0%.',
+        result: 'KDA: 6.33 (or 19 Perfect) · 76.0% KP · 25.0% Headshot Rate',
+        takeaway: 'Every zero-denominator case is handled safely without divide-by-zero errors or unverified combat formulas.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-random-agent-generator') {
+    return [
+      {
+        title: 'Example 1: Filtering Strictly to Sentinel (7 §15 Agents) in 5-Player Team Mode',
+        scenario: 'Rolling 5 distinct Sentinel agents for a themed custom lobby or warmup challenge.',
+        inputValues: {
+          'Role Filter': 'Sentinel (Sage, Cypher, Killjoy, Chamber, Deadlock, Vyse, Veto)',
+          'Mode': 'Roll 5 (Distinct Team Mode)',
+        },
+        calculation: 'Shuffles the 7 §15 Sentinel names uniformly without replacement and takes the first 5 unique picks.',
+        result: '5 Distinct Sentinel-Tagged Agents (Zero Duplicates)',
+        takeaway: 'Every Valorant role in §15 holds at least 7 agents, so 5-player draws always stay distinct without repeats.'
+      },
+      {
+        title: 'Example 2: Single Rerolls with Exclude Already-Shown Enabled',
+        scenario: 'Cycling through Initiator picks (7 agents) one at a time without seeing duplicates.',
+        inputValues: {
+          'Role Filter': 'Initiator (Sova, Breach, Skye, KAY/O, Fade, Gekko, Tejo)',
+          'Exclusion Mode': 'Exclude already-shown active',
+        },
+        calculation: 'Removes each rolled agent ID from the active candidate pool until all 7 Initiators appear or the pool resets.',
+        result: 'Exhausts All 7 Filtered Initiators Before Resetting',
+        takeaway: 'Cards show strictly agent name and role without invented stats, ability prices, or tier labels.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-agent-quiz') {
+    return [
+      {
+        title: 'Example 1: Aggressive Entry & Fast-Tempo Mechanical Path',
+        scenario: 'Selecting first-contact aggression, fast movement mechanics, and direct duel answers across all 9 questions.',
+        inputValues: {
+          'Quiz Tendency': 'Lead the Charge · High Tempo · Fast Inputs · First-Through-Choke',
+          'Combat Approach': 'Self-Reliant Duels · Minimal Info Needed · Isolate 1v1s',
+        },
+        calculation: 'Maximizes Aggressive Entry and Fast-Tempo Mechanical weights to rank §15 Duelist archetypes highest.',
+        result: 'Aggressive Entry Shortlist (3 Duelist Mains + Archetype Reasons)',
+        takeaway: 'Recommendations reflect pure playstyle fit and qualitative reasons with zero agent stats or tier labels.'
+      },
+      {
+        title: 'Example 2: Patient Site Anchor & Flank Control Path',
+        scenario: 'Choosing calm angle holds, site stalling, recon scouting, and methodical defense setups.',
+        inputValues: {
+          'Quiz Tendency': 'Lock Down Sites · Anchor Retakes · Watch Flanks',
+          'Combat Approach': 'Full Scouting · Safe Post-Plant Clock Control',
+        },
+        calculation: 'Weights Site Anchor and Recon & Flank Control to surface disciplined Sentinel and Controller/Initiator fits.',
+        result: '3 Anchored Control Recommendations + Retake Quiz Flow',
+        takeaway: 'Retake anytime or use Previous to test how tweaking one or two preferences shifts your top-3 shortlist.'
+      }
+    ];
+  }
+
+  if (tool.id === 'valorant-name-generator') {
+    return [
+      {
+        title: 'Example 1: Custom Keyword Blending with Plain Character Counts',
+        scenario: 'Generating Dark / Edgy handles incorporating a user keyword like "Vex" and verifying exact character lengths.',
+        inputValues: {
+          'Style Category': 'Dark / Edgy · Optional Keyword: Vex · Length Feel: Any',
+          'Counter Output': 'Plain String Length (name.length) Displayed Per Handle',
+        },
+        calculation: 'Blends generic nocturnal prefixes and roots with "Vex" and reports each handle’s exact charCount = handle.length.',
+        result: '12 Generic Handles · Exact Character Count Matching String Length',
+        takeaway: 'Length Feel (Short/Long) is purely a stylistic filter without claiming or implying official name-length limits.'
+      },
+      {
+        title: 'Example 2: Compact Pro-Style Handles for Crisp Scoreboards',
+        scenario: 'Switching to Pro-Style with Short length feel to browse clean lowercase handles.',
+        inputValues: {
+          'Style Category': 'Pro-Style (Generic Syllables Only) · Length Feel: Short',
+          'Batch Action': 'One-Tap Copy & Saved Favorites Drawer',
+        },
+        calculation: 'Prioritizes concise invented phonetic handles ≤ 9 characters while excluding real pro player, streamer, or team names.',
+        result: 'Clean Minimalist Generic Tags with One-Tap Clipboard Copy',
+        takeaway: 'Save top candidates with the heart button across multiple style tabs before copying your final pick.'
+      }
+    ];
+  }
+
+  if (tool.gameId === 'valorant' && tool.badge === 'Scheduled') {
+    return [];
+  }
+
   // 7b. Parse embedded worked examples directly from tool.formulaExplained.details when available
   const embedded = parseEmbeddedWorkedExamples(tool);
   if (embedded && embedded.length > 0) {
@@ -7104,6 +7567,299 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         `Module Scope (${tool.name}): ${ensurePeriod(stripMathDelimiters(tool.shortDescription))}`,
         `Planned Topics: ${tagFocus || 'Verified League of Legends formulas'}`,
         `Hub Companion: Cross-linked with ${tool.relatedToolIds.slice(0, 2).join(' and ')} inside /games/league-of-legends.`
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-vp-to-usd-converter') {
+    return {
+      title: 'Verified §1 VP Pack Optimizer, EUR Mirror & §16 Night Market Calculator',
+      summary: 'Solves minimum-cost US USD ($4.99–$99.99) and round EUR (€5–€100) VP pack combinations (checked 1 Dec 2026), reverse cash budgets, and up to 6 Night Market discounts.',
+      paragraphs: [
+        'Valorant uses six discrete VP packs (reference prices, checked 1 Dec 2026): $4.99 / €5 (475 VP), $9.99 / €10 (950 + 50 = 1,000 VP), $19.99 / €20 (1,900 + 150 = 2,050 VP), $34.99 / €35 (3,325 + 325 = 3,650 VP), $49.99 / €50 (4,750 + 600 = 5,350 VP), and $99.99 / €100 (9,500 + 1,500 = 11,000 VP). Because Riot changes other regional prices independently (such as Japan’s 9 Dec 2026 revision), this tool strictly models US USD and the EUR mirror.',
+        'Instead of dividing by a single flat VP-per-dollar constant, the solver checks every integer pack combination and breaks cost ties in favor of the smallest leftover VP balance—revealing exact multi-pack savings like 1,775 VP ($19.96 via 4 × 475), 2,475 VP ($24.97 exact), 7,100 VP ($69.95 exact), and 10,000 VP ($94.97 exact, saving $5.02 vs one $99.99 pack). The integrated §16 Night Market module rounds up to 6 offers (10–49% off) to the nearest VP and lets you send your total directly into the pack solver.'
+      ],
+      keyPoints: [
+        'Verified 6-Tier Ladder: $4.99 (475 VP) through $99.99 (11,000 VP, 110.0 VP/$) + EUR €5–€100 mirror (checked 1 Dec 2026).',
+        'Exact Worked Savings: 1,775 VP → $19.96 (4×475), 2,475 VP → $24.97 exact, 7,100 VP → $69.95 exact, 10,000 VP → $94.97 exact.',
+        '§16 Night Market Rules: 10–49% off on up to 6 personal offers, ≥2 Premium-or-melee guaranteed (patch 2.02+), eligible skins ≤3,550 VP ≥2 Acts old.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-rr-calculator') {
+    return {
+      title: 'Verified §2 Valorant Ranked Structure, Regional Thresholds & Break-Even Math',
+      summary: 'Models all 9 ranks and 25 tiers (Tier 1 lowest → Tier 3 highest), flat 100-RR divisions through Ascendant 3, regional Immortal/Radiant RR thresholds, and user-entered RR pacing.',
+      paragraphs: [
+        'Unlike systems where Tier IV is the floor, Valorant orders Tier 1 as the lowest tier and Tier 3 as the highest within each rank (Iron 1 → Iron 2 → Iron 3 → ... → Ascendant 3 → Immortal 1 → Immortal 2 → Immortal 3 → Radiant). Iron 1 through Ascendant 3 step in 100-RR bands—promoting at 100 RR begins the next tier at ≥10 RR—while Immortal 1 starts uncapped RR accumulation from 0 RR against five regional floors for Immortal 2, Immortal 3, and Radiant (NA 90/200/450, EU 100/200/500, AP 80/200/400, BR 100/230/340, LATAM+KR 90/150/200; Radiant also requires Top 500 in the region).',
+        'Because hidden MMR determines individual RR gains and deductions, this calculator treats +RR on win, −RR on defeat, and win rate strictly as user-entered inputs rather than guessing hidden MMR. It checks Break-Even Win Rate = Loss / (Gain + Loss) and flags any pacing at or below break-even as unreachable, while surfacing key Season 2026 rules: 2 Rank Shields on entering Tier 1 of a rank, demotion only after losing at 0 RR (dropping to ≥70 RR), placements starting at 50 RR (5 games at first-ever, Act 1, and Act 4 resets; 1 game at Acts 2, 3, 5, and 6; capped at Ascendant 3), 9 wins for an Act Rank badge, and resets occurring only at Act boundaries / placements.'
+      ],
+      keyPoints: [
+        'Verified §2 Worked Checks: Silver 2 (40 RR) → Gold 1 = 160 net RR = 38 games at +20/−15 & 55% WR (+4.25 RR/game); break-even = 42.9% WR.',
+        'Regional Immortal Floors + Top 500: Supports NA, EU, AP, BR, and LATAM+KR Immortal 1–3 and Radiant RR cutoffs plus the regional Top 500 Radiant rule.',
+        'Protection & Reset Clarity: 2 Rank Shields on Tier 1 entry, demotion at 0 RR loss → ≥70 RR, and no time-based expiration between matches.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-account-level-calculator') {
+    return {
+      title: 'Verified §3 Account Level (AP) Progression & Community-Measured Band Rates',
+      summary: 'Calculates exact remaining Account Points (flat 5,000 AP per level; 95,000 AP from Level 1 to Level 20) and days or games to Competitive eligibility.',
+      paragraphs: [
+        'Unlocking Competitive play in Valorant requires reaching Account Level 20, with every level costing a flat 5,000 Account Points (AP). From a brand-new Level 1 account at 0 AP, reaching Level 20 requires exactly (20 − 1) × 5,000 = 95,000 AP; from mid-grind checkpoints such as Level 17 with 2,000 AP progress, remaining AP equals (20 − 17) × 5,000 − 2,000 = 13,000 AP (4 days at 4,000 AP/day).',
+        'Because Riot does not publish official per-minute AP multipliers, the calculator cleanly separates exact 5,000-AP-per-level math from community-measured VALORANT Wiki band estimates (Levels 1–5: 50 AP/min, 250/win, 5,000 First Win; Levels 6–10: 40/200/4,000; Levels 11–15: 30/150/3,000; Levels 16–20: 20/100/2,000; Level 21+: 10/50/1,000). Account Points never reset except on a shard transfer, and Custom games award 0 AP.'
+      ],
+      keyPoints: [
+        'Fixed 5,000 AP/Level Math: Level 1 → Level 20 = 95,000 AP exact; Level 17 (2,000 AP) → Level 20 = 13,000 AP (4 days @ 4,000 AP/day).',
+        'Transparent Community Estimates: All 5 level-band AP/min, win bonus, and First-Win-of-Day presets are clearly labelled as community-measured estimates.',
+        'Eligibility Guardrails: Account Level 20 unlocks Competitive, AP never resets across Acts (except shard transfer), and Custom games earn 0 AP.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-sensitivity-converter') {
+    return {
+      title: 'Verified §4 Desktop Yaw Conversion & Identical cm/360 Proof',
+      summary: 'Converts sensitivity strictly across verified §4 yaw titles—Valorant (0.07), CS2 / CS:GO / Apex Legends / TF2 (0.022), and Overwatch 2 / Call of Duty (0.0066)—preserving physical cm/360.',
+      paragraphs: [
+        'Each desktop tactical shooter scales raw mouse counts into camera degrees per count using a fixed yaw constant: 0.07 in Valorant, 0.022 in CS2 / CS:GO / Apex Legends / TF2, and 0.0066 in Overwatch 2 / Call of Duty. Converting sensitivity with Converted Sens = Sens × (Yaw_from ÷ Yaw_to) × (DPI_from ÷ DPI_to) guarantees that both the source and target games require the exact same physical mousepad distance (cm/360) for a full 360-degree turn.',
+        'At equal mouse DPI, games sharing the 0.022 yaw (CS2, CS:GO, Apex Legends, TF2) convert 1:1 with one another, while Overwatch 2 and Call of Duty share the 0.0066 yaw. Console controller curves (PS5/Xbox) use different non-linear acceleration and are intentionally excluded from this desktop yaw engine.'
+      ],
+      keyPoints: [
+        'Three Verified §4 Yaw Groups: Valorant (0.07°), CS2 / CS:GO / Apex / TF2 (0.022° — 1:1 at equal DPI), and Overwatch 2 / CoD (0.0066°).',
+        'Worked Verification: Valorant 0.35 @ 800 DPI = CS2 1.114 (1.11 2 d.p.) = OW2 3.712 (3.71 2 d.p.) = Valorant 0.175 @ 1600 DPI (46.7 cm/360 throughout).',
+        'Before & After Proof: Displays cm/360 for both source and target alongside a full 7-game equivalence table at 3 decimal places.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-edpi-calculator') {
+    return {
+      title: 'Verified §4 Valorant eDPI, cm/360 Turn Distance & ProSettings Reference',
+      summary: 'Computes Valorant eDPI (DPI × sens), physical cm/360 and inches/360 using the 0.07° yaw constant, and a descriptive comparison against 100 tracked pros (1 Dec 2026).',
+      paragraphs: [
+        'Effective DPI (eDPI = Mouse DPI × Valorant Sensitivity) normalizes mouse speed across hardware DPI settings, while cm/360 = 360 ÷ (0.07 × Sens × DPI) × 2.54 translates that sensitivity into exact physical mousepad centimeters for a 360-degree turn. For example, 800 DPI × 0.35 yields 280 eDPI (46.7 cm/360), matching 1600 DPI × 0.175, while 800 DPI × 0.40 produces 320 eDPI (40.8 cm/360).',
+        'For context only, the calculator displays where your cm/360 falls relative to 100 tracked Valorant pros (ProSettings via SteamDB, checked 1 Dec 2026: median 60.5 cm/360, middle half 46.7–72.9 cm/360)—presented strictly as a descriptive benchmark rather than a recommended setting—alongside a computed reference table for 400, 800, and 1600 DPI.'
+      ],
+      keyPoints: [
+        'Exact Formulas: eDPI = DPI × sens; cm/360 = 360 ÷ (0.07 × sens × DPI) × 2.54 alongside inches/360 and 180° flick distance.',
+        'Descriptive Pro Reference Only: Compares your cm/360 (below / inside / above) against ProSettings via SteamDB (1 Dec 2026: 60.5 cm median, 46.7–72.9 middle half).',
+        '400 / 800 / 1600 DPI Table: Computes exact sensitivities needed at common DPI steps to match 46.7, 60.5, and 72.9 cm/360.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-crosshair-builder') {
+    return {
+      title: 'Verified §5 Valorant Crosshair Serialization (Patch 4.05 / 5.04+) & Live Preview',
+      summary: 'Visual Primary, ADS, and Sniper scope reticle editor with exact non-default semicolon encoding (general → P → A → S) and round-trip profile import.',
+      paragraphs: [
+        'Valorant crosshair codes (introduced in patch 4.05 and expanded in patch 5.04 with custom RRGGBBFF colours, independent vertical line lengths, and /crosshair copy) encode only non-default values starting from a leading 0. Sections strictly appear in order—general keys (p/c/s), P (Primary), A (ADS), and S (Sniper scope)—so a full game-default setup with 0.8-6-2-3 inner lines and 0.35-2-2-10 outer lines serializes strictly as 0.',
+        'The two-way parser accepts any valid §5 profile string, maps it directly onto the live multi-backdrop canvas preview, reports malformed or unknown segments gracefully without crashing, and preserves exact round-trip exports. Generic style bundles (Game Default, Classic Plus, Dot Only, Thin Lines, No Outer Lines) let players iterate cleanly before pasting into Settings → Crosshair → Import Profile Code (up to 15 profiles).'
+      ],
+      keyPoints: [
+        'Strict §5 Serialization: Emits non-default keys only in general → P → A → S order; game defaults produce strictly "0".',
+        'Full Round-Trip Fidelity: Validated on 0;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0 and Custom colour c;8 + u;FF0000FF.',
+        'Multi-Mode Controls: Supports Primary (P), Copy-to-ADS toggle & custom ADS (A), Sniper scope dot (S), and 4 live preview backdrops.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-economy-planner') {
+    return {
+      title: '§6 Economy Rules, §7 Prices & §8 Agent Utility Reference (Patch 13.11, Dec 2026)',
+      summary: 'Single-player and 5-player Valorant round simulator modelling credits_next = min(9,000, credits - buy + income) with patch 13.11 (Dec 2026) weapon, shield, and 30-agent ability pricing.',
+      paragraphs: [
+        'Every Valorant half begins at 800 credits (resetting at Side Swap) with a strict 9,000-credit ceiling, 30s standard buy phases (45s on pistol/overtime opening rounds), and 5,000-credit Overtime resets per round with zero carryover. Winning pays +3,000 and resets the team loss streak; losing pays +1,900, +2,400, or +2,900 across consecutive losses, while +200 per kill and +300 per Spike plant to every attacker apply regardless of round outcome. Players who survive a lost round without dying receive +1,000 instead of the loss-streak bonus while their loss streak still increments.',
+        'Both the §7 equipment catalog (including Shorty at 300, Bandit at 600, Stinger at 1,100, Warden at 2,900, and Regen Shield at 650 with a 50-point pool and 100% absorption) and the §8 30-agent ability kit table are strictly scoped to credit costs for patch 13.11 (Dec 2026). Full-buy thresholds combine a 2,900 rifle, 1,000 Heavy Armor, and full agent utility (e.g., Sova 4,600, Skye 4,850, Chamber 4,900) as planner buy-type guidance.'
+      ],
+      keyPoints: [
+        'Exact §6 Round Formula: min(9,000, credits - buy + income) across wins (+3,000), loss tiers (+1,900 / +2,400 / +2,900), survivor (+1,000), kills (+200), and plants (+300).',
+        'Patch 13.11 (Dec 2026) Prices Only: Covers all 20 weapons, 3 shields (Light 400, Regen 650, Heavy 1,000), and all 30 agents’ C/Q/E charges.',
+        'Solo & 5-Player Team Simulator: Track multi-round ledgers, average team bank, Side Swap 800 resets, and Overtime 5,000-credit round planning.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-spike-timer') {
+    return {
+      title: 'Verified §9 Spike Countdown, Visual Beep Stages & 3.5s Banked Defuse Engine',
+      summary: 'Real-time 45.0s Spike detonation timer with 1/s → 7/s visual and optional device audio stages, 38.0s and 41.5s cutoffs, and live 3.5s/7.0s Defusing Mode.',
+      paragraphs: [
+        'Once planted (4.0s channel), the Valorant Spike detonates after 45.0 seconds alongside a 100.0s regulation round clock and 7.0s post-round window. Because a full defuse takes 7.0 seconds, the latest safe start without prior progress is 38.0s post-plant (7.0s remaining). Reaching the 3.5s halfway checkpoint banks half-defuse progress for the team so the remaining 3.5s only requires starting by 41.5s post-plant.',
+        'The timer displays all four verified §9 beep-rate stages visually (and optionally through client-side Web Audio synthesis): 1/s with 45–20s left, 2/s with 20–10s left, 4/s with 10–5s left, and 7/s with 5–0s left, plus instant scenario jumps so players can inspect exact 30.0s, 33.5s, 38.0s, and 41.5s breakpoints.'
+      ],
+      keyPoints: [
+        'Verified §9 Windows: Plant 4s, Detonation 45s, Full Defuse 7s (last start 38.0s), Half Defuse 3.5s (last start 41.5s), Round 100s, Post-Round 7s.',
+        'Four Beep Stages: 1/s (45–20s left), 2/s (20–10s left), 4/s (10–5s left), 7/s (5–0s left) with optional device audio.',
+        'Shared Precision Engine: Uses requestAnimationFrame delta timing and shares its start/pause/reset countdown core with the Ultimate Point Tracker.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-ultimate-point-tracker') {
+    return {
+      title: '§10 Ultimate Point Rules, Carryover & Patch 13.11 30-Agent Reference',
+      summary: 'Browser-based Ult Point counter for all 30 Valorant agents (7, 8, and 9 point costs in patch 13.11) with +1 source taps, rounds-to-ult projection, and half carryover.',
+      paragraphs: [
+        'Valorant agents require 7, 8, or 9 Ultimate points in patch 13.11—including 7-point Resurrection on Sage (down from 8), 7-point Phoenix (13.02), and 7-point Reyna (12.02). Players gain +1 point for every kill, death, map Ult Orb pickup (usually 2 fixed orbs per map resetting each round), Spike plant (planter only), Spike defuse (defuser only, including completing a banked half-defuse), and eliminating a Clove who activated Not Dead Yet (patch 13.09).',
+        'Because banked points carry across both rounds and halftime side swaps until spent, New Round and New Half preserve your current count while Ult Used resets it cleanly to 0. Entering your average points per round projects remaining rounds via ceil((Ult Cost − Points Earned) ÷ Avg Points/Round), paired with a shared 100s/45s match clock.'
+      ],
+      keyPoints: [
+        'Patch 13.11 Verified Roster: 10 agents at 7 pts (including Sage 7), 17 agents at 8 pts, and 3 agents at 9 pts (Tejo, Viper, Killjoy).',
+        'All +1 Point Sources: Kill, Death, Ult Orb, Planted Spike, Defused Spike (incl. half finish), and Killed Clove (Not Dead Yet, patch 13.09).',
+        'Persistent Carryover & Clock: Points survive New Round and New Half until Ult Used resets to 0.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-battle-pass-planner') {
+    return {
+      title: '§11 Battle Pass XP Scaling (Tiers 1–55), Match XP & Act Pacing',
+      summary: 'Calculates remaining Battle Pass XP across Tiers 1–50 (980,000 XP) and Epilogue 55 (1,162,500 XP) using verified match XP, 4,000 daily checkpoints, and user weekly XP.',
+      paragraphs: [
+        'Each Valorant Battle Pass spans 55 tiers (10 chapters of 5 tiers plus 5 Epilogue tiers). Tier 1 auto-completes, while Tiers 2–50 follow 750n + 500 XP (Tier 2 = 2,000; Tier 30 cumulative = 362,500; Tier 50 = 38,000 and 980,000 cumulative). Each Epilogue tier adds 36,500 XP, bringing the full 55-tier total to 1,162,500 XP.',
+        'Unrated and Competitive match XP equals 100 per round played plus 200 per round won (multiplied by 1.03 after purchasing the 1,000 VP Premium Battle Pass, non-retroactive), alongside 4 × 1,000 = 4,000 XP/day in daily checkpoints. Because weekly mission XP is unpublished and varies per Act, users enter weekly XP directly; buying remaining non-Epilogue tiers defaults to an editable 300 VP input labelled single-source — check the in-game price.'
+      ],
+      keyPoints: [
+        'Verified §11 Tier Formula: XP(n) = 750n + 500 for Tiers 2–50 (980,000 cum.), plus 5 × 36,500 Epilogue tiers (1,162,500 total).',
+        'Match XP & Boost: 100/round played + 200/round won (13–7 = 4,600 XP; +3% = 4,738 XP) + 4,000 XP/day daily checkpoints.',
+        'Strict Data Discipline: User-entered weekly XP, editable single-source 300 VP tier price, and labelled Spike Rush / Deathmatch secondary estimates.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-radianite-planner') {
+    return {
+      title: '§12 Radianite Points Pricing, Battle Pass Yields & Exact Pack Optimiser',
+      summary: 'Solves the cheapest 20 / 40 / 80 RP pack mix (minimizing VP, tie-broken on least leftover RP) for skin upgrades and variants, then converts VP cost to USD/EUR.',
+      paragraphs: [
+        'Weapon skin upgrades cost 10 RP per level and color variants cost 15 RP each (requiring all upgrade levels first). Players earn 60 RP per Act on the free Battle Pass track or 160 RP total (+100 RP) with the Premium track, alongside 20 RP from Event Passes and 40 RP one-time from Basic Training.',
+        'Direct RP packs cost 1,600 VP for 20 RP (80 VP/RP), 2,800 VP for 40 RP (70 VP/RP), and 4,800 VP for 80 RP (60 VP/RP). After subtracting current balance and expected pass RP, the exact DP solver minimizes total VP (e.g., 40 + 20 = 60 RP at 4,400 VP for 45 or 55 RP, beating one 80-pack at 4,800 VP) and calls the §1 VP solver for USD/EUR cost.'
+      ],
+      keyPoints: [
+        'Exact Pack Optimiser: Searches 20 / 40 / 80 RP packs to minimize total VP cost first and leftover RP second.',
+        'Verified Pass Yields: 60 RP free track, 160 RP total with premium track (+100), 20 RP event pass, 40 RP Basic Training.',
+        'Reuses §1 VP Checkout: Automatically converts required VP into the cheapest USD or EUR store bundle mix.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-kingdom-credits-planner') {
+    return {
+      title: '§13 Kingdom Credits Economy, Checkpoint Steps & Agent Unlock Rules',
+      summary: 'Models daily Kingdom Credits from checkpoints (up to 600/day) and matches, warns when earnings pass the 10,000 KC cap, and details Agent unlock paths.',
+      paragraphs: [
+        'Under Riot Support’s Kingdom Credits rules, KC caps at 10,000, never expires, and cannot be purchased. Four daily checkpoints grant 150 KC each (600 KC/day max) across 16 steps (4 steps/checkpoint: 1 step per round won in round-based modes, 2 steps per match in Spike Rush/TDM/Escalation, 0 in Deathmatch). Round-based matches also award 4 KC per round won + 2 KC per round played (e.g., 13–11 = 100 KC), while Spike Rush/TDM award 20 KC and Deathmatch/Escalation award 15 KC.',
+        'Standard agents unlock for 8,000 KC, 1,000 VP, or a Free Agent Token (2 earned from Basic Training), and Agent Gear Tier 5 costs 2,000 KC per agent. New agents within their first 28 days are restricted exclusively to their 200,000 XP Recruitment Event or VP—so spend banked KC before crossing the 10,000 KC limit.'
+      ],
+      keyPoints: [
+        '10,000 KC Cap Guard: Automatically flags when current balance + projected daily income wastes KC at the 10,000 limit.',
+        'Exact Mode & Checkpoint Math: 4×won + 2×played (round-based), 20 KC (Spike Rush/TDM), 15 KC (Deathmatch/Escalation), plus 150/checkpoint.',
+        'Unlock Alternatives: Distinguishes standard 8,000 KC / Free Token agents from the 28-day 200,000 XP launch restriction.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-damage-calculator') {
+    return {
+      title: '§14 Shield Absorption Formula & Side-by-Side 4-Armor Comparison',
+      summary: 'Formula-driven per-shot shield and HP simulator across No Armor, Light (25/66%), Regen (50/100%, regen excluded), and Heavy (50/66%) from user-entered damage.',
+      paragraphs: [
+        'In Valorant, base health is 100 for every agent, and total effective HP equals Base HP + Shield Pool (100 No Armor, 125 Light Armor, 150 Regen Shield, 150 Heavy Armor). While shield pool remains, each shot deducts min(pool, damage × absorb%) from the shield and the remainder from HP—66% absorption on Light and Heavy Armor, and 100% absorption on Regen Shield (regeneration rate is excluded as unverified). Once the shield empties, HP absorbs 100% of remaining damage.',
+        'Because weapon damage and range falloffs change per patch, this calculator avoids hardcoded weapon tables and takes exact damage per shot directly from the user—generating a complete shot-by-shot table (shield left, HP left, overkill wasted) and comparing all four shield types simultaneously.'
+      ],
+      keyPoints: [
+        'User-Entered Damage Only: Patch-independent §14 formula model with zero hardcoded weapon damage or fire-rate tables.',
+        'Exact Split Breakdown: Shows shot-by-shot shield depletion (e.g., Heavy 50 → 23.6 → 0 at 40 dmg), HP remaining, and overkill waste.',
+        'All-4 Shield Comparison: Side-by-side summary for No Armor, Light Armor, Regen Shield (regen excluded), and Heavy Armor.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-win-rate-calculator') {
+    return {
+      title: 'Pure Arithmetic Win-Streak Recovery, KDA, Kill Participation & Headshot %',
+      summary: 'Calculates exact win rate %, consecutive wins needed to hit any target %, KDA (with zero-death handling), Kill Participation %, and Headshot % purely from user inputs.',
+      paragraphs: [
+        'Win rate equals Wins / (Wins + Losses) × 100. To calculate the exact number of consecutive wins needed to lift your record to a higher target rate T (as a fraction), this calculator solves (Wins + x) / (Total + x) ≥ T via x = ceil((T × Total − Wins) / (1 − T)), cleanly returning 0 if your current win rate is already at or above target.',
+        'Combat line metrics evaluate strictly on user-entered match numbers: KDA equals (Kills + Assists) / Deaths (displaying Kills + Assists paired with "perfect — no deaths" when Deaths = 0), Kill Participation equals (Kills + Assists) / Team Kills × 100, and optional Headshot % equals Headshots / Total Shots × 100. Zero-division inputs and unverified composite rating formulas are intentionally excluded.'
+      ],
+      keyPoints: [
+        'Exact Streak Math: Solves 120W / 100L → 60% in exactly 30 consecutive wins (150 / 250 = 60.0%).',
+        'Zero-Division Safe KDA: Displays Kills + Assists with "perfect — no deaths" whenever Deaths = 0.',
+        'Clean Participation & HS%: Evaluates KP% against team kills and Headshot% against total shots purely from user inputs.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-random-agent-generator') {
+    return {
+      title: '§15 30-Agent Roster Filtering & Unbiased Team Drafting',
+      summary: 'Randomly selects 1 agent or 5 distinct agents across the §15 30-agent roster filtered by Duelist, Initiator, Controller, or Sentinel.',
+      paragraphs: [
+        'Every draw pulls from the shared §15 30-agent list (9 Duelists, 7 Initiators, 7 Controllers, and 7 Sentinels, noting the 5 free-from-start agents Brimstone, Jett, Phoenix, Sage, and Sova) using strictly agent names and role tags with zero hidden win-rate weighting, ability tables, or tier classifications.',
+        'Enabling Exclude already-shown prevents duplicate single rolls until all agents in the selected role filter have appeared, while Roll 5 (Team Mode) runs a Fisher-Yates shuffle without replacement so all 5 picks remain distinct.'
+      ],
+      keyPoints: [
+        'Strict §15 Roster Data: Names + Role tags only across all 30 agents (zero stats, prices, or tier labels).',
+        'Single & 5-Player Modes: Roll 1 animated copyable pick or 5 strictly distinct team picks per click.',
+        'Non-Repeating Pool Option: Optional Exclude already-shown toggle with one-click Reset Shown control.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-agent-quiz') {
+    return {
+      title: 'Nine-Question Playstyle Archetype Matching (Zero Stats or Tier Claims)',
+      summary: 'Matches your tactical instincts across 9 playstyle questions to a shortlist of 3 §15 Valorant agents with concise archetype explanations.',
+      paragraphs: [
+        'Instead of ranking agents by win rates or meta tiers, this 9-question profiler scores preferences across Aggressive Entry, Self-Reliant Skirmishing, Team Setup, Sightline Control, Methodical Site Anchoring, Recon & Flank Control, and Fast Mechanical Pace.',
+        'Each choice adds weighted contributions toward those playstyle dimensions, surfacing the 3 §15 agents whose archetype profiles best mirror how you like to take duels, anchor bombsites, and play clutches—paired with crisp one-line reasons and instant Retake / Copy controls.'
+      ],
+      keyPoints: [
+        '9 Playstyle Axes Questions: Covers role preference, aggression, mechanics, lurking, team utility, defense, info, clutches, and rhythm.',
+        'Top-3 Shortlist + Reasons: Recommends 3 §15 agents strictly on playstyle fit with no win rates or tier claims.',
+        'Zero Team-Comp Scope Creep: Focused cleanly on personal playstyle discovery rather than composition grading.'
+      ]
+    };
+  }
+
+  if (tool.id === 'valorant-name-generator') {
+    return {
+      title: 'Six Thematic Word Lists, Generic Handles & Plain String Length Counting',
+      summary: 'Generates batches of generic Valorant gamertag ideas across Dark/Edgy, Funny, One-Word, Pro-Style, Cute, and Tactical categories with plain character counts.',
+      paragraphs: [
+        'Draws from six builder-written word banks—combining curated prefixes, roots, single-word coinages, and any optional alphanumeric keyword you enter—without borrowing real pro player handles, streamer tags, or team/brand names.',
+        'Short and Long controls act strictly as stylistic length-feel preferences, and every name displays its exact plain string length (character count) alongside Save Favorites and one-tap Copy actions.'
+      ],
+      keyPoints: [
+        'Six Generic Styles: Dark/Edgy, Funny, One-Word, Pro-Style, Cute, and Tactical invented handles only.',
+        'Exact Character Counter: Every handle reports its plain string character count directly.',
+        'Keyword & Length-Feel Controls: Blend any custom keyword and pick Short or Long purely as a style filter.'
+      ]
+    };
+  }
+
+  if (tool.gameId === 'valorant' && tool.badge === 'Scheduled') {
+    const stepSummary = (tool.howToGuide?.steps || [])
+      .map(s => `${s.title}: ${stripTrailingPeriod(stripMathDelimiters(s.description))}`)
+      .join(' ');
+    const tagFocus = (tool.tags || []).slice(0, 4).join(', ');
+    const faqNote = tool.faqs?.[0]?.answer ? ensurePeriod(stripMathDelimiters(tool.faqs[0].answer)) : '';
+    return {
+      title: `${tool.name} — Planned ${tool.formulaExplained.title}`,
+      summary: `${ensurePeriod(stripMathDelimiters(tool.shortDescription))} Planned coverage spans ${tagFocus || 'Valorant'}.`,
+      paragraphs: [
+        `${ensurePeriod(stripMathDelimiters(tool.description))} Within the Valorant suite, ${tool.name} targets ${tagFocus || tool.name} using strictly verified formulas.`,
+        `${stepSummary ? `Planned workflow stages cover ${stepSummary} ` : ''}${ensurePeriod(stripMathDelimiters(tool.formulaExplained.details))} ${faqNote}`.trim()
+      ],
+      keyPoints: [
+        `Module Scope (${tool.name}): ${ensurePeriod(stripMathDelimiters(tool.shortDescription))}`,
+        `Planned Topics: ${tagFocus || 'Verified Valorant formulas'}`,
+        `Hub Companion: Cross-linked with ${tool.relatedToolIds.slice(0, 2).join(' and ')} inside /games/valorant.`
       ]
     };
   }

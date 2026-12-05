@@ -27,6 +27,7 @@ const OsrsHubPage = React.lazy(() => import('./pages/OsrsHubPage'));
 const PubgMobileHubPage = React.lazy(() => import('./pages/PubgMobileHubPage'));
 const FreeFireHubPage = React.lazy(() => import('./pages/FreeFireHubPage'));
 const LolHubPage = React.lazy(() => import('./pages/LolHubPage'));
+const ValorantHubPage = React.lazy(() => import('./pages/ValorantHubPage'));
 const TypeSoulHubPage = React.lazy(() => import('./pages/TypeSoulHubPage'));
 const Bg3HubPage = React.lazy(() => import('./pages/Bg3HubPage'));
 const LethalCompanyHubPage = React.lazy(() => import('./pages/LethalCompanyHubPage'));
@@ -232,6 +233,11 @@ export default function App() {
       return <LolHubPage onNavigate={navigate} />;
     }
 
+    // 5.6 Dedicated Valorant Hub
+    if (cleanRoute === '/valorant' || cleanRoute === '/games/valorant') {
+      return <ValorantHubPage onNavigate={navigate} />;
+    }
+
     // 6. Dedicated Palworld Hub
     if (cleanRoute === '/games/palworld' || cleanRoute === '/palworld' || cleanRoute === '/games/palworld/') {
       return <PalworldHubPage onNavigate={navigate} />;
@@ -397,6 +403,9 @@ export default function App() {
       }
       if (gameSlug === 'league-of-legends' || gameSlug === 'lol') {
         return <LolHubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'valorant') {
+        return <ValorantHubPage onNavigate={navigate} />;
       }
       if (gameSlug === 'palworld') {
         return <PalworldHubPage onNavigate={navigate} />;

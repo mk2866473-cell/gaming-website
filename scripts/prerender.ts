@@ -1058,6 +1058,13 @@ const gameHubConfigs: {
     description: 'League of Legends hub featuring the live NA RP to USD Converter & Cheapest Bundle Calculator (§1 reference prices set 19 Aug 2022, unchanged through 2026) and 22 registered Summoner’s Rift utilities.',
   },
   {
+    id: 'valorant',
+    slug: 'valorant',
+    aliases: ['/valorant'],
+    title: 'Valorant Calculators & Tools – VP to USD Converter & 17-Tool Hub | GamingToolsHub',
+    description: 'Valorant hub featuring the live VP to USD & EUR Converter + Night Market Calculator (§1 packs checked 1 Dec 2026) and 17 registered tactical utilities.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],
