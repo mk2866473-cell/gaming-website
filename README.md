@@ -1,4 +1,5 @@
 # GamingToolsHub.com
+🔗 **Live site:** [https://gamingtoolshub.com](https://gamingtoolshub.com) — 355 free gaming tools, calculators, generators and trackers for Minecraft, Roblox, PUBG Mobile, Free Fire, GTA and more.
 
 **GamingToolsHub.com** is a modern, fast, mobile-first web platform for gaming calculators, generators, converters, trackers, and decision utilities.
 
