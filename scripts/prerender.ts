@@ -1065,6 +1065,13 @@ const gameHubConfigs: {
     description: 'Valorant hub featuring the live VP to USD & EUR Converter + Night Market Calculator (§1 packs checked 1 Dec 2026) and 17 registered tactical utilities.',
   },
   {
+    id: 'cs2',
+    slug: 'cs2',
+    aliases: ['/cs2', '/counter-strike-2', '/games/counter-strike-2'],
+    title: 'Counter-Strike 2 Calculators & Tools – 17 Free Tools | GamingToolsHub',
+    description: 'Counter-Strike 2 hub featuring the live Crosshair Builder & share-code generator (current 44-character base-57 format) and 17 free tools for CS2.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],

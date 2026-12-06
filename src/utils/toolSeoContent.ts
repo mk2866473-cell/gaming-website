@@ -5027,6 +5027,496 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     return [];
   }
 
+  if (tool.id === 'cs2-crosshair-builder') {
+    return [
+      {
+        title: 'Example 1: Classic Static Cyan Crosshair Round-Trip Export (§5 Worked Check 1)',
+        scenario: 'Importing the 44-character Valve base-57 share code CS2YzM7EJwGv3sYsU4qmobJcPLZhFjKhr5q4Wb99W5xkPG into the builder, adjusting sightline preview, and exporting without byte divergence.',
+        inputValues: {
+          'Valve Share Code': 'CS2YzM7EJwGv3sYsU4qmobJcPLZhFjKhr5q4Wb99W5xkPG',
+          'Decoded Variables': 'Style 4 (Classic Static) · RGBA(0, 255, 255, 255) · Length 6 · Thickness 1 · Gap 3 · Outline Full(0, 0, 0, 220)'
+        },
+        calculation: 'Decodes 32-byte binary payload, verifies byte 0 checksum = sum(bytes 1..31) % 256, maps bitfields and color channels, and re-encodes via base-57 lowest-digit-first.',
+        result: 'CS2YzM7EJwGv3sYsU4qmobJcPLZhFjKhr5q4Wb99W5xkPG (100% Byte-Identical Round-Trip)',
+        takeaway: 'Share codes decode directly into live SVG canvas geometry and export 25 matching autoexec console variables.'
+      },
+      {
+        title: 'Example 2: Valve Default Green Dynamic Crosshair Round-Trip (§5 Worked Check 2)',
+        scenario: 'Verifying Valve CS2 default crosshair share code CSpb9t3x5NtrX5fWaENsr8vusEtwpiURjzqauLkOiYHMqF with dynamic spread limit and follow recoil enabled.',
+        inputValues: {
+          'Valve Default Code': 'CSpb9t3x5NtrX5fWaENsr8vusEtwpiURjzqauLkOiYHMqF',
+          'Active Attributes': 'Style 7 (Dynamic Quad) · Recoil ON · Length 8 · Thickness 2 · Gap 4 · Splitdist 3'
+        },
+        calculation: 'Parses recoil bitflag (0x20), splitdistance (3), and spread limit (255) from bytes 17-18, maintaining full game engine compatibility.',
+        result: 'CSpb9t3x5NtrX5fWaENsr8vusEtwpiURjzqauLkOiYHMqF (100% Byte-Identical Round-Trip)',
+        takeaway: 'Dynamic styles expand with weapon firing inaccuracy and climb with active recoil spray patterns.'
+      },
+      {
+        title: 'Example 3: Deprecated Legacy CS:GO Codes & Tamper Checksum Validation',
+        scenario: 'Handling legacy CSGO- hyphenated codes and modified payload characters.',
+        inputValues: {
+          'Legacy String': 'CSGO-7rP3u-k2WvO-bFqLw-nE6t8-m4Y9Q (CS:GO Retired Format)',
+          'Tampered String': 'CS2YzM7EJwGv3sYsU4qmobJcPLZhFjKhr5q4Wb99W5xkPH (Modified Byte)'
+        },
+        calculation: 'Detects CSGO- prefix and halts with legacy migration notice; detects checksum mismatch on single-character tampering without applying corrupted coordinates.',
+        result: 'Legacy Rejection Notice / Checksum Mismatch Alert',
+        takeaway: 'Protects user settings from corrupted or deprecated imports with instant validation.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-sensitivity-converter') {
+    return [
+      {
+        title: 'Example 1: Valorant to CS2 Sensitivity Conversion (§2 Worked Check 2)',
+        scenario: 'Converting Valorant sensitivity 0.35 at 800 DPI to Counter-Strike 2 while confirming identical physical mousepad swipe distance.',
+        inputValues: {
+          'Origin Game': 'Valorant (Yaw: 0.070°)',
+          'Origin Settings': 'Sensitivity: 0.35 · DPI: 800',
+          'Target Game': 'Counter-Strike 2 (Yaw: 0.022°)',
+          'Target DPI': '800 DPI (Same Hardware Sensor)'
+        },
+        calculation: 'Sens_CS2 = 0.35 × (0.070 / 0.022) × (800 / 800) = 0.35 × 3.181818 = 1.1136... → 1.11. Physical distance = 360 / (0.070 × 0.35 × 800) × 2.54 = 46.65 cm/360 on both sides.',
+        result: 'CS2 Sensitivity: 1.11 · cm/360: 46.65 cm (Identical on both sides)',
+        takeaway: 'Because yaw ratio is 3.1818, CS2 sensitivity is approximately 3.18× your Valorant sensitivity at equal DPI.'
+      },
+      {
+        title: 'Example 2: CS2 to Valorant & Overwatch 2 Multi-Game Conversion (§2 Worked Check 3)',
+        scenario: 'Converting a CS2 player profile (sens 1.5 at 400 DPI, 600 eDPI, 69.27 cm/360) across Riot and Blizzard game engines.',
+        inputValues: {
+          'CS2 Profile': 'Sensitivity: 1.5 · DPI: 400 (600 eDPI)',
+          'Valorant Conversion': 'Sens = 1.5 × (0.022 / 0.070) = 0.4714 → 0.47',
+          'Overwatch 2 Conversion': 'Sens = 1.5 × (0.022 / 0.0066) = 1.5 × (10/3) = 5.000 → 5.00'
+        },
+        calculation: 'Both target games produce exactly 69.27 cm/360, maintaining 100% muscle memory consistency for 180-degree swipes and crosshair placement.',
+        result: 'Valorant: 0.47 · Overwatch 2: 5.00 · cm/360: 69.27 cm Preserved',
+        takeaway: 'CS2 sensitivity maps 1:1 with Apex Legends and TF2, while Overwatch 2 is exactly 10/3 (3.333×) CS2 sensitivity.'
+      },
+      {
+        title: 'Example 3: DPI-Change Helper for Sensor Resolution Upgrades (§2 Worked Check 4)',
+        scenario: 'Upgrading mouse sensor from 800 DPI to 1600 DPI while keeping CS2 1.0 aim speed completely unchanged.',
+        inputValues: {
+          'Current Profile': 'CS2 Sens: 1.0 · DPI: 800 (800 eDPI · 51.95 cm/360)',
+          'New Hardware DPI': '1600 DPI'
+        },
+        calculation: 'New Sens = 1.0 × (800 / 1600) = 0.50. Resulting eDPI = 1600 × 0.50 = 800. Physical distance = 41,563.64 / 800 = 51.95 cm/360.',
+        result: 'New Sensitivity: 0.50 @ 1600 DPI · cm/360: 51.95 cm Unchanged',
+        takeaway: 'Doubling hardware DPI requires halving in-game sensitivity to preserve physical swipe distance.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-edpi-calculator') {
+    return [
+      {
+        title: 'Example 1: Standard 800 DPI vs 400 DPI Parity (§2 Worked Check 1)',
+        scenario: 'Comparing 800 DPI @ 1.0 sens against 400 DPI @ 2.0 sens to verify normalized eDPI and physical swipe distance.',
+        inputValues: {
+          'Profile A': '800 DPI × 1.0 Sensitivity',
+          'Profile B': '400 DPI × 2.0 Sensitivity'
+        },
+        calculation: 'eDPI_A = 800 × 1.0 = 800. eDPI_B = 400 × 2.0 = 800. cm/360 = 41,563.64 / 800 = 51.95 cm/360 (shows ≈ 52.0 cm). Inches/360 = 51.95 / 2.54 = 20.45 in.',
+        result: 'eDPI: 800 · cm/360: 51.95 cm (shows ≈ 52.0 cm)',
+        takeaway: 'Both setups produce identical crosshair rotation per inch of mouse movement despite different hardware DPIs.'
+      },
+      {
+        title: 'Example 2: 1,000 eDPI Fast Entry Fragger Profile (§2 Worked Check 1c)',
+        scenario: 'Calculating physical distance for an aggressive rifler profile of 800 DPI × 1.25 sensitivity.',
+        inputValues: {
+          'Hardware DPI': '800 DPI',
+          'In-Game Sens': '1.25'
+        },
+        calculation: 'eDPI = 800 × 1.25 = 1,000. cm/360 = 41,563.64 / 1,000 = 41.56 cm/360. Inches/360 = 41.56 / 2.54 = 16.36 in.',
+        result: 'eDPI: 1,000 · cm/360: 41.56 cm',
+        takeaway: 'At 1,000 eDPI, a full 360-degree rotation requires 41.56 cm, sitting near the aggressive edge of the pro distribution.'
+      },
+      {
+        title: 'Example 3: ProSettings Benchmark Context (§2 Verified Pro Reference)',
+        scenario: 'Evaluating a player setting against the 100-pro CS2 benchmark dataset (ProSettings, Dec 2026).',
+        inputValues: {
+          'Sample Size': '100 CS2 Professional Players (Dec 2026 via SteamDB)',
+          'Pro Median': '832 eDPI (51.7 cm/360)',
+          'Middle 50% (IQR)': '42.2 cm to 54.7 cm/360',
+          'Common DPIs': '800 DPI (48%), 400 DPI (45%)'
+        },
+        calculation: 'Measures user deviation from the 51.7 cm median and identifies if aim speed falls within the 42.2–54.7 cm/360 interquartile range.',
+        result: 'Pro Median: 832 eDPI · 51.7 cm/360 (Reference only, not a target)',
+        takeaway: 'Over 93% of tracked pros utilize 400 or 800 DPI, prioritizing sensor reliability and consistent arm/wrist coordination.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-viewmodel-generator') {
+    return [
+      {
+        title: 'Example 1: Community "Pro" Preset + Right Hand (§3 Worked Check 1a)',
+        scenario: 'Applying the community pro configuration (68 / 2.5 / 0 / -1.5) with right-hand preference (cl_prefer_lefthanded 0) and generating the semicolon-delimited console string.',
+        inputValues: {
+          'viewmodel_fov': '68 (Allowed 54–68)',
+          'viewmodel_offset_x': '2.5 (Allowed -2.5 to 2.5)',
+          'viewmodel_offset_y': '0 (Allowed -2 to 2)',
+          'viewmodel_offset_z': '-1.5 (Allowed -2 to 2)',
+          'Weapon Hand': 'Right Hand (cl_prefer_lefthanded 0)'
+        },
+        calculation: 'Validates all coordinates against Source 2 bounds and formats them into a single semicolon-joined command string.',
+        result: 'viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; cl_prefer_lefthanded 0',
+        takeaway: 'Remember that viewmodels are purely visual and CS:GO\'s cl_righthand does not exist in CS2.'
+      },
+      {
+        title: 'Example 2: Official Desktop Preset & Out-of-Range Input Clamping (§3 Worked Check 1b)',
+        scenario: 'Testing the official Desktop preset (60 / 1 / 1 / -1) and passing an out-of-range fov input of 90.',
+        inputValues: {
+          'Desktop Preset': 'viewmodel_presetpos 1 → 60 / 1 / 1 / -1',
+          'Out-of-Range Test': 'Input viewmodel_fov = 90'
+        },
+        calculation: 'Input 90 exceeds the verified CS2 ceiling (68), so the engine clamp snaps it to 68 and displays a visible clamp notice.',
+        result: 'Desktop: 60 / 1 / 1 / -1 · FOV 90 → Clamped to 68',
+        takeaway: 'The Couch preset was deprecated by Valve on 25 Apr 2024 and is excluded from presets.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-fov-calculator') {
+    return [
+      {
+        title: 'Example 1: 1280×960 (4:3) Stretched onto 16:9 Monitor (§10 Worked Check 2a)',
+        scenario: 'Running 1280×960 render resolution stretched across a 16:9 widescreen monitor (used by 53% of CS2 pros, Nov 2026).',
+        inputValues: {
+          'Render Resolution': '1280×960 (4:3 Aspect Ratio)',
+          'Display Mode': 'Stretched to 16:9 Monitor'
+        },
+        calculation: 'hFOV = 2 × atan(tan(45°) × ((4/3) ÷ (4/3))) = 90.00°. Model width factor = (16/9) ÷ (4/3) = 1.3333 (33.3% wider horizontal models).',
+        result: 'Aspect 4:3 · hFOV 90.00° · Model Width Factor 1.3333',
+        takeaway: 'Render hFOV stays fixed at 90.00° even when stretched across a 16:9 screen.'
+      },
+      {
+        title: 'Example 2: Native 1920×1080 (16:9), 1680×1050 (16:10), & 2560×1080 (21:9) (§10 Worked Check 2b)',
+        scenario: 'Comparing native widescreen horizontal FOV across 16:9, 16:10, and 21:9 ultrawide aspect ratios.',
+        inputValues: {
+          '1920×1080 (16:9)': 'Native Mode · Factor 1.0',
+          '1680×1050 (16:10)': '16:10 Aspect',
+          '2560×1080 (21:9)': '21:9 Ultrawide'
+        },
+        calculation: 'Applies Hor+ projection formula hFOV = 2 × atan(tan(45°) × (aspect ÷ (4/3))) across each ratio.',
+        result: '1920×1080: 106.26° (factor 1.0) · 1680×1050: 100.39° · 21:9: 120.51°',
+        takeaway: 'Wider render aspect ratios add peripheral visibility while Black Bars preserves a 1.0 width factor.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-economy-planner') {
+    return [
+      {
+        title: 'Example 1: T-Side Pistol Loss → Round 3 Buy Win → Round 4 Step-Down Loss (§5 Worked Check 1)',
+        scenario: 'Tracking a 4-round T-side sequence showing how the loss counter starts at 1 ($1,900) and steps down by 1 on a win rather than resetting to $1,400.',
+        inputValues: {
+          'R1 ($800, Ctr 1)': 'Buy Kevlar ($650) → $150 left → Loss (+$1,900) → R2: $2,050 (Ctr 2)',
+          'R2 ($2,050, Ctr 2)': 'Save ($0) → Loss (+$2,400) → R3: $4,450 (Ctr 3)',
+          'R3 ($4,450, Ctr 3)': 'Buy AK+Helmet+Smoke+Flash ($4,200) → Win (+$3,250) → R4: $3,500 (Ctr 2)',
+          'R4 ($3,500, Ctr 2)': 'Save ($0) → Loss (+$2,400, step-down!) → R5: $5,900'
+        },
+        calculation: 'After R3 win, counter drops from 3 to 2 (not 0), so R4 loss pays $2,400 instead of $1,400.',
+        result: 'R2 $2,050 → R3 $4,450 → R4 $3,500 → R5 $5,900',
+        takeaway: 'Every win steps the loss counter down by 1 rung (min 0); consecutive losses raise it by 1 (max 4).'
+      },
+      {
+        title: 'Example 2: T Plant-on-Loss ($600 + $300) & CT Team Kill Bonus (§5 Worked Checks 2–3)',
+        scenario: 'Calculating T bomb-planted loss income (counter 1) and CT +$50 per-T elimination bonus (counter 0, 3 kills).',
+        inputValues: {
+          'T Non-Planter ($800, Ctr 1)': '$800 + $1,900 Loss + $600 Plant Team Bonus',
+          'T Planter ($800, Ctr 1)': '$800 + $1,900 Loss + $600 Team + $300 Planter',
+          'CT Loss (Ctr 0, 3 Kills)': '$1,400 Loss + (3 × $50 CT Kill Bonus)'
+        },
+        calculation: 'Valve cut the T plant-loss bonus to +$600 on 23 May 2024; since 15 Jul 2025, CTs receive +$50 per T eliminated by any CT teammate.',
+        result: 'T Non-Planter: $3,300 · T Planter: $3,600 · CT Income: $1,550',
+        takeaway: 'Use the CT Team Kills stepper and Planter checkbox to match live competitive payouts exactly.'
+      },
+      {
+        title: 'Example 3: $16,000 Money Cap & Overtime / Buy-Call Benchmarks (§5 Worked Checks 4–6)',
+        scenario: 'Verifying the $16,000 cash ceiling, $10,000 Overtime reset, and T/CT Full vs Force vs Eco thresholds.',
+        inputValues: {
+          'Cap Check': '$15,800 + $3,500 Defusal Win (non-defuser)',
+          'Overtime Reset': 'Overtime ($10,000) button',
+          'Buy Thresholds': 'T $4,600 Full / $2,450 Force · CT $5,300 Full / $2,600 Force'
+        },
+        calculation: 'min($16,000, $15,800 + $3,500) = $16,000. Buy calls classify T $4,600 / CT $5,300 as Full buy, $3,000 T as Force, and $1,500 T as Eco / save.',
+        result: 'Cap: $16,000 · OT: $10,000 · Full/Force/Eco Guidance',
+        takeaway: 'Overtime (MR3) always sets starting money to $10,000 regardless of prior round cash.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-premier-rating-planner') {
+    return [
+      {
+        title: 'Example 1: Climbing Light Blue (8,450) to Blue Boundary (10,000) (§6 Worked Checks 1–2)',
+        scenario: 'Planning the climb from 8,450 (Light Blue #8cc6ff) to 10,000 (Blue #6a7dff) with user-entered +110 win gain, −90 defeat loss, 55% win rate, and 35 min/match.',
+        inputValues: {
+          'Current → Target': '8,450 (Light Blue #8cc6ff) → 10,000 (Blue #6a7dff)',
+          'Points Needed': '1,550 points needed',
+          'User Projected ±': '+110 gain / −90 loss · 55% win rate · 35 min/match'
+        },
+        calculation: 'Net = 0.55 × 110 − 0.45 × 90 = 60.5 − 40.5 = +20.0 / match. Matches = ceil(1,550 ÷ 20.0) = 78 matches. Hours = (78 × 35) ÷ 60 = 45.5 hours. Wins-only = ceil(1,550 ÷ 110) = 15 wins.',
+        result: '+20.0 net/match · 78 matches · 45.5 hours · 15 wins-only',
+        takeaway: 'Promotion matches trigger at the 10,000-point Blue colour boundary.'
+      },
+      {
+        title: 'Example 2: Break-Even Win Rate (+120 / −80) & Non-Climbing Case (§6 Worked Checks 3 & 5)',
+        scenario: 'Evaluating break-even rate at +120/−80 and checking non-climbing behavior when +100/−100 is paired with a 45% win rate.',
+        inputValues: {
+          'Break-Even (+120 / −80)': '80 ÷ (120 + 80) = 40.0%',
+          'Non-Climbing (+100 / −100, 45% WR)': 'Net = 0.45 × 100 − 0.55 × 100 = −10.0 / match'
+        },
+        calculation: 'Because net (−10.0) is ≤ 0, no match count is computed; the tool alerts that at least 50.0% wins are required to climb.',
+        result: '+120/−80 Break-Even: 40.0% · 45% WR @ +100/−100: Does not climb (needs ≥ 50.0%)',
+        takeaway: 'Never guess rating formulas — always copy the ± points displayed in your Premier lobby.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-launch-options-generator') {
+    return [
+      {
+        title: 'Example 1: Competitive 1080p Autoexec Launch String (§7 Worked Check 1)',
+        scenario: 'Enabling developer console, fullscreen mode, forced 1920×1080 resolution, and autoexec.cfg loading in Steam Launch Options.',
+        inputValues: {
+          'Startup Flags': 'Console (-console), Display (-fullscreen), Resolution (1920×1080)',
+          'Console Load': '+exec autoexec.cfg',
+          'Optional Renderer': 'Vulkan (-vulkan)'
+        },
+        calculation: 'Options assemble in Steam order: -console -fullscreen -w 1920 -h 1080 +exec autoexec.cfg. Enabling Vulkan inserts -vulkan right after resolution.',
+        result: '-console -fullscreen -w 1920 -h 1080 +exec autoexec.cfg',
+        takeaway: 'Dead flags like -novid and -tickrate 128 and unconfirmed flags like -high and -threads are never emitted.'
+      },
+      {
+        title: 'Example 2: Cleaning Legacy CS:GO Launch Options',
+        scenario: 'Auditing an old Steam launch string containing -novid -tickrate 128 -d3d9ex +cl_forcepreload 1 -high -threads 8.',
+        inputValues: {
+          'Dead in CS2': '-tickrate 128, -novid, -d3d9ex, +cl_forcepreload 1, -noaafonts, -processheap',
+          'Unconfirmed': '-threads <n>, -high, -mainthreadpriority <n>'
+        },
+        calculation: 'Sub-tick replaced fixed tickrate, CS2 has no intro video or DX9 path, and cl_forcepreload was removed — leaving all 6 dead flags non-functional.',
+        result: 'Strip all dead CS:GO flags; keep only verified Source 2 options.',
+        takeaway: 'Minimal launch strings prevent unnecessary startup resets and avoid Trust Factor warnings unless -allow_third_party_software is required.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-bind-generator') {
+    return [
+      {
+        title: 'Example 1: Direct Smoke (C) & HE Grenade (V) Slot Binds (§8 Worked Check 2)',
+        scenario: 'Binding Smoke Grenade to C and HE Grenade to V for instant single-key utility pulls on official servers.',
+        inputValues: {
+          'Smoke Grenade': 'Key c → slot8',
+          'HE Grenade': 'Key v → slot6',
+          'Scroll Jump': 'mwheeldown → +jump'
+        },
+        calculation: 'Single-action slot binds follow bind "<key>" "<command>": bind "c" "slot8", bind "v" "slot6", and bind "mwheeldown" "+jump".',
+        result: 'bind "c" "slot8" · bind "v" "slot6"',
+        takeaway: 'Single-action binds work on official Valve servers and should be saved in game/csgo/cfg/autoexec.cfg.'
+      },
+      {
+        title: 'Example 2: Multi-Item Rifle Buy Bind & Jump-Throw Guardrail (§8 Worked Checks 3–4)',
+        scenario: 'Creating a one-key T rifle loadout (AK-47 + Kevlar & Helmet + Flashbang) while keeping the combined autoexec official-server legal.',
+        inputValues: {
+          'Buy Items': 'ak47 ($2,700) + vesthelm ($1,000) + flashbang ($200)',
+          'Practice-Only Toggle': 'Unchecked (official-server mode)'
+        },
+        calculation: 'Total loadout cost = $2,700 + $1,000 + $200 = $3,900. Commands chain with semicolons inside bind "kp_1" "buy ak47; buy vesthelm; buy flashbang". Multi-input jump-throw aliases remain excluded unless practice-only binds are ticked.',
+        result: 'bind "kp_1" "buy ak47; buy vesthelm; buy flashbang" ($3,900)',
+        takeaway: 'CS2\'s built-in jump-throw is already consistent without a bind (hold attack, then jump).'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-practice-config-generator') {
+    return [
+      {
+        title: 'Example 1: Grenade Lineups Minimal Config (§9 Worked Check 1)',
+        scenario: 'Selecting only Grenade practice + Infinite ammo (mode 1) + Buy anywhere + Bots off for smoke lineup sessions.',
+        inputValues: {
+          'Modules': 'Grenade practice, Infinite ammo (1), Buy anywhere, Bots off',
+          'Rethrow Key / Trail': 'n / 8 seconds (max)'
+        },
+        calculation: 'Emits sv_cheats 1 first, followed by bot_kick, mp_buy_anywhere 1, sv_infinite_ammo 1, ammo_grenade_limit_total 5, sv_grenade_trajectory_prac_pipreview 1, sv_grenade_trajectory_prac_trailtime 8, cl_grenadepreview 1, and bind "n" "sv_rethrow_last_grenade".',
+        result: '100% verified Source 2 practice.cfg (zero legacy CS:GO trajectory commands)',
+        takeaway: 'Save into game/csgo/cfg/practice.cfg and load with exec practice.'
+      },
+      {
+        title: 'Example 2: Aim & Impact Feedback Lab (Mode 2 Reloads + sv_showimpacts)',
+        scenario: 'Practicing AK-47 spray control with infinite reserve ammo (requiring reloads) and 10-second bullet impact markers.',
+        inputValues: {
+          'Infinite Ammo': 'sv_infinite_ammo 2',
+          'Impacts': 'sv_showimpacts 1 · sv_showimpacts_time 10'
+        },
+        calculation: 'sv_cheats 1 unlocks sv_infinite_ammo 2 and sv_showimpacts 1, rendering client/server hitboxes for 10 seconds while keeping magazine reload discipline.',
+        result: 'Spray & recoil lab config ready to exec',
+        takeaway: 'Use sv_infinite_ammo 1 for non-stop utility throws and mode 2 when practicing reload timing.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-bomb-timer') {
+    return [
+      {
+        title: 'Example 1: Kit Defuse at T+20.0 s (§11 Worked Check 2)',
+        scenario: 'C4 planted at T+0.0 s; CT with a 5.0 s Defuse Kit begins defusing at T+20.0 s elapsed.',
+        inputValues: {
+          'Plant / Kit': '40.0 s fuse · Kit ON (5.0 s defuse)',
+          'Defuse Start': 'T+20.0 s elapsed (20.0 s remaining)'
+        },
+        calculation: 'Completion time = T+20.0 s + 5.0 s = T+25.0 s. Remaining fuse = 40.0 − 25.0 = 15.0 s.',
+        result: 'Defused at T+25 — 15 s to spare',
+        takeaway: 'With a kit, the last safe start is 35.0 s elapsed (5.0 s remaining).'
+      },
+      {
+        title: 'Example 2: No-Kit Too-Late Cutoff & Non-Banking Interrupt (§11 Worked Checks 3–4)',
+        scenario: 'Testing a no-kit defuse started at T+36.0 s and an interrupted 4.0 s defuse.',
+        inputValues: {
+          'No-Kit Start @ T+36.0 s': '10.0 s defuse required · Cutoff 30.0 s',
+          'Interrupt @ 4.0 s': 'STOP — interrupted pressed'
+        },
+        calculation: 'T+36.0 + 10.0 = T+46.0 s (> 40.0 s detonation), flagging Too Late immediately at start. Interrupting at 4.0 s resets progress straight to 0.0 s because CS2 does not bank defuse progress.',
+        result: 'T+36 No-Kit: Too Late · Interrupt: Progress resets to 0',
+        takeaway: 'Round pre-plant clock runs 1:55 (115 s) and planting takes 3.2 s before the 40.0 s timer starts.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: Chest vs Kevlar, Unarmored, Head ×4, Stomach & Legs (§12 Worked Checks 1–2)',
+        scenario: 'User-entered at-range base damage 36, armor penetration 77.5%, and head multiplier ×4 across hitboxes and armor states.',
+        inputValues: {
+          'Inputs': 'Base 36 · Pen 77.5% (×0.775 direct) · Head ×4',
+          'Targets': 'Chest vs Kevlar, Unarmored Chest, Head vs Helmet, Stomach vs Kevlar, Legs'
+        },
+        calculation: 'Chest vs Kevlar: floor(36 × 1 × 0.775) = 27 → 4 shots (73, 46, 19, 0). Unarmored chest: 36 → 3 shots (64, 28, 0). Head vs Helmet: floor(36 × 4 × 0.775) = 111 → 1 shot. Stomach vs Kevlar: floor(36 × 1.25 × 0.775) = 34 → 3 shots (66, 32, 0). Legs (never armored): floor(36 × 0.75) = 27 → 4 shots.',
+        result: 'Chest/Armor: 27 (4) · Head/Helm: 111 (1) · Stomach/Armor: 34 (3) · Legs: 27 (4)',
+        takeaway: 'Never halve armor penetration % again — 77.5% already includes the ×0.5 factor.'
+      },
+      {
+        title: 'Example 2: Custom Low-Penetration Chest Test (§12 Worked Check 3)',
+        scenario: 'Evaluating base damage 30 with 50% armor penetration against an armored chest.',
+        inputValues: {
+          'Base Damage / Pen %': '30 base · 50% pen',
+          'Hitbox / Armor': 'Chest & arms (×1) vs Kevlar'
+        },
+        calculation: 'Per-shot damage = floor(30 × 1 × 0.50) = 15. Shots to kill 100 HP = ceil(100 ÷ 15) = 7 shots.',
+        result: '15 per shot → 7 shots (HP: 85, 70, 55, 40, 25, 10, 0)',
+        takeaway: 'Armor reduction stays at full value while any armor remains; enter at-range base damage directly.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-trade-up-calculator') {
+    return [
+      {
+        title: 'Example 1: Normalised Float & Split Collection Odds (§13 Worked Checks 4–5)',
+        scenario: 'Five inputs at float 0.10 (range 0.00–0.50) plus five inputs at float 0.50 (range 0.00–1.00), split 7 inputs from Collection A (2 next-rarity skins) and 3 inputs from Collection B (1 next-rarity skin).',
+        inputValues: {
+          'Inputs': '5× (0.10 in 0.00–0.50 → n=0.20) + 5× (0.50 in 0.00–1.00 → n=0.50)',
+          'Collections': 'A: 7/10 inputs, 2 skins (0.06–0.80) · B: 3/10 inputs, 1 skin'
+        },
+        calculation: 'Average normalised = (5×0.20 + 5×0.50) ÷ 10 = 0.35. Collection A output = 0.06 + 0.35 × (0.80 − 0.06) = 0.319 (Field-Tested). Odds: A = (7÷10)÷2 = 35% per skin (70% total); B = (3÷10)÷1 = 30% (100% sum).',
+        result: 'Avg norm: 0.35 · Output: 0.319 (Field-Tested) · 35% / 30% (100%)',
+        takeaway: 'Always use normalised float interpolation instead of raw float averaging.'
+      },
+      {
+        title: 'Example 2: 5-Input Covert Mode & Target-Wear Helper (§13 Worked Check 6)',
+        scenario: 'Running a 5-Covert-input contract (since 22 Oct 2025) with average normalised 0.10 targeting an output range of 0.00–0.63, plus checking Factory New on a 0.18 minimum output.',
+        inputValues: {
+          'Covert Mode (5 inputs)': 'Avg norm 0.10 · Range 0.00–0.63',
+          'Target Helper': 'Range min 0.18 → Target Factory New (< 0.07)'
+        },
+        calculation: 'Covert output = 0.00 + 0.10 × (0.63 − 0.00) = 0.063 (Factory New < 0.07). For range minimum 0.18, no input floats can produce < 0.07, so Factory New is reported impossible.',
+        result: '0.063 (Factory New) · 0.18 min FN check: Impossible',
+        takeaway: 'All floats, ranges, counts, and optional prices are strictly user-entered.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-win-rate-calculator') {
+    return [
+      {
+        title: 'Example 1: Career Win Rate & Straight-Wins Target (§14 Worked Check 1)',
+        scenario: 'Evaluating 137 wins out of 260 games toward a 55% win rate goal, compared with a player already at 60%.',
+        inputValues: {
+          'Record': '137 wins / 260 total games (Target 55%)',
+          'Already Met': '156 wins / 260 games (60.0% vs 55% target)'
+        },
+        calculation: 'Win Rate = 137 ÷ 260 × 100 = 52.7%. Wins needed = ceil((0.55 × 260 − 137) ÷ (1 − 0.55)) = ceil(6 ÷ 0.45) = 14 straight wins. At 60.0% current vs 55% target, straight wins needed = 0.',
+        result: '52.7% → 14 straight wins needed · 60% vs 55% → 0 wins needed',
+        takeaway: 'Straight-win streak requirements assume every remaining match in the sequence is a win.'
+      },
+      {
+        title: 'Example 2: KDA, Zero-Death Case, HS%, ADR & Kill Participation (§14 Worked Checks 2–3)',
+        scenario: 'Scoring an 18 K / 6 A / 14 D match line (9 headshot kills, 1,940 damage across 24 rounds, 62 team kills) alongside a 20 K / 5 A / 0 D deathless map.',
+        inputValues: {
+          'Standard Match': '18 K · 6 A · 14 D · 9 HS · 1,940 DMG · 24 rds · 62 team K',
+          'No-Death Match': '20 K · 5 A · 0 D'
+        },
+        calculation: 'KDA = (18 + 6) ÷ 14 = 1.71. Deathless KDA = 20 + 5 = 25 ("perfect — no deaths"). HS% = 9 ÷ 18 × 100 = 50.0%. ADR = 1,940 ÷ 24 = 80.8. Kill Participation = 24 ÷ 62 × 100 = 38.7%.',
+        result: '1.71 KDA (0D: 25) · 50.0% HS · 80.8 ADR · 38.7% KP',
+        takeaway: 'All match metrics are computed directly from user-entered numbers with clean 0-death protection.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-random-map-generator') {
+    return [
+      {
+        title: 'Example 1: Uniform Pick & Exhaustive No-Repeat Cycle (§15 Worked Check 4)',
+        scenario: 'Rolling across the default 7-map Active Duty pool — Premier Season 5 (Dec 2026) with no-repeat cycling enabled.',
+        inputValues: {
+          'Default Active Duty Pool': 'Ancient, Anubis, Cache, Dust II, Inferno, Mirage, Nuke',
+          'Optional Custom Additions': 'Train, Overpass, Vertigo'
+        },
+        calculation: 'Each enabled map carries a uniform 1 ÷ N chance (14.29% each across the 7 Active Duty maps). With no-repeat mode active, all 7 maps are picked once before the pool resets.',
+        result: '7-Map Cycle Guaranteed With Zero Repeats Until Exhausted',
+        takeaway: 'Toggle custom defusal additions (Train, Overpass, Vertigo) whenever running custom 10-mans or scrims.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-role-quiz') {
+    return [
+      {
+        title: 'Example 1: Opening-Duel Focus vs Scoped AWP Focus (§16 Worked Check 5)',
+        scenario: 'Comparing two complete quiz passes: consistently choosing opening-duels / first-contact options versus consistently choosing AWP / long-angle options.',
+        inputValues: {
+          'Pass A': 'Opening duels & first contact across 9 questions',
+          'Pass B': 'Scoped picks & long sightlines across 9 questions'
+        },
+        calculation: 'Pass A scores Entry Fragger first ("takes opening duels, first contact") ahead of Support Rifler or Lurker runner-ups. Pass B scores AWPer first ("scoped picks, holds long angles").',
+        result: 'Pass A → Entry Fragger · Pass B → AWPer (Plus Runner-Up Fit)',
+        takeaway: 'Because CS2 has no agents, the quiz evaluates pure tactical playstyle habits with zero stats or meta claims.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cs2-name-generator') {
+    return [
+      {
+        title: 'Example 1: Generating Clean, Pro-Style & One-Word Tags With Plain Character Counts (§16)',
+        scenario: 'Generating 12-tag batches across Clean, Pro-style, and One-word categories with optional keyword blending.',
+        inputValues: {
+          'Styles Available': 'Clean, Edgy, Funny, Pro-style, One-word',
+          'Optional Keyword': 'Ace (or blank)'
+        },
+        calculation: 'Builds unique tags from curated CS2-flavoured word banks and reports exact plain character counts (for example, "CrispTap" → 8 chars, "SilentPeek" → 10 chars) for click-to-copy.',
+        result: 'Instant Click-to-Copy Tags + Plain Character Counts',
+        takeaway: 'No platform character limit is claimed—plain counts simply show scoreboard compactness.'
+      }
+    ];
+  }
+
+  if (tool.gameId === 'cs2' && tool.badge === 'Scheduled') {
+    return [];
+  }
+
   // 7b. Parse embedded worked examples directly from tool.formulaExplained.details when available
   const embedded = parseEmbeddedWorkedExamples(tool);
   if (embedded && embedded.length > 0) {
@@ -7860,6 +8350,316 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         `Module Scope (${tool.name}): ${ensurePeriod(stripMathDelimiters(tool.shortDescription))}`,
         `Planned Topics: ${tagFocus || 'Verified Valorant formulas'}`,
         `Hub Companion: Cross-linked with ${tool.relatedToolIds.slice(0, 2).join(' and ')} inside /games/valorant.`
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-crosshair-builder') {
+    return {
+      title: 'CS2 Crosshair Builder — 44-Character Base-57 Share Code Generator & Live Recoil Simulator',
+      summary: 'Build, customize, and test Counter-Strike 2 crosshairs with real-time base-57 code generation, spray-pattern climb animation, map backdrops, and 25-command autoexec exports.',
+      paragraphs: [
+        'Counter-Strike 2 uses a proprietary 44-character base-57 share code encoding 32 binary bytes, starting with the "CS" prefix. Our builder decodes and encodes every byte according to Valve\'s binary specification—including style, length, thickness, gap, outline mode, center dot, T-shape, primary RGBA, and outline RGBA.',
+        'The live preview simulates real in-game sightlines across iconic backdrops including Dust II, Mirage, Inferno, Smoke grenades, and dark backgrounds, complete with follow-recoil climb animation and zoom magnification (1x to 4x). You can copy one-click share codes for in-game import or copy all 25 autoexec console commands.'
+      ],
+      keyPoints: [
+        'Valve Base-57 Binary Serialization: Full 32-byte binary encoding with checksum validation and screen height normalization.',
+        'Recoil Follow Climb Simulation: Visually test cl_crosshair_recoil true behavior against weapon recoil patterns.',
+        'Map Backdrops & Zoom Controls: Evaluate crosshair visibility against Mirage palace, Dust II doors, Inferno banana, and smoke volume.',
+        'Console Command Generator: 25 copy-pasteable console variables for your autoexec.cfg configuration.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-sensitivity-converter') {
+    return {
+      title: 'CS2 Sensitivity Converter — Source 2 Yaw Constant (0.022°) & Exact cm/360 Preservation',
+      summary: 'Convert mouse sensitivity between Counter-Strike 2, Valorant, Apex Legends, Overwatch 2, Call of Duty, and Team Fortress 2 with zero muscle memory loss and automatic DPI scaling.',
+      paragraphs: [
+        'Counter-Strike 2 executes camera rotation using the Source 2 engine default m_yaw constant of 0.022 degrees per mouse count at sensitivity 1.0. This makes CS2 sensitivity 1:1 identical with CS:GO, Apex Legends, and Team Fortress 2 at equal DPI. Converting to Valorant requires adjusting for Riot\'s 0.07° yaw (CS2 sens ≈ Valorant × 3.1818), while Overwatch 2 and Call of Duty use 0.0066° (CS2 sens ≈ OW2 ÷ 3.3333).',
+        'Our converter verifies that physical 360-degree rotation distance (cm/360) is mathematically identical between both titles. The optional DPI-change helper automatically applies inverse scaling (DPI_source / DPI_target) so upgrading sensor hardware preserves exact arm and wrist flick distances.'
+      ],
+      keyPoints: [
+        'Verified Source 2 Yaw (0.022°): Exact angular step mapping across all supported game engines.',
+        'Zero Muscle Memory Loss: Guarantees 100% identical physical cm/360 swipe distance on both sides.',
+        'DPI Scaling Helper: Seamlessly switch from 400 or 800 DPI to 1600+ DPI without altering aim feel.',
+        'Multi-Game Matrix: Instant cross-reference table comparing equivalent sensitivities across 7 titles.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-edpi-calculator') {
+    return {
+      title: 'CS2 eDPI & cm/360 Calculator — ProSettings Benchmark & Sensor DPI Scaling',
+      summary: 'Calculate true Counter-Strike 2 eDPI, physical mousepad swipe distance, and benchmark your settings against 100 verified CS2 professional players.',
+      paragraphs: [
+        'In Counter-Strike 2, effective DPI (eDPI) normalizes hardware sensor resolution and software sensitivity into a single comparable value: eDPI = DPI × in-game sensitivity. Physical 360-degree rotation distance is computed directly via the Source 2 yaw formula: cm/360 = 41,563.64 / eDPI.',
+        'Based on verified ProSettings benchmark data (100 CS2 pros, Dec 2026 via SteamDB), the median professional eDPI is 832, corresponding to 51.7 cm per 360-degree turn. The middle 50% (interquartile range) spans 42.2 cm to 54.7 cm/360. 48% of tracked pros utilize 800 DPI and 45% utilize 400 DPI, establishing high-precision arm-aiming with wrist micro-corrections as the competitive norm.'
+      ],
+      keyPoints: [
+        'Normalized eDPI Calculation: Directly compare 400 DPI × 2.0 with 800 DPI × 1.0 (both equal 800 eDPI).',
+        'Physical Mousepad Measurement: Exact cm/360 and inches/360 distance requirements for mousepad sizing.',
+        'ProSettings Reference Marker: Visual distribution indicator comparing your speed to 100 tracked pros (median 832 eDPI).',
+        'Hardware DPI Helper: Instant calculation table providing equivalent sensitivity values for 400, 800, 1200, 1600, and 3200 DPI.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-viewmodel-generator') {
+    return {
+      title: 'CS2 Viewmodel Generator — Source 2 Offset Limits, Hand Toggle & Console Export',
+      summary: 'Configure CS2 weapon viewmodel_fov, X/Y/Z offsets, and left/right hand preference (cl_prefer_lefthanded) with automatic range clamping and instant semicolon console output.',
+      paragraphs: [
+        'Counter-Strike 2 enforces strict bounds on viewmodel parameters: viewmodel_fov (54–68, default 60), viewmodel_offset_x (-2.5 to 2.5, default 1), viewmodel_offset_y (-2 to 2, default 1), and viewmodel_offset_z (-2 to 2, default -1). Any out-of-range console entry is clamped automatically by the engine.',
+        'Unlike CS:GO, cl_righthand does not exist in CS2. Handedness is controlled by cl_prefer_lefthanded (0 for right hand default, 1 for left hand) and toggled mid-match via the switchhands command (default key H). Note that viewmodel settings are purely visual and never impact recoil, spread, accuracy, or camera FOV. Valve deprecated the Couch preset on 25 Apr 2024.'
+      ],
+      keyPoints: [
+        'Official & Community Presets: Switch between Desktop (60 / 1 / 1 / -1) and the Community "Pro" setup (68 / 2.5 / 0 / -1.5).',
+        'Verified Range Clamping: Automatic enforcement and visual feedback whenever inputs exceed CS2 engine boundaries.',
+        'Source 2 Hand Preference: Outputs cl_prefer_lefthanded 0/1 instead of legacy CS:GO cl_righthand.',
+        'One-Click Semicolon Export: Single-line command ready for developer console or autoexec.cfg.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-fov-calculator') {
+    return {
+      title: 'CS2 Aspect Ratio & Horizontal FOV Calculator — Stretched Scaling & Hor+ Math',
+      summary: 'Calculate CS2 horizontal camera FOV and stretched player model scaling factors across 4:3, 16:10, 16:9, and 21:9 resolutions.',
+      paragraphs: [
+        'In Counter-Strike 2 competitive matchmaking, vertical camera FOV is locked while horizontal FOV expands according to render aspect ratio via hFOV = 2 × atan(tan(45°) × (aspect ÷ (4/3))). Standard 4:3 resolutions (like 1280×960) render at 90.00° hFOV, 16:10 renders at 100.39°, 16:9 renders at 106.26°, and 21:9 reaches 120.51°.',
+        'When stretching a 4:3 render resolution onto a 16:9 display, the engine render hFOV stays fixed at 90.00°, while player models and horizontal pixels scale by display aspect ÷ render aspect = 1.3333 (33.3% wider). ProSettings tracking (Nov 2026) reports 1280×960 (4:3 stretched) is used by 53% of tracked CS2 pros.'
+      ],
+      keyPoints: [
+        'Exact Hor+ Camera Math: Calculates horizontal FOV for any custom width × height or quick-pick resolution.',
+        'Stretched Model Width Factor: Computes exact horizontal magnification when stretching across monitors.',
+        'Black Bars & Native Modes: Confirms 1.0 scaling factor when pixel proportions remain unstretched.',
+        'Verified Aspect Reference Table: Side-by-side comparison for 5:4, 4:3, 3:2, 16:10, 16:9, and 21:9.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-economy-planner') {
+    return {
+      title: 'CS2 Economy & Buy Planner — MR12 Loss-Counter Ladder, Bonuses & Game-File Prices',
+      summary: 'Simulate Counter-Strike 2 Premier/Competitive MR12 round-by-round economy using verified 25 Oct 2026 prices, loss-counter step-downs, +$600 plant bonuses, and +$50 CT kill bonuses.',
+      paragraphs: [
+        'Counter-Strike 2 Premier and Competitive halves follow MR12 rules starting at $800 with a $16,000 money cap (and $10,000 Overtime MR3 starts). Crucially, the loss counter begins at 1 ($1,900 payout) at the start of every half, climbs by 1 on each loss up to 4 ($3,400), and steps down by 1 on each win (minimum 0, $1,400) rather than resetting immediately.',
+        'All item prices are sourced from a single game-files dataset (25 Oct 2026), covering side-restricted weapons, armor, defuse kits, and grenades, alongside weapon-class kill rewards ($100 AWP/Zeus to $1,500 Knife), T-side +$300 planter / +$600 bomb-planted loss bonuses (23 May 2024 update), CT +$300 defuser bonuses, and the +$50 CT team kill bonus (15 Jul 2025 update).'
+      ],
+      keyPoints: [
+        'Loss-Counter Step-Down Engine: Accurately starts halves at counter 1 and steps down 1 rung on wins.',
+        'Verified Game-File Dataset (25 Oct 2026): Complete T and CT buy menus with side restrictions and exact kill rewards.',
+        'Modern CS2 Bonus Rules: Includes the +$600 plant-on-loss update, +$50 per-T CT team kill bonus, and $0 time-expired survivor toggle.',
+        'Next-Round Buy Call Guidance: Compares projected cash against T ($4,600 Full / $2,450 Force) and CT ($5,300 Full / $2,600 Force) benchmarks.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-premier-rating-planner') {
+    return {
+      title: 'CS2 Premier Rating Planner — 5,000-Point Colour Bands & Break-Even Math',
+      summary: 'Plan your Counter-Strike 2 Premier climb across Grey, Light Blue, Blue, Purple, Pink, Red, and Gold bands using your own in-game projected win/loss deltas.',
+      paragraphs: [
+        'Counter-Strike 2 Premier displays a numeric CS Rating organized into seven 5,000-point colour bands (0–4,999 Grey #b0c3d9, 5,000–9,999 Light Blue #8cc6ff, 10,000–14,999 Blue #6a7dff, 15,000–19,999 Purple #c166ff, 20,000–24,999 Pink #f03cff, 25,000–29,999 Red #eb4b4b, and 30,000+ Gold #ffd700). Rating remains hidden until 10 seasonal Premier wins are achieved, and promotion/relegation matches trigger at colour boundaries.',
+        'Because Valve does not publish the rating formula, average gain per win and loss per defeat are strictly user inputs copied from CS2\'s pre-match projection. Using those values, the planner computes net rating per match, estimated matches and hours, a wins-only path, and the exact break-even win rate. Classic per-map Competitive uses 18 skill groups (Silver I to The Global Elite) with no numeric progress and is listed for reference only.'
+      ],
+      keyPoints: [
+        'Verified 7-Band Colour Ladder: Exact 5,000-point tiers and hex swatches from Grey (#b0c3d9) to Gold (#ffd700).',
+        'Strictly User-Entered ± Values: Never guesses unpublished Valve formulas or invents percentile rankings.',
+        'Break-Even & Non-Climbing Guardrail: Immediately flags win rates at or below break-even without showing invalid match estimates.',
+        'Competitive Skill Groups Reference: Lists all 18 classic per-map skill groups separately from Premier CS Rating.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-launch-options-generator') {
+    return {
+      title: 'CS2 Launch Options Generator — Verified Source 2 Flags & Dead-Flag Audit',
+      summary: 'Build verified Steam Launch Options for Counter-Strike 2 while stripping obsolete CS:GO flags (-tickrate 128, -novid, +cl_forcepreload 1) and unconfirmed CPU parameters.',
+      paragraphs: [
+        'Steam Launch Options for Counter-Strike 2 (Steam → CS2 → Properties → General → Launch Options) mix "-" startup flags such as -console, -fullscreen, -windowed / -sw, -noborder, -w <px> -h <px>, -refresh / -freq <Hz>, -vulkan, -nojoy, and -language <name> with "+" console commands executed on load (+exec <file>, +fps_max <n>).',
+        'Many legacy CS:GO guides still list dead flags that Source 2 ignores or removed (-tickrate 128, -novid, -d3d9ex / -nod3d9ex / -dxlevel, +cl_forcepreload 1, -noaafonts, -processheap) or disputed flags (-threads, -high, -mainthreadpriority). This generator omits every dead and unconfirmed flag and shows explicit warnings for -allow_third_party_software (Trust Factor impact) and one-time -autoconfig.'
+      ],
+      keyPoints: [
+        'Verified Working Flags Only: Never emits -tickrate, -novid, -high, -threads, or removed DX9 parameters.',
+        'Steam-Order Output: Places "-" engine flags cleanly ahead of "+" startup console commands like +exec autoexec.cfg.',
+        'Explicit Safety Warnings: Surfaces Trust Factor guidance on -allow_third_party_software and one-launch removal on -autoconfig.',
+        'Built-In Audit Panels: Documents why dead CS:GO flags and unconfirmed CPU flags should be omitted.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-bind-generator') {
+    return {
+      title: 'CS2 Bind Generator — Official Grenade, Buy & Utility Binds for autoexec.cfg',
+      summary: 'Generate official-server-safe grenade slot binds (slot6–slot10), semicolon buy binds with live §4 cost totals, and utility binds ready to save in autoexec.cfg.',
+      paragraphs: [
+        'Counter-Strike 2 binds are split into three official-server modules: direct grenade slots (slot6 HE, slot7 Flashbang, slot8 Smoke, slot9 Decoy, slot10 Molotov/Incendiary), semicolon-chained buy commands (bind "<key>" "buy ak47; buy vesthelm; buy flashbang") priced from the §4 economy dataset, and single-action utility binds (mwheeldown/mwheelup +jump, lastinv, switchhands, voice_modenable_toggle, drop).',
+        'Following Valve\'s 19 Aug 2024 ("Side-stepping Skill") update, any bind combining two or more protected actions (jump, attack, attack2, duck, movement keys, reload, use, zoom, sprint) is ignored on official servers and requires sv_cheats 1 + cl_allow_multi_input_binds 1 on local servers. Therefore, the classic jump-throw alias is isolated in a clearly labelled practice-only module and omitted from combined autoexec.cfg output by default.'
+      ],
+      keyPoints: [
+        'Official Grenade Slots (slot6–slot10): Instant single-key equip binds plus slot1–slot5 weapon/C4 reference.',
+        'Buy Binds with Exact §4 Totals: Full 40-item verified buy-name catalog with live dollar cost calculation.',
+        'Aug 2024 Multi-Input Compliance: Excludes blocked jump-throw aliases from autoexec.cfg unless practice-only mode is ticked.',
+        'Restart Persistence: Ready for game/csgo/cfg/autoexec.cfg loaded via +exec autoexec.cfg.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-practice-config-generator') {
+    return {
+      title: 'CS2 Practice Config Generator — Verified Source 2 Server & Grenade Lineup Commands',
+      summary: 'Generate clean practice.cfg scripts for local Counter-Strike 2 servers starting with sv_cheats 1 and modern Source 2 grenade feedback commands.',
+      paragraphs: [
+        'Practicing smoke, flash, and molotov lineups in Counter-Strike 2 requires updated Source 2 console commands. Legacy CS:GO trajectory cvars are obsolete and fail in CS2; modern practice configs rely on sv_cheats 1 followed by sv_grenade_trajectory_prac_pipreview 1, sv_grenade_trajectory_prac_trailtime 8 (maximum trail length), cl_grenadepreview 1 for live throw arcs, ammo_grenade_limit_total 5, and a bind for sv_rethrow_last_grenade.',
+        'Along with utility tools, you can toggle sv_infinite_ammo 1 (no reload, infinite utility) or 2 (infinite reserve, reloads kept), mp_buy_anywhere 1 with $60,000 max money and mp_buytime 9999, bot kicking and team limit removal, 60-minute endless rounds (mp_ignore_round_win_conditions 1), instant respawn on death, bullet impact boxes (sv_showimpacts 1), and optional noclip/god commands.'
+      ],
+      keyPoints: [
+        'sv_cheats 1 Ordered First: Ensures every cheat-protected command executes cleanly on local servers.',
+        'Modern CS2 Grenade Suite: Uses PIP preview, 8 s trail time, cl_grenadepreview 1, and sv_rethrow_last_grenade.',
+        'Zero Dead CS:GO Commands: Strictly excludes obsolete trajectory cvars that do nothing in CS2.',
+        'One-Click .cfg Download: Save directly to game/csgo/cfg and run exec <name> in console.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-bomb-timer') {
+    return {
+      title: 'CS2 C4 Bomb Timer — 40.0s Detonation Fuse, Kit Cutoffs & Non-Banking Defuse Mechanics',
+      summary: 'Track Counter-Strike 2 bomb detonation (40.0s), 5s kit (35.0s cutoff) vs 10s no-kit (30.0s cutoff) defuse windows, 3.2s plant timing, and non-banking interrupts.',
+      paragraphs: [
+        'In Counter-Strike 2 Premier and Competitive modes, regulation rounds last 1:55 (115 s) before the bomb is planted, and completing a C4 plant takes 3.2 seconds. Once planted, the fuse detonates in exactly 40.0 seconds (mp_c4timer 40). Defusing takes 10.0 seconds without a kit (making 30.0 s elapsed the absolute last safe start) or 5.0 seconds with a defuse kit (making 35.0 s elapsed the last safe start).',
+        'Crucially, CS2 does not bank partial defuse progress: releasing or getting forced off the bomb immediately resets defuse progress back to 0.0 s, requiring a full 5.0 s or 10.0 s channel again. After 30.0 s elapsed post-plant, only a defuse kit can succeed up to the 35.0 s cutoff.'
+      ],
+      keyPoints: [
+        '40.0 s Tenths-Precision Fuse: Live countdown with visual 30.0 s (no-kit) and 35.0 s (kit) cutoff markers.',
+        'Three Clear Defuse States: Displays Defuse Possible, Only-Kit-Possible (> 30.0 s), and Too Late in real time.',
+        'Non-Banking Interrupt Bar: Stopping a defuse resets progress straight to zero, matching CS2 server rules.',
+        'Optional Pre-Plant & Alerts: Includes 115 s round clock with 3.2 s planting indicator plus off-by-default sound and vibration toggles.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-damage-calculator') {
+    return {
+      title: 'CS2 Damage & Armor Calculator — Single-Floor Model & Direct Penetration Math',
+      summary: 'Calculate exact per-shot damage, shots to kill 100 HP, and shot-by-shot HP tables using user-entered at-range base damage, armor penetration %, and hitbox multipliers.',
+      paragraphs: [
+        'Counter-Strike 2 calculates per-shot damage using floor(base damage × hitbox multiplier × armor factor), floored once at the end. Hitbox multipliers are Head (weapon-specific, user-entered, default ×4), Chest & arms (×1), Stomach (×1.25), and Legs (×0.75). Standard Kevlar covers the chest, arms, and stomach, while a Helmet adds head protection; legs are never covered by armor.',
+        'When a hitbox is covered by armor, the armor penetration percentage (such as 77.5% → ×0.775) is multiplied directly without halving again, because the published percentage already includes the ×0.5 armor ratio factor. Armor reduction stays at full value while any armor remains, and range falloff is excluded so players enter their at-range base damage directly without any built-in weapon database.'
+      ],
+      keyPoints: [
+        'Direct Armor Penetration %: Never halves armor penetration twice, preventing the classic 27-vs-13 damage bug.',
+        'Exact Coverage Rules: Legs ignore all armor states; head uses armor only with Kevlar + Helmet.',
+        'User-Entered Inputs Only: No hidden weapon database; toggle Compare Mode to test two setups side by side.',
+        'Full HP-Remaining Table: Displays shot-by-shot damage and HP down to 0 on a 100 HP target.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-trade-up-calculator') {
+    return {
+      title: 'CS2 Trade-Up Float & Odds Calculator — Normalised Float Rule & Covert Mode',
+      summary: 'Evaluate 10-input Standard and 5-input Covert CS2 trade-up contracts with normalised float math, exact outcome odds %, and target-wear reachability.',
+      paragraphs: [
+        'Counter-Strike 2 computes trade-up output floats using normalised input floats: n_i = (float_i − min_i) ÷ (max_i − min_i), averaged across all 10 inputs in Standard mode (or 5 Covert inputs into knife/gloves in Covert mode since 22 Oct 2025), then mapped via outMin + average × (outMax − outMin). Averaging raw floats directly is the stale pre-Oct-2024 rule and produces inaccurate predictions.',
+        'Outcome probabilities follow P(specific skin) = (inputs from its collection ÷ total inputs) ÷ (next-rarity skins in that collection) and sum to 100%. The built-in Target-Wear Helper checks whether a desired wear band (Factory New < 0.07 through Battle-Scarred ≥ 0.45) overlaps each candidate output range and computes the exact normalised float needed, using strictly user-entered floats, caps, and optional prices with no skin database or live prices.'
+      ],
+      keyPoints: [
+        'Current Normalised Float Formula: Computes exact per-input n_i and avoids the obsolete pre-Oct-2024 raw float average.',
+        'Standard (10) & Covert (5) Modes: Supports standard rarity upgrades and post-Oct-2025 5-Covert knife/gloves contracts.',
+        'Target-Wear Reachability Helper: Flags impossible bands (such as FN when min ≥ 0.07) or gives exact required normalised averages.',
+        'Zero Database / Live Prices: All floats, float ranges, counts, and optional cost/price inputs come strictly from the user.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-win-rate-calculator') {
+    return {
+      title: 'CS2 Win Rate, KDA & ADR Calculator — Exact Deterministic Match Math',
+      summary: 'Calculate career win percentage, consecutive wins to hit a target win rate, match KDA with zero-death protection, Kill Participation %, Headshot %, and ADR.',
+      paragraphs: [
+        'The Record panel uses your entered wins and total games played to compute Win Rate = wins ÷ games × 100 and determines the exact straight wins required to reach any target win rate via ceil((target × total − wins) ÷ (1 − target)), returning 0 immediately when you have already reached or exceeded your target.',
+        'The Match-Line panel calculates KDA = (kills + assists) ÷ deaths—displaying kills + assists alongside a "perfect — no deaths" note when deaths equal 0—together with optional team Kill Participation % ((kills + assists) ÷ team kills × 100), Headshot % (headshot kills ÷ kills × 100), and ADR (total damage ÷ rounds played). Only transparent, user-entered arithmetic is included, without any unpublished proprietary match scores.'
+      ],
+      keyPoints: [
+        'Two Focused Panels: Separates long-term Win Rate & Streak math from single-match KDA, KP%, HS%, and ADR.',
+        'Zero-Death Safe KDA: 0 deaths displays kills + assists clearly flagged as "perfect — no deaths".',
+        'Verified Straight-Wins Solver: Automatically returns 0 wins needed whenever current win rate meets or beats your target.',
+        'Pure Deterministic Formulas: Every output derives directly from your numbers with zero opaque rating formulas.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-random-map-generator') {
+    return {
+      title: 'CS2 Random Map Generator — Active Duty Pool (Premier Season 5, Dec 2026)',
+      summary: 'Uniform random CS2 map picker backed by the single Active Duty — Premier Season 5 (Dec 2026) configuration plus custom defusal additions and no-repeat cycling.',
+      paragraphs: [
+        'All seven Active Duty maps from Premier Season 5 (since 8 Jul 2026)—Ancient, Anubis, Cache, Dust II, Inferno, Mirage, and Nuke—are loaded from a single labelled configuration and enabled as toggle chips by default. Whenever you are organizing custom lobbies or scrims, the Custom Pool section lets you toggle in Train, Overpass, or Vertigo.',
+        'Clicking "Pick a map" runs a quick roll animation and lands on one uniformly-random enabled map (1 ÷ N equal probability). Enabling no-repeat mode or clicking "Pick again without repeats" tracks picked maps and cycles through the entire enabled set before allowing any repeat.'
+      ],
+      keyPoints: [
+        'Premier Season 5 Pool (Dec 2026): Exactly the 7 verified Active Duty maps enabled out of the box.',
+        'Custom Official Defusal Additions: Optionally toggle Train, Overpass, and Vertigo in seconds.',
+        'No-Repeat Cycling: Exhausts every enabled map once before starting a new cycle.',
+        'Single Source Config: Clean pool labeling keeps seasonal updates transparent and verifiable.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-role-quiz') {
+    return {
+      title: 'What CS2 Role Should You Play? — Six Tactical Playstyle Archetypes',
+      summary: 'Identify your top Counter-Strike 2 role and runner-up across Entry Fragger, AWPer, Support Rifler, Lurker, In-Game Leader, and Anchor.',
+      paragraphs: [
+        'Unlike hero shooters, Counter-Strike 2 gives every teammate identical movement and weapon access—meaning roles reflect tactical decisions rather than locked agents. This 9-question assessment scores your habits across opening duels, scoped AWP control, teammate utility and trades, quiet late flanks, mid-round calling, and defensive site anchoring.',
+        'Completing all questions surfaces both your top matching archetype (Entry Fragger, AWPer, Support Rifler, Lurker, In-Game Leader, or Anchor) and your runner-up fit with clear tactical descriptions and zero stat or meta claims.'
+      ],
+      keyPoints: [
+        'Six Verified Archetypes: Covers Entry Fragger, AWPer, Support Rifler, Lurker, In-Game Leader, and Anchor.',
+        'Top Role & Runner-Up: Shows your primary tactical home plus a complementary secondary role.',
+        'Pure Playstyle Focus: Evaluates opening duels, AWP comfort, utility, flanks, comms, and site defense with no invented stats.',
+        'Instant Restart & Share: Copy your summary for teammates or restart the quiz anytime.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cs2-name-generator') {
+    return {
+      title: 'CS2 Name Generator — Five Word Styles & Plain Character Counts',
+      summary: 'Generate CS2-flavoured gamertags across Clean, Edgy, Funny, Pro-style, and One-word categories with click-to-copy and plain character counts.',
+      paragraphs: [
+        'Pick from five distinct CS2-flavoured styles—Clean, Edgy, Funny, Pro-style, and One-word—and optionally blend in your own keyword to generate batches of 8, 12, or 16 distinct gamertags client-side.',
+        'Every generated card displays its exact plain character count so you can spot short, crisp handles at a glance without relying on any claimed platform limit, and clicking any tag or Copy button copies it immediately to your clipboard.'
+      ],
+      keyPoints: [
+        'Five Curated Categories: Clean, Edgy, Funny, Pro-style, and One-word CS2 word banks.',
+        'Plain Character Counts: Clear character measurement beside every tag for scoreboard legibility.',
+        'Optional Keyword Blending: Inject your favorite clan root, callout, or initials into any batch.',
+        'One-Click Copy & Save: Copy directly from any card or favorite tags across batches.'
+      ]
+    };
+  }
+
+  if (tool.gameId === 'cs2' && tool.badge === 'Scheduled') {
+    const stepSummary = (tool.howToGuide?.steps || [])
+      .map(s => `${s.title}: ${stripTrailingPeriod(stripMathDelimiters(s.description))}`)
+      .join(' ');
+    const tagFocus = (tool.tags || []).slice(0, 4).join(', ');
+    const faqNote = tool.faqs?.[0]?.answer ? ensurePeriod(stripMathDelimiters(tool.faqs[0].answer)) : '';
+    return {
+      title: `${tool.name} — Planned ${tool.formulaExplained.title}`,
+      summary: `${ensurePeriod(stripMathDelimiters(tool.shortDescription))} Planned coverage spans ${tagFocus || 'Counter-Strike 2'}.`,
+      paragraphs: [
+        `${ensurePeriod(stripMathDelimiters(tool.description))} Within the Counter-Strike 2 suite, ${tool.name} targets ${tagFocus || tool.name} using strictly verified game mechanics.`,
+        `${stepSummary ? `Planned workflow stages cover ${stepSummary} ` : ''}${ensurePeriod(stripMathDelimiters(tool.formulaExplained.details))} ${faqNote}`.trim()
+      ],
+      keyPoints: [
+        `Module Scope (${tool.name}): ${ensurePeriod(stripMathDelimiters(tool.shortDescription))}`,
+        `Planned Topics: ${tagFocus || 'Verified Counter-Strike 2 formulas'}`,
+        `Hub Companion: Cross-linked with ${tool.relatedToolIds.slice(0, 2).join(' and ')} inside /games/cs2.`
       ]
     };
   }

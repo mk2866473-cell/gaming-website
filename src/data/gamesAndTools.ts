@@ -9,6 +9,7 @@ import { PUBG_MOBILE_GAME, PUBG_MOBILE_TOOLS } from './pubgMobileToolsData';
 import { FREE_FIRE_GAME, FREE_FIRE_TOOLS } from './freeFireToolsData';
 import { LOL_GAME, LOL_TOOLS } from './lolToolsData';
 import { VALORANT_GAME, VALORANT_TOOLS } from './valorantToolsData';
+import { CS2_GAME, CS2_TOOLS } from './cs2ToolsData';
 
 export const GAMES: GameInfo[] = [
   {
@@ -427,7 +428,8 @@ export const GAMES: GameInfo[] = [
   PUBG_MOBILE_GAME,
   FREE_FIRE_GAME,
   LOL_GAME,
-  VALORANT_GAME
+  VALORANT_GAME,
+  CS2_GAME
 ];
 
 export const PRIMARY_GAME_IDS = [
@@ -463,7 +465,8 @@ export const PRIMARY_GAME_IDS = [
   'pubg-mobile',
   'free-fire',
   'league-of-legends',
-  'valorant'
+  'valorant',
+  'cs2'
 ] as const;
 
 export function getPrimaryGames(): GameInfo[] {
@@ -533,6 +536,9 @@ export function getGamePath(gameId: string): string {
     case 'league-of-legends':
     case 'lol': return '/games/league-of-legends';
     case 'valorant': return '/games/valorant';
+    case 'cs2':
+    case 'counter-strike-2':
+    case 'counterstrike2': return '/games/cs2';
     default: return `/games?game=${gameId}`;
   }
 }
@@ -6801,7 +6807,8 @@ export const TOOLS: ToolItem[] = [
   ...PUBG_MOBILE_TOOLS,
   ...FREE_FIRE_TOOLS,
   ...LOL_TOOLS,
-  ...VALORANT_TOOLS
+  ...VALORANT_TOOLS,
+  ...CS2_TOOLS
 ];
 
 export function getToolBySlug(slug: string): ToolItem | undefined {

@@ -377,6 +377,24 @@ const ValorantRandomAgentGenerator = React.lazy(() => import('../components/tool
 const ValorantAgentQuiz = React.lazy(() => import('../components/tools/ValorantAgentQuiz'));
 const ValorantNameGenerator = React.lazy(() => import('../components/tools/ValorantNameGenerator'));
 const ValorantPendingToolNotice = React.lazy(() => import('../components/tools/ValorantPendingToolNotice'));
+const Cs2CrosshairBuilder = React.lazy(() => import('../components/tools/Cs2CrosshairBuilder'));
+const Cs2SensitivityConverter = React.lazy(() => import('../components/tools/Cs2SensitivityConverter'));
+const Cs2EdpiCalculator = React.lazy(() => import('../components/tools/Cs2EdpiCalculator'));
+const Cs2ViewmodelGenerator = React.lazy(() => import('../components/tools/Cs2ViewmodelGenerator'));
+const Cs2FovCalculator = React.lazy(() => import('../components/tools/Cs2FovCalculator'));
+const Cs2EconomyPlanner = React.lazy(() => import('../components/tools/Cs2EconomyPlanner'));
+const Cs2PremierRatingPlanner = React.lazy(() => import('../components/tools/Cs2PremierRatingPlanner'));
+const Cs2LaunchOptionsGenerator = React.lazy(() => import('../components/tools/Cs2LaunchOptionsGenerator'));
+const Cs2BindGenerator = React.lazy(() => import('../components/tools/Cs2BindGenerator'));
+const Cs2PracticeConfigGenerator = React.lazy(() => import('../components/tools/Cs2PracticeConfigGenerator'));
+const Cs2BombTimer = React.lazy(() => import('../components/tools/Cs2BombTimer'));
+const Cs2DamageCalculator = React.lazy(() => import('../components/tools/Cs2DamageCalculator'));
+const Cs2WinRateCalculator = React.lazy(() => import('../components/tools/Cs2WinRateCalculator'));
+const Cs2RandomMapGenerator = React.lazy(() => import('../components/tools/Cs2RandomMapGenerator'));
+const Cs2RoleQuiz = React.lazy(() => import('../components/tools/Cs2RoleQuiz'));
+const Cs2NameGenerator = React.lazy(() => import('../components/tools/Cs2NameGenerator'));
+const Cs2TradeUpCalculator = React.lazy(() => import('../components/tools/Cs2TradeUpCalculator'));
+const Cs2PendingToolNotice = React.lazy(() => import('../components/tools/Cs2PendingToolNotice'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -1148,6 +1166,40 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <ValorantAgentQuiz />;
       case 'valorant-name-generator':
         return <ValorantNameGenerator />;
+      case 'cs2-crosshair-builder':
+        return <Cs2CrosshairBuilder />;
+      case 'cs2-sensitivity-converter':
+        return <Cs2SensitivityConverter />;
+      case 'cs2-edpi-calculator':
+        return <Cs2EdpiCalculator />;
+      case 'cs2-viewmodel-generator':
+        return <Cs2ViewmodelGenerator />;
+      case 'cs2-fov-calculator':
+        return <Cs2FovCalculator />;
+      case 'cs2-economy-planner':
+        return <Cs2EconomyPlanner />;
+      case 'cs2-premier-rating-planner':
+        return <Cs2PremierRatingPlanner />;
+      case 'cs2-launch-options-generator':
+        return <Cs2LaunchOptionsGenerator />;
+      case 'cs2-bind-generator':
+        return <Cs2BindGenerator />;
+      case 'cs2-practice-config-generator':
+        return <Cs2PracticeConfigGenerator />;
+      case 'cs2-bomb-timer':
+        return <Cs2BombTimer />;
+      case 'cs2-damage-calculator':
+        return <Cs2DamageCalculator />;
+      case 'cs2-win-rate-calculator':
+        return <Cs2WinRateCalculator />;
+      case 'cs2-random-map-generator':
+        return <Cs2RandomMapGenerator />;
+      case 'cs2-role-quiz':
+        return <Cs2RoleQuiz />;
+      case 'cs2-name-generator':
+        return <Cs2NameGenerator />;
+      case 'cs2-trade-up-calculator':
+        return <Cs2TradeUpCalculator />;
       default:
         if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
           return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;
@@ -1157,6 +1209,9 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         }
         if (tool.gameId === 'valorant' && tool.badge === 'Scheduled') {
           return <ValorantPendingToolNotice tool={tool} onNavigate={onNavigate} />;
+        }
+        if (tool.gameId === 'cs2' && tool.badge === 'Scheduled') {
+          return <Cs2PendingToolNotice tool={tool} onNavigate={onNavigate} />;
         }
         return <ModularGamingTool tool={tool} />;
     }
