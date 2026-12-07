@@ -5517,6 +5517,420 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     return [];
   }
 
+  if (tool.id === 'cod-sensitivity-converter') {
+    return [
+      {
+        title: 'Example 1: Valorant 0.35 @ 800 DPI → Call of Duty & CS2 1.0 → CoD (§1 Worked Checks 1–2)',
+        scenario: 'Converting Valorant and CS2 mouse setups to Call of Duty (BO7, MW4, Warzone) at 800 DPI while verifying identical cm/360 on both sides.',
+        inputValues: {
+          'Valorant Input': '0.35 @ 800 DPI (yaw 0.07)',
+          'CS2 Input': '1.0 @ 800 DPI (yaw 0.022)'
+        },
+        calculation: 'Val → CoD = 0.35 × (0.07 ÷ 0.0066) = 3.7121 → 3.71; cm/360 = 914.4 ÷ (0.07 × 0.35 × 800) = 46.65 cm on both sides. CS2 1.0 → CoD = 1.0 × (0.022 ÷ 0.0066) = 3.3333 → 3.33.',
+        result: 'Val 0.35 → CoD 3.71 (46.65 cm/360 both sides) · CS2 1.0 → CoD 3.33',
+        takeaway: 'BO7, MW4, and Warzone all share yaw 0.0066, so the converted sensitivity carries directly across all three titles.'
+      },
+      {
+        title: 'Example 2: CoD 6.0 → CS2 / Valorant & 800 → 1600 DPI Change (§1 Worked Checks 3–4)',
+        scenario: 'Converting Call of Duty 6.0 @ 800 DPI out to CS2 and Valorant, plus rescaling CoD 5.0 @ 800 DPI when upgrading to 1600 DPI.',
+        inputValues: {
+          'CoD Outbound': '6.0 @ 800 DPI → CS2 / Valorant',
+          'DPI Switch': 'CoD 5.0 @ 800 DPI → 1600 DPI'
+        },
+        calculation: 'CoD 6.0 → CS2 = 6.0 × (0.0066 ÷ 0.022) = 1.80; Valorant = 6.0 × (0.0066 ÷ 0.07) = 0.5657 → 0.57. CoD 5.0 @ 800 DPI gives cm/360 = 138,545.45 ÷ (800 × 5.0) = 34.64 cm; @ 1600 DPI = 5.0 × (800 ÷ 1600) = 2.50 with cm/360 unchanged at 34.64 cm.',
+        result: 'CoD 6.0 → CS2 1.80 & Val 0.57 · DPI Switch → CoD 2.50 (34.64 cm/360)',
+        takeaway: 'Controller stick sensitivity (0–20) drives response curves rather than linear yaw and cannot be numerically converted.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-edpi-calculator') {
+    return [
+      {
+        title: 'Example 1: 800 DPI × 5.0 vs 800 DPI × 2.0 & Descriptive Bands (§1 Worked Check 1)',
+        scenario: 'Computing headline cm/360, eDPI, and descriptive UI speed bands for two distinct Call of Duty mouse setups.',
+        inputValues: {
+          'Setup A': '800 DPI × Sens 5.0 (4,000 eDPI)',
+          'Setup B': '800 DPI × Sens 2.0 (1,600 eDPI)'
+        },
+        calculation: 'Setup A: cm/360 = 138,545.45 ÷ 4,000 = 34.64 cm (Descriptive Band: Fast, 25–35 cm/360). Setup B: cm/360 = 138,545.45 ÷ 1,600 = 86.59 cm (Descriptive Band: Very slow, 70–100 cm/360).',
+        result: '800 × 5.0 → 34.64 cm (Fast) · 800 × 2.0 → 86.59 cm (Very slow)',
+        takeaway: 'Descriptive speed bands are UI categories only—never sensitivity recommendations or pro player benchmarks.'
+      },
+      {
+        title: 'Example 2: Same 34.64 cm/360 Across 400 / 800 / 1600 / 3200 DPI (§1 Worked Check 2)',
+        scenario: 'Finding equivalent Call of Duty in-game sensitivities across common hardware DPI steps to preserve 34.64 cm/360.',
+        inputValues: {
+          'Target Turn Distance': '34.64 cm/360 (4,000 eDPI)',
+          'DPI Steps': '400, 800, 1600, 3200 DPI'
+        },
+        calculation: 'Dividing 4,000 eDPI by each DPI step gives 4000 ÷ 400 = 10.0, 4000 ÷ 800 = 5.0, 4000 ÷ 1600 = 2.5, and 4000 ÷ 3200 = 1.25—all producing 34.64 cm/360.',
+        result: '@400 → 10.0 · @800 → 5.0 · @1600 → 2.5 · @3200 → 1.25',
+        takeaway: 'Higher sensor DPI requires proportionally lower in-game sensitivity to hold the exact same 360° turn distance.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-ads-sensitivity-calculator') {
+    return [
+      {
+        title: 'Example 1: Base 5.0 With 0.80 Low-Zoom vs 1.00 Multiplier (§1 Worked Check 3)',
+        scenario: 'Computing effective ADS sensitivity and resulting ADS cm/360 at 800 DPI for a 0.80 Low-Zoom multiplier compared against 1.00.',
+        inputValues: {
+          'Base Setup': 'Sens 5.0 @ 800 DPI (34.64 cm hipfire)',
+          'ADS Multipliers': 'Low-Zoom 0.80 vs Default 1.00'
+        },
+        calculation: 'At 0.80 Low-Zoom: Effective ADS Sens = 5.0 × 0.80 = 4.0, yielding ADS cm/360 = 138,545.45 ÷ (800 × 4.0) = 43.30 cm. At 1.00: Effective ADS Sens = 5.0 and cm/360 = 34.64 cm (identical to hipfire).',
+        result: '0.80 Low-Zoom → 4.0 sens (43.30 cm/360) · 1.00 → Identical to Hipfire',
+        takeaway: 'Call of Duty exposes Low-Zoom and High-Zoom sliders without displaying cm/360—and this calculator relies strictly on your multipliers rather than per-weapon optic zoom values.'
+      },
+      {
+        title: 'Example 2: Separate Low-Zoom & High-Zoom Tuning Without Optic Assumptions',
+        scenario: 'Checking both ADS zoom brackets side by side at 800 DPI.',
+        inputValues: {
+          'Base Sensitivity': '5.0 @ 800 DPI',
+          'Low / High Multipliers': '0.85 Low-Zoom / 0.70 High-Zoom'
+        },
+        calculation: 'Low-Zoom Effective = 5.0 × 0.85 = 4.25 (40.75 cm/360); High-Zoom Effective = 5.0 × 0.70 = 3.50 (49.48 cm/360).',
+        result: 'Low-Zoom 40.75 cm/360 · High-Zoom 49.48 cm/360',
+        takeaway: 'Per-weapon optic zoom levels are never hardcoded—each readout stems directly from your entered multipliers.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-sensitivity-finder') {
+    return [
+      {
+        title: 'Example 1: In-Band Sampling at 800 DPI in Balanced Band (35–50 cm/360) (§1 Worked Check 1)',
+        scenario: 'Generating random Call of Duty mouse sensitivities bounded strictly within Balanced (35–50 cm/360) at 800 DPI.',
+        inputValues: {
+          'Selected Band': 'Balanced (35–50 cm/360)',
+          'Mouse DPI': '800 DPI'
+        },
+        calculation: 'Sens_Min = 138,545.45 ÷ (800 × 50) = 3.46; Sens_Max = 138,545.45 ÷ (800 × 35) = 4.95. Every generated sensitivity lands between 3.46 and 4.95 and produces a physical turn distance between 35.00 and 50.00 cm/360 with zero silent clamping.',
+        result: 'CoD Sens in [3.46, 4.95] · cm/360 in [35.00, 50.00]',
+        takeaway: 'Sensitivities are generated directly from band boundary math rather than blind random picking followed by clamping.'
+      },
+      {
+        title: 'Example 2: Cross-Game Equivalents in CS2 & Valorant at Matching DPI',
+        scenario: 'Translating generated Call of Duty sensitivity into CS2 and Valorant to keep identical mousepad turn distance.',
+        inputValues: {
+          'Generated CoD Sens': '4.18 @ 800 DPI (41.42 cm/360)',
+          'Engines': 'CS2 (yaw 0.022) & Valorant (yaw 0.07)'
+        },
+        calculation: 'CS2 = 4.18 × (0.0066 ÷ 0.022) = 1.254 → 1.25. Valorant = 4.18 × (0.0066 ÷ 0.07) = 0.3941 → 0.39. Both yield 41.42 cm/360 at 800 DPI.',
+        result: 'CS2 1.25 · Valorant 0.39 (All 41.42 cm/360)',
+        takeaway: 'Controller 0–20 stick settings drive response curves rather than linear yaw and have no valid numeric mouse conversion.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-fov-calculator') {
+    return [
+      {
+        title: 'Example 1: Hor+ Scaling on Ultrawide Displays (Slider 103 on 21:9 & 32:9) (§2 Worked Check 2)',
+        scenario: 'Computing true horizontal and vertical FOV on ultrawide monitors for popular competitive slider 103.',
+        inputValues: {
+          'CoD Slider': '103 (16:9 Reference)',
+          'Aspect Ratios': '21:9 (Ultrawide) & 32:9 (Super-Ultrawide)'
+        },
+        calculation: 'Vertical FOV = 2 × atan( tan(103° ÷ 2) ÷ (16/9) ) = 70.53°. On 21:9: True H-FOV = 2 × atan( tan(70.53° ÷ 2) × (21/9) ) = 117.56°. On 32:9: 2 × atan( tan(70.53° ÷ 2) × (32/9) ) = 136.62°. On 4:3 with slider 90: True H-FOV = 73.74°.',
+        result: 'Slider 103 → Vertical 70.53° · 21:9 H-FOV 117.56° · 32:9 H-FOV 136.62°',
+        takeaway: 'Call of Duty Hor+ scaling locks vertical FOV while expanding peripheral view on wider screens.'
+      },
+      {
+        title: 'Example 2: Cross-Game View Matcher & Out-of-Range Handling (§2 Worked Check 3)',
+        scenario: 'Matching CS2 default view (73.74° vertical) and testing a high 100° vertical FOV against Call of Duty’s 60–120 slider limits.',
+        inputValues: {
+          'Case A (CS2 Match)': 'Target Vertical 73.74°',
+          'Case B (Out of Range)': 'Target Vertical 100.00°'
+        },
+        calculation: 'Case A: Matching Slider = 2 × atan( tan(73.74° ÷ 2) × (16/9) ) = 106.26 (nearest in-game integer 106). Case B: Target 100° requires slider 129.44, which exceeds max limit 120; tool reports it cannot be matched exactly.',
+        result: 'CS2 Default → Slider 106.26 (Nearest 106) · 100° Target → Reports Cannot Match Exactly (> 120)',
+        takeaway: 'Affected ADS scales views dynamically with your FOV setting, whereas Independent zooms to fixed optic values.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-ttk-calculator') {
+    return [
+      {
+        title: 'Example 1: Core MP & Warzone TTK Breakpoints (§3 Worked Checks 1–4)',
+        scenario: 'Computing exact shots-to-kill and TTK across Core Multiplayer (100 HP) and Warzone armor plate thresholds (150, 250, and 300 HP).',
+        inputValues: {
+          'Check 1 (Core MP)': '35 dmg, 750 RPM vs 100 HP',
+          'Check 2 (WZ 3 Plates)': '40 dmg, 600 RPM vs 300 HP',
+          'Check 3 (WZ Spawn 2 Plates)': '34 dmg, 800 RPM vs 250 HP',
+          'Check 4 (WZ 0 Plates)': '45 dmg, 900 RPM vs 150 HP'
+        },
+        calculation: 'Check 1: STK = ceil(100 ÷ 35) = 3 shots; TTK = (3 − 1) × (60,000 ÷ 750) = 2 × 80 = 160 ms. Check 2: STK = ceil(300 ÷ 40) = 8 shots; TTK = 7 × 100 = 700 ms. Check 3: STK = ceil(250 ÷ 34) = 8 shots; TTK = 7 × 75 = 525 ms. Check 4: STK = ceil(150 ÷ 45) = 4 shots; TTK = 3 × 66.67 = 200 ms.',
+        result: 'Check 1 → 3 shots (160 ms) · Check 2 → 8 shots (700 ms) · Check 3 → 8 shots (525 ms) · Check 4 → 4 shots (200 ms)',
+        takeaway: 'Because the first bullet leaves the barrel at t = 0 ms, an elimination requiring N shots only incurs (N − 1) cyclic delays.'
+      },
+      {
+        title: 'Example 2: Shotgun Pellet Aggregation & Burst Delay Scaling (§3 Worked Check 5)',
+        scenario: 'Modeling shotgun multi-pellet spread and burst-fire cyclic delays.',
+        inputValues: {
+          'Shotgun Setup': '8 pellets × 12 dmg all hitting vs 250 HP (300 RPM)',
+          'Burst Setup': '3-round burst with 150 ms delay'
+        },
+        calculation: 'Shotgun: Effective damage per trigger pull = 8 × 12 = 96 dmg. Shots to kill = ceil(250 ÷ 96) = 3 shots (96 + 96 + 96 = 288 dmg). Burst mode adds one user-entered burst delay per completed burst boundary crossed.',
+        result: 'Shotgun 8 × 12 dmg → 3 shots to kill vs 250 HP (Warzone spawn armor)',
+        takeaway: 'Damage falloff is per-weapon and per-range; users enter the exact damage for their intended engagement distance.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-xp-prestige-planner') {
+    return [
+      {
+        title: 'Example 1: Fresh Account to Prestige 1 & Prestige 2 to 5 (§4 Worked Checks 1–2)',
+        scenario: 'Calculating remaining XP and match pacing for early Prestige progression using verified BO7 milestone totals.',
+        inputValues: {
+          'Check 1 (Fresh → P1)': '0 XP to Prestige 1 (1,153,000 XP) at 25,000 XP/match',
+          'Check 2 (P2 → P5)': 'Prestige 2 complete (2,306,000 XP) to Prestige 5 (5,765,000 XP) at 30,000 XP/match'
+        },
+        calculation: 'Check 1: Remaining XP = 1,153,000 − 0 = 1,153,000 XP; Matches = ceil(1,153,000 ÷ 25,000) = ceil(46.12) = 47 matches. Check 2: Remaining XP = 5,765,000 − 2,306,000 = 3,459,000 XP; Matches = ceil(3,459,000 ÷ 30,000) = ceil(115.3) = 116 matches.',
+        result: 'Check 1 → 1,153,000 XP remaining (47 matches) · Check 2 → 3,459,000 XP remaining (116 matches)',
+        takeaway: 'Every one of the 10 Prestige cycles costs exactly 1,153,000 XP (levels 1–55).'
+      },
+      {
+        title: 'Example 2: Prestige Master Flat Curves & High-Level Milestones (§4 Worked Checks 3–4)',
+        scenario: 'Calculating Prestige Master level-ups and verifying the flat 48,000 XP per level identity.',
+        inputValues: {
+          'Check 3 (PM Entry → Level 1,000)': 'Prestige Master (12,683,000 XP) to Level 1,000 (57,995,000 XP)',
+          'Check 4 (PM Level 200 → 500)': 'Level 200 (19,595,000 XP) to Level 500 (33,995,000 XP)'
+        },
+        calculation: 'Check 3: Total XP = 57,995,000 − 12,683,000 = 45,312,000 XP (= 944 flat levels × 48,000 XP). Check 4: Total XP = 33,995,000 − 19,595,000 = 14,400,000 XP (= 300 levels × 48,000 XP).',
+        result: 'Check 3 → 45,312,000 XP (satisfies 944 × 48,000 identity) · Check 4 → 14,400,000 XP',
+        takeaway: 'After Prestige Master unlocks at 12,683,000 XP (end of 11th cycle), the curve flattens completely: each level from 56 to 1,000 costs exactly 48,000 XP.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-battle-pass-planner') {
+    return [
+      {
+        title: 'Example 1: Mid-Season Pacing & Battle Pass Bundle Tier Skips (§5 Worked Checks 1–2)',
+        scenario: 'Computing remaining token needs, playtime hours, and calendar days for mid-tier progress and bundle skips.',
+        inputValues: {
+          'Check 1 (Tier 35 → 100)': 'Tier 35 to 100, 0 skips, 45 min/token, 120 min/day (2 h/day), 30 season days left',
+          'Check 2 (Bundle from Tier 0)': 'Tier 0 to 100, 20 skips owned (Bundle), 45 min/token'
+        },
+        calculation: 'Check 1: Tokens Needed = 100 − 35 − 0 = 65 tokens; Playtime = 65 × 45 min = 2,925 min = 48.75 hours; Calendar Days = ceil(2,925 ÷ 120) = 25 days (On pace with 5-day safety margin against 30 days left). Check 2: Tokens Needed = 100 − 0 − 20 = 80 tokens; Playtime = 80 × 45 min = 3,600 min = 60.0 hours.',
+        result: 'Check 1 → 65 tokens (48.75 hours, 25 days, On Pace) · Check 2 → 80 tokens (60.0 hours)',
+        takeaway: 'The 2,400 CP Battle Pass Bundle reduces token requirements by 20 tokens (saving 15 hours of playtime at 45 min/token).'
+      },
+      {
+        title: 'Example 2: Completed Pass State & Token Deficit Recovery (§5 Worked Check 3)',
+        scenario: 'Handling completed Battle Pass verification and calculating daily adjustments when behind pace.',
+        inputValues: {
+          'Check 3 (Tier 100 Complete)': 'Current tier 100, target tier 100',
+          'Deficit Recovery Scenario': '40 tokens needed with 10 season days left at 45 min/token'
+        },
+        calculation: 'Check 3: Tokens Needed = max(0, 100 − 100) = 0 tokens; Verdict = Pass Complete! Deficit Recovery: Total Time = 40 × 45 = 1,800 min (30 hours); Required Daily Pace = ceil(1,800 ÷ 10) = 180 min/day (3 h/day).',
+        result: 'Check 3 → 0 tokens ("Pass Complete") · Deficit Recovery → 180 min/day required',
+        takeaway: 'When behind pace, increasing daily playtime to the computed threshold ensures full Battle Pass completion without spending real cash on individual tier skips.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-points-calculator') {
+    return [
+      {
+        title: 'Example 1: Official Pack Solutions & Battle Pass Targets (§6 Worked Checks 1–4)',
+        scenario: 'Solving the cheapest pack combinations for exact Battle Pass, Bundle, and mid-tier store targets.',
+        inputValues: {
+          'Check 1 (1,100 CP)': 'Target 1,100 CP (Base Battle Pass)',
+          'Check 2 (2,400 CP)': 'Target 2,400 CP (Battle Pass Bundle)',
+          'Check 3 (3,000 CP)': 'Target 3,000 CP (Mastercraft Weapon Bundle)',
+          'Check 4 (5,000 CP)': 'Target 5,000 CP (Heavy Cosmetic Bundle)'
+        },
+        calculation: 'Check 1: Single 1,100 CP pack ($9.99, leftover 0 CP). Check 2: Single 2,400 CP pack ($19.99, leftover 0 CP). Check 3: 1 × 2,400 CP ($19.99) + 3 × 200 CP (3 × $1.99 = $5.97) = $25.96 (leftover 0 CP, 4 packs total). Check 4: Single 5,000 CP pack ($39.99, leftover 0 CP).',
+        result: '1,100 CP → $9.99 · 2,400 CP → $19.99 · 3,000 CP → $25.96 (leftover 0) · 5,000 CP → $39.99',
+        takeaway: 'For 3,000 CP, combining 2,400 CP with 3 × 200 CP saves money over higher tier packs while leaving exactly 0 leftover points.'
+      },
+      {
+        title: 'Example 2: Multi-Pack Optimization & 10,000 CP Breakpoint (§6 Worked Checks 5–6)',
+        scenario: 'Optimizing larger CP orders and avoiding the expensive $99.99 single pack trap.',
+        inputValues: {
+          'Check 5 (6,100 CP)': 'Target 6,100 CP',
+          'Check 6 (10,000 CP)': 'Target 10,000 CP'
+        },
+        calculation: 'Check 5: 1 × 5,000 CP ($39.99) + 1 × 1,100 CP ($9.99) = $49.98 (6,100 CP received, leftover 0 CP). Check 6: 2 × 5,000 CP (2 × $39.99) or 1 × 9,500 CP + 1 × 500 CP ($74.99 + $4.99) = $79.98 total (NOT $99.99 single 13,000 pack, saving $20.01).',
+        result: '6,100 CP → $49.98 (leftover 0) · 10,000 CP → $79.98 (NOT $99.99, saving $20.01)',
+        takeaway: 'Purchasing 10,000 CP via two 5,000 packs costs $79.98, yielding exact points and saving $20.01 over the 13,000 CP pack.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-zombies-upgrade-planner') {
+    return [
+      {
+        title: 'Example 1: Mid-Game Loadout & Mystery Box Rolls (§7 Worked Checks 1–2)',
+        scenario: 'Budgeting PaP I + II, early scaling perks, and Arsenal rarity upgrades in Black Ops 7 Zombies standard mode.',
+        inputValues: {
+          'Check 1 (PaP + Perks + Box)': 'PaP I (5k) + PaP II (15k) on one weapon + first 3 perks + 2 Mystery Box rolls',
+          'Check 2 (Arsenal Legendary + Mod)': 'Common → Legendary rarity upgrade + 1 Ammo Mod on one weapon'
+        },
+        calculation: 'Check 1: PaP I (5,000) + PaP II (15,000) = 20,000 Essence; First 3 perks = 2,500 + 3,000 + 3,500 = 9,000 Essence; 2 Box rolls = 2 × 950 = 1,900 Essence. Total = 20,000 + 9,000 + 1,900 = 30,900 Essence, 0 Salvage. Check 2: Common → Legendary = 750 + 2,000 + 4,500 + 9,500 = 16,750 Salvage; Ammo Mod = 500 Salvage. Total = 16,750 + 500 = 17,250 Salvage.',
+        result: 'Check 1 → 30,900 Essence, 0 Salvage · Check 2 → 17,250 Salvage (16,750 rarity + 500 Ammo Mod)',
+        takeaway: 'Perks scale sequentially (+500 per perk) while Arsenal rarities consume Salvage independently from Essence.'
+      },
+      {
+        title: 'Example 2: All 13 Perks & Dual PaP III Full Loadouts (§7 Worked Check 3)',
+        scenario: 'Calculating maximum high-round milestone costs in Black Ops 7 round-based Zombies, standard mode.',
+        inputValues: {
+          'Check 3A (All 13 Perks)': 'All 13 Perk-a-Colas on scaling ladder (2,500 base + 500 per step)',
+          'Check 3B (Both Weapons PaP III)': 'Two weapons upgraded to Pack-a-Punch Tier III'
+        },
+        calculation: 'Check 3A: Sum of 13 perks = 2,500 + 3,000 + 3,500 + 4,000 + 4,500 + 5,000 + 5,500 + 6,000 + 6,500 + 7,000 + 7,500 + 8,000 + 8,500 = 71,500 Essence. Check 3B: PaP Tier III costs 50,000 per weapon (5,000 + 15,000 + 30,000). Two weapons = 50,000 × 2 = 100,000 Essence.',
+        result: 'Check 3A → 71,500 Essence (All 13 Perks) · Check 3B → 100,000 Essence (Both PaP III)',
+        takeaway: 'Maxing both weapons and all 13 perks requires 171,500 Essence total across your match.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-zombies-essence-estimator') {
+    return [
+      {
+        title: 'Example 1: Zombie Kill Projections for Essence & Salvage (§7 Worked Check 4)',
+        scenario: 'Determining exact eliminations needed to afford mid-game Pack-a-Punch and Arsenal weapon upgrades.',
+        inputValues: {
+          'Check 4A (30,900 Essence)': 'Target 30,900 Essence at average rate of 90 Essence per kill',
+          'Check 4B (16,750 Salvage)': 'Target 16,750 Salvage at average rate of 25 Salvage per kill'
+        },
+        calculation: 'Check 4A: Kills Needed = ceil(30,900 ÷ 90) = ceil(343.33) = 344 kills. Check 4B: Kills Needed = ceil(16,750 ÷ 25) = ceil(670.0) = 670 kills.',
+        result: 'Check 4A → 344 kills needed (30,900 Essence) · Check 4B → 670 kills needed (16,750 Salvage)',
+        takeaway: 'Because headshots award bonus Essence and Salvage drop rates vary, entering your actual in-game averages delivers exact mathematical targets.'
+      },
+      {
+        title: 'Example 2: Round Pacing & High-Round Preparation',
+        scenario: 'Projecting rounds needed to afford PaP III and dual weapon loadouts from round earnings.',
+        inputValues: {
+          'Essence Round Pacing': '50,000 Essence (PaP III) at 3,500 Essence per round',
+          'Salvage Round Pacing': '17,250 Salvage (Legendary + Mod) at 800 Salvage per round'
+        },
+        calculation: 'Essence Rounds = ceil(50,000 ÷ 3,500) = ceil(14.28) = 15 rounds. Salvage Rounds = ceil(17,250 ÷ 800) = ceil(21.56) = 22 rounds.',
+        result: 'PaP III → 15 rounds needed · Legendary Weapon + Ammo Mod → 22 rounds needed',
+        takeaway: 'Planning rounds allows squads to anticipate exact exfil or boss fight readiness windows.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-random-loadout-generator') {
+    return [
+      {
+        title: 'Example 1: Full Multiplayer & Warzone Loadout Roll (§9 Category Pools)',
+        scenario: 'Generating a complete 5-slot loadout strictly from generic weapon categories and equipment archetypes.',
+        inputValues: {
+          'Mode Preset': 'Warzone',
+          'Challenge Rule': 'Use first ground-loot weapon of rolled category on drop'
+        },
+        calculation: 'Samples uniformly across 7 Primary categories, 4 Secondary categories, 6 Lethal archetypes, 6 Tactical archetypes, and 4 generic Wildcard concepts — zero named game items emitted.',
+        result: 'e.g. SMG · Handgun · Sticky grenade · Smoke · "Two primaries"',
+        takeaway: 'Every slot receives exactly one verified category or generic archetype, and per-slot reroll swaps only that chosen slot.'
+      },
+      {
+        title: 'Example 2: Zombies Mode Pool Adjustment (§9 Mode Framing)',
+        scenario: 'Switching mode preset to Zombies to adapt loadout slots for survival rounds.',
+        inputValues: {
+          'Mode Preset': 'Zombies',
+          'Pool Rule': 'Wildcard slot dropped; Primary framed as Starting Weapon Category'
+        },
+        calculation: 'Removes the Wildcard slot from active generation and frames Slot 1 as Starting Weapon Category paired with a Backup Secondary Category.',
+        result: 'e.g. Shotgun (Starting) · Melee (Backup) · Thermite · Stim',
+        takeaway: 'Mode presets cleanly adapt slot pools without hardcoding seasonal weapons or map-specific perks.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-win-rate-kd-calculator') {
+    return [
+      {
+        title: 'Example 1: Win Rate %, Target Streak & SPM (§8 Worked Check 2)',
+        scenario: 'Evaluating career match win rate, consecutive wins needed to reach 60%, and Score Per Minute.',
+        inputValues: {
+          'Matches': '342 wins / 640 games (Target: 60%)',
+          'Score & Time': '8,450 total score in 12 minutes played'
+        },
+        calculation: 'Win Rate = 342 ÷ 640 × 100 = 53.4375% (53.4%). Wins in a row = ceil((0.60 × 640 − 342) ÷ (1 − 0.60)) = ceil(42 ÷ 0.40) = 105 straight wins. SPM = 8,450 ÷ 12 = 704.17 (704.2).',
+        result: '53.4% Win Rate · 105 straight wins to 60% · 704.2 SPM',
+        takeaway: 'Large career match histories require sustained win streaks to shift overall Win Rate %.'
+      },
+      {
+        title: 'Example 2: K/D Ratio, Target K/D & Zero-Deaths Guard (§8 Worked Check 2)',
+        scenario: 'Computing K/D ratio and kills needed to reach 1.50 K/D assuming zero further deaths.',
+        inputValues: {
+          'Combat Record': '1,250 kills / 980 deaths (Target K/D: 1.50)',
+          'Edge Case': '45 kills / 0 deaths'
+        },
+        calculation: 'K/D = 1,250 ÷ 980 = 1.2755 (1.28). Kills to 1.50 K/D = ceil(1.50 × 980 − 1,250) = ceil(1,470 − 1,250) = 220 kills (assuming no further deaths). With 0 deaths, calculator displays 45 kills with "perfect — no deaths".',
+        result: '1.28 K/D · 220 kills needed for 1.50 K/D · Zero deaths safely handled',
+        takeaway: 'Always factor assists via KDA alongside pure final-blow K/D when tracking match impact.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-name-generator') {
+    return [
+      {
+        title: 'Example 1: Military Style Name Batch with Plain Character Counts',
+        scenario: 'Generating Military-style Call of Duty display name ideas with an optional keyword blended in.',
+        inputValues: {
+          'Style': 'Military',
+          'Optional Keyword': 'Bravo',
+          'Batch Size': '12 names'
+        },
+        calculation: 'Shuffles curated Military prefixes and roots alongside the keyword "Bravo" and reports exact string length for each item (e.g. "VanguardBravo" = 13 chars, "BravoActual" = 11 chars).',
+        result: '12 unique Military handles with exact plain char counts and one-click copy',
+        takeaway: 'Exact plain character counts help you compare visual compactness without making claims about official in-game limits.'
+      },
+      {
+        title: 'Example 2: 2–5 Character Clan Tag Batch in Stealth Style',
+        scenario: 'Rolling companion clan tags synchronized with Stealth style word lists.',
+        inputValues: {
+          'Style': 'Stealth',
+          'Tag Length Rule': 'Strictly 2 to 5 characters'
+        },
+        calculation: 'Samples from curated Stealth clan tags (e.g. "SHD" = 3 chars, "VEIL" = 4 chars, "GHOST" = 5 chars) while filtering out any tag from the immediately preceding roll.',
+        result: '8 crisp 2–5 char clan tags with zero empty strings or back-to-back repeats',
+        takeaway: 'Dedicated 2–5 character clan tag filtering keeps squad tags clean and instantly copyable.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cod-playstyle-quiz') {
+    return [
+      {
+        title: 'Example 1: Patient Long-Lane Answer Path → Sniper Archetype',
+        scenario: 'Selecting long-range sightlines, patient overwatch picks, and wide-lane control across all 9 questions.',
+        inputValues: {
+          'Preference': 'Long lanes, distant sightlines, and patient picks',
+          'Questions Answered': '9 of 9'
+        },
+        calculation: 'Long-lane and patience answers consistently accumulate Sniper weights, ranking Sniper #1 ahead of the runner-up archetype.',
+        result: 'Top Archetype: Sniper ("Long lanes, picks, patience") + Runner-Up match',
+        takeaway: 'Every completed run outputs both a primary playstyle description and a runner-up archetype.'
+      },
+      {
+        title: 'Example 2: Hill & Flag Pressure Path → Objective Slayer Archetype',
+        scenario: 'Selecting Hardpoint hill presence, Domination flag contests, and objective-first instincts.',
+        inputValues: {
+          'Preference': 'Playing the hill/flag/dom point under pressure while still fragging',
+          'Questions Answered': '9 of 9'
+        },
+        calculation: 'Contested-point and objective-pressure selections elevate Objective Slayer into the top slot with a secondary runner-up archetype.',
+        result: 'Top Archetype: Objective Slayer + Runner-Up match',
+        takeaway: 'Clicking Retake Quiz clears all selections and resets question progress cleanly back to Question 1.'
+      }
+    ];
+  }
+
+  if (tool.gameId === 'cod' && tool.badge === 'Scheduled') {
+    return [];
+  }
+
   // 7b. Parse embedded worked examples directly from tool.formulaExplained.details when available
   const embedded = parseEmbeddedWorkedExamples(tool);
   if (embedded && embedded.length > 0) {
@@ -8660,6 +9074,268 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         `Module Scope (${tool.name}): ${ensurePeriod(stripMathDelimiters(tool.shortDescription))}`,
         `Planned Topics: ${tagFocus || 'Verified Counter-Strike 2 formulas'}`,
         `Hub Companion: Cross-linked with ${tool.relatedToolIds.slice(0, 2).join(' and ')} inside /games/cs2.`
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-sensitivity-converter') {
+    return {
+      title: 'Call of Duty Sensitivity Converter — Unified 0.0066° Yaw Across BO7, MW4 & Warzone',
+      summary: 'Preserve exact mousepad turn distance (cm/360) between Call of Duty, CS2, Valorant, Apex Legends, and Overwatch 2, or rescale cleanly across mouse DPI upgrades.',
+      paragraphs: [
+        'Call of Duty titles—including Black Ops 7 (BO7), Modern Warfare 4 (MW4), and Warzone—share an identical 0.0066° per mouse count yaw multiplier (the same yaw as Overwatch 2, while CS2 and Apex Legends use 0.022° and Valorant uses 0.07°). Using Converted sens = sens × (yaw_from ÷ yaw_to) × (DPI_from ÷ DPI_to), your unrounded physical turn distance cm/360 = 914.4 ÷ (yaw × sens × DPI) remains matched on both the source and target sides.',
+        'Switching your mouse sensor DPI inside the same game is equally exact via DPI Change Mode: scaling from 800 DPI down/up to 1600 DPI halves your Call of Duty in-game value while preserving your exact cm/360. Because Call of Duty controller stick sensitivity runs on a 0–20 response-curve scale rather than a linear yaw factor, no honest numeric conversion exists to or from controller stick values.'
+      ],
+      keyPoints: [
+        'Shared CoD Yaw (0.0066°): Applies identically to BO7, MW4, and Warzone (cm/360 = 138,545.45 ÷ eDPI).',
+        'Both-Sides cm/360 Verification: Confirms identical mousepad turn distance across Call of Duty, CS2, Valorant, Apex Legends, and Overwatch 2.',
+        'Dedicated DPI-Change Mode: Rescale CoD sensitivity smoothly when switching mouse hardware DPI.',
+        'Honest Scope: Clearly explains why controller 0–20 stick settings cannot convert numerically to mouse yaw.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-edpi-calculator') {
+    return {
+      title: 'Call of Duty eDPI & cm/360 Calculator — Physical Swipe & Common DPI Equivalents',
+      summary: 'Calculate physical cm/360 as your headline Call of Duty aim metric alongside eDPI, descriptive speed bands, and matching 400 / 800 / 1600 / 3200 DPI sensitivities.',
+      paragraphs: [
+        'Because Black Ops 7 (BO7), Modern Warfare 4 (MW4), and Warzone share the verified 0.0066° per mouse count yaw constant, your Call of Duty effective DPI (DPI × Sensitivity) determines physical turn distance directly via cm/360 = 138,545.45 ÷ eDPI. For example, 800 DPI at sensitivity 5.0 yields 34.64 cm/360, while 800 DPI at 2.0 produces 86.59 cm/360.',
+        'To help interpret raw turn distance at a glance, the calculator places your result into five descriptive UI categories—Very fast (15–25), Fast (25–35), Balanced (35–50), Slow (50–70), and Very slow (70–100 cm/360)—which are strictly descriptive labels rather than sensitivity recommendations or pro player benchmarks. An integrated equivalent-DPI table also lists exact matching sensitivities at 400, 800, 1600, and 3200 DPI for the same cm/360.'
+      ],
+      keyPoints: [
+        'Headline cm/360 Metric: Computes 138,545.45 ÷ (DPI × Sens) using CoD’s 0.0066° yaw.',
+        'Descriptive UI Bands Only: Categories from Very fast (15–25) to Very slow (70–100 cm/360) are labeled transparently as UI descriptors, not pro data or targets.',
+        'Same-cm/360 DPI Table: Displays matching sensitivities across 400, 800, 1600, and 3200 DPI (e.g., 10.0 / 5.0 / 2.5 / 1.25 for 34.64 cm).'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-ads-sensitivity-calculator') {
+    return {
+      title: 'Call of Duty ADS Sensitivity Calculator — Low-Zoom & High-Zoom ADS cm/360',
+      summary: 'Compute effective Low-Zoom and High-Zoom ADS sensitivity (Base Sens × Multiplier) and exact resulting ADS cm/360 across BO7, MW4, and Warzone.',
+      paragraphs: [
+        'Call of Duty provides separate Low-Zoom and High-Zoom ADS sensitivity multipliers in the settings menu (defaulting to 1.00), yet the in-game UI never displays the physical cm/360 produced by those sliders. This tool bridges that gap by computing Effective ADS Sens = Base CoD Sens × ADS Multiplier and converting both zoom brackets into physical cm/360 using Call of Duty’s verified 0.0066° yaw constant.',
+        'Rather than guessing or hardcoding individual per-weapon optic magnification levels, every calculation operates strictly on your own Base Sensitivity, Mouse DPI, Low-Zoom Multiplier, and High-Zoom Multiplier. At 1.00×, effective ADS sensitivity and cm/360 match hipfire identically; lowering a multiplier (such as base 5.0 with 0.80 Low-Zoom at 800 DPI → 4.0 effective sens and 43.30 cm/360) quantifies the exact change in swipe distance.'
+      ],
+      keyPoints: [
+        'Fills the CoD Settings Gap: Translates Low-Zoom and High-Zoom ADS multipliers into physical ADS cm/360.',
+        'User Multipliers Only: Uses strictly your entered multipliers—no per-weapon optic zoom values are hard-coded.',
+        '1.00× Baseline Equivalence: Leaving either multiplier at 1.00 keeps effective sensitivity and cm/360 identical to hipfire.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-sensitivity-finder') {
+    return {
+      title: 'Call of Duty Sensitivity Finder — In-Band cm/360 Random Generator',
+      summary: 'Generate random Call of Duty mouse sensitivities mathematically guaranteed to land inside your chosen cm/360 turn distance band with instant re-rolls and CS2/Valorant equivalents.',
+      paragraphs: [
+        'Finding a comfortable mouse sensitivity often requires testing values within a specific speed archetype rather than guessing blindly. The Call of Duty Sensitivity Finder calculates the exact sensitivity interval from the boundaries of your chosen descriptive band—Very fast (15–25), Fast (25–35), Balanced (35–50), Slow (50–70), or Very slow (70–100 cm/360)—or your custom min–max range.',
+        'At 800 DPI, selecting Balanced (35–50 cm/360) derives theoretical limits of 3.46 to 4.95 in-game sensitivity using the verified 0.0066° yaw constant. Every generated sensitivity lands strictly within that window and outputs equivalent sensitivities for CS2 (yaw 0.022) and Valorant (yaw 0.07) at the same hardware DPI with zero silent clamping.'
+      ],
+      keyPoints: [
+        'Strict In-Band Sampling: Derives exact sensitivity limits from band edges before generating values.',
+        'Immediate cm/360 Feedback: Displays precise physical swipe distance and eDPI for every roll.',
+        'Cross-Game Parity: Computes 1:1 cm/360 equivalent sensitivities for CS2 and Valorant.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-fov-calculator') {
+    return {
+      title: 'Call of Duty FOV Calculator — Hor+ Camera Model & Cross-Game View Matcher',
+      summary: 'Convert horizontal and vertical Field of View across 4:3, 16:9, 21:9, and 32:9 displays, match CS2 view angles, and understand Affected vs Independent ADS.',
+      paragraphs: [
+        'Call of Duty uses the Hor+ camera projection model where the in-game 60–120 slider sets horizontal FOV on a 16:9 monitor reference. The implied vertical FOV—calculated via Vertical FOV = 2 × atan( tan(slider ÷ 2) ÷ (16/9) )—stays locked, allowing ultrawide aspect ratios like 21:9 and 32:9 to reveal significantly wider horizontal vision without stretching player models.',
+        'The cross-game view matcher translates vertical FOV directly into Call of Duty slider units: CS2’s 90° horizontal view at 4:3 (73.74° vertical) maps to slider 106.26 (nearest 106). When a target vertical FOV exceeds the 60–120 slider boundaries, the tool reports that it cannot be matched exactly rather than silently clamping.'
+      ],
+      keyPoints: [
+        'Hor+ Scaling Model: Accurately projects true horizontal viewing angles across any aspect ratio.',
+        'Cross-Game Vertical Matching: Bridges CS2 and other titles into nearest settable CoD slider values.',
+        'Affected vs Independent ADS Guide: Clearly explains zoom behavior in words without unverified formulas.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-ttk-calculator') {
+    return {
+      title: 'Call of Duty TTK & Shots-to-Kill Calculator — Core MP to Warzone Armor Plates',
+      summary: 'Formula-driven elimination simulator computing exact shots-to-kill, TTK in milliseconds and seconds, and per-shot health depletion tables across Core MP and Warzone.',
+      paragraphs: [
+        'Because Call of Duty rebalances weapons, barrel range modifiers, and ammunition attachments every seasonal update, this calculator deliberately avoids hardcoded weapon tables. Instead, players enter their weapon’s damage at their chosen engagement range and its cyclic rate of fire (RPM) to compute exact, patch-independent shots-to-kill and TTK across Core Multiplayer (100 HP) and Warzone armor plate tiers (150 unarmored, 200 1-plate, 250 standard spawn plates, 300 max vest).',
+        'In Call of Duty combat mechanics, the first bullet discharges immediately at t = 0 ms upon trigger pull. Consequently, eliminating an opponent requiring N shots incurs only (N − 1) inter-shot delays: TTK (ms) = (Shots − 1) × (60,000 ÷ RPM). The engine also supports multi-pellet shotgun damage, custom headshot multipliers, burst fire delays, and side-by-side profile comparisons.'
+      ],
+      keyPoints: [
+        'First-Shot Zero Delay: Accurately reflects that bullet 1 lands at t = 0 ms: TTK = (STK − 1) × (60,000 ÷ RPM).',
+        'Warzone Armor Thresholds (MW4 era, Dec 2026): Models 150 base HP plus 50 HP per armor plate (150, 200, 250, and 300 HP).',
+        'Patch-Independent Accuracy: Eliminates stale weapon database errors by taking exact range-specific damage and RPM directly from the user.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-xp-prestige-planner') {
+    return {
+      title: 'Call of Duty XP & Prestige Planner — Verified Black Ops 7 Milestone Architecture',
+      summary: 'Mathematical progression planner for Call of Duty featuring the verified Black Ops 7 milestone dataset (Dec 2026), flat Prestige Master curves, and custom title pacing.',
+      paragraphs: [
+        'In Black Ops 7, player progression across Multiplayer, Zombies, and Campaign feeds into one shared account XP pool. Because per-level splits within individual 1–55 cycles are not published by Activision or Treyarch, this planner operates on mathematically verified milestone totals. Every one of the 10 standard Prestiges requires exactly 1,153,000 XP (levels 1–55). Upon completing the 11th cycle at 12,683,000 total career XP, players attain Prestige Master.',
+        'Once Prestige Master is reached, the leveling curve flattens completely: every level from 56 through 1,000 costs exactly 48,000 XP flat (944 levels total, amounting to 45,312,000 additional XP for a grand total of 57,995,000 XP at Level 1,000). To protect data integrity, this tool never invents or hardcodes average match XP numbers; players enter their own match earnings, match durations, and daily play hours. A fully flexible Custom Mode allows players to input cycle XP and career targets for any other Call of Duty title.'
+      ],
+      keyPoints: [
+        'Verified BO7 Dataset (Dec 2026): 1,153,000 XP per cycle (P1–P10) and 12,683,000 XP to enter Prestige Master.',
+        'Flat 48,000 XP PM Curve: 944 flat levels (56 to 1,000) satisfying the 45,312,000 XP identity to Level 1,000 (57,995,000 XP).',
+        'Zero Hardcoded Averages: Users type their own XP per match, match length, and play time for personalized pacing.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-battle-pass-planner') {
+    return {
+      title: 'Call of Duty Battle Pass Planner — Verified Architecture & Token Pacing',
+      summary: 'Formula-driven Battle Pass progression calculator accounting for 100 tiers, token earn rates, Bundle skips, and live season countdowns.',
+      paragraphs: [
+        'The Call of Duty Battle Pass operates on a 100-tier sector architecture where 1 Battle Pass token unlocks exactly 1 tier. Players can choose between the Base Battle Pass (1,100 COD Points) and the Battle Pass Bundle (2,400 COD Points, which includes 20 instant tier skips). Completing all 100 tiers returns up to 1,100 COD Points across its reward sectors, fully funding the subsequent season pass.',
+        'Because token earn rates are influenced by match score, objective engagement, and Double Battle Pass XP tokens, this planner accepts custom minutes per token and daily play schedules. By comparing projected completion days against the remaining season calendar, the engine delivers an unambiguous on-pace or behind-pace verdict, detailing the exact daily playtime adjustments necessary to finish without wasting cash on last-minute tier purchases.'
+      ],
+      keyPoints: [
+        'Verified 100-Tier Structure: 1 token per tier, 1,100 CP base pass, 2,400 CP bundle with 20 skips, up to 1,100 CP returned.',
+        'Custom Session Rates: User-entered minutes per token and daily hours guarantee personalized accuracy without unverified averages.',
+        'Live Season Countdown: Instant on-pace / behind-pace status with exact daily minute adjustments for deficit recovery.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-points-calculator') {
+    return {
+      title: 'COD Points Calculator & Cheapest-Pack Planner — Verified US Store Pricing',
+      summary: 'Algorithmic pack optimizer finding the lowest cash cost across the 7 verified official COD Points packs in US digital storefronts (Dec 2026).',
+      paragraphs: [
+        'Call of Duty Points (CP) are sold in 7 distinct digital pack tiers in US stores: 200 CP ($1.99), 500 CP ($4.99), 1,100 CP ($9.99 with 100 bonus), 2,400 CP ($19.99 with 400 bonus), 5,000 CP ($39.99 with 1,000 bonus), 9,500 CP ($74.99 with 2,000 bonus), and 13,000 CP ($99.99 with 3,000 bonus). Because bonus CP creates non-linear pricing per point, buying the single largest pack is often more expensive than an optimal combination of smaller packs.',
+        'This tool executes a bounded branch-and-bound integer optimization algorithm to find the absolute minimum cash cost to reach any desired CP total. Ties in cost are broken strictly by fewer total packs, and then by higher bonus CP received. Players can also toggle into the Converter mode to establish exactly how many COD Points a specific dollar budget can buy.'
+      ],
+      keyPoints: [
+        'Verified US Store Dataset (Dec 2026): Exact pricing and bonus CP across all 7 official store packs.',
+        'Integer Combination Optimizer: Finds the lowest-cost pack mix, such as 10,000 CP for $79.98 rather than the $99.99 13k pack.',
+        'Dual-Mode Utility: Seamlessly switches between cheapest pack solver for CP targets and maximum CP solver for dollar budgets.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-zombies-upgrade-planner') {
+    return {
+      title: 'Black Ops 7 Zombies Upgrade Cost Planner — Standard Mode Economy',
+      summary: 'Comprehensive upgrade shopping planner for Black Ops 7 round-based Zombies, standard mode, calculating Pack-a-Punch tiers, Arsenal rarities, scaling perks, and Ammo Mods.',
+      paragraphs: [
+        'In Black Ops 7 round-based Zombies (standard mode), weapon and survival progression is split across two core currencies: Essence and Salvage. Pack-a-Punch upgrades require Essence (5,000 for Tier I, 15,000 for Tier II, and 30,000 for Tier III, totaling 50,000 Essence per fully upgraded weapon). Weapon rarities are upgraded at the Arsenal using Salvage across four sequential tiers (750 for Uncommon, 2,000 for Rare, 4,500 for Epic, and 9,500 for Legendary, totaling 16,750 Salvage per weapon). Ammo Mods cost 500 Salvage each.',
+        'Perk-a-Cola machines follow a non-linear scaling cost curve: your first perk costs 2,500 Essence, and every subsequent perk costs an additional 500 Essence (2,500, 3,000, 3,500… up to 8,500 for perk #13). Outfitting a player with all 13 perks in a single match requires exactly 71,500 Essence. Mystery Box rolls cost 950 Essence per spin. To protect verified data integrity, unverified armor costs and non-standard Cursed mode variants are excluded.'
+      ],
+      keyPoints: [
+        'Verified BO7 Economy (Dec 2026): Exact Pack-a-Punch, Arsenal rarity, Ammo Mod, and Mystery Box costs for standard mode.',
+        'Scaling Perk Ladder: Correctly calculates 1 to 13 perks sequentially (+500/perk) matching the 71,500 Essence identity.',
+        'Full Setup Preset: One-click configuration for two PaP III Legendary weapons, 2 Ammo Mods, and 6 perks (122,500 Essence, 34,500 Salvage).'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-zombies-essence-estimator') {
+    return {
+      title: 'Black Ops 7 Zombies Essence & Salvage Estimator — Elimination & Round Math',
+      summary: 'Mathematical elimination and round estimator for Black Ops 7 round-based Zombies (standard mode) projecting kills needed from custom session earn rates.',
+      paragraphs: [
+        'In Black Ops 7 round-based Zombies (standard mode), points are earned through active combat eliminations, with critical headshots, melee kills, and tactical equipment providing substantial score variances. Concurrently, Salvage drops from defeated zombies are probability-based ground drops rather than fixed payouts. Because of these dynamic factors, this tool does not impose arbitrary hardcoded averages.',
+        'Instead, players type their observed average Essence and Salvage per kill to compute the exact number of eliminations needed (Kills = ceil(Target ÷ Rate)). Quick-fill buttons automatically populate verified milestone costs, such as 30,900 Essence (PaP I+II, 3 perks, 2 box rolls), 50,000 Essence (single PaP III), and 16,750 Salvage (Legendary weapon rarity). Optional per-round inputs allow high-round survival squads to forecast readiness rounds for boss encounters.'
+      ],
+      keyPoints: [
+        'Dynamic Rate Modeling: Avoids invalid fixed earn rates by letting players input exact per-kill and per-round averages.',
+        'Verified Milestone Presets: One-click buttons import exact Black Ops 7 standard mode upgrade costs.',
+        'Dual-Currency Projection: Independent tracking of Essence kills and Salvage kills ensures balanced progression timing.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-random-loadout-generator') {
+    return {
+      title: 'Call of Duty Random Loadout Generator — Generic Category & Archetype Engine',
+      summary: 'Title-agnostic loadout randomizer rolling verified Primary and Secondary weapon categories, equipment archetypes, and generic wildcard concepts across Multiplayer, Warzone, and Zombies.',
+      paragraphs: [
+        'Instead of locking players to weapons or perks from a single seasonal patch, this generator samples strictly from universal Call of Duty class archetypes: 7 Primary categories (Assault Rifle, SMG, LMG, Marksman Rifle, Sniper Rifle, Shotgun, Battle Rifle), 4 Secondary categories (Handgun, Launcher, Melee, Special), 6 Lethal archetypes (Frag grenade, Sticky grenade, Thermite, Molotov, Claymore, Breach charge), 6 Tactical archetypes (Flash, Stun, Smoke, Stim, Pulse/snapshot, Decoy), and 4 generic Wildcard concepts ("Two primaries", "Extra perk tier", "Extra equipment", "Second lethal + tactical").',
+        'Switching between Multiplayer, Warzone, and Zombies alters active pool rules cleanly: Warzone includes the first ground-loot weapon drop challenge line, while Zombies drops the Wildcard slot and reframes the Primary slot as your Starting Weapon Category. Every slot guarantees one selection and offers an isolated per-slot reroll button.'
+      ],
+      keyPoints: [
+        'Zero Locked Game Names: 100% category and archetype driven so every roll stays valid across Call of Duty titles.',
+        'Mode-Aware Slot Pools: Multiplayer, Warzone ground-loot challenges, and Wildcard-free Zombies starting weapon setups.',
+        'Isolated Per-Slot Rerolls: Swap any single weapon class, lethal, tactical, or wildcard without disturbing other slots.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-win-rate-kd-calculator') {
+    return {
+      title: 'Call of Duty Win Rate, K/D, KDA & SPM Calculator — Target Streak Projections',
+      summary: 'Precision combat record calculator computing Win Rate %, consecutive win streaks to target, K/D, KDA, kills to target K/D, and Score Per Minute (SPM).',
+      paragraphs: [
+        'Whether evaluating Multiplayer career totals or Warzone playlists, lifetime ratios shift based on cumulative sample size. This calculator computes exact Win Rate % (wins ÷ games × 100), K/D (kills ÷ deaths), KDA ((kills + assists) ÷ deaths), and Score Per Minute (total score ÷ minutes played). When deaths equal zero, divide-by-zero errors are safely bypassed by showing total kills with a "perfect — no deaths" badge.',
+        'To turn raw ratios into actionable goals, the target streak module solves exact requirements for any user-specified benchmark. Consecutive straight wins needed to hit a target Win Rate % use ceil((target × total − wins) ÷ (1 − target)), while kills needed to achieve a target K/D use ceil(target K/D × deaths − kills) under the explicit assumption of zero additional deaths.'
+      ],
+      keyPoints: [
+        'Exact Streak Math: Solves consecutive straight wins needed to elevate lifetime Win Rate % to any target.',
+        'Zero-Death Safe Guard: Cleanly handles 0-death records with "perfect — no deaths" status instead of NaN or Infinity.',
+        'Transparent K/D Targets: Clearly labels target K/D kill counts with their zero-further-deaths assumption.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-name-generator') {
+    return {
+      title: 'Call of Duty Name & Clan Tag Generator — 5 Styles & 2–5 Char Clan Tags',
+      summary: 'Generate Call of Duty display name ideas across Military, Stealth, Aggressive, Funny, and Minimal styles with optional keyword blending, plain string character counts, and 2–5 character clan tags.',
+      paragraphs: [
+        'Choosing a fresh Call of Duty handle is easier when names match how you like to present yourself in lobbies. This generator pairs five distinct word-bank categories — Military, Stealth, Aggressive, Funny, and Minimal — with an optional keyword input so your favorite callout or tag blends smoothly into each batch.',
+        'Alongside full display names, a dedicated clan tag generator produces compact 2 to 5 character tags aligned with your active style. Every name and clan tag displays its exact plain string character count and copies in one click, with consecutive rolls avoiding back-to-back repeats and making zero claims about official in-game character limits.'
+      ],
+      keyPoints: [
+        'Five Dedicated Style Banks: Instant switching between Military, Stealth, Aggressive, Funny, and Minimal handle ideas.',
+        '2–5 Character Clan Tag Generator: Dedicated squad tag rolls constrained cleanly to 2–5 characters.',
+        'Plain Character Counts & One-Click Copy: Exact string character lengths on every card with favorite saving.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cod-playstyle-quiz') {
+    return {
+      title: 'What\'s Your CoD Playstyle? Quiz — 7 Archetype Identity Matcher',
+      summary: 'Interactive 9-question Call of Duty playstyle quiz matching your engagement range, objective instincts, and squad habits to seven core archetypes.',
+      paragraphs: [
+        'Every Call of Duty lobby brings together distinct player instincts — from fast SMG openers clearing rooms first to patient snipers locking down long sightlines or dedicated objective slayers soaking hill time under fire. This 9-question quiz translates your natural habits across Multiplayer, Warzone, and round-based Zombies into clear archetype descriptions.',
+        'Instead of pushing weapon stats, seasonal meta lists, or "best class" recommendations, your result highlights purely how you think and position yourself: your top archetype among Rusher, Anchor, Sniper, Objective Slayer, Support, Flex, and Zombies Grinder, paired with your runner-up playstyle and a full one-click retake reset.'
+      ],
+      keyPoints: [
+        'Seven Pure Playstyle Archetypes: Covers Rusher, Anchor, Sniper, Objective Slayer, Support, Flex, and Zombies Grinder.',
+        'Top & Runner-Up Match: Always pairs your primary archetype description with your closest secondary fit.',
+        'Zero Meta or Stat Noise: Strictly archetype descriptions with clean Retake Quiz state reset.'
+      ]
+    };
+  }
+
+  if (tool.gameId === 'cod' && tool.badge === 'Scheduled') {
+    const stepSummary = (tool.howToGuide?.steps || [])
+      .map(s => `${s.title}: ${stripTrailingPeriod(stripMathDelimiters(s.description))}`)
+      .join(' ');
+    const tagFocus = (tool.tags || []).slice(0, 4).join(', ');
+    const faqNote = tool.faqs?.[0]?.answer ? ensurePeriod(stripMathDelimiters(tool.faqs[0].answer)) : '';
+    return {
+      title: `${tool.name} — Planned ${tool.formulaExplained.title}`,
+      summary: `${ensurePeriod(stripMathDelimiters(tool.shortDescription))} Planned coverage spans ${tagFocus || 'Call of Duty'}.`,
+      paragraphs: [
+        `${ensurePeriod(stripMathDelimiters(tool.description))} Within the Call of Duty suite, ${tool.name} targets ${tagFocus || tool.name} using strictly verified game mechanics.`,
+        `${stepSummary ? `Planned workflow stages cover ${stepSummary} ` : ''}${ensurePeriod(stripMathDelimiters(tool.formulaExplained.details))} ${faqNote}`.trim()
+      ],
+      keyPoints: [
+        `Module Scope (${tool.name}): ${ensurePeriod(stripMathDelimiters(tool.shortDescription))}`,
+        `Planned Topics: ${tagFocus || 'Verified Call of Duty formulas'}`,
+        `Hub Companion: Cross-linked with ${tool.relatedToolIds.slice(0, 2).join(' and ')} inside /games/cod.`
       ]
     };
   }

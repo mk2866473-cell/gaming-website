@@ -801,6 +801,23 @@ export function Cs2Icon({ className = 'w-5 h-5', size = 20 }: IconProps) {
   );
 }
 
+/**
+ * Call of Duty: Tactical Optics & Precision Triangle Reticle Vector Emblem
+ */
+export function CodIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#130f24" stroke="#8b5cf6" strokeWidth="1.5" />
+      <circle cx="12" cy="12" r="6" stroke="#a78bfa" strokeWidth="1.4" />
+      <line x1="12" y1="4.5" x2="12" y2="8.5" stroke="#c4b5fd" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="12" y1="15.5" x2="12" y2="19.5" stroke="#c4b5fd" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="4.5" y1="12" x2="8.5" y2="12" stroke="#c4b5fd" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="15.5" y1="12" x2="19.5" y2="12" stroke="#c4b5fd" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="1.5" fill="#8b5cf6" />
+    </svg>
+  );
+}
+
 
 /**
      * Helper function to get the appropriate custom vector logo for any game ID
@@ -909,6 +926,10 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
     case 'counter-strike-2':
     case 'counterstrike2':
       return <Cs2Icon className={className} />;
+    case 'cod':
+    case 'call-of-duty':
+    case 'warzone':
+      return <CodIcon className={className} />;
     default:
       return <MinecraftIcon className={className} />;
   }

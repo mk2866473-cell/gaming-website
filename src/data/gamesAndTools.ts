@@ -10,6 +10,7 @@ import { FREE_FIRE_GAME, FREE_FIRE_TOOLS } from './freeFireToolsData';
 import { LOL_GAME, LOL_TOOLS } from './lolToolsData';
 import { VALORANT_GAME, VALORANT_TOOLS } from './valorantToolsData';
 import { CS2_GAME, CS2_TOOLS } from './cs2ToolsData';
+import { COD_GAME, COD_TOOLS } from './codToolsData';
 
 export const GAMES: GameInfo[] = [
   {
@@ -429,7 +430,8 @@ export const GAMES: GameInfo[] = [
   FREE_FIRE_GAME,
   LOL_GAME,
   VALORANT_GAME,
-  CS2_GAME
+  CS2_GAME,
+  COD_GAME
 ];
 
 export const PRIMARY_GAME_IDS = [
@@ -466,7 +468,8 @@ export const PRIMARY_GAME_IDS = [
   'free-fire',
   'league-of-legends',
   'valorant',
-  'cs2'
+  'cs2',
+  'cod'
 ] as const;
 
 export function getPrimaryGames(): GameInfo[] {
@@ -539,6 +542,9 @@ export function getGamePath(gameId: string): string {
     case 'cs2':
     case 'counter-strike-2':
     case 'counterstrike2': return '/games/cs2';
+    case 'cod':
+    case 'call-of-duty':
+    case 'warzone': return '/games/cod';
     default: return `/games?game=${gameId}`;
   }
 }
@@ -6808,7 +6814,8 @@ export const TOOLS: ToolItem[] = [
   ...FREE_FIRE_TOOLS,
   ...LOL_TOOLS,
   ...VALORANT_TOOLS,
-  ...CS2_TOOLS
+  ...CS2_TOOLS,
+  ...COD_TOOLS
 ];
 
 export function getToolBySlug(slug: string): ToolItem | undefined {

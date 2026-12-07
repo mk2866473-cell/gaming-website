@@ -395,6 +395,22 @@ const Cs2RoleQuiz = React.lazy(() => import('../components/tools/Cs2RoleQuiz'));
 const Cs2NameGenerator = React.lazy(() => import('../components/tools/Cs2NameGenerator'));
 const Cs2TradeUpCalculator = React.lazy(() => import('../components/tools/Cs2TradeUpCalculator'));
 const Cs2PendingToolNotice = React.lazy(() => import('../components/tools/Cs2PendingToolNotice'));
+const CodSensitivityConverter = React.lazy(() => import('../components/tools/CodSensitivityConverter'));
+const CodEdpiCalculator = React.lazy(() => import('../components/tools/CodEdpiCalculator'));
+const CodAdsSensitivityCalculator = React.lazy(() => import('../components/tools/CodAdsSensitivityCalculator'));
+const CodSensitivityFinder = React.lazy(() => import('../components/tools/CodSensitivityFinder'));
+const CodFovCalculator = React.lazy(() => import('../components/tools/CodFovCalculator'));
+const CodTtkCalculator = React.lazy(() => import('../components/tools/CodTtkCalculator'));
+const CodXpPrestigePlanner = React.lazy(() => import('../components/tools/CodXpPrestigePlanner'));
+const CodBattlePassPlanner = React.lazy(() => import('../components/tools/CodBattlePassPlanner'));
+const CodPointsCalculator = React.lazy(() => import('../components/tools/CodPointsCalculator'));
+const CodZombiesUpgradePlanner = React.lazy(() => import('../components/tools/CodZombiesUpgradePlanner'));
+const CodZombiesEssenceEstimator = React.lazy(() => import('../components/tools/CodZombiesEssenceEstimator'));
+const CodRandomLoadoutGenerator = React.lazy(() => import('../components/tools/CodRandomLoadoutGenerator'));
+const CodWinRateKdCalculator = React.lazy(() => import('../components/tools/CodWinRateKdCalculator'));
+const CodNameGenerator = React.lazy(() => import('../components/tools/CodNameGenerator'));
+const CodPlaystyleQuiz = React.lazy(() => import('../components/tools/CodPlaystyleQuiz'));
+const CodPendingToolNotice = React.lazy(() => import('../components/tools/CodPendingToolNotice'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -1200,6 +1216,36 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <Cs2NameGenerator />;
       case 'cs2-trade-up-calculator':
         return <Cs2TradeUpCalculator />;
+      case 'cod-sensitivity-converter':
+        return <CodSensitivityConverter />;
+      case 'cod-edpi-calculator':
+        return <CodEdpiCalculator />;
+      case 'cod-ads-sensitivity-calculator':
+        return <CodAdsSensitivityCalculator />;
+      case 'cod-sensitivity-finder':
+        return <CodSensitivityFinder />;
+      case 'cod-fov-calculator':
+        return <CodFovCalculator />;
+      case 'cod-ttk-calculator':
+        return <CodTtkCalculator />;
+      case 'cod-xp-prestige-planner':
+        return <CodXpPrestigePlanner />;
+      case 'cod-battle-pass-planner':
+        return <CodBattlePassPlanner />;
+      case 'cod-points-calculator':
+        return <CodPointsCalculator />;
+      case 'cod-zombies-upgrade-planner':
+        return <CodZombiesUpgradePlanner />;
+      case 'cod-zombies-essence-estimator':
+        return <CodZombiesEssenceEstimator />;
+      case 'cod-random-loadout-generator':
+        return <CodRandomLoadoutGenerator />;
+      case 'cod-win-rate-kd-calculator':
+        return <CodWinRateKdCalculator />;
+      case 'cod-name-generator':
+        return <CodNameGenerator />;
+      case 'cod-playstyle-quiz':
+        return <CodPlaystyleQuiz />;
       default:
         if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
           return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;
@@ -1212,6 +1258,9 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         }
         if (tool.gameId === 'cs2' && tool.badge === 'Scheduled') {
           return <Cs2PendingToolNotice tool={tool} onNavigate={onNavigate} />;
+        }
+        if (tool.gameId === 'cod' && tool.badge === 'Scheduled') {
+          return <CodPendingToolNotice tool={tool} onNavigate={onNavigate} />;
         }
         return <ModularGamingTool tool={tool} />;
     }

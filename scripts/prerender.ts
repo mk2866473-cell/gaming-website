@@ -1072,6 +1072,13 @@ const gameHubConfigs: {
     description: 'Counter-Strike 2 hub featuring the live Crosshair Builder & share-code generator (current 44-character base-57 format) and 17 free tools for CS2.',
   },
   {
+    id: 'cod',
+    slug: 'cod',
+    aliases: ['/cod', '/call-of-duty', '/games/call-of-duty'],
+    title: 'Call of Duty Calculators & Tools – 15 Free Tools | GamingToolsHub',
+    description: 'Call of Duty hub covering BO7, MW4, and Warzone with the live Sensitivity Converter (0.0066° yaw) and 15 free tools for Call of Duty.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],

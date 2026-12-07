@@ -29,6 +29,7 @@ const FreeFireHubPage = React.lazy(() => import('./pages/FreeFireHubPage'));
 const LolHubPage = React.lazy(() => import('./pages/LolHubPage'));
 const ValorantHubPage = React.lazy(() => import('./pages/ValorantHubPage'));
 const Cs2HubPage = React.lazy(() => import('./pages/Cs2HubPage'));
+const CodHubPage = React.lazy(() => import('./pages/CodHubPage'));
 const TypeSoulHubPage = React.lazy(() => import('./pages/TypeSoulHubPage'));
 const Bg3HubPage = React.lazy(() => import('./pages/Bg3HubPage'));
 const LethalCompanyHubPage = React.lazy(() => import('./pages/LethalCompanyHubPage'));
@@ -244,6 +245,11 @@ export default function App() {
       return <Cs2HubPage onNavigate={navigate} />;
     }
 
+    // 5.8 Dedicated Call of Duty Hub
+    if (cleanRoute === '/cod' || cleanRoute === '/games/cod' || cleanRoute === '/call-of-duty' || cleanRoute === '/games/call-of-duty') {
+      return <CodHubPage onNavigate={navigate} />;
+    }
+
     // 6. Dedicated Palworld Hub
     if (cleanRoute === '/games/palworld' || cleanRoute === '/palworld' || cleanRoute === '/games/palworld/') {
       return <PalworldHubPage onNavigate={navigate} />;
@@ -415,6 +421,9 @@ export default function App() {
       }
       if (gameSlug === 'cs2' || gameSlug === 'counter-strike-2') {
         return <Cs2HubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'cod' || gameSlug === 'call-of-duty' || gameSlug === 'warzone') {
+        return <CodHubPage onNavigate={navigate} />;
       }
       if (gameSlug === 'palworld') {
         return <PalworldHubPage onNavigate={navigate} />;
