@@ -11,6 +11,7 @@ import { LOL_GAME, LOL_TOOLS } from './lolToolsData';
 import { VALORANT_GAME, VALORANT_TOOLS } from './valorantToolsData';
 import { CS2_GAME, CS2_TOOLS } from './cs2ToolsData';
 import { COD_GAME, COD_TOOLS } from './codToolsData';
+import { EAFC_GAME, EAFC_TOOLS } from './eafcToolsData';
 
 export const GAMES: GameInfo[] = [
   {
@@ -431,7 +432,8 @@ export const GAMES: GameInfo[] = [
   LOL_GAME,
   VALORANT_GAME,
   CS2_GAME,
-  COD_GAME
+  COD_GAME,
+  EAFC_GAME
 ];
 
 export const PRIMARY_GAME_IDS = [
@@ -469,7 +471,8 @@ export const PRIMARY_GAME_IDS = [
   'league-of-legends',
   'valorant',
   'cs2',
-  'cod'
+  'cod',
+  'eafc'
 ] as const;
 
 export function getPrimaryGames(): GameInfo[] {
@@ -545,6 +548,9 @@ export function getGamePath(gameId: string): string {
     case 'cod':
     case 'call-of-duty':
     case 'warzone': return '/games/cod';
+    case 'eafc':
+    case 'ea-fc':
+    case 'ea-sports-fc': return '/games/eafc';
     default: return `/games?game=${gameId}`;
   }
 }
@@ -6815,7 +6821,8 @@ export const TOOLS: ToolItem[] = [
   ...LOL_TOOLS,
   ...VALORANT_TOOLS,
   ...CS2_TOOLS,
-  ...COD_TOOLS
+  ...COD_TOOLS,
+  ...EAFC_TOOLS
 ];
 
 export function getToolBySlug(slug: string): ToolItem | undefined {

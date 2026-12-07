@@ -1079,6 +1079,13 @@ const gameHubConfigs: {
     description: 'Call of Duty hub covering BO7, MW4, and Warzone with the live Sensitivity Converter (0.0066° yaw) and 15 free tools for Call of Duty.',
   },
   {
+    id: 'eafc',
+    slug: 'eafc',
+    aliases: ['/eafc', '/ea-fc', '/games/ea-fc'],
+    title: 'EA FC Calculators & Tools – 13 Free Tools | GamingToolsHub',
+    description: 'EA FC hub featuring the live EA FC 27 Ultimate Team Chemistry Calculator (0–33, ICON, Hero & Hall of FUT rules verified Dec 2026) and 13 free tools.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],

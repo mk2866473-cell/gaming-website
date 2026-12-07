@@ -818,6 +818,19 @@ export function CodIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
   );
 }
 
+/**
+ * EA FC: Tactical Pitch Crest & Football Emblem
+ */
+export function EafcIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#130f24" stroke="#8b5cf6" strokeWidth="1.5" />
+      <polygon points="12,5 17.5,8.5 16.5,16 12,19 7.5,16 6.5,8.5" stroke="#a78bfa" strokeWidth="1.4" fill="#1e1b4b" />
+      <polygon points="12,9 14.8,11 13.8,14.5 10.2,14.5 9.2,11" fill="#34d399" />
+    </svg>
+  );
+}
+
 
 /**
      * Helper function to get the appropriate custom vector logo for any game ID
@@ -930,6 +943,10 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
     case 'call-of-duty':
     case 'warzone':
       return <CodIcon className={className} />;
+    case 'eafc':
+    case 'ea-fc':
+    case 'ea-sports-fc':
+      return <EafcIcon className={className} />;
     default:
       return <MinecraftIcon className={className} />;
   }

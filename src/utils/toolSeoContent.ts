@@ -5931,6 +5931,503 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     return [];
   }
 
+  if (tool.id === 'eafc-chemistry-calculator') {
+    return [
+      {
+        title: 'Example 1: 3-League Hybrid XI Without Manager → 26 / 33',
+        scenario:
+          '11 in-position Regular slots across Premier League (7 players), Bundesliga (2), and LaLiga (2) with clubs Arsenal (3), Liverpool (2), Bayern (2), and nations France (4), England (2), Spain (2), Brazil (2), Germany (1).',
+        inputValues: {
+          'Clubs': 'Arsenal (3 → +1), Liverpool (2 → +1), Bayern (2 → +1)',
+          'Nations': 'France (4 → +1), England/Spain/Brazil (2 each → +1)',
+          'Leagues': 'Premier League (7 → +2), Bundesliga (2 → 0), LaLiga (2 → 0)',
+          'Manager': 'None',
+        },
+        calculation:
+          'Player points sum Club + Nation + League capped at 3: [3, 3, 3, 1, 3, 3, 1, 2, 1, 3, 3].',
+        result: '26 / 33 Team Chemistry',
+        takeaway:
+          'Even at 7 Premier League players (+2 league), each club or nation link lifts slots cleanly to 3/3.',
+      },
+      {
+        title: 'Example 2: Replacing Slot 9 with a French ICON → 31 / 33',
+        scenario:
+          'Replace the 9th slot (Barcelona · LaLiga · Spain) with an in-position French ICON card (no club, +1 to every league, +1 France nation).',
+        inputValues: {
+          'Slot 9': 'ICON · No Club · All Leagues (+1) · France',
+          'League Totals': 'Premier League 7+1=8 (+3), Bundesliga 2+1=3 (+1), LaLiga 1+1=2 (0)',
+          'Nation Totals': 'France 4+1=5 (+2), Spain 1 (0)',
+        },
+        calculation:
+          'ICON earns 3/3 in position, bumps Bundesliga to 3 (+1) and France to 5 (+2): [3, 3, 3, 2, 3, 3, 2, 3, 3, 3, 3].',
+        result: '31 / 33 Team Chemistry (+5 team gain)',
+        takeaway:
+          'A single ICON applies +1 simultaneously to every active league in your starting XI.',
+      },
+      {
+        title: 'Example 3: Out-of-Position Slot + Manager League Breakpoint',
+        scenario:
+          'Slot 4 (Real Madrid · LaLiga · France) moves out of position while adding a Premier League / England manager; or in a 1-Scotland variant, adding a Premier League manager raises PL from 7 (+2) to 8 (+3).',
+        inputValues: {
+          'Out-of-Pos Slot 4': '0 chemistry personally (still counts toward LaLiga & France)',
+          'Manager Bonus': '+1 to matching League count, +1 to matching Nation count',
+        },
+        calculation:
+          'Out-of-position Slot 4 drops from 1 to 0 (26 → 25 total) without breaking France=4 (+1) for teammates. In the Scotland variant (25/33), a Premier League manager pushes PL 7→8 (+3), lifting Slot 6 from 2 to 3 (25 → 26).',
+        result: 'Slot 4 = 0/3 (Team 25/33); PL Manager lifts 7→8 (+3)',
+        takeaway:
+          'Out-of-position cards still supply full link counts to teammates, and a manager bridges exact league/nation count thresholds.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-chemistry-style-picker') {
+    return [
+      {
+        title: 'Example 1: Striker Wanting PAC + SHO → Hunter (Exact) & Hawk (Spread)',
+        scenario: 'Outfield Striker filtering for both Pace (PAC) and Shooting (SHO).',
+        inputValues: {
+          'Position Group': 'Striker (Outfield Pool)',
+          'Target Categories': 'PAC + SHO',
+        },
+        calculation:
+          'Filter all 19 outfield styles containing both PAC and SHO, sorted by fewest categories first: Hunter (2: PAC · SHO), Hawk (3: PAC · SHO · PHY), Basic (all 6).',
+        result: 'Hunter (concentrated, exact 2-cat match); Hawk (spread alternative adding PHY)',
+        takeaway:
+          '2-category styles concentrate the boost into your exact pair, while 3-category spread styles add one extra category.',
+      },
+      {
+        title: 'Example 2: Defender Wanting PAC + DEF → Shadow (Exact) & Anchor (Spread)',
+        scenario: 'Outfield Defender filtering for both Pace (PAC) and Defending (DEF).',
+        inputValues: {
+          'Position Group': 'Defender (Outfield Pool)',
+          'Target Categories': 'PAC + DEF',
+        },
+        calculation:
+          'Filter all 19 outfield styles containing both PAC and DEF: Shadow (2: PAC · DEF), Anchor (3: PAC · DEF · PHY), Basic (all 6).',
+        result: 'Shadow (concentrated exact match); Anchor (spread alternative adding PHY)',
+        takeaway:
+          'Shadow focuses strictly on PAC and DEF; Anchor spreads across PAC, DEF, and PHY.',
+      },
+      {
+        title: 'Example 3: Goalkeeper Wanting Reflexes + Speed + Chemistry 2 Scaling',
+        scenario:
+          'Goalkeeper filtering for Reflexes and Speed, checking the 3/6/9 boost scaling model at 2 chemistry.',
+        inputValues: {
+          'Position Group': 'Goalkeeper (GK Pool)',
+          'Target Categories': 'Reflexes + Speed',
+          'Current Chemistry': '2',
+        },
+        calculation:
+          'GK styles containing both Reflexes and Speed: Cat (3: Reflexes · Speed · Positioning) and Shield (3: Kicking · Reflexes · Speed), plus GK Basic (all 6). At 2 chemistry under 3/6/9 scaling: +9-class gains +6, +6-class gains +4, +3-class gains +2.',
+        result: 'Cat & Shield (both 3-cat spread); at 2 chem: +9-class → +6, +3-class → +2',
+        takeaway:
+          'Chemistry 2 delivers 2/3 of each attribute class boost, while attributes always cap at 99.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-sbc-squad-rating-calculator') {
+    return [
+      {
+        title: 'Example 1: Mixed 11-Slot Ratings → SUM 911, CF 8.27 → Squad Rating 83',
+        scenario: 'Evaluating ratings 85, 85, 85, 84, 83, 83, 83, 82, 81, 81, 79.',
+        inputValues: {
+          'Ratings (11)': '85, 85, 85, 84, 83, 83, 83, 82, 81, 81, 79',
+          'SUM': '911',
+          'Unrounded Average': '911 ÷ 11 = 82.82 (82.818...)',
+        },
+        calculation:
+          'CF = 3×(85−82.818) + (84−82.818) + 3×(83−82.818) = 8.2727 (8.27). floor((911 + 8.2727) ÷ 11) = floor(83.570) = 83.',
+        result: 'Squad Rating: 83 (SUM 911 · Avg 82.82 · CF 8.27)',
+        takeaway:
+          'Keep Average unrounded during Correction Factor addition so the floored result matches in-game SBC checks.',
+      },
+      {
+        title: 'Example 2: Flat Eleven 84s vs Top-Heavy Three 88s + Eight 83s',
+        scenario:
+          'Comparing a flat squad of eleven 84s against a top-heavy squad of three 88s and eight 83s.',
+        inputValues: {
+          'Flat Squad': '11 × 84 (SUM 924, Avg 84.00)',
+          'Top-Heavy Squad': '3 × 88 + 8 × 83 (SUM 928, Avg 84.36)',
+        },
+        calculation:
+          'Flat eleven 84s have CF = 0 → floor(924 ÷ 11) = 84. Top-heavy squad gives CF = 3 × (88 − 84.3636) = 10.91 → floor((928 + 10.91) ÷ 11) = floor(85.36) = 85.',
+        result: 'Flat 11×84 → 84 (CF 0) vs Top-Heavy 3×88 + 8×83 → 85 (CF 10.91)',
+        takeaway:
+          'Top-heavy squads earn extra rating lift from CF because slots below average never subtract from CF.',
+      },
+      {
+        title: 'Example 3: 10+1 Gap Solver (Nine 84s + One 86, Target 85 → 89+)',
+        scenario:
+          'Ten ratings entered (nine 84s and one 86) aiming for Min. Team Rating 85.',
+        inputValues: {
+          '10 Entered Ratings': '84, 84, 84, 84, 84, 84, 84, 84, 84, 86',
+          'Target Squad Rating': '85',
+        },
+        calculation:
+          'Testing every 11th rating 45–99: an 88 yields floor((930 + 4.91) ÷ 11) = 84, while an 89 yields floor((931 + 5.73) ÷ 11) = 85.',
+        result: 'Minimum 11th player rating: 89 or higher (88 gives 84)',
+        takeaway:
+          'Always verify the exact breakpoint against the floored formula rather than guessing from a raw average.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-fc-points-calculator') {
+    return [
+      {
+        title: 'Example 1: Premium Season Pass (1,000 FP) — List ($9.90) vs EA Play ($8.90)',
+        scenario: 'Buying exactly 1,000 FC Points compared against the single nearest 1,050 FP pack.',
+        inputValues: {
+          'Target': '1,000 FP (Premium Season Pass)',
+          'List Price Mix': '10 × 100 FP ($0.99 each)',
+          'EA Play Mix': '10 × 100 FP ($0.89 each)',
+        },
+        calculation:
+          'Optimal mix pays $9.90 (List) or $8.90 (EA Play) with 0 leftover FP, beating the single 1,050 FP pack ($9.99 List / $8.99 EA Play with 50 leftover).',
+        result: '$9.90 List ($8.90 EA Play), 0 leftover',
+        takeaway:
+          'Also note 300 FP optimizes cleanly to 3 × 100 FP = $2.97 with 0 leftover.',
+      },
+      {
+        title: 'Example 2: 10,000 FP Optimal Combination → $87.85 (Saves $12.14)',
+        scenario: 'Reaching 10,000 FP without overbuying the single 12,000 FP pack ($99.99).',
+        inputValues: {
+          'Target': '10,000 FP (List Prices)',
+          'Pack Mix': '1 × 5,900 ($49.99) + 1 × 2,800 ($24.99) + 13 × 100 ($12.87)',
+        },
+        calculation:
+          '5,900 + 2,800 + 1,300 = 10,000 FP exact (0 leftover). $49.99 + $24.99 + $12.87 = $87.85 vs $99.99 for a single 12,000 FP pack.',
+        result: '$87.85 (0 leftover FP)',
+        takeaway:
+          'Combining 5,900, 2,800, and 100 FP packs avoids overpaying $12.14 for 2,000 unneeded points.',
+      },
+      {
+        title: 'Example 3: Exact Single-Pack Milestones (2,800 / 5,900 / 12,000 FP)',
+        scenario: 'Evaluating exact single-pack targets across List and EA Play pricing.',
+        inputValues: {
+          'Single Targets': '2,800 FP, 5,900 FP, 12,000 FP',
+          'EA Play Check': '5,900 FP in EA Play mode',
+        },
+        calculation:
+          '2,800 FP = $24.99 single pack; 5,900 FP = $49.99 List / $44.99 EA Play single pack; 12,000 FP = $99.99 List / $89.99 EA Play single pack.',
+        result: '2,800 → $24.99 · 5,900 → $49.99 ($44.99 EA Play) · 12,000 → $99.99',
+        takeaway:
+          'EA Play mode runs strictly over the 7 packs with verified EA Play prices (18,500 FP excluded).',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-season-pass-planner') {
+    return [
+      {
+        title: 'Example 1: Fresh Pass to Level 30 (Standard Track)',
+        scenario: 'Starting at Level 0 with 0 SP progress aiming to finish all 30 levels.',
+        inputValues: {
+          'Current State': 'Level 0, 0 SP progress',
+          'Target': 'Level 30 (30 × 1,000 SP)',
+          'Boosts': 'None subtracted yet (full grind)',
+        },
+        calculation:
+          '30,000 target SP − 0 current SP = 30,000 SP required across the 30-level ladder.',
+        result: '30,000 SP to earn',
+        takeaway:
+          'Note: Buying the Premium Pass (1,000 FP or 500,000 UT Coins) grants 0 instant levels, though unclaimed Level 11 & 25 boosts reduce remaining climb once eligible.',
+      },
+      {
+        title: 'Example 2: Level 11 + 400 Progress at 800 SP/Day → 24 Days',
+        scenario: 'Tracking remaining climb mid-pass using your own entered daily earn pace.',
+        inputValues: {
+          'Current State': 'Level 11 + 400 progress (11,400 SP)',
+          'Target': 'Level 30 (30,000 SP)',
+          'Daily Pace': '800 SP/day (user input)',
+        },
+        calculation:
+          '30,000 − (11 × 1,000 + 400) = 18,600 SP left. ceil(18,600 / 800) = 24 days.',
+        result: '18,600 SP remaining · 24 days needed',
+        takeaway:
+          'Because you are already past Level 11, only an unclaimed Level 25 boost (if Premium) could further reduce that total.',
+      },
+      {
+        title: 'Example 3: Level 8 → 30 with Premium & Both Boosts Unclaimed → 17,000 SP',
+        scenario: 'Climbing from Level 8 to Level 30 while holding Premium Pass with Level 11 & 25 boosts unclaimed.',
+        inputValues: {
+          'Current State': 'Level 8, 0 progress (8,000 SP)',
+          'Premium Boosts': 'Level 11 (2,500 SP) + Level 25 (2,500 SP) unclaimed',
+        },
+        calculation:
+          'Raw remaining = 30,000 − 8,000 = 22,000 SP. Both boosts fall inside (8 < 11 < 30 and 8 < 25 < 30), subtracting 5,000 SP total → 17,000 SP to earn. (At Level 30: 0 SP left — Pass Complete.)',
+        result: '17,000 SP to earn (Level 30 = 0 / Pass Complete)',
+        takeaway:
+          'Boosts are subtracted only when both unclaimed and strictly inside your remaining climb window.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-champions-planner') {
+    return [
+      {
+        title: 'Example 1: 7 Wins (Champions IV) vs 8 Wins (Champions III) & 15 Wins (Elite I)',
+        scenario: 'Comparing reward breakpoints across the 15-match FUT Champions Finals ladder.',
+        inputValues: {
+          '7 Wins': 'Champions IV',
+          '8 Wins (+1 Win)': 'Champions III',
+          '15 Wins (Max)': 'Elite I',
+        },
+        calculation:
+          '7 wins pays 10,000 coins, 75 Champions Tokens (Seasons 1–2), and 350 CQP back. Reaching 8 wins upgrades to Champions III (15,000 coins, 90 tokens, 400 CQP back — +5,000 coins, +15 tokens, +50 CQP). 15 wins hits Elite I: 250,000 coins, 450 tokens, and 1,000 CQP back (full re-qualification).',
+        result: '7W: 10k / 75T / 350 CQP · 8W: +5k / +15T / +50 CQP · 15W: 250k / 450T / 1,000 CQP',
+        takeaway:
+          'Every rank from 2 wins upward returns CQP; 15 wins returns all 1,000 CQP on its own.',
+      },
+      {
+        title: 'Example 2: Re-Qualification Check — 640 CQP + 9W vs 300 CQP + 6W',
+        scenario: 'Testing whether banked Rivals/Squad Battles CQP plus Finals CQP back meets 1,000 CQP.',
+        inputValues: {
+          'Case A': '640 banked CQP + 9-win finish (450 CQP back)',
+          'Case B': '300 banked CQP + 6-win finish (300 CQP back)',
+        },
+        calculation:
+          'Case A: 640 + 450 = 1,090 CQP → max(0, 1,000 − 1,090) = 0 more needed (90 surplus). Case B: 300 + 300 = 600 CQP → max(0, 1,000 − 600) = 400 still needed.',
+        result: 'Case A: 0 more needed · Case B: 400 CQP still needed',
+        takeaway:
+          'Qualification requires 1,000 CQP from Division Rivals & Squad Battles with no minimum division.',
+      },
+      {
+        title: 'Example 3: Live Run — 9 Matches Played, 5 Wins',
+        scenario: 'Projecting ceiling and floor mid-run out of 15 Finals matches.',
+        inputValues: {
+          'Progress': '5 wins in 9 matches (4 losses, 6 remaining)',
+        },
+        calculation:
+          'Best possible = 5 + 6 = 11 wins (Elite V: 50,000 coins, 165 tokens Seasons 1–2, 600 CQP back). Worst possible = 5 wins (Contender I: 2,500 coins, 50 tokens, 200 CQP back).',
+        result: 'Best: 11 wins (Elite V) · Worst: 5 wins (Contender I)',
+        takeaway:
+          'One more win guarantees Champions V (6 wins) and unlocks the +100 CQP jump from 200 to 300 CQP back.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-skill-moves-finder') {
+    return [
+      {
+        title: 'Example 1: Cumulative Unlocked Counts (1★ → 6, 3★ → 22, 4★ → 27, 5★ → 34)',
+        scenario: 'Filtering the 34 core moves (verified Dec 2026) by player star rating.',
+        inputValues: {
+          '1★ Rating': '6 moves (1★ only)',
+          '3★ Rating': '22 moves (1★ 6 + 2★ 10 + 3★ 6)',
+          '4★ / 5★': '27 moves at 4★ · All 34 moves at 5★',
+        },
+        calculation:
+          'Your card’s star rating unlocks its tier and everything below: 6 (1★) + 10 (2★) = 16 (2★) + 6 (3★) = 22 (3★) + 5 (4★) = 27 (4★) + 7 (5★) = 34 core moves total.',
+        result: '1★: 6 · 3★: 22 · 4★: 27 · 5★: all 34',
+        takeaway:
+          '5-star players unlock every move on the 34-move verified core list.',
+      },
+      {
+        title: 'Example 2: Tier Gating Check — Ball Roll (2★) vs Elastico (5★)',
+        scenario: 'Checking which cards can perform Ball Roll and Elastico.',
+        inputValues: {
+          'Ball Roll': '2★ tier (Hold RS left or right)',
+          'Elastico': '5★ tier (Rotate RS half-circle right through back to left)',
+        },
+        calculation:
+          'Ball Roll belongs to the 2★ tier so it appears for ratings 2–5 and NOT for rating 1. Elastico belongs to 5★ so it appears ONLY for rating 5.',
+        result: 'Ball Roll: 2–5★ · Elastico: 5★ only',
+        takeaway:
+          '2★ already covers staples like Ball Roll, Stepover, and Drag Back.',
+      },
+      {
+        title: 'Example 3: Platform Translation — Ball Juggle (standing)',
+        scenario: 'Rendering a stored neutral input on PlayStation vs Xbox.',
+        inputValues: {
+          'Move': 'Ball Juggle (standing) — 1★',
+          'PlayStation': 'Hold L2 + tap R1',
+          'Xbox': 'Hold LT + tap RB',
+        },
+        calculation:
+          'Neutral modifier mapping converts L1 → LB, L2 → LT, R1 → RB, R3 → right-stick click while keeping RS (right stick) and LS (left stick) identical.',
+        result: 'Xbox: LT + tap RB · PlayStation: L2 + tap R1',
+        takeaway:
+          'Switch the platform toggle anytime to read every combo in your console’s native button names.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-player-comparison') {
+    return [
+      {
+        title: 'Example 1: Per-Stat Deltas — PAC 91 vs 87 & SHO 88 vs 90',
+        scenario: 'Comparing user-entered face stats between Player A and Player B.',
+        inputValues: {
+          'Player A': 'PAC 91, SHO 88',
+          'Player B': 'PAC 87, SHO 90',
+        },
+        calculation:
+          'PAC delta: 91 − 87 = +4 to Player A (A +4). SHO delta: 90 − 88 = +2 to Player B (B +2).',
+        result: 'PAC: A +4 · SHO: B +2',
+        takeaway:
+          'Each of the 9 fields highlights the higher number without asserting an overall card verdict.',
+      },
+      {
+        title: 'Example 2: 9-Category Tally & 6 Face-Stat Average',
+        scenario: 'Summing OVR, 6 face stats, Skill Moves, and Weak Foot across Player A and Player B.',
+        inputValues: {
+          'Face Stats (A)': '91 + 88 + 82 + 89 + 42 + 76 = 468 (78.0 avg)',
+          'Face Stats (B)': '87 + 90 + 84 + 88 + 45 + 78 = 472 (78.7 avg)',
+        },
+        calculation:
+          'Across 9 compared fields (including OVR 88 tie and SM 4★ tie), A wins 3 (PAC, DRI, WF), B wins 4 (SHO, PAS, DEF, PHY), and 2 tie — even though B leads face-stat sum by +4.',
+        result: 'Tally: 3 A / 4 B / 2 Ties · Face Sum: 468 vs 472',
+        takeaway:
+          'Which card fits your squad better depends on your formation and in-match role.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-win-rate-calculator') {
+    return [
+      {
+        title: 'Example 1: 88 W, 21 D, 41 L → Win Rate 58.7%, PPG 1.90, Total 285 pts',
+        scenario: 'Evaluating a 150-match record under 3 / 1 / 0 points scoring.',
+        inputValues: {
+          'Record': '88 Wins, 21 Draws, 41 Losses (150 Games)',
+        },
+        calculation:
+          'Win rate = 88 ÷ 150 × 100 = 58.7%. Total points = (3 × 88) + 21 = 285. Points per game = 285 ÷ 150 = 1.90 PPG.',
+        result: '58.7% Win Rate · 1.90 PPG · 285 Total Points',
+        takeaway:
+          'Draws still earn 1 point each for PPG and total points while counting as non-wins in Win Rate %.',
+      },
+      {
+        title: 'Example 2: Target Win-Rate Streak — 88/150 to 65% → 28 Straight Wins',
+        scenario: 'Finding how many consecutive wins are required to climb from 58.7% to 65.0%.',
+        inputValues: {
+          'Current': '88 Wins in 150 Games',
+          'Target': '65% (0.65)',
+        },
+        calculation:
+          'ceil((0.65 × 150 − 88) ÷ (1 − 0.65)) = ceil(9.5 ÷ 0.35) = ceil(27.14) = 28 consecutive wins.',
+        result: '28 wins in a row needed',
+        takeaway:
+          'If your current win rate is already at or above your target, the streak needed drops to 0.',
+      },
+      {
+        title: 'Example 3: Last 5 Form (W-W-D-L-W) → 10 Points & PPG Projection',
+        scenario: 'Scoring recent 5-match form and projecting remaining matches.',
+        inputValues: {
+          'Form': 'W-W-D-L-W (3W, 1D, 1L)',
+          'Projection': '1.90 PPG × 10 games remaining + 285 current',
+        },
+        calculation:
+          'Form points = (3 × 3) + 1 = 10 pts out of 15. Projected total points = (1.90 × 10) + 285 = 304.0 projected points.',
+        result: 'Form: 10 points · Projection: 304.0 pts over 160 games',
+        takeaway:
+          'The projection module clearly assumes your current PPG pace holds over remaining games.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-random-squad-builder') {
+    return [
+      {
+        title: 'Example 1: 10 Verified Formations → Always 11 Positions',
+        scenario: 'Rolling or locking any formation shape from the verified 10-formation set.',
+        inputValues: {
+          'Formations': '4-2-1-3, 4-3-1-2, 4-4-1-1, 4-1-2-1-2 Narrow, 4-2-3-1 Wide, 4-3-3 Holding, 4-4-2 Flat, 4-3-2-1, 4-2-2-2, 4-3-3 (4)',
+        },
+        calculation:
+          'Every shape deals 1 GK + 10 outfield slots = 11 starting positions (such as GK, LB, LCB, RCB, RB, LCDM, RCDM, CAM, LW, ST, RW in 4-2-1-3).',
+        result: '11 positions per formation across all 10 formations',
+        takeaway:
+          'No formation is ranked or labelled ahead of another; test any built squad out of 33 in the Chemistry Calculator.',
+      },
+      {
+        title: 'Example 2: Spine Threshold Briefs — League Spine +3 vs Nation Spine +2',
+        scenario: 'Using verified chemistry thresholds to size spine assignments.',
+        inputValues: {
+          'League Spine +3': 'League threshold for +3 chemistry points',
+          'Nation Spine +2': 'Nation threshold for +2 chemistry points',
+        },
+        calculation:
+          'Verified thresholds: League counts 3 / 5 / 8 players (+1/+2/+3) → League spine +3 reads 8 players. Nation counts 2 / 5 / 8 players (+1/+2/+3) → Nation spine +2 reads 5 players.',
+        result: 'League spine +3: 8 players · Nation spine +2: 5 players',
+        takeaway:
+          'Pairs cleanly with Same Club Pair, ICON-or-Hero Wildcard, and Free Pick slots.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-evolution-tracker') {
+    return [
+      {
+        title: 'Example 1: Evolution with 3 of 7 Objectives Ticked → 43%',
+        scenario: 'Tracking a user-entered Evolution card with a 7-step objective list.',
+        inputValues: {
+          'Completed Objectives': '3 ticked',
+          'Total Objectives': '7 rows',
+        },
+        calculation:
+          '3 ÷ 7 × 100 = 42.857%, rounded to the nearest integer percent = 43% complete.',
+        result: '43% (3/7 objectives complete)',
+        takeaway:
+          'Top summary cards aggregate completed/total objectives across every Evolution you add.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-name-generator') {
+    return [
+      {
+        title: 'Example 1: Exact Plain Character Counts Across Club Names & Gamertags',
+        scenario: 'Generating a duplicate-free batch in Classic FC or Street style.',
+        inputValues: {
+          'Style': 'Classic FC / Street / Funny / Sweaty/Pro / One-word',
+          'Targets': 'FUT Club Names + Player Nicknames/Gamertags',
+        },
+        calculation:
+          'A Club Name like "Northgate Rovers" reports 16 chars (16 characters); a Gamertag like "TempoTrigger" reports 12 chars (12 characters), with every card checked via Set uniqueness.',
+        result: 'Zero batch duplicates · Exact plain string char counts',
+        takeaway:
+          'Character counts reflect string length only and make no claim about official in-game name-length limits.',
+      },
+    ];
+  }
+
+  if (tool.id === 'eafc-playstyle-quiz') {
+    return [
+      {
+        title: 'Example 1: Possession-Oriented Path → Possession Controller',
+        scenario: 'Selecting the most possession-focused response on all 9 questions.',
+        inputValues: {
+          'Choices': 'Short triangles, settling turnover rhythm, patient arc passing',
+        },
+        calculation:
+          'Possession Controller accumulates 27 weighted points across Q1–Q9 ahead of the runner-up (Defensive Anchor).',
+        result: 'Main: Possession Controller · Runner-Up: Defensive Anchor',
+        takeaway:
+          'Results describe pitch playstyle archetypes only — zero stats, meta, or formation claims.',
+      },
+      {
+        title: 'Example 2: Skill-Oriented Path → Skill Showman',
+        scenario: 'Selecting the most skill-focused response on attacking and 1v1 questions.',
+        inputValues: {
+          'Choices': 'Chaining right-stick moves, breaking lines with flair',
+        },
+        calculation:
+          'Skill Showman leads the ranked 6-archetype tally and pairs with its runner-up; clicking Retake resets to Question 1 with all answers cleared.',
+        result: 'Main: Skill Showman + 1 Runner-Up · Full Retake Reset',
+        takeaway:
+          'Use Retake Quiz anytime to clear every answer and explore another match style.',
+      },
+    ];
+  }
+
+  if (tool.gameId === 'eafc' && tool.badge === 'Scheduled') {
+    return [];
+  }
+
   // 7b. Parse embedded worked examples directly from tool.formulaExplained.details when available
   const embedded = parseEmbeddedWorkedExamples(tool);
   if (embedded && embedded.length > 0) {
@@ -9336,6 +9833,248 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         `Module Scope (${tool.name}): ${ensurePeriod(stripMathDelimiters(tool.shortDescription))}`,
         `Planned Topics: ${tagFocus || 'Verified Call of Duty formulas'}`,
         `Hub Companion: Cross-linked with ${tool.relatedToolIds.slice(0, 2).join(' and ')} inside /games/cod.`
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-chemistry-calculator') {
+    return {
+      title: 'EA FC 27 Ultimate Team Chemistry Engine — Verified Dec 2026',
+      summary:
+        'Full 11-slot starting XI and manager chemistry engine enforcing verified EA FC 27 Club, Nation, League, ICON, Hero, Hall of FUT, and out-of-position mechanics.',
+      paragraphs: [
+        'EA FC 27 calculates team chemistry strictly across your 11 starting-XI slots and active manager up to a maximum of 33 points (0–3 points per player). Substitutes on the bench never affect chemistry totals, and players on 0 chemistry still retain 100% of their base card attributes with zero penalty — chemistry solely scales Chemistry Style attribute boosts.',
+        'In-position Regular cards earn Club (+1/+2/+3 at 2/4/7), Nation (+1/+2/+3 at 2/5/8), and League (+1/+2/+3 at 3/5/8) points summed up to 3. Out-of-position slots score 0 personally while still contributing full counts toward teammates. ICONs score 3 when in position, have no club, and grant +1 to every league plus +1 to their nation, while Hero and Hall of FUT cards follow identical rules with 3 points in position, normal club/nation counts, and +1 to their league.'
+      ],
+      keyPoints: [
+        'Verified EA FC 27 Thresholds: Club (2/4/7), Nation (2/5/8), League (3/5/8) plus Manager (+1 League, +1 Nation).',
+        'Special Card Precision: ICON (+1 all leagues, no club) and Hero / Hall of FUT (normal club/nation + +1 league).',
+        'Out-of-Position & 0-Chem Clarity: 0 chem gives base stats with zero penalty; out-of-position players still count for teammates.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-chemistry-style-picker') {
+    return {
+      title: 'EA FC 27 Chemistry Styles & 3/6/9 Boost Scaling Reference',
+      summary:
+        'Filter all 24 verified EA FC 27 Chemistry Styles (19 outfield + 5 goalkeeper, unchanged from FC 26) by position group, 1–2 face-stat categories, and optional 0–3 chemistry scaling.',
+      paragraphs: [
+        'Chemistry styles in EA FC 27 do not add chemistry points — they redirect the attribute boost unlocked by a player’s existing 0–3 chemistry. Every outfield item begins on Basic (boosting all six categories) and every goalkeeper begins on GK Basic. Concentrated 2-category styles focus boosts into two face stats, while spread 3-category styles distribute boosts across three categories, with all in-game attributes capped at 99.',
+        'Under the verified 3/6/9 scaling model, at chemistry 1/2/3 a +9-class attribute gains +3/+6/+9, a +6-class gains +2/+4/+6, and a +3-class gains +1/+2/+3 (and 0 at 0 chemistry). Selecting 1 or 2 target categories sorts matching styles from fewest categories (concentrated) to spread alternatives so you can compare exact trade-offs cleanly.'
+      ],
+      keyPoints: [
+        'Complete 24-Style Dataset: All 19 outfield styles and 5 goalkeeper styles, unchanged from FC 26.',
+        'Concentrated vs Spread Sorting: 2-category exact matches appear before 3-category spread alternatives and Basic.',
+        'Verified 3/6/9 Scaling: Inspect exact +3/+6/+9, +2/+4/+6, and +1/+2/+3 tier scaling for chemistry 0–3 with 99 cap.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-sbc-squad-rating-calculator') {
+    return {
+      title: 'EA FC SBC Squad Rating Formula & 10+1 Gap Solver',
+      summary:
+        'Exact EA FC SBC Min. Team Rating calculator and 11th-slot gap solver using the verified FIFA 21–EA FC 27 SUM, unrounded Average, and Correction Factor formula.',
+      paragraphs: [
+        'In Ultimate Team Squad Building Challenges, the "Min. Team Rating" check does not take a simple rounded mean of 11 cards. Instead, the game sums all 11 ratings (SUM), computes Average = SUM ÷ 11 without rounding, totals positive excess above the average via Correction Factor CF = sum(max(0, rating − Average)), and evaluates floor((SUM + CF) ÷ 11). Chemistry has zero effect on squad rating.',
+        'Because cards below the squad average contribute zero penalty to CF while cards above average contribute positive excess, top-heavy squads rate higher than flat squads on a similar average. Switching to the 10+1 Gap Solver lets you enter 10 card ratings and test every 11th rating from 45 to 99 to reveal the exact minimum card rating required.'
+      ],
+      keyPoints: [
+        'Verified Formula (Since FIFA 21): Squad Rating = floor((SUM + CF) ÷ 11) using unrounded Average = SUM ÷ 11.',
+        '10+1 Gap Solver: Tests every 11th rating 45–99 and flags plainly when even 99 cannot reach a target.',
+        'Chemistry-Independent & Top-Heavy Advantage: Chemistry never changes rating; high-OVR cards boost CF disproportionately.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-fc-points-calculator') {
+    return {
+      title: 'FC Points Packs (US Stores, Verified Dec 2026) & Cheapest-Pack Solver',
+      summary:
+        'Optimize any FC Points purchase over the verified US store pack lineup in List or EA Play pricing mode, compare against single nearest one-click packs, and convert USD budgets.',
+      paragraphs: [
+        'Using the verified US stores dataset (verified Dec 2026), the cheapest-pack solver searches all valid pack combinations to guarantee the lowest USD total reaching at least your target FC Points, breaking cost ties by fewer packs. For targets like 1,000 FP (Premium Season Pass) or 10,000 FP, custom combinations ($9.90 and $87.85) beat buying the next single pack ($9.99 for 1,050 FP and $99.99 for 12,000 FP).',
+        'Switching the price toggle to EA Play mode restricts the solver strictly to the seven packs that carry verified EA Play prices (excluding the 18,500 FP pack, which has no verified EA Play price). A built-in bidirectional converter also calculates the maximum FC Points any USD budget can purchase.'
+      ],
+      keyPoints: [
+        'Verified US Store Dataset (Dec 2026): Covers all 8 official packs from 100 FP ($0.99) up to 18,500 FP ($149.99).',
+        'List vs EA Play Mode: Transparently excludes the 18,500 FP pack in EA Play mode where no EA Play price is verified.',
+        'One-Click Comparison & Season Pass Preset: Compares optimal pack mix beside the single nearest pack with a 1,000 FP Premium Season Pass preset.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-season-pass-planner') {
+    return {
+      title: 'EA FC 27 30-Level Season Pass & Eligible Boost Math',
+      summary:
+        'Map remaining Season Points across 30 levels (1,000 SP per level, 30,000 SP total), factor unclaimed Premium Level 11 and Level 25 boosts, and pace daily SP toward your goal.',
+      paragraphs: [
+        'Every EA FC 27 Season Pass level costs 1,000 SP for a total of 30,000 SP from Level 0 to Level 30. Upgrading to the Premium Pass costs 1,000 FC Points or 500,000 UT Coins and grants 0 instant levels, while placing 2,500 SP boosts at Level 11 and Level 25.',
+        'The planner subtracts those 2,500 SP boosts only when Premium is enabled, each boost is marked unclaimed, and your climb strictly spans that milestone (currentLevel < boostLevel < targetLevel). Daily pacing computes days needed via ceil(spToEarn / spPerDay) strictly from your own entered SP/day rate.'
+      ],
+      keyPoints: [
+        'Verified 30-Level Ladder: 30 × 1,000 SP = 30,000 SP total from Level 0 to Level 30.',
+        'Premium Boost Window Rule: Unclaimed 2,500 SP boosts at Levels 11 & 25 apply only when strictly inside your remaining climb.',
+        'User-Driven Pacing: Calculates days needed and on-pace/behind-pace status strictly from your entered SP/day and days left.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-champions-planner') {
+    return {
+      title: 'EA FC 27 FUT Champions 15-Match Finals & CQP Re-Qualification',
+      summary:
+        'Explore the complete 0–15 win Finals rewards table with Champions Tokens (Seasons 1–2), project live-run ceilings and floors, and verify 1,000 CQP re-qualification.',
+      paragraphs: [
+        'EA FC 27 FUT Champions Finals runs across 15 matches split into Contender (1–5 wins), Champions (6–10 wins), and Elite (11–15 wins) brackets. Entry requires 1,000 Champions Qualification Points (CQP) earned in Division Rivals and Squad Battles with no minimum Rivals division required.',
+        'Each win bracket from 2 wins (50 CQP) through 15 wins (1,000 CQP, Elite I) refunds CQP back alongside UT Coins and Champions Tokens (Seasons 1–2). Use Live-Run mode mid-weekend to check best and worst finishes or Re-Qualification mode to combine banked CQP with your target Finals finish.'
+      ],
+      keyPoints: [
+        'Complete 0–15 Wins Table: Covers UT Coins, Champions Tokens (Seasons 1–2), CQP back, and +1 win rank deltas.',
+        'Live-Run Bracket Projection: Computes worst finish, best finish, and wins needed for the next rank and tier.',
+        '1,000 CQP Re-Qualification: Combines banked Rivals/Squad Battles CQP with Finals CQP back (no minimum division).'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-skill-moves-finder') {
+    return {
+      title: '34 Core Skill Moves (Verified Dec 2026) & Console Input Key',
+      summary:
+        'Filter the 34 verified EA FC 27 core skill moves by 1–5 star rating (unlocking the selected tier and all tiers below), search by move name, and toggle PlayStation or Xbox button labels.',
+      paragraphs: [
+        'Every EA FC Ultimate Team card has a Skill Moves rating between 1 and 5 stars that unlocks its own tier and every tier underneath it: 6 moves at 1★, 16 at 2★, 22 at 3★, 27 at 4★, and all 34 core moves at 5★. Moves that use Fake Shot expect a shoot or cross input immediately cancelled with the pass button.',
+        'All 34 moves are stored once in neutral stick/modifier notation (RS = right stick, LS = left stick) and translated live between PlayStation (L1, L2, R1, R3) and Xbox (LB, LT, RB, right-stick click). This reference reflects 34 core moves verified Dec 2026 rather than claiming to list every situational variation.'
+      ],
+      keyPoints: [
+        'Verified 34 Core Moves: 6 (1★) + 10 (2★) + 6 (3★) + 5 (4★) + 7 (5★) = 34 cumulative moves.',
+        'Fake Shot Definition: Shoot or cross, then cancel with the pass button.',
+        'PlayStation ↔ Xbox Mapping: L1 = LB, L2 = LT, R1 = RB, R3 = right-stick click.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-player-comparison') {
+    return {
+      title: 'User-Entered Card Stat Deltas & Role-Based Evaluation',
+      summary:
+        'Compare any two custom EA FC player cards side by side across Overall Rating, all 6 face stats (PAC, SHO, PAS, DRI, DEF, PHY), Skill Moves, and Weak Foot with zero invented player data.',
+      paragraphs: [
+        'Every attribute for Player A and Player B is entered directly by you (1–99 for OVR and the six face stats; 1–5★ for Skill Moves and Weak Foot). No real player names, database cards, or market prices are ever hardcoded or invented.',
+        'The comparison outputs exact per-stat differences (such as A +4 on PAC or B +2 on SHO), a 9-category tally across all fields, and each card’s 6 face-stat sum and average. No verdict is forced beyond the raw numbers because the better card depends on your formation and role.'
+      ],
+      keyPoints: [
+        '9-Category Delta Table: Compares OVR, PAC, SHO, PAS, DRI, DEF, PHY, Skill Moves, and Weak Foot.',
+        '6 Face-Stat Sum & Average: Totals PAC through PHY and divides by 6 for pure base-stat balance.',
+        'Zero Preset Bias: No invented cards or prices — the right choice depends on your formation and role.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-win-rate-calculator') {
+    return {
+      title: 'Win Rate %, 3/1/0 Points Per Game, Streak Target & 5-Match Form',
+      summary:
+        'Track your full EA FC W/D/L record with exact win percentage, points per game (3/1/0), consecutive wins needed for any target win rate, last 5 match form points, and remaining-games projection.',
+      paragraphs: [
+        'Core record math computes win rate = wins ÷ games × 100 and points per game = (3 × wins + draws) ÷ games. To project how many straight wins are required to reach a higher win rate, the target solver evaluates ceil((target × totalGames − wins) ÷ (1 − target)), returning 0 if you have already reached the mark.',
+        'Alongside overall record metrics, the Last 5 Form tracker scores 3 points per win and 1 per draw across five W/D/L toggles, while the Projection panel multiplies your current PPG by user-entered remaining games and adds current points (clearly labelled as a projection).'
+      ],
+      keyPoints: [
+        'Exact 3/1/0 Match Math: Computes win %, draw/loss %, PPG, and total points.',
+        'Target Streak Solver: Finds exact consecutive wins required for any target win rate < 100%.',
+        '5-Match Form & Projection: Scores W/D/L streaks (max 15 pts) and estimates future point totals at current PPG.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-random-squad-builder') {
+    return {
+      title: '10 Verified 11-Slot Formations & Spine Chemistry Briefs',
+      summary:
+        'Roll any of 10 verified 11-position EA FC formations, assign per-slot link briefs (Spine League, Spine Nation, Same Club Pair, Wildcard, Free Pick), and test your built 11 in the Chemistry Calculator.',
+      paragraphs: [
+        'Each of the 10 verified formations (4-2-1-3, 4-3-1-2, 4-4-1-1, 4-1-2-1-2 Narrow, 4-2-3-1 Wide, 4-3-3 Holding, 4-4-2 Flat, 4-3-2-1, 4-2-2-2, and 4-3-3 (4)) maps all 11 starting positions cleanly without naming real players, ratings, or claiming any formation is superior.',
+        'In Spine modes, slot briefs cite verified chemistry thresholds directly: 3 / 5 / 8 players for +1 / +2 / +3 league chemistry and 2 / 5 / 8 players for +1 / +2 / +3 nation chemistry. Because the randomizer computes no chemistry itself, a one-click handoff links straight to the EA FC Chemistry Calculator.'
+      ],
+      keyPoints: [
+        '10 Verified Formations: All 10 deal exact 11 starting positions with optional lock.',
+        'Spine Threshold Clarity: League spine +3 always reads 8 players; Nation spine +2 always reads 5 players.',
+        'Per-Slot & Full Re-Roll: Re-roll any single slot brief or the entire squad and test chemistry in the calculator.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-evolution-tracker') {
+    return {
+      title: 'Custom Evolution Checklists & Completion Progress Math',
+      summary:
+        'Create custom Evolution entries with editable objective checklists, tick completed steps, view per-Evolution and overall % progress, and save lists locally in your browser.',
+      paragraphs: [
+        'Every Evolution name and objective line is entered by you with zero hardcoded Evolution names, requirements, or stat caps. Add or remove Evolutions anytime, insert custom objective rows, and edit objective text inline as you work through matches.',
+        'Per-Evolution completion computes round(ticked ÷ total × 100)%—so 3 of 7 ticked objectives shows 43%—while overall tracker stats combine every active Evolution into one percentage backed by localStorage.'
+      ],
+      keyPoints: [
+        'Fully Custom Checklists: User-entered Evolution names and objective rows with add/remove controls.',
+        'Dual Percentage Readout: Per-Evolution % bars plus combined overall % across all Evolutions.',
+        'Browser Persistence: Syncs to localStorage following the site’s tracker pattern.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-name-generator') {
+    return {
+      title: 'Style-Driven FUT Club Names & Player Gamertags',
+      summary:
+        'Generate duplicate-free batches of FUT club names and player nicknames/gamertags across Classic FC, Street, Funny, Sweaty/Pro, and One-word styles with exact plain character counts.',
+      paragraphs: [
+        'Choose any of five distinct football styles, blend an optional keyword, and roll independent batches for both FUT club names and player nicknames/gamertags. Each card displays its exact string character count and copies to your clipboard in one click.',
+        'Batches deduplicate all candidates automatically and exclude names from the immediately preceding roll when fresh options exist. Plain character counts are provided solely for reference with no claim about official in-game name-length limits.'
+      ],
+      keyPoints: [
+        'Dual Generators: Produces both FUT club names and player nicknames/gamertags across 5 styles.',
+        'Duplicate-Free Batches & Favorites: Guarantees unique names per roll with Heart pinning.',
+        'Plain Char Counts Only: Exact name.length counts with no official platform-limit claims.'
+      ]
+    };
+  }
+
+  if (tool.id === 'eafc-playstyle-quiz') {
+    return {
+      title: '6 Pitch Playstyle Archetypes & Match-Habit Scoring',
+      summary:
+        'Complete 9 match-habit questions covering pressing, possession, chance creation, defending, and skill moves to identify your main archetype and runner-up across six EA FC playstyles.',
+      paragraphs: [
+        'Each question scores your natural on-pitch habits across six archetypes: High Presser, Possession Controller, Counter-Attacker, Wing Raider, Defensive Anchor, and Skill Showman. Completing Question 9 displays one clear main archetype, its pitch description, and one runner-up archetype.',
+        'The quiz strictly covers playstyle descriptions without invented player stats, meta assertions, or formation claims. Clicking Retake Quiz clears every selected answer cleanly and returns to Question 1.'
+      ],
+      keyPoints: [
+        '6 Archetypes Only: High Presser, Possession Controller, Counter-Attacker, Wing Raider, Defensive Anchor, Skill Showman.',
+        'Main + Runner-Up Card: Displays top archetype, pitch description, runner-up, and Retake reset.',
+        'Zero Stats or Meta Claims: Focuses strictly on how you play with the ball and out of possession.'
+      ]
+    };
+  }
+
+  if (tool.gameId === 'eafc' && tool.badge === 'Scheduled') {
+    const stepSummary = (tool.howToGuide?.steps || [])
+      .map(s => `${s.title}: ${stripTrailingPeriod(stripMathDelimiters(s.description))}`)
+      .join(' ');
+    const tagFocus = (tool.tags || []).slice(0, 4).join(', ');
+    const faqNote = tool.faqs?.[0]?.answer ? ensurePeriod(stripMathDelimiters(tool.faqs[0].answer)) : '';
+    return {
+      title: `${tool.name} — Planned ${tool.formulaExplained.title}`,
+      summary: `${ensurePeriod(stripMathDelimiters(tool.shortDescription))} Planned coverage spans ${tagFocus || 'EA FC'}.`,
+      paragraphs: [
+        `${ensurePeriod(stripMathDelimiters(tool.description))} Within the 13 free tools EA FC suite, ${tool.name} targets ${tagFocus || tool.name} using strictly verified EA FC 27 mechanics.`,
+        `${stepSummary ? `Planned workflow stages cover ${stepSummary} ` : ''}${ensurePeriod(stripMathDelimiters(tool.formulaExplained.details))} ${faqNote}`.trim()
+      ],
+      keyPoints: [
+        `Module Scope (${tool.name}): ${ensurePeriod(stripMathDelimiters(tool.shortDescription))}`,
+        `Planned Topics: ${tagFocus || 'Verified EA FC 27 formulas'}`,
+        `Hub Companion: Cross-linked with ${tool.relatedToolIds.slice(0, 2).join(' and ')} inside /games/eafc.`
       ]
     };
   }

@@ -411,6 +411,20 @@ const CodWinRateKdCalculator = React.lazy(() => import('../components/tools/CodW
 const CodNameGenerator = React.lazy(() => import('../components/tools/CodNameGenerator'));
 const CodPlaystyleQuiz = React.lazy(() => import('../components/tools/CodPlaystyleQuiz'));
 const CodPendingToolNotice = React.lazy(() => import('../components/tools/CodPendingToolNotice'));
+const EafcChemistryCalculator = React.lazy(() => import('../components/tools/EafcChemistryCalculator'));
+const EafcChemistryStylePicker = React.lazy(() => import('../components/tools/EafcChemistryStylePicker'));
+const EafcSbcSquadRatingCalculator = React.lazy(() => import('../components/tools/EafcSbcSquadRatingCalculator'));
+const EafcFcPointsCalculator = React.lazy(() => import('../components/tools/EafcFcPointsCalculator'));
+const EafcSeasonPassPlanner = React.lazy(() => import('../components/tools/EafcSeasonPassPlanner'));
+const EafcChampionsPlanner = React.lazy(() => import('../components/tools/EafcChampionsPlanner'));
+const EafcSkillMovesFinder = React.lazy(() => import('../components/tools/EafcSkillMovesFinder'));
+const EafcPlayerComparison = React.lazy(() => import('../components/tools/EafcPlayerComparison'));
+const EafcWinRateCalculator = React.lazy(() => import('../components/tools/EafcWinRateCalculator'));
+const EafcRandomSquadBuilder = React.lazy(() => import('../components/tools/EafcRandomSquadBuilder'));
+const EafcEvolutionTracker = React.lazy(() => import('../components/tools/EafcEvolutionTracker'));
+const EafcNameGenerator = React.lazy(() => import('../components/tools/EafcNameGenerator'));
+const EafcPlaystyleQuiz = React.lazy(() => import('../components/tools/EafcPlaystyleQuiz'));
+const EafcPendingToolNotice = React.lazy(() => import('../components/tools/EafcPendingToolNotice'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -1246,6 +1260,32 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <CodNameGenerator />;
       case 'cod-playstyle-quiz':
         return <CodPlaystyleQuiz />;
+      case 'eafc-chemistry-calculator':
+        return <EafcChemistryCalculator />;
+      case 'eafc-chemistry-style-picker':
+        return <EafcChemistryStylePicker />;
+      case 'eafc-sbc-squad-rating-calculator':
+        return <EafcSbcSquadRatingCalculator />;
+      case 'eafc-fc-points-calculator':
+        return <EafcFcPointsCalculator />;
+      case 'eafc-season-pass-planner':
+        return <EafcSeasonPassPlanner />;
+      case 'eafc-champions-planner':
+        return <EafcChampionsPlanner />;
+      case 'eafc-skill-moves-finder':
+        return <EafcSkillMovesFinder />;
+      case 'eafc-player-comparison':
+        return <EafcPlayerComparison />;
+      case 'eafc-win-rate-calculator':
+        return <EafcWinRateCalculator />;
+      case 'eafc-random-squad-builder':
+        return <EafcRandomSquadBuilder onNavigate={onNavigate} />;
+      case 'eafc-evolution-tracker':
+        return <EafcEvolutionTracker />;
+      case 'eafc-name-generator':
+        return <EafcNameGenerator />;
+      case 'eafc-playstyle-quiz':
+        return <EafcPlaystyleQuiz />;
       default:
         if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
           return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;
@@ -1261,6 +1301,9 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         }
         if (tool.gameId === 'cod' && tool.badge === 'Scheduled') {
           return <CodPendingToolNotice tool={tool} onNavigate={onNavigate} />;
+        }
+        if (tool.gameId === 'eafc' && tool.badge === 'Scheduled') {
+          return <EafcPendingToolNotice tool={tool} onNavigate={onNavigate} />;
         }
         return <ModularGamingTool tool={tool} />;
     }
