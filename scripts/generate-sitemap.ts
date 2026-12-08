@@ -56,6 +56,8 @@ const staticRoutes = [
   { path: '/terms', priority: '0.5', changefreq: 'monthly' },
   { path: '/disclaimer', priority: '0.5', changefreq: 'monthly' },
   { path: '/reset-timers', priority: '0.9', changefreq: 'daily' },
+  { path: '/pc-tools', priority: '0.8', changefreq: 'weekly' },
+  { path: '/device-testers', priority: '0.8', changefreq: 'weekly' },
 ];
 
 staticRoutes.forEach(route => {

@@ -425,6 +425,28 @@ const EafcEvolutionTracker = React.lazy(() => import('../components/tools/EafcEv
 const EafcNameGenerator = React.lazy(() => import('../components/tools/EafcNameGenerator'));
 const EafcPlaystyleQuiz = React.lazy(() => import('../components/tools/EafcPlaystyleQuiz'));
 const EafcPendingToolNotice = React.lazy(() => import('../components/tools/EafcPendingToolNotice'));
+const MouseDpiAnalyzer = React.lazy(() => import('../components/tools/MouseDpiAnalyzer'));
+const CpsTest = React.lazy(() => import('../components/tools/CpsTest'));
+const DoubleClickTest = React.lazy(() => import('../components/tools/DoubleClickTest'));
+const PollingRateTest = React.lazy(() => import('../components/tools/PollingRateTest'));
+const ReactionTimeTest = React.lazy(() => import('../components/tools/ReactionTimeTest'));
+const KeyboardGhostingTest = React.lazy(() => import('../components/tools/KeyboardGhostingTest'));
+const KeyboardTester = React.lazy(() => import('../components/tools/KeyboardTester'));
+const MonitorHzTest = React.lazy(() => import('../components/tools/MonitorHzTest'));
+const FrameSkippingTest = React.lazy(() => import('../components/tools/FrameSkippingTest'));
+const DeadPixelTest = React.lazy(() => import('../components/tools/DeadPixelTest'));
+const MicTest = React.lazy(() => import('../components/tools/MicTest'));
+const CameraTest = React.lazy(() => import('../components/tools/CameraTest'));
+const SpeakerTest = React.lazy(() => import('../components/tools/SpeakerTest'));
+const GameCompatibilityChecker = React.lazy(() => import('../components/tools/GameCompatibilityChecker'));
+const GameStoragePlanner = React.lazy(() => import('../components/tools/GameStoragePlanner'));
+const DownloadTimeCalculator = React.lazy(() => import('../components/tools/DownloadTimeCalculator'));
+const FovConverter = React.lazy(() => import('../components/tools/FovConverter'));
+const GamepadTester = React.lazy(() => import('../components/tools/GamepadTester'));
+const StickDriftTest = React.lazy(() => import('../components/tools/StickDriftTest'));
+const ControllerVibrationTest = React.lazy(() => import('../components/tools/ControllerVibrationTest'));
+const AimTrainer = React.lazy(() => import('../components/tools/AimTrainer'));
+const PcDevicePendingToolNotice = React.lazy(() => import('../components/tools/PcDevicePendingToolNotice'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -1286,6 +1308,48 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <EafcNameGenerator />;
       case 'eafc-playstyle-quiz':
         return <EafcPlaystyleQuiz />;
+      case 'mouse-dpi-analyzer':
+        return <MouseDpiAnalyzer />;
+      case 'cps-test':
+        return <CpsTest />;
+      case 'double-click-test':
+        return <DoubleClickTest />;
+      case 'polling-rate-test':
+        return <PollingRateTest />;
+      case 'reaction-time-test':
+        return <ReactionTimeTest />;
+      case 'keyboard-ghosting-test':
+        return <KeyboardGhostingTest />;
+      case 'keyboard-tester':
+        return <KeyboardTester />;
+      case 'monitor-hz-test':
+        return <MonitorHzTest />;
+      case 'frame-skipping-test':
+        return <FrameSkippingTest />;
+      case 'dead-pixel-test':
+        return <DeadPixelTest />;
+      case 'mic-test':
+        return <MicTest />;
+      case 'camera-test':
+        return <CameraTest />;
+      case 'speaker-test':
+        return <SpeakerTest />;
+      case 'game-compatibility-checker':
+        return <GameCompatibilityChecker />;
+      case 'game-storage-planner':
+        return <GameStoragePlanner />;
+      case 'download-time-calculator':
+        return <DownloadTimeCalculator />;
+      case 'fov-converter':
+        return <FovConverter />;
+      case 'gamepad-tester':
+        return <GamepadTester />;
+      case 'stick-drift-test':
+        return <StickDriftTest />;
+      case 'controller-vibration-test':
+        return <ControllerVibrationTest />;
+      case 'aim-trainer':
+        return <AimTrainer />;
       default:
         if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
           return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;
@@ -1305,6 +1369,9 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         if (tool.gameId === 'eafc' && tool.badge === 'Scheduled') {
           return <EafcPendingToolNotice tool={tool} onNavigate={onNavigate} />;
         }
+        if ((tool.gameId === 'pc-tools' || tool.gameId === 'device-testers') && tool.badge === 'Scheduled') {
+          return <PcDevicePendingToolNotice tool={tool} onNavigate={onNavigate} />;
+        }
         return <ModularGamingTool tool={tool} />;
     }
   };
@@ -1312,7 +1379,15 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
   const gamePath = game ? getGamePath(game.id) : '/games';
 
   const breadcrumbs = [
-    ...(game ? [{ name: game.name, path: gamePath }] : []),
+    ...(game
+      ? [{ name: game.name, path: gamePath }]
+      : [
+          tool.gameId === 'pc-tools'
+            ? { name: 'PC Tools', path: '/pc-tools' }
+            : tool.gameId === 'device-testers'
+            ? { name: 'Device Testers', path: '/device-testers' }
+            : { name: 'Tools', path: '/tools' }
+        ]),
     ...(category ? [{ name: category.name, path: `/categories?cat=${category.id}` }] : []),
     { name: tool.name, path: `/tools/${tool.slug}` }
   ];

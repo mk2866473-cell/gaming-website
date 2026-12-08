@@ -45,6 +45,8 @@ const CoinMasterHubPage = React.lazy(() => import('./pages/CoinMasterHubPage'));
 const GrowAGardenHubPage = React.lazy(() => import('./pages/GrowAGardenHubPage'));
 const GtaOnlineHubPage = React.lazy(() => import('./pages/GtaOnlineHubPage'));
 const Gta6HubPage = React.lazy(() => import('./pages/Gta6HubPage'));
+const PcToolsHubPage = React.lazy(() => import('./pages/PcToolsHubPage'));
+const DeviceTestersHubPage = React.lazy(() => import('./pages/DeviceTestersHubPage'));
 const ToolsDirectoryPage = React.lazy(() => import('./pages/ToolsDirectoryPage'));
 const ToolDetailPage = React.lazy(() => import('./pages/ToolDetailPage'));
 const GamesPage = React.lazy(() => import('./pages/GamesPage'));
@@ -374,6 +376,16 @@ export default function App() {
     // 7.20 Dedicated Grand Theft Auto VI (GTA 6) Hub
     if (cleanRoute === '/gta-6' || cleanRoute === '/games/gta-6' || cleanRoute === '/gta6' || cleanRoute === '/games/gta6') {
       return <Gta6HubPage onNavigate={navigate} />;
+    }
+
+    // 7.21 Dedicated PC Tools Hub
+    if (cleanRoute === '/pc-tools') {
+      return <PcToolsHubPage onNavigate={navigate} />;
+    }
+
+    // 7.22 Dedicated Device Testers Hub
+    if (cleanRoute === '/device-testers') {
+      return <DeviceTestersHubPage onNavigate={navigate} />;
     }
 
     // 8. Individual Tool Page (/tools/:slug)

@@ -1231,6 +1231,104 @@ gameHubConfigs.forEach(cfg => {
   });
 });
 
+// 2.4.1 Pre-render /pc-tools and /device-testers hubs
+const NON_GAME_HUBS = [
+  {
+    path: '/pc-tools',
+    id: 'pc-tools',
+    name: 'PC Tools',
+    title: 'PC Gaming Tools – 4 Free Tools | GamingToolsHub',
+    description: 'Explore 4 free PC gaming tools: Game Compatibility Checker, Game Storage Planner, Download Time Calculator, and Universal FOV Converter.',
+    badge: '4 free tools'
+  },
+  {
+    path: '/device-testers',
+    id: 'device-testers',
+    name: 'Device Testers',
+    title: 'Device Testers & Hardware Diagnostics – 17 Free Tools | GamingToolsHub',
+    description: 'Benchmark and diagnose your gaming peripherals with 17 free tools: Mouse DPI Analyzer, CPS Test, Polling Rate, Keyboard Ghosting, Stick Drift, and Monitor Hz.',
+    badge: '17 free tools'
+  }
+];
+
+NON_GAME_HUBS.forEach(hub => {
+  const hubTools = TOOLS.filter(t => t.gameId === hub.id);
+  const hubUrl = `${DOMAIN}${hub.path}`;
+  const hubJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': hubUrl,
+    name: hub.title,
+    description: hub.description,
+    url: hubUrl,
+    isPartOf: { '@id': `${DOMAIN}/#website` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: hubTools.length,
+      itemListElement: hubTools.map((tool, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: tool.name,
+        url: `${DOMAIN}/tools/${tool.slug}`
+      }))
+    }
+  };
+
+  const html = `
+    <div class="min-h-screen bg-[#080c14] text-slate-100 flex flex-col justify-between selection:bg-violet-500 selection:text-black">
+      <div>
+        ${renderNavHeader(hub.path)}
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+          <nav aria-label="Breadcrumb" class="mb-4">
+            <ol class="flex items-center gap-1.5 text-xs text-zinc-400">
+              <li><a href="/" class="hover:text-violet-400 transition-colors">Home</a></li>
+              <li class="text-zinc-600">/</li>
+              <li><span class="text-zinc-200 font-medium">${escapeHtml(hub.name)}</span></li>
+            </ol>
+          </nav>
+          <div class="pb-6 border-b border-zinc-800">
+            <div class="flex items-center gap-2 mb-2 text-xs font-mono">
+              <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">${escapeHtml(hub.badge)}</span>
+              <span class="text-slate-600">·</span>
+              <span class="text-slate-400">Zero Server Lag</span>
+              <span class="text-slate-600">·</span>
+              <span class="text-slate-400">100% Free Client-Side</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">${escapeHtml(hub.name)}</h1>
+            <p class="text-sm sm:text-base text-zinc-400 mt-3 max-w-3xl leading-relaxed">${escapeHtml(hub.description)}</p>
+          </div>
+
+          <!-- Tools Grid -->
+          <section class="space-y-4">
+            <h2 class="text-xl font-bold text-white">All ${escapeHtml(hub.name)} (${hubTools.length})</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${hubTools.map(tool => `
+                <a href="/tools/${tool.slug}" class="group bg-[#0e1422] border border-slate-800 hover:border-emerald-500/50 rounded-xl p-5 transition-all flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-xs font-mono font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">${escapeHtml(tool.badge || 'Tool')}</span>
+                      <span class="text-xs text-amber-400 font-bold flex items-center gap-1">★ ${tool.rating}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white group-hover:text-emerald-400 transition-colors mb-1.5">${escapeHtml(tool.name)}</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">${escapeHtml(tool.shortDescription)}</p>
+                  </div>
+                  <div class="pt-3 border-t border-slate-850 flex items-center justify-between text-xs font-semibold text-emerald-400 group-hover:translate-x-0.5 transition-transform">
+                    <span>Open Tool →</span>
+                    <span class="text-[11px] text-slate-500 font-mono">${escapeHtml(tool.userCount)}</span>
+                  </div>
+                </a>
+              `).join('')}
+            </div>
+          </section>
+        </main>
+      </div>
+      ${renderFooter()}
+    </div>
+  `;
+
+  renderPageTemplate(hub.path, hub.title, hub.description, html, hubJsonLd);
+});
+
 // 2.5 Pre-render /about
 function generateAboutPageHtml(): string {
   return `

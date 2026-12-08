@@ -6428,6 +6428,517 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     return [];
   }
 
+  if (tool.id === 'mouse-dpi-analyzer') {
+    return [
+      {
+        title: 'Worked Check 1: 8-Inch Drag at 800 DPI',
+        scenario: 'A player aligns their optical gaming mouse against an 8-inch ruler mark and performs one smooth horizontal stroke in Pointer Lock.',
+        inputValues: {
+          'Physical Distance': '8 inches',
+          'Counts Recorded': '6,400 counts',
+          'Configured DPI': '800 DPI'
+        },
+        calculation:
+          'Measured DPI = 6,400 counts ÷ 8 inches = 800 DPI. Deviation = ((800 - 800) / 800) × 100 = 0.0%.',
+        result: 'Measured True DPI: 800 DPI · Deviation: 0.0%',
+        takeaway:
+          'Exact 800 DPI sensor output matches manufacturer specifications with zero sensor deviation.'
+      },
+      {
+        title: 'Worked Check 2: 20-Centimeter Drag at 1,600 DPI',
+        scenario: 'A player tests a 1,600 DPI mouse using a metric ruler across 20 centimeters (7.874 inches).',
+        inputValues: {
+          'Physical Distance': '20 cm (7.8740 in)',
+          'Counts Recorded': '12,600 counts',
+          'Configured DPI': '1,600 DPI'
+        },
+        calculation:
+          'Inches = 20 ÷ 2.54 = 7.8740 in. Measured DPI = round((12,600 ÷ 7.8740) / 10) × 10 = round(1,600.2 / 10) × 10 = 1,600 DPI.',
+        result: 'Measured True DPI: 1,600 DPI · Deviation: 0.0%',
+        takeaway:
+          '12,600 counts over 20 centimeters translates to exactly 1,600 true optical DPI.'
+      },
+      {
+        title: 'Worked Check 3: Compensated Sensitivity for Positive Sensor Deviation',
+        scenario: 'A mouse configured to 800 DPI records 6,720 counts over 8 inches (840 measured DPI, +5.0% deviation). Current in-game sensitivity is 0.500.',
+        inputValues: {
+          'Configured DPI': '800 DPI',
+          'Measured DPI': '840 DPI (+5.0% deviation)',
+          'Current In-Game Sens': '0.500'
+        },
+        calculation:
+          'Deviation = ((840 - 800) / 800) × 100 = +5.0%. Compensated Sensitivity = 0.500 × (800 ÷ 840) = 0.47619... → 0.476.',
+        result: 'Compensated Sensitivity: 0.476 (matches original 800 DPI cm/360 turn)',
+        takeaway:
+          'Lowering in-game sensitivity from 0.500 to 0.476 preserves exact physical muscle memory despite the +5.0% optical sensor lens tolerance.'
+      }
+    ];
+  }
+
+  if (tool.id === 'cps-test') {
+    return [
+      {
+        title: 'Worked Check 1: 5-Second Click Speed Run',
+        scenario: 'A user starts the 5-second CPS test on their first pointerdown click inside the pad and registers 42 clicks before the countdown ends.',
+        inputValues: {
+          'Total Clicks': '42 clicks',
+          'Test Duration': '5 seconds',
+          'Event Trigger': 'pointerdown'
+        },
+        calculation: 'CPS = 42 clicks ÷ 5 seconds = 8.4 CPS.',
+        result: '8.4 CPS (42 clicks in 5s)',
+        takeaway: 'CPS measures raw click rate over the selected window and does not represent an overall gaming skill grade.'
+      },
+      {
+        title: 'Worked Check 2: 10-Second Sustained Pacing Run',
+        scenario: 'A user clicks steadily for a 10-second run and reaches 60 total clicks when the timer finishes.',
+        inputValues: {
+          'Total Clicks': '60 clicks',
+          'Test Duration': '10 seconds',
+          'Event Trigger': 'pointerdown'
+        },
+        calculation: 'CPS = 60 clicks ÷ 10 seconds = 6.0 CPS.',
+        result: '6.0 CPS (60 clicks in 10s)',
+        takeaway: 'Longer windows (10s, 30s, or 60s) naturally produce lower averages than 1s or 5s bursts due to finger fatigue.'
+      }
+    ];
+  }
+
+  if (tool.id === 'double-click-test') {
+    return [
+      {
+        title: 'Worked Check 1: Classifying 32 ms, 65 ms, and 120 ms Inter-Click Gaps',
+        scenario: 'Four consecutive clicks on the Left Mouse Button zone produce three inter-click gaps: 32 ms, 65 ms, and 120 ms.',
+        inputValues: {
+          'Button Zone': 'Left Button',
+          'Recorded Gaps': '32 ms, 65 ms, 120 ms'
+        },
+        calculation:
+          '32 ms < 50 ms → 1 flagged (suspected chatter). 65 ms is between 50–80 ms → 1 grey-zone. 120 ms > 80 ms → 1 normal. Minimum gap = min(32, 65, 120) = 32 ms.',
+        result: '1 flagged, 1 grey-zone, 1 normal · Smallest gap: 32 ms',
+        takeaway:
+          'Seeing repeated sub-50 ms gaps while clicking normally suggests electrical switch bounce, though the thresholds are a timing heuristic rather than a formal hardware diagnosis.'
+      }
+    ];
+  }
+
+  if (tool.id === 'polling-rate-test') {
+    return [
+      {
+        title: 'Worked Check 1: Average Report Gap to Standard Polling Rate (Hz)',
+        scenario: 'Fast circular mouse sweeps yield three distinct average inter-report gaps across separate mouse polling settings: 1.00 ms, 8.00 ms, and 2.00 ms.',
+        inputValues: {
+          'Sample Gaps': '1.00 ms · 8.00 ms · 2.00 ms',
+          'Formula': 'Hz = 1,000 ÷ average gap (ms)'
+        },
+        calculation:
+          '1,000 ÷ 1.00 ms = 1,000 Hz · 1,000 ÷ 8.00 ms = 125 Hz · 1,000 ÷ 2.00 ms = 500 Hz.',
+        result: '1,000 Hz (1.00 ms) · 125 Hz (8.00 ms) · 500 Hz (2.00 ms)',
+        takeaway:
+          'Browser readings reliably match standard 125–1,000 Hz mice. Above 1,000 Hz, browser event coarsening makes measured values a lower bound rather than exact 4,000 or 8,000 Hz confirmation.'
+      }
+    ];
+  }
+
+  if (tool.id === 'reaction-time-test') {
+    return [
+      {
+        title: 'Worked Check 1: Five Valid Visual Reaction Rounds vs. Online Median',
+        scenario: 'A player completes five consecutive visual reaction rounds on desktop with response times of 250 ms, 262 ms, 240 ms, 255 ms, and 248 ms.',
+        inputValues: {
+          'Recorded Rounds': '250, 262, 240, 255, 248 ms',
+          'Online Reference': '273 ms median (Human Benchmark)'
+        },
+        calculation:
+          'Sum = 250 + 262 + 240 + 255 + 248 = 1,255 ms → Average = 1,255 ÷ 5 = 251 ms. Sorted = [240, 248, 250, 255, 262] → Median = 250 ms, Best = 240 ms.',
+        result: 'Average: 251 ms · Median: 250 ms · Best: 240 ms (23 ms faster than 273 ms online median)',
+        takeaway:
+          'A computer typically adds 10–50 ms of input and display lag, so compare web results only against online tests measured the same way.'
+      },
+      {
+        title: 'Worked Check 2: Anticipation Exclusion (< 100 ms)',
+        scenario: 'During the same session, an early guess lands 92 ms after the pad turns green.',
+        inputValues: {
+          'Early Round': '92 ms',
+          'Anticipation Floor': '< 100 ms'
+        },
+        calculation:
+          'Because genuine simple visual reaction bottoms out around 100–120 ms, the 92 ms click is flagged as anticipation and excluded from session average (251 ms), median (250 ms), and best (240 ms).',
+        result: '92 ms flagged as anticipation (excluded from stats)',
+        takeaway:
+          'Excluding sub-100 ms rounds prevents accidental or predictive clicks from skewing your visual reaction summary.'
+      }
+    ];
+  }
+
+  if (tool.id === 'keyboard-ghosting-test') {
+    return [
+      {
+        title: 'Worked Check 1: Holding W, A, S, D, and Space Together',
+        scenario: 'A user presses and holds W, A, S, D, and Space simultaneously on the visual keyboard.',
+        inputValues: {
+          'Held Keys': 'KeyW, KeyA, KeyS, KeyD, Space',
+          'Formula': 'SimultaneousKeys = ActiveKeyCodes.size'
+        },
+        calculation:
+          'Each pressed key adds its unique KeyboardEvent.code to the active Set on keydown (auto-repeat ignored). With all five keys held together, ActiveKeyCodes.size = 5.',
+        result: '5 keys simultaneously (all five keys lit)',
+        takeaway:
+          'If pressing an extra key while holding a chord never lights up, that is ghosting or matrix blocking in the switch matrix rather than a software fault, and USB HID boot 6KRO vs. NKRO are distinct product classes without pass/fail grades.'
+      }
+    ];
+  }
+
+  if (tool.id === 'keyboard-tester') {
+    return [
+      {
+        title: 'Worked Check 1: Repeated Presses Counted Once in Tested Set',
+        scenario: 'While checking a repaired keyboard switch, the user presses the Space key three consecutive times and checks the tested counter.',
+        inputValues: {
+          'Key Presses': 'Space × 3 (3 keydown events)',
+          'Tested Tracking': 'Set of tested physical codes'
+        },
+        calculation:
+          'The first press adds "Space" to the tested Set (count increments from 0 to 1). The second and third presses see "Space" already in the Set, so the tested counter stays at 1 while the press-history line logs each Space [Space] press.',
+        result: 'Tested counter increments once (counts Space once after 3 presses)',
+        takeaway:
+          'Deduplicating tested keys ensures you accurately track every physical switch on a new or repaired keyboard without double-counting.'
+      }
+    ];
+  }
+
+  if (tool.id === 'monitor-hz-test') {
+    return [
+      {
+        title: 'Worked Check 1: 288 Frames in 2.000 Seconds (144 Hz)',
+        scenario: 'The rolling 2.000-second requestAnimationFrame loop logs 288 presented frame intervals while the browser tab is active.',
+        inputValues: {
+          'Frames Counted': '288 frames',
+          'Elapsed Window': '2.000 seconds',
+          'Formulas': 'Hz = frames ÷ s · Frame time = 1,000 ÷ Hz'
+        },
+        calculation:
+          'Measured Hz = 288 ÷ 2.000 = 144 Hz. Frame time = 1,000 ÷ 144 = 6.9444... → 6.94 ms.',
+        result: '144 Hz · Frame time: 6.94 ms',
+        takeaway:
+          'Matches the 144 Hz = 6.94 ms rung on the 7-rung standard ladder while reflecting the actual refresh rate currently rendered by the browser.'
+      },
+      {
+        title: 'Worked Check 2: 120 Frames in 2.000 Seconds (60 Hz)',
+        scenario: 'A laptop or newly connected monitor renders 120 frames across a 2.000-second rolling window.',
+        inputValues: {
+          'Frames Counted': '120 frames',
+          'Elapsed Window': '2.000 seconds'
+        },
+        calculation:
+          'Measured Hz = 120 ÷ 2.000 = 60 Hz. Frame time = 1,000 ÷ 60 = 16.666... → 16.67 ms.',
+        result: '60 Hz · Frame time: 16.67 ms',
+        takeaway:
+          'If your monitor supports a higher refresh rate than 60 Hz, verify that the higher rate is active in OS display settings and supported by your display cable.'
+      }
+    ];
+  }
+
+  if (tool.id === 'frame-skipping-test') {
+    return [
+      {
+        title: 'Worked Check 1: Sequential Advance & 1.5× Median Delta Threshold',
+        scenario: 'During a browser run with a 16.67 ms median rAF delta (~60 Hz), consecutive frame deltas stay near 16.67 ms except two scheduling spikes at 28.00 ms and 33.40 ms.',
+        inputValues: {
+          'Median Frame Delta': '16.67 ms',
+          'Irregular Threshold': '1.5 × 16.67 = 25.00 ms'
+        },
+        calculation:
+          'Any frame delta strictly greater than 1.5 × median (25.00 ms) is counted: 28.00 ms and 33.40 ms exceed 25.00 ms → 2 irregular frames detected by the browser.',
+        result: '2 irregular frames detected by the browser (observation only)',
+        takeaway:
+          'Irregular browser deltas help spot tab scheduling hiccups, while inspecting the 60-cell sequence grid visually (looking for skipped or duplicated cells) remains the primary frame-skipping check.'
+      }
+    ];
+  }
+
+  if (tool.id === 'dead-pixel-test') {
+    return [
+      {
+        title: 'Worked Check 1: Six-Colour Full-Screen Inspection Cycle',
+        scenario: 'Starting at Black (#000000), the user clicks through all six verified full-screen colour fields and then clicks once more on Mid-Grey (#808080).',
+        inputValues: {
+          'Colour Order': '1. Black, 2. White, 3. Red (#FF0000), 4. Green (#00FF00), 5. Blue (#0000FF), 6. Mid-Grey (#808080)'
+        },
+        calculation:
+          'Next index = (current + 1) mod 6. Stepping from index 5 (Mid-Grey) wraps back cleanly to index 0 (Black).',
+        result: '6 verified colours in exact order; wraps Mid-Grey → Black',
+        takeaway:
+          'Dead pixels remain black across every colour, stuck pixels glow the wrong colour on at least one, and mid-grey reveals faint burn-in best. This test detects issues only and does not repair pixels.'
+      }
+    ];
+  }
+
+  if (tool.id === 'mic-test') {
+    return [
+      {
+        title: 'Worked Check 1: Converting Digital Waveform RMS to Relative dBFS',
+        scenario: 'During live voice capture, the AnalyserNode frame measures an RMS amplitude of 0.50 in one frame, 0.25 in a softer frame, and 0 during digital silence.',
+        inputValues: {
+          'RMS Samples': '0.5 · 0.25 · 0 (silence)',
+          'Formula': 'dBFS = 20 × log₁₀(RMS)'
+        },
+        calculation:
+          '20 × log₁₀(0.5) = −6.02 dBFS · 20 × log₁₀(0.25) = −12.04 dBFS · 20 × log₁₀(0) = −∞ (rendered as "—" at meter floor, never a finite fake number).',
+        result: 'RMS 0.5 → −6.02 dBFS · RMS 0.25 → −12.04 dBFS · Silence → −∞ ("—")',
+        takeaway:
+          'dBFS measures uncalibrated relative level against the 0 dBFS digital ceiling—not dB SPL—and all microphone audio remains local on your device.'
+      }
+    ];
+  }
+
+  if (tool.id === 'camera-test') {
+    return [
+      {
+        title: 'Worked Check: Strict Track getSettings() Readout & Frame-Counter Fallback',
+        scenario: 'When a video stream starts, the readout panel copies width, height, frameRate, and label directly from MediaStreamTrack.getSettings() alongside the 2-second delivered-frame count, or prints "not reported" if the browser omits a field.',
+        inputValues: {
+          'Track Settings A': '1280 × 720 at 30 Hz (Integrated Camera)',
+          'Track Settings B': 'Empty getSettings() object & blank label'
+        },
+        calculation:
+          'Case A maps directly to "1280 × 720" and "30 fps" plus counted delivered frames over 2s. Case B returns "not reported" for label, resolution, and reported frame rate without guessing or upscaling.',
+        result: 'Reported stream → exact browser values · Omitted stream field → "not reported"',
+        takeaway:
+          'The preview shows what your webcam is actually delivering to the browser right now—which can be lower than the box specification if the browser negotiated less—and video is never uploaded or stored.'
+      }
+    ];
+  }
+
+  if (tool.id === 'speaker-test') {
+    return [
+      {
+        title: 'Worked Check: StereoPanner Values (−1 / 0 / +1) & 20 Hz–20,000 Hz Sweep',
+        scenario: 'Checking stereo channel balance with the 440 Hz (A4) reference tone pattern followed by the ~10-second continuous sine sweep from 20 Hz to 20,000 Hz.',
+        inputValues: {
+          'Channel Routing': 'Left · Centre · Right at 440 Hz (A4)',
+          'Frequency Sweep': '20 Hz → 20,000 Hz over 10 seconds'
+        },
+        calculation:
+          'Left sets StereoPanner.pan = −1 at 440 Hz, Centre sets pan = 0, Right sets pan = +1. Exponential sweep: f(t) = 20 × (20,000 / 20)^(t / 10) → t = 0s: 20 Hz, t = 5s: 632 Hz, t = 10s: 20,000 Hz (strictly monotonically rising).',
+        result: 'Left = −1, Centre = 0, Right = +1 at 440 Hz · Sweep rises monotonically from 20 Hz to 20,000 Hz',
+        takeaway:
+          '20 Hz–20 kHz is the conventional range of human hearing; because speakers and headphones have different physical limits, where a sweep disappears reflects your device rather than a fault.'
+      }
+    ];
+  }
+
+  if (tool.id === 'game-compatibility-checker') {
+    return [
+      {
+        title: 'Worked Check 1: RAM Meets Recommended While Storage Is Below Minimum',
+        scenario: 'Your PC has 16 GB RAM and 40 GB free storage; the store page lists 8 GB minimum RAM, 16 GB recommended RAM, and 70 GB required storage.',
+        inputValues: {
+          'Your PC Specs': '16 GB RAM · 40 GB free storage (CPU/GPU About the same)',
+          'Store-Page Requirements': 'Min RAM 8 GB · Rec RAM 16 GB · Required storage 70 GB'
+        },
+        calculation:
+          'RAM: 16 GB >= 16 GB recommended → Meets recommended. Free Storage: 40 GB < 70 GB required → Below minimum. Overall verdict = weakest part across CPU, GPU, RAM, and storage.',
+        result: 'Overall Verdict: "Below minimum — the game may not run"',
+        takeaway:
+          'This compares specs on paper — it is not a benchmark and cannot promise performance; always read the game’s own store-page requirements.'
+      }
+    ];
+  }
+
+  if (tool.id === 'game-storage-planner') {
+    return [
+      {
+        title: 'Worked Check 2: Library Fits Within 900 GB Free Space',
+        scenario: 'You enter 900 GB of free drive space and copy four store-page install sizes: 85 GB, 120 GB, 95 GB, and 150 GB.',
+        inputValues: {
+          'Drive Free Space': '900 GB',
+          'Entered Game Sizes': '85 GB + 120 GB + 95 GB + 150 GB'
+        },
+        calculation:
+          'Total needed = 85 + 120 + 95 + 150 = 450 GB. Since 450 GB <= 900 GB, the list fits cleanly. Space left = 900 − 450 = 450 GB.',
+        result: 'Total 450 GB · Verdict: Fits · Space left: 450 GB',
+        takeaway:
+          'Entered sizes always sort largest-first (150 GB, 120 GB, 95 GB, 85 GB) so you immediately see what takes the most room.'
+      },
+      {
+        title: 'Worked Check 3: Shortfall on 300 GB Free Space & Largest-First Removal Helper',
+        scenario: 'The exact same four sizes (85 + 120 + 95 + 150 = 450 GB) are checked against 300 GB of free drive space.',
+        inputValues: {
+          'Drive Free Space': '300 GB',
+          'Total Needed': '450 GB (shortfall = 450 − 300 = 150 GB)'
+        },
+        calculation:
+          'Sorted largest-first: 150 GB, 120 GB, 95 GB, 85 GB. Walking from the top of the largest-first list, removing the single 150 GB entry frees 150 GB — covering the 150 GB shortfall cleanly.',
+        result: 'Shortfall 150 GB · Remove at least: the 150 GB game',
+        takeaway:
+          'Remember that drive labels use decimal GB (1,000,000,000 bytes) while Windows shows binary GiB (1,073,741,824 bytes), so a 1,000 GB drive displays ≈ 931 GiB.'
+      }
+    ];
+  }
+
+  if (tool.id === 'download-time-calculator') {
+    return [
+      {
+        title: 'Worked Check 1: SI vs. IEC Download Duration & Line Efficiency',
+        scenario: 'Evaluating 4.7 GB, 80 GB, 100 GB (SI), and 1 GiB (IEC) downloads across 100 Mbps and 500 Mbps connections at 100%, 95%, and 90% efficiency.',
+        inputValues: {
+          'Formula': 'Time (s) = (Bytes × 8) ÷ (Speed_bps × Efficiency)',
+          'Test Cases': '4.7 GB @ 100 Mbps (100%) · 80 GB @ 100 Mbps (100% / 90%) · 100 GB @ 500 Mbps (95%) · 1 GiB @ 100 Mbps'
+        },
+        calculation:
+          '4.7 GB @ 100 Mbps, 100% = 376 s (6 min 16 s) · 80 GB @ 100 Mbps = 1 h 46 min 40 s (100%) / ≈ 1 h 58 min 31 s (90%) · 100 GB @ 500 Mbps, 95% = ≈ 28 min 4 s · 1 GiB @ 100 Mbps, 100% = 85.9 s (vs 80.0 s for 1 GB).',
+        result: '6 min 16 s · 1 h 46 min 40 s / 1 h 58 min 31 s · 28 min 4 s · 85.9 s vs 80.0 s',
+        takeaway:
+          'Because 1 byte = 8 bits and Mbps is decimal, 100 Mbps equals 12.5 MB/s theoretical max before framing overhead.'
+      },
+      {
+        title: 'Worked Check 2: Speed-Needed Mode for an 80 GB Deadline',
+        scenario: 'Finding the connection speed needed to finish an 80 GB (SI) transfer within a 1-hour (3,600 s) deadline assuming default 90% sustained efficiency.',
+        inputValues: {
+          'File Size & Deadline': '80 GB (80,000,000,000 B) in 1 hour (3,600 s)',
+          'Efficiency': '90% sustained throughput'
+        },
+        calculation:
+          'Required_bps = (80,000,000,000 × 8) ÷ (3,600 × 0.90) = 640,000,000,000 ÷ 3,240 = 197,530,864 bit/s.',
+        result: 'Required Nominal Speed ≈ 197.5 Mbps',
+        takeaway:
+          'TCP/IPv4-over-Ethernet framing alone costs ≈ 5.1% and real-world connections sustain roughly 90–95% of their headline Mbps.'
+      }
+    ];
+  }
+
+  if (tool.id === 'fov-converter') {
+    return [
+      {
+        title: 'Worked Check 3: Exact Tangent FOV & Hor+ Rescaling Across Aspect Ratios',
+        scenario: 'Converting horizontal FOV angles at 16:9 (103°, 110°) and 4:3 (90°) into vertical FOV and Hor+ horizontal widths across 16:10, 16:9, and 21:9.',
+        inputValues: {
+          '16:9 Inputs': '103° hFOV · 110° hFOV',
+          '4:3 Input': '90° hFOV (AR = 1.3333)'
+        },
+        calculation:
+          'At 16:9: 103° hFOV → vFOV = 70.53°; 110° hFOV → vFOV = 77.55°. At 4:3: 90° hFOV → vFOV = 73.74°, rescaling Hor+ to 100.39° (16:10), 106.26° (16:9), and 120.51° (21:9).',
+        result: '70.53° · 77.55° · 73.74° vertical -> 100.39° / 106.26° / 120.51° Hor+',
+        takeaway:
+          'Never convert FOV with a simple linear ratio; camera frustums scale by half-angle tangents computed in radians.'
+      }
+    ];
+  }
+
+  if (tool.id === 'gamepad-tester') {
+    return [
+      {
+        title: 'Worked Check 3: Raw Analog Trigger Readout (0.75 Unmodified)',
+        scenario: 'Pressing an analog trigger three-quarters down reports value = 0.75 from the browser Gamepad API.',
+        inputValues: {
+          'API Button Value': '0.75 (0.00–1.00 raw range)',
+          'Axis Range': '−1.00 to +1.00 per stick axis'
+        },
+        calculation:
+          'Values are read directly from navigator.getGamepads() via requestAnimationFrame and formatted verbatim without rescaling, smoothing, or curve correction.',
+        result: 'Displayed trigger value: 0.75',
+        takeaway:
+          'Use this raw readout to verify every button, trigger, and stick axis registers before a match or after servicing a controller.'
+      }
+    ];
+  }
+
+  if (tool.id === 'stick-drift-test') {
+    return [
+      {
+        title: 'Worked Check 1: Resting Axes (0.120, −0.050) Magnitude & Reference Line',
+        scenario: 'After leaving a stick untouched for 2 seconds, the Gamepad API reports resting x = 0.120 and y = −0.050.',
+        inputValues: {
+          'Resting Coordinates': 'x = 0.120 · y = −0.050',
+          'Formula': 'Rest Magnitude = √(x² + y²)'
+        },
+        calculation:
+          '√(0.120² + (−0.050)²) = √(0.0144 + 0.0025) = √0.0169 = 0.1300 → 0.130. Compared against the default 0.10 threshold: 0.130 > 0.10 (above threshold). With the slider set to 0.15: 0.130 <= 0.15 (below threshold).',
+        result: 'Rest Magnitude = 0.130 · Above 0.10 default / Below 0.15 threshold',
+        takeaway:
+          'Thresholds in this tool are user-set reference lines only (no official threshold exists) so you can choose a game deadzone larger than the offset.'
+      },
+      {
+        title: 'Worked Check 2: Centered Resting Axes (0.000, 0.000)',
+        scenario: 'When an untouched stick centers directly at the origin over the 2-second hold window, reported axes are x = 0.000 and y = 0.000.',
+        inputValues: {
+          'Resting Coordinates': 'x = 0.000 · y = 0.000',
+          'Slider Range': '0.02 to 0.30 reference line'
+        },
+        calculation:
+          '√(0.000² + 0.000²) = 0.000, which remains below every selectable reference threshold (0.02–0.30).',
+        result: 'Rest Magnitude = 0.000 · No flag at any threshold',
+        takeaway:
+          'Sticks and games differ, so no pass/fail verdict is printed—the measured offset number itself is the result.'
+      }
+    ];
+  }
+
+  if (tool.id === 'controller-vibration-test') {
+    return [
+      {
+        title: 'Worked Check 1: Weak vs. Strong Dual-Rumble Motor Isolation',
+        scenario: 'Confirming both asymmetric rumble motors separately on a controller that exposes gamepad.vibrationActuator.playEffect.',
+        inputValues: {
+          'Weak Motor Button': 'weakMagnitude = 1.0 · strongMagnitude = 0.0 · duration = 500 ms',
+          'Strong Motor Button': 'weakMagnitude = 0.0 · strongMagnitude = 1.0 · duration = 500 ms',
+          'Both / Pulse Pattern': '1.0 / 1.0 for 500 ms, or three 150 ms pulses (120 ms gaps)'
+        },
+        calculation:
+          'Each button passes explicit magnitude and millisecond duration parameters to playEffect(\'dual-rumble\', { startDelay: 0, duration: 500, weakMagnitude, strongMagnitude }).',
+        result: 'Weak motor: 1.0 / 0.0 / 500 ms · Strong motor: 0.0 / 1.0 / 500 ms',
+        takeaway:
+          'Isolating each motor catches a dead weak motor that standard game menus hide behind combined rumble.'
+      },
+      {
+        title: 'Worked Check 2: Controller Without Exposed Vibration Actuator',
+        scenario: 'A connected controller or browser setup does not expose gamepad.vibrationActuator.playEffect.',
+        inputValues: {
+          'API Check': 'typeof gamepad.vibrationActuator?.playEffect === \'function\' → false'
+        },
+        calculation:
+          'Instead of faking rumble animations or timers, all pattern buttons stay disabled and the honest notice renders.',
+        result: 'Notice shown: "This controller/browser does not expose vibration to web pages"',
+        takeaway:
+          'Vibration support depends on the controller and browser; the tool reports hardware capabilities truthfully.'
+      }
+    ];
+  }
+
+  if (tool.id === 'aim-trainer') {
+    return [
+      {
+        title: 'Worked Check 1: 45 Hits and 5 Misses in a 30s Session',
+        scenario: 'A player completes a 30-second Precision or Flick session clicking 50 times total with 45 hits and 5 misses.',
+        inputValues: {
+          'Hits': '45',
+          'Misses': '5',
+          'Total Clicks': '45 + 5 = 50'
+        },
+        calculation:
+          'Accuracy = hits ÷ (hits + misses) × 100 = 45 ÷ 50 × 100 = 90.0%. Average hit time = total elapsed target time ÷ 45.',
+        result: 'Accuracy = 90.0% · Personal session stats only',
+        takeaway:
+          'Accuracy reflects your own click precision without any external player percentile or rank labels.'
+      },
+      {
+        title: 'Worked Check 2: Zero-Click Session Guard',
+        scenario: 'A 30s or 60s timer ends with 0 hits and 0 misses registered inside the arena.',
+        inputValues: {
+          'Hits': '0',
+          'Misses': '0',
+          'Total Clicks': '0'
+        },
+        calculation:
+          'Because hits + misses = 0, dividing 0 ÷ 0 is undefined—the accuracy and hit-time fields cleanly return "—".',
+        result: 'Accuracy = "—" · Avg Hit Time = "—"',
+        takeaway:
+          'Clean guard handling prevents NaN outputs when no target clicks occur.'
+      }
+    ];
+  }
+
   // 7b. Parse embedded worked examples directly from tool.formulaExplained.details when available
   const embedded = parseEmbeddedWorkedExamples(tool);
   if (embedded && embedded.length > 0) {
@@ -10054,6 +10565,363 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         '6 Archetypes Only: High Presser, Possession Controller, Counter-Attacker, Wing Raider, Defensive Anchor, Skill Showman.',
         'Main + Runner-Up Card: Displays top archetype, pitch description, runner-up, and Retake reset.',
         'Zero Stats or Meta Claims: Focuses strictly on how you play with the ball and out of possession.'
+      ]
+    };
+  }
+
+  if (tool.id === 'mouse-dpi-analyzer') {
+    return {
+      title: 'Pointer Lock Sensor Counting, 3-Pass Averaging & Sensitivity Compensation',
+      summary:
+        'Benchmark true optical sensor DPI using the HTML5 Pointer Lock API to record raw counts across physical drag distances, test manufacturing lens deviation, and scale in-game sensitivity.',
+      paragraphs: [
+        'The Mouse DPI Analyzer isolates raw hardware sensor counts by requesting unaccelerated pointer lock on a dedicated drag pad. When dragged along a physical ruler (in inches or centimeters), the tool tallies raw movement counts and divides by distance in inches (1 inch = 2.54 cm), rounding to the nearest 10 DPI.',
+        'Optical sensors regularly exhibit 1% to 6% manufacturing tolerance deviation due to lens focal distances and skate wear. By taking 3 passes to average human measurement variance, the tool calculates nominal deviation percentage and provides compensated sensitivity to preserve exact cm/360 rotation.'
+      ],
+      keyPoints: [
+        'Pointer Lock Raw Capture: Eliminates virtual screen coordinate clamping and OS pointer acceleration.',
+        '3-Pass Physical Averaging: Averages 3 sequential strokes to isolate true sensor DPI from human start/stop hand jitter.',
+        'Compensated Sensitivity Helper: Scales in-game sliders by (Configured DPI ÷ Measured DPI) to maintain identical cm/360 physical turns.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cps-test') {
+    return {
+      title: 'Pointerdown Click Counting, First-Click Timing & Per-Second Breakdown',
+      summary:
+        'Measure raw clicks per second across 1, 5, 10, 30, and 60 second windows starting on your first pointerdown click inside the pad.',
+      paragraphs: [
+        'Each run begins its countdown on the exact moment your first pointerdown event lands inside the click pad. While the timer runs, the interface tracks clicks recorded so far, elapsed time, and live pacing; when the window finishes, it reports total clicks, duration, CPS = total clicks ÷ test duration in seconds (to 1 decimal place), and a per-second click bar chart.',
+        'CPS is strictly a speed measurement over a chosen time window rather than a gaming skill grade. Longer durations such as 30 or 60 seconds show how steadily your clicking pace holds up compared to short 1-second or 5-second runs.'
+      ],
+      keyPoints: [
+        'Verified Formula: CPS = total clicks ÷ test duration in seconds (1 decimal place).',
+        'Pointerdown Capture: Counts clicks on pointerdown immediately as the switch actuates.',
+        'Honest Scope: Measures raw click speed without skill grades or unverified player record claims.'
+      ]
+    };
+  }
+
+  if (tool.id === 'double-click-test') {
+    return {
+      title: 'Inter-Click Millisecond Gap Timing Across Left, Right & Middle Buttons',
+      summary:
+        'Test Left, Right, and Middle mouse buttons independently to measure the millisecond gaps between clicks and spot suspected switch chatter.',
+      paragraphs: [
+        'A failing mechanical or worn mouse switch can bounce electrically on a single press, causing the computer to register one press as two closely spaced clicks. This tool tests Left, Right, and Middle buttons in separate zones, measuring the exact millisecond gap between consecutive pointerdown timestamps on the same button.',
+        'Recorded gaps are grouped by a timing heuristic: under 50 ms is flagged as suspected chatter, 50–80 ms sits in the grey zone, and above 80 ms is normal deliberate click spacing. These thresholds are a detection heuristic rather than a hardware diagnosis, and the measurement does not use or depend on your operating system double-click speed setting.'
+      ],
+      keyPoints: [
+        'Three Independent Zones: Dedicated Left, Right, and Middle click pads with per-button totals and smallest gap seen.',
+        'Verified Heuristic Ranges: < 50 ms = suspected chatter, 50–80 ms = grey zone, > 80 ms = normal.',
+        'OS-Independent Timing: Measures raw pointerdown gaps rather than your OS double-click speed slider.'
+      ]
+    };
+  }
+
+  if (tool.id === 'polling-rate-test') {
+    return {
+      title: 'Coalesced Pointer Event Unpacking, 250 ms Peak Windows & Browser Ceiling',
+      summary:
+        'Measure real-time USB mouse polling frequency in Hz using getCoalescedEvents() sub-frame timestamps across standard 125–1,000 Hz steps and higher lower-bound checks.',
+      paragraphs: [
+        'Plain pointermove callbacks are typically throttled to your monitor refresh cadence. Whenever your browser exposes getCoalescedEvents(), this tester unpacks every buffered pointer sample inside each frame and computes Hz = 1,000 ÷ average gap between reports in milliseconds, alongside reports counted, average interval in ms, and best sustained 250 ms peak rate.',
+        'Readings are reliable across standard 125 Hz (8 ms), 250 Hz (4 ms), 500 Hz (2 ms), and 1,000 Hz (1 ms) gaming mice when you sweep quickly and continuously in circles. Above 1,000 Hz, browser event batching caps and coarsens delivery—so higher numbers serve only as a lower bound rather than an exact confirmation of 2,000, 4,000, or 8,000 Hz. Laptop touchpads also batch gestures and are not representative.'
+      ],
+      keyPoints: [
+        'Verified Ladder: 125 Hz (8 ms), 250 Hz (4 ms), 500 Hz (2 ms), 1,000 Hz (1 ms), 2,000 Hz (0.5 ms), 4,000 Hz (0.25 ms), 8,000 Hz (0.125 ms).',
+        'Coalesced Fallbacks: Unpacks getCoalescedEvents() where supported and falls back cleanly to plain pointermove timing otherwise.',
+        'Honest 1,000 Hz Ceiling: Treats > 1,000 Hz readings strictly as a browser lower bound and explains continuous fast-circle movement.'
+      ]
+    };
+  }
+
+  if (tool.id === 'reaction-time-test') {
+    return {
+      title: 'Green-Frame performance.now() Timing, Anticipation Filtering & Lab vs. Online Benchmarks',
+      summary:
+        'Measure simple visual reaction time in milliseconds from the exact green frame to your pointerdown click after randomized 1–5 second red-pad waits.',
+      paragraphs: [
+        'Each round starts on click, displays a red holding pad for a random 1–5 second delay, and flips to green on requestAnimationFrame while capturing the exact frame timestamp via performance.now(). Clicking early registers a discarded "Too soon" false start, while responses under 100 ms are flagged as anticipation—because genuine simple visual reaction bottoms out around 100–120 ms—and excluded from session average, median, and best.',
+        'An online browser test measures your reflex together with hardware and browser latency: a computer typically adds 10–50 ms (about 30 ms typical for desktops/laptops, while phone taps run slower). Compare your session median with Human Benchmark online test statistics (273 ms median, 284 ms mean from 81M+ recorded clicks), distinct from calibrated laboratory averages like Woods et al. (2015, 1,469 adults: 231 ms raw, 213 ms after removing equipment delay).'
+      ],
+      keyPoints: [
+        'Frame-Synced Timing: Measures pointerdown minus the green-frame performance.now() timestamp with randomized 1–5s delays.',
+        'Anticipation Guardrail: Flags and excludes clicks under 100 ms as anticipation rather than reaction.',
+        'Verified Context: Compares session median against the 273 ms Human Benchmark online median (81M+ clicks) alongside computer lag and lab context.'
+      ]
+    };
+  }
+
+  if (tool.id === 'keyboard-ghosting-test') {
+    return {
+      title: 'Simultaneous Key Rollover, Switch Matrix Blocking & USB HID Context',
+      summary:
+        'Test how many simultaneous keypresses your keyboard delivers to the browser across suggested gaming combinations and open chords.',
+      paragraphs: [
+        'Keyboard events report every key the operating system delivers to the browser. As you hold combinations like W+A+Shift+Space, Q+W+E+R, or Arrow keys + Z+X, each active physical KeyboardEvent.code lights up on the visual keyboard and updates both the live simultaneous counter and your session maximum.',
+        'If you press a key while holding a combination and it fails to register (or a phantom key appears), that is ghosting or blocking inside the keyboard switch matrix—not a software fault. Standard USB HID boot protocol keyboards guarantee 6 simultaneous non-modifier keys (6KRO) plus modifiers, while NKRO models register every key simultaneously; neither product class carries a pass/fail grade.'
+      ],
+      keyPoints: [
+        'Live Rollover Tracking: Counts simultaneous held keys via physical KeyboardEvent.code without auto-repeat skew.',
+        'Suggested Combinations: Quick highlight guides for W+A+Shift+Space, Q+W+E+R, and Arrows+Z+X.',
+        'Verified 6KRO vs. NKRO Facts: Distinguishes hardware switch matrix behavior cleanly with zero pass/fail grading.'
+      ]
+    };
+  }
+
+  if (tool.id === 'keyboard-tester') {
+    return {
+      title: 'Full Visual Switch Coverage, Code History & Browser Shortcut Boundaries',
+      summary:
+        'Inspect every key on a new or repaired keyboard across main block, function row, navigation cluster, and numpad with a deduplicated tested set.',
+      paragraphs: [
+        'Each physical key press lights its matching key on the visual keyboard, records its physical KeyboardEvent.code into a unique tested Set, and appends the press to a recent history strip. Because keys are deduplicated in the Set, pressing the same switch three times only counts it once toward the tested total.',
+        'Keyboard events report every key the operating system delivers to your browser, which makes this layout practical for confirming switches on new or repaired boards. Note that browser-reserved shortcuts (such as Ctrl+W, Ctrl+T, or OS hotkeys) are intercepted by the browser before reaching the page and cannot be captured.'
+      ],
+      keyPoints: [
+        'Full 104-Key Layout: Covers main block, function row, navigation cluster, and numpad in aligned sections.',
+        'Deduplicated Tested Counter: Counts unique keys tested / total layout keys alongside a physical code history line.',
+        'Clear Shortcut Disclosure: Explains upfront why browser-reserved combinations like Ctrl+W cannot be intercepted.'
+      ]
+    };
+  }
+
+  if (tool.id === 'monitor-hz-test') {
+    return {
+      title: 'Rolling 2-Second requestAnimationFrame Cadence & 7-Rung Refresh Ladder',
+      summary:
+        'Measure the live refresh rate (Hz) and frame time (1,000 ÷ Hz) your browser is currently rendering at alongside a visual motion strip.',
+      paragraphs: [
+        'A requestAnimationFrame loop runs at the display refresh rate as delivered to the browser. Over a rolling 2-second window, this tool counts presented frames divided by elapsed seconds rounded to the nearest integer, computes frame time as 1,000 ÷ Hz to two decimals, and highlights the nearest rung on the standard 7-rung ladder (60 Hz = 16.67 ms, 75 Hz = 13.33 ms, 120 Hz = 8.33 ms, 144 Hz = 6.94 ms, 165 Hz = 6.06 ms, 240 Hz = 4.17 ms, and 360 Hz = 2.78 ms).',
+        'A continuous moving-object strip lets you observe motion cadence directly without assigning any smoothness grade. This measures only the refresh rate your browser is rendering at right now—never claiming to certify your panel maximum specification.'
+      ],
+      keyPoints: [
+        'Verified Formula: Measured Hz = frames counted ÷ elapsed seconds; Frame time (ms) = 1,000 ÷ Hz.',
+        'Exact 7-Rung Ladder: 60 Hz (16.67 ms) through 360 Hz (2.78 ms).',
+        'Honest Rendering Scope: Checks current browser delivery rather than certifying hardware specs.'
+      ]
+    };
+  }
+
+  if (tool.id === 'frame-skipping-test') {
+    return {
+      title: '60-Cell Sequential Pattern, Moving Bar & Browser rAF Delta Logging',
+      summary:
+        'Spot skipped or duplicated display frames visually across a 60-cell numbered sequence grid and moving bar, backed by 1.5× median rAF delta counts.',
+      paragraphs: [
+        'Frame skipping happens when a display drops frames that the GPU sent, which can occur on overclocked panels or certain TVs. In this test, exactly one numbered cell out of 60 lights per animation frame alongside a continuous moving bar variant so breaks—cells jumped or repeated—stand out immediately.',
+        'Visual checking of the lit sequence is the primary test. Meanwhile, the tool logs consecutive requestAnimationFrame timestamp deltas and counts frames exceeding 1.5× the median delta as "irregular frames detected by the browser"—strictly a browser-side observation, not a panel certification.'
+      ],
+      keyPoints: [
+        'Primary Visual Sequence: 60 numbered cells advancing 1 cell per frame plus a 30-column moving bar strip.',
+        'Browser Delta Observation: Counts rAF frame gaps exceeding 1.5× the median delta without claiming panel certification.',
+        'Focused Controls: Switch between both views, 60-cell grid only, or moving bar only, plus Pause and Reset.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dead-pixel-test') {
+    return {
+      title: 'Full-Screen 6-Colour Cycle & Mid-Grey Uniformity Inspection',
+      summary:
+        'Check your display edge-to-edge across black, white, red, green, blue, and mid-grey (#808080) to spot dead pixels, stuck pixels, and faint burn-in.',
+      paragraphs: [
+        'Clicking "Start test" launches a full-screen solid colour field via the browser Fullscreen API. Clicking anywhere or pressing the arrow keys cycles cleanly through the six verified fields in sequence—black, white, red (#FF0000), green (#00FF00), blue (#0000FF), and mid-grey (#808080)—wrapping back to black, while Esc exits immediately.',
+        'Check in a dim room after wiping the screen clean so dust is not mistaken for a defect. A dead pixel stays black on every colour, a stuck pixel glows the wrong colour on at least one, and faint burn-in or uniformity shading shows best on mid-grey (#808080). This tool detects defects visually and never claims to fix pixels.'
+      ],
+      keyPoints: [
+        'Exact 6-Colour Order: Black, White, Red (#FF0000), Green (#00FF00), Blue (#0000FF), and Mid-Grey (#808080).',
+        'Auto-Hiding Hint: Shows the current colour and navigation keys, hides after a few seconds, and returns on mouse movement.',
+        'Detection-Only Scope: Spots dead pixels, stuck pixels, and retained images without making repair claims.'
+      ]
+    };
+  }
+
+  if (tool.id === 'mic-test') {
+    return {
+      title: 'Web Audio AnalyserNode Waveform, Relative dBFS & Local 30s Playback',
+      summary:
+        'Inspect live microphone waveforms and relative dBFS input levels (20 × log₁₀ RMS) with local 30-second MediaRecorder playback completely on-device.',
+      paragraphs: [
+        'Clicking "Start microphone" requests browser getUserMedia audio with a clear fallback message if permission is denied or unavailable. Live time-domain samples feed an AnalyserNode to render both a moving level bar and oscilloscope waveform alongside numeric dBFS = 20 × log₁₀(RMS), clamped at 0 dBFS and displaying "—" at the floor during digital silence.',
+        'All dBFS figures represent uncalibrated relative digital levels rather than room sound pressure (dB SPL). If the meter remains flat while speaking, check whether the mic is muted or the wrong OS input device is selected. All audio stays strictly on your device—even up to 30-second MediaRecorder playback clips are never uploaded or stored.'
+      ],
+      keyPoints: [
+        'Verified §6C Scale: RMS 1.0 → 0 dBFS, RMS 0.5 → −6.02 dBFS, RMS 0.25 → −12.04 dBFS, RMS 0.1 → −20.00 dBFS, silence → −∞.',
+        'Zero Uploads Guaranteed: Real-time metering and 30-second test clips stay strictly in local browser memory.',
+        'Uncalibrated Disclosure: Explicitly labelled as relative level (dBFS) — not a calibrated sound-pressure measurement.'
+      ]
+    };
+  }
+
+  if (tool.id === 'camera-test') {
+    return {
+      title: 'Mirrored Webcam Preview, Track getSettings() & Counted Frame Rate',
+      summary:
+        'Check your webcam in a mirrored preview before a call or stream using only browser-reported track settings and a live 2-second delivered-frame counter.',
+      paragraphs: [
+        'Clicking "Start camera" requests browser getUserMedia video access with explicit fallback instructions if permission is denied or no camera is available. When multiple video inputs are detected, a device switcher lets you switch feeds immediately.',
+        'Every readout—device label, width × height, and reported frame rate—comes straight from the active video track getSettings(), paired with live FPS counted over a 2-second rolling window. Unavailable settings display "not reported" instead of guesses or upscaled numbers, and camera video stays local on your device without being uploaded or stored.'
+      ],
+      keyPoints: [
+        'Mirrored Preview & Switcher: Horizontal mirror matches standard video call orientation and switches across detected cameras.',
+        'Strict Readout Traceability: Shows actual negotiated getSettings() and counted frames, printing "not reported" if omitted.',
+        'Zero Uploads: All camera capture runs locally in browser memory and stops immediately when tracks are released.'
+      ]
+    };
+  }
+
+  if (tool.id === 'speaker-test') {
+    return {
+      title: 'StereoPanner (−1 / 0 / +1) 440 Hz Channels & 20 Hz–20,000 Hz Sweep',
+      summary:
+        'Verify left, centre, and right stereo routing using a 440 Hz (A4) tone pattern and inspect speaker frequency response across a ~10-second 20 Hz to 20,000 Hz sine sweep.',
+      paragraphs: [
+        'The stereo test routes a Web Audio OscillatorNode through a StereoPannerNode set to −1 (Left channel), 0 (Centre), and +1 (Right channel) using a 440 Hz (A4 standard tuning reference) double-pulse tone pattern. Swapped ear cups, mono fold-down, or a silent driver show up immediately.',
+        'The continuous ~10-second sine sweep climbs monotonically from 20 Hz to 20,000 Hz—the conventional range of human hearing—with a low-volume warning before playback and a live frequency indicator. Laptop speakers cannot physically reproduce deep sub-bass and every headphone differs, so where sound fades reflects your hardware limit.'
+      ],
+      keyPoints: [
+        'Verified Routing: Left = pan −1, Centre = pan 0, Right = pan +1 with a 440 Hz (A4) reference tone.',
+        'Monotonic 10s Sweep: Exponentially sweeps from 20 Hz to 20,000 Hz with a pre-test low-volume reminder and Stop control.',
+        'Honest Physical Scope: Makes no uncalibrated acoustic loudness claims and notes device-specific frequency cutoffs.'
+      ]
+    };
+  }
+
+  if (tool.id === 'game-compatibility-checker') {
+    return {
+      title: '100% User-Entered Spec Worksheet & Weakest-Part Verdict Logic',
+      summary:
+        'Compare your CPU, GPU, RAM (GB), and free storage (GB) on paper against minimum and recommended store-page requirements without fabricated hardware tiers.',
+      paragraphs: [
+        'Instead of relying on guesswork hardware tables, Game Compatibility Checker puts your PC side-by-side with the store page you are reading. For CPU and GPU, you type the part names for clarity and pick whether each component is Weaker, About the same, or Stronger compared with the required part.',
+        'RAM (GB) and free storage (GB) compare arithmetically against the minimum and recommended numbers you enter, giving per-part chips (Below minimum, Meets minimum, Meets recommended). The overall verdict equals the weakest part across every check: any part below minimum produces "Below minimum — the game may not run". This compares specs on paper — it is not a benchmark and cannot promise performance; always read the game’s own store-page requirements.'
+      ],
+      keyPoints: [
+        'Zero Ranked Databases: All game requirements, labels, and hardware comparisons come strictly from your inputs.',
+        'Exact Overall Verdict Rules: Weakest-part minimum dictates Below minimum — the game may not run, Meets minimum, or Meets recommended.',
+        'No Performance Promises: Never prints FPS numbers, graphics presets, or screen resolution claims.'
+      ]
+    };
+  }
+
+  if (tool.id === 'game-storage-planner') {
+    return {
+      title: 'Largest-First Install Budgeting, Removal Helper & GB vs. GiB Units',
+      summary:
+        'Total store-page install sizes against your drive’s free space in GB, sort largest-first automatically, and highlight top removals when space falls short.',
+      paragraphs: [
+        'Start by entering the free space available on your drive in GB, then copy each game’s name and install size from its store page. Nothing is pre-filled or pulled from a third-party list. Total needed sums your entered sizes, reports whether the collection fits, and computes exact space left or shortfall.',
+        'Every entry automatically sorts largest-first. If total needed exceeds your free space, the removal helper greys entries from the top of that largest-first sort until the shortfall is covered and lists them under "remove at least these (largest first)". Also note the units difference: drive sizes are decimal (1 GB = 1,000,000,000 bytes), whereas Windows displays binary GiB (1 GiB = 1,073,741,824 bytes), so a 1,000 GB drive shows ≈ 931 GiB.'
+      ],
+      keyPoints: [
+        '100% User-Entered Rows: Copy each game size straight from its store page with add and remove row controls.',
+        'Largest-First Removal Helper: Highlights the fewest top games from the largest-first sort needed to clear any shortfall.',
+        'Decimal vs. Binary Clarity: Explains why 1,000 GB decimal drives report ≈ 931 GiB in Windows.'
+      ]
+    };
+  }
+
+  if (tool.id === 'download-time-calculator') {
+    return {
+      title: 'SI vs. IEC File Units, ×8 Bits/Bytes Math & Line Overhead Efficiency',
+      summary:
+        'Estimate single-file transfers, up to 5 queued downloads, or required Mbps for a strict deadline with selectable SI/IEC sizing and 50–100% sustained line efficiency.',
+      paragraphs: [
+        'Every calculation converts file size into raw bytes (supporting SI decimal 1 GB = 1,000,000,000 B or IEC binary 1 GiB = 1,073,741,824 B, where a GiB is ≈ 7.37% larger), multiplies by 8 bits per byte, and divides by your sustained speed in decimal bit/s. That eliminates the classic bits-vs-bytes trap where 100 Mbps is mistaken for 100 MB/s instead of its true 12.5 MB/s theoretical rate.',
+        'Because 100% is only a theoretical line ceiling, TCP/IPv4-over-Ethernet framing alone removes ≈ 5.1% and guides recommend 5–10% total overhead—so lines typically sustain 90–95% of their headline rating (default 90%). Speed-needed mode reverses the formula to tell you the exact Mbps required to complete a transfer before your deadline.'
+      ],
+      keyPoints: [
+        'Three Modes Included: Single File Time, 5-Item Download Queue, and Speed-Needed deadline planner.',
+        'Exact Bits/Bytes & Units: Toggles cleanly between SI decimal GB and IEC binary GiB while keeping Mbps decimal.',
+        'Realistic Sustained Throughput: Efficiency slider spans 50–100% with the verified 90% real-world default.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fov-converter') {
+    return {
+      title: 'Radian Tangent Projection Formulas & Hor+ vs. Vert− Scaling',
+      summary:
+        'Convert horizontal or vertical Field of View accurately using tangent trigonometry and inspect Hor+ horizontal equivalents across 4:3, 16:10, 16:9, 21:9, 32:9, and custom ratios.',
+      paragraphs: [
+        'Using exact radian math (AR = width ÷ height), vertical FOV is derived as 2 × atan(tan(hFOV ÷ 2) ÷ AR) and horizontal FOV as 2 × atan(tan(vFOV ÷ 2) × AR). Multiplying degrees linearly by aspect ratio gives wrong distortion numbers because flat camera viewplanes project through half-angle tangents.',
+        'The conversion table applies Hor+ scaling: vertical FOV stays locked so wider displays expand horizontal peripheral vision naturally, unlike Vert− scaling which locks horizontal FOV and crops vertically. Results are reported to 2 decimal places across every standard aspect ratio without making assumptions about any named game.'
+      ],
+      keyPoints: [
+        'Exact Trigonometry: Internal radian tangent formulas (no linear aspect ratio approximations).',
+        'Full Aspect Matrix: Converts simultaneously across 4:3, 16:10, 16:9, 21:9, 32:9, and custom W:H ratios.',
+        'Clear Scaling Guide: Explains Hor+ (fixed vertical) vs. Vert− (fixed horizontal) in plain words.'
+      ]
+    };
+  }
+
+  if (tool.id === 'gamepad-tester') {
+    return {
+      title: 'W3C Gamepad API Polling, Button States (0.00–1.00) & Raw Axes',
+      summary:
+        'Check every controller button, analog trigger, and thumbstick axis live via navigator.getGamepads() using exact unmodified values received by your browser.',
+      paragraphs: [
+        'For browser privacy reasons, the Gamepad API keeps connected controllers hidden until you press a button or move a stick—showing "Connect your controller and press any button" until input arrives. Once active, the tool displays the controller’s reported ID string alongside a live diagram.',
+        'Polled smoothly with requestAnimationFrame, every button lights while pressed with its exact analog value from 0.00 to 1.00 (for instance, a trigger at 0.75 displays 0.75 directly), and every axis displays live numeric coordinates and centered bars from −1.00 to +1.00 without rescaling or model-specific assumptions.'
+      ],
+      keyPoints: [
+        'Activation Prompt: Detects connected controllers immediately after any button or stick input.',
+        'Exact Raw API Numbers: Triggers and buttons show verbatim 0.00–1.00 values; axes show −1.00 to +1.00.',
+        'Model-Agnostic Scope: Reports strictly what the browser receives from your controller.'
+      ]
+    };
+  }
+
+  if (tool.id === 'stick-drift-test') {
+    return {
+      title: '2D Stick Motion Trails, 2-Second Untouched Rest & Offset Magnitude',
+      summary:
+        'Plot left and right thumbstick movement in real time, record 2-second untouched rest X/Y and √(x² + y²) to 3 decimals, and compare against a user reference threshold.',
+      paragraphs: [
+        'A healthy stick reports values near (0, 0) at rest, while a worn stick reports a constant resting offset so your character or camera moves on its own. Rotating each stick traces a live 2D motion path, and holding it untouched for 2 seconds records resting X, resting Y, and rest magnitude = √(x² + y²) to 3 decimal places.',
+        'The 0.02–0.30 slider (default 0.10) acts strictly as your own reference line—not an official standard—flagging "Resting offset above your threshold" when exceeded so you can pick an in-game deadzone larger than your offset. Because sticks and games differ and the Gamepad API cannot certify hardware health, no pass/fail verdict is printed.'
+      ],
+      keyPoints: [
+        '3-Decimal Offset Magnitude: Records untouched resting X, Y, and √(x² + y²) after a 2-second hold.',
+        'User Reference Line (0.02–0.30): Default 0.10 flags offsets above your chosen line without fake standards.',
+        'No Pass/Fail Verdicts: Reports raw measured offset numbers rather than hardware health judgments.'
+      ]
+    };
+  }
+
+  if (tool.id === 'controller-vibration-test') {
+    return {
+      title: 'Dual-Rumble Actuator Isolation & Honest Browser Support Detection',
+      summary:
+        'Test your controller’s weak motor, strong motor, combined motors, and 3-pulse bursts individually via gamepad.vibrationActuator.playEffect with clean Stop/reset controls.',
+      paragraphs: [
+        'Controllers commonly use two separate eccentric motors: a high-frequency weak motor and a low-frequency strong motor. Because games rarely isolate each motor in menus, a dead weak motor easily goes unnoticed. Dedicated triggers fire Weak (1.0 / 0.0 for 500 ms), Strong (0.0 / 1.0 for 500 ms), Both (1.0 / 1.0 for 500 ms), and a 3 × 150 ms Pulse sequence with 120 ms gaps.',
+        'If your connected controller or browser does not expose gamepad.vibrationActuator.playEffect, the tool displays "This controller/browser does not expose vibration to web pages" and disables all trigger buttons rather than simulating success. Dual-rumble availability always depends on the controller and browser.'
+      ],
+      keyPoints: [
+        'Weak & Strong Motor Isolation: Fires exact 1.0 / 0.0 and 0.0 / 1.0 dual-rumble magnitudes for 500 ms.',
+        'Timed Pulse Pattern & Stop: Runs three 150 ms pulses (120 ms gaps) and cancels cleanly via reset.',
+        'Honest Actuator Detection: Disables triggers when vibrationActuator is not exposed by the browser.'
+      ]
+    };
+  }
+
+  if (tool.id === 'aim-trainer') {
+    return {
+      title: 'Precision vs. Flick Warm-Up Arena & Personal Session Metrics',
+      summary:
+        'Practice mouse control across 30s or 60s sessions in Precision (random coordinates) or Flick (alternating far-left/far-right) mode and track personal hit speed.',
+      paragraphs: [
+        'This warm-up tool renders one target at a time on a responsive canvas: Precision mode places each circular target randomly within safe arena padding, while Flick mode alternates targets near the far left and far right edges for wide-angle horizontal snaps. Clicking inside the target scores a hit and spawns the next immediately; clicking empty canvas increments misses.',
+        'After 30s or 60s, the summary reports targets hit, misses, accuracy = hits ÷ (hits + misses) × 100 ("—" if 0 clicks), average time per hit (ms), and fastest single hit (ms). Scores are purely personal with no skill grades, percentiles, or ranks—re-run whenever you want to beat your own average.'
+      ],
+      keyPoints: [
+        'Two Warm-Up Modes: Precision (single random targets) and Flick (alternating far-left and far-right edges).',
+        '30s & 60s Timers: Live hits, misses, and accuracy readout with 0-click safe "—" fallback.',
+        'Strictly Personal Scoring: Reports hit speed and accuracy with zero ranks, grades, or player comparisons.'
       ]
     };
   }

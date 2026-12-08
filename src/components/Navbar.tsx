@@ -7,7 +7,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   Search, Menu, X, ChevronDown, Box, Gamepad2, Swords, Compass, 
   Calculator, Shapes, ArrowLeftRight, Layers, Clock, Dices, ArrowRight,
-  Sparkles, Crosshair, HelpCircle, Gift
+  Sparkles, Crosshair, HelpCircle, Gift, Cpu, Mouse
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { TOOLS, getPrimaryGames, getGamePath } from '../data/gamesAndTools';
@@ -91,18 +91,24 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [gamesOpen, setGamesOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [pcDeviceOpen, setPcDeviceOpen] = useState(false);
   const [mobileGamesOpen, setMobileGamesOpen] = useState(true);
   const [mobileCategoriesOpen, setMobileCategoriesOpen] = useState(false);
+  const [mobilePcDeviceOpen, setMobilePcDeviceOpen] = useState(false);
 
   const gamesRef = useRef<HTMLDivElement>(null);
   const categoriesRef = useRef<HTMLDivElement>(null);
+  const pcDeviceRef = useRef<HTMLDivElement>(null);
   const gamesTimerRef = useRef<NodeJS.Timeout | null>(null);
   const categoriesTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const pcDeviceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleGamesMouseEnter = () => {
     if (gamesTimerRef.current) clearTimeout(gamesTimerRef.current);
     if (categoriesTimerRef.current) clearTimeout(categoriesTimerRef.current);
+    if (pcDeviceTimerRef.current) clearTimeout(pcDeviceTimerRef.current);
     setCategoriesOpen(false);
+    setPcDeviceOpen(false);
     setGamesOpen(true);
   };
 
@@ -116,7 +122,9 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
   const handleCategoriesMouseEnter = () => {
     if (categoriesTimerRef.current) clearTimeout(categoriesTimerRef.current);
     if (gamesTimerRef.current) clearTimeout(gamesTimerRef.current);
+    if (pcDeviceTimerRef.current) clearTimeout(pcDeviceTimerRef.current);
     setGamesOpen(false);
+    setPcDeviceOpen(false);
     setCategoriesOpen(true);
   };
 
@@ -124,6 +132,22 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
     if (categoriesTimerRef.current) clearTimeout(categoriesTimerRef.current);
     categoriesTimerRef.current = setTimeout(() => {
       setCategoriesOpen(false);
+    }, 150);
+  };
+
+  const handlePcDeviceMouseEnter = () => {
+    if (pcDeviceTimerRef.current) clearTimeout(pcDeviceTimerRef.current);
+    if (gamesTimerRef.current) clearTimeout(gamesTimerRef.current);
+    if (categoriesTimerRef.current) clearTimeout(categoriesTimerRef.current);
+    setGamesOpen(false);
+    setCategoriesOpen(false);
+    setPcDeviceOpen(true);
+  };
+
+  const handlePcDeviceMouseLeave = () => {
+    if (pcDeviceTimerRef.current) clearTimeout(pcDeviceTimerRef.current);
+    pcDeviceTimerRef.current = setTimeout(() => {
+      setPcDeviceOpen(false);
     }, 150);
   };
 
@@ -137,12 +161,16 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
       if (categoriesRef.current && !categoriesRef.current.contains(target)) {
         setCategoriesOpen(false);
       }
+      if (pcDeviceRef.current && !pcDeviceRef.current.contains(target)) {
+        setPcDeviceOpen(false);
+      }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setGamesOpen(false);
         setCategoriesOpen(false);
+        setPcDeviceOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -154,16 +182,19 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
       document.removeEventListener('keydown', handleKeyDown);
       if (gamesTimerRef.current) clearTimeout(gamesTimerRef.current);
       if (categoriesTimerRef.current) clearTimeout(categoriesTimerRef.current);
+      if (pcDeviceTimerRef.current) clearTimeout(pcDeviceTimerRef.current);
     };
   }, []);
 
   const handleLinkClick = (path: string) => {
     if (gamesTimerRef.current) clearTimeout(gamesTimerRef.current);
     if (categoriesTimerRef.current) clearTimeout(categoriesTimerRef.current);
+    if (pcDeviceTimerRef.current) clearTimeout(pcDeviceTimerRef.current);
     onNavigate(path);
     setMobileMenuOpen(false);
     setGamesOpen(false);
     setCategoriesOpen(false);
+    setPcDeviceOpen(false);
   };
 
   // Curated Games list derived from centralized source of truth
@@ -235,6 +266,30 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
     currentPath.startsWith('/valorant');
 
   const isCategoriesActive = currentPath.startsWith('/categories') || currentPath.includes('category=');
+
+  const isPcDeviceActive = currentPath === '/pc-tools' || 
+    currentPath === '/device-testers' || 
+    currentPath.startsWith('/tools/mouse-dpi-analyzer') ||
+    currentPath.startsWith('/tools/cps-test') ||
+    currentPath.startsWith('/tools/double-click-test') ||
+    currentPath.startsWith('/tools/polling-rate-test') ||
+    currentPath.startsWith('/tools/reaction-time-test') ||
+    currentPath.startsWith('/tools/keyboard-ghosting-test') ||
+    currentPath.startsWith('/tools/keyboard-tester') ||
+    currentPath.startsWith('/tools/monitor-hz-test') ||
+    currentPath.startsWith('/tools/frame-skipping-test') ||
+    currentPath.startsWith('/tools/dead-pixel-test') ||
+    currentPath.startsWith('/tools/mic-test') ||
+    currentPath.startsWith('/tools/camera-test') ||
+    currentPath.startsWith('/tools/speaker-test') ||
+    currentPath.startsWith('/tools/game-compatibility-checker') ||
+    currentPath.startsWith('/tools/game-storage-planner') ||
+    currentPath.startsWith('/tools/download-time-calculator') ||
+    currentPath.startsWith('/tools/fov-converter') ||
+    currentPath.startsWith('/tools/gamepad-tester') ||
+    currentPath.startsWith('/tools/stick-drift-test') ||
+    currentPath.startsWith('/tools/controller-vibration-test') ||
+    currentPath.startsWith('/tools/aim-trainer');
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[rgba(7,11,25,0.85)] backdrop-blur-[12px] shadow-lg shadow-black/40">
@@ -402,6 +457,92 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
                         >
                           <span>All Categories Overview</span>
                           <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* PC & Device Tools Dropdown */}
+              <div 
+                className="relative" 
+                ref={pcDeviceRef}
+                onMouseEnter={handlePcDeviceMouseEnter}
+                onMouseLeave={handlePcDeviceMouseLeave}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPcDeviceOpen(prev => !prev);
+                    setGamesOpen(false);
+                    setCategoriesOpen(false);
+                  }}
+                  aria-expanded={pcDeviceOpen}
+                  aria-haspopup="true"
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+                    pcDeviceOpen || isPcDeviceActive
+                      ? 'bg-[var(--surface-raised)] text-[var(--text)] font-semibold border border-[var(--primary)]/40 shadow-sm'
+                      : 'text-[var(--text-soft)] hover:text-[var(--primary-light)] hover:bg-[var(--surface-raised)]'
+                  }`}
+                >
+                  <span>PC &amp; Device Tools</span>
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-150 ${pcDeviceOpen ? 'rotate-180 text-[var(--primary-light)]' : 'text-[var(--muted)]'}`} />
+                </button>
+
+                {/* PC & Device Tools Menu */}
+                {pcDeviceOpen && (
+                  <div 
+                    className="absolute top-full left-0 pt-1.5 w-72 z-50 animate-in fade-in zoom-in-95 duration-100"
+                  >
+                    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-2xl py-1.5">
+                      <div className="px-3.5 py-1.5 text-[10px] uppercase font-mono tracking-wider text-[var(--muted)] font-semibold border-b border-[var(--border)]">
+                        Hardware &amp; System Utilities
+                      </div>
+
+                      <div className="p-1 space-y-0.5">
+                        <button
+                          onClick={() => handleLinkClick('/pc-tools')}
+                          className="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface-raised)] flex items-center justify-between text-xs transition-colors group"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-6 h-6 rounded bg-[var(--bg)] border border-[var(--border)] flex items-center justify-center flex-shrink-0 group-hover:border-[var(--primary)]/50">
+                              <Cpu className="w-4 h-4 text-cyan-400" />
+                            </div>
+                            <div>
+                              <div className="text-[var(--text-soft)] group-hover:text-[var(--primary-light)] font-medium">
+                                PC Tools
+                              </div>
+                              <div className="text-[10px] text-[var(--muted)] line-clamp-1">
+                                Compatibility, storage, download &amp; FOV
+                              </div>
+                            </div>
+                          </div>
+                          <span className="text-[10px] font-mono text-[var(--muted)] group-hover:text-[var(--primary-light)] ml-2 bg-[var(--bg)] px-1.5 py-0.5 rounded border border-[var(--border)]">
+                            4 Tools
+                          </span>
+                        </button>
+
+                        <button
+                          onClick={() => handleLinkClick('/device-testers')}
+                          className="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface-raised)] flex items-center justify-between text-xs transition-colors group"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-6 h-6 rounded bg-[var(--bg)] border border-[var(--border)] flex items-center justify-center flex-shrink-0 group-hover:border-[var(--primary)]/50">
+                              <Mouse className="w-4 h-4 text-emerald-400" />
+                            </div>
+                            <div>
+                              <div className="text-[var(--text-soft)] group-hover:text-[var(--primary-light)] font-medium">
+                                Device Testers
+                              </div>
+                              <div className="text-[10px] text-[var(--muted)] line-clamp-1">
+                                Mouse DPI, CPS, polling rate, keyboard &amp; audio
+                              </div>
+                            </div>
+                          </div>
+                          <span className="text-[10px] font-mono text-[var(--muted)] group-hover:text-[var(--primary-light)] ml-2 bg-[var(--bg)] px-1.5 py-0.5 rounded border border-[var(--border)]">
+                            17 Tools
+                          </span>
                         </button>
                       </div>
                     </div>
@@ -617,6 +758,44 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
                     <span className="text-[10px] font-mono text-[var(--muted)]">{cat.count}</span>
                   </button>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* PC & Device Tools Accordion */}
+          <div className="border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--surface)]">
+            <button
+              onClick={() => setMobilePcDeviceOpen(!mobilePcDeviceOpen)}
+              aria-expanded={mobilePcDeviceOpen}
+              className="w-full p-3 text-left flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--text-soft)]"
+            >
+              <span>PC &amp; Device Tools</span>
+              <ChevronDown className={`w-4 h-4 text-[var(--muted)] transition-transform ${mobilePcDeviceOpen ? 'rotate-180 text-[var(--primary-light)]' : ''}`} />
+            </button>
+
+            {mobilePcDeviceOpen && (
+              <div className="px-2 pb-2 space-y-1 border-t border-[var(--border)] pt-1.5">
+                <button
+                  onClick={() => handleLinkClick('/pc-tools')}
+                  className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-soft)] hover:bg-[var(--surface-raised)] hover:text-white flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Cpu className="w-4 h-4 text-cyan-400" />
+                    <span>PC Tools</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-[var(--muted)]">4 Tools</span>
+                </button>
+
+                <button
+                  onClick={() => handleLinkClick('/device-testers')}
+                  className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-soft)] hover:bg-[var(--surface-raised)] hover:text-white flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Mouse className="w-4 h-4 text-emerald-400" />
+                    <span>Device Testers</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-[var(--muted)]">17 Tools</span>
+                </button>
               </div>
             )}
           </div>

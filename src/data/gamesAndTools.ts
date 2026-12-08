@@ -12,6 +12,7 @@ import { VALORANT_GAME, VALORANT_TOOLS } from './valorantToolsData';
 import { CS2_GAME, CS2_TOOLS } from './cs2ToolsData';
 import { COD_GAME, COD_TOOLS } from './codToolsData';
 import { EAFC_GAME, EAFC_TOOLS } from './eafcToolsData';
+import { ALL_PC_AND_DEVICE_TOOLS } from './pcAndDeviceToolsData';
 
 export const GAMES: GameInfo[] = [
   {
@@ -551,6 +552,8 @@ export function getGamePath(gameId: string): string {
     case 'eafc':
     case 'ea-fc':
     case 'ea-sports-fc': return '/games/eafc';
+    case 'pc-tools': return '/pc-tools';
+    case 'device-testers': return '/device-testers';
     default: return `/games?game=${gameId}`;
   }
 }
@@ -604,6 +607,20 @@ export const CATEGORIES: CategoryInfo[] = [
     name: 'Gaming Utilities',
     description: "Useful tools that don't fit a single calculator category.",
     icon: 'Dices'
+  },
+  {
+    id: 'pc-tools',
+    slug: 'pc-tools',
+    name: 'PC Tools',
+    description: 'Game compatibility, storage, download time & FOV converters.',
+    icon: 'Cpu'
+  },
+  {
+    id: 'device-testers',
+    slug: 'device-testers',
+    name: 'Device Testers',
+    description: 'Mouse DPI, CPS, polling rate, keyboard, monitor & audio hardware testers.',
+    icon: 'Mouse'
   }
 ];
 
@@ -6822,7 +6839,8 @@ export const TOOLS: ToolItem[] = [
   ...VALORANT_TOOLS,
   ...CS2_TOOLS,
   ...COD_TOOLS,
-  ...EAFC_TOOLS
+  ...EAFC_TOOLS,
+  ...ALL_PC_AND_DEVICE_TOOLS
 ];
 
 export function getToolBySlug(slug: string): ToolItem | undefined {
