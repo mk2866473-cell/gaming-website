@@ -236,13 +236,32 @@ TOOLS.forEach(tool => {
   const fullTitle = `${enhancedTitle} | GamingToolsHub`;
   const canonicalUrl = `${DOMAIN}/tools/${tool.slug}`;
   const game = getGameById(tool.gameId);
-  const gameName = game?.name || 'Gaming';
-  const gamePath = getGamePath(tool.gameId);
+  const isPcTools = tool.gameId === 'pc-tools';
+  const isDeviceTesters = tool.gameId === 'device-testers';
+
+  const hubName = isPcTools
+    ? 'PC Tools'
+    : isDeviceTesters
+    ? 'Device Testers'
+    : (game?.name || 'Gaming');
+
+  const hubCanonicalPath = isPcTools
+    ? '/pc-tools'
+    : isDeviceTesters
+    ? '/device-testers'
+    : `/games/${game?.slug || tool.gameId}`;
+
+  const hubVisiblePath = isPcTools
+    ? '/pc-tools'
+    : isDeviceTesters
+    ? '/device-testers'
+    : getGamePath(tool.gameId);
+
+  const hubUrl = `${DOMAIN}${hubCanonicalPath}`;
+
   const workedExamples = getToolWorkedExamples(tool);
   const deepDive = getToolDeepDive(tool);
   const enhancedFaqs = getEnhancedToolFaqs(tool);
-
-  const canonicalGamePath = `/games/${game?.slug || tool.gameId}`;
 
   // Construct JSON-LD Structured Data
   const jsonLdSchemas: any[] = [
@@ -282,8 +301,8 @@ TOOLS.forEach(tool => {
         {
           '@type': 'ListItem',
           position: 2,
-          name: gameName,
-          item: `${DOMAIN}${canonicalGamePath}`
+          name: hubName,
+          item: hubUrl
         },
         {
           '@type': 'ListItem',
@@ -344,7 +363,7 @@ TOOLS.forEach(tool => {
               <ol class="flex items-center flex-wrap gap-1.5 text-xs text-zinc-400">
                 <li><a href="/" class="hover:text-violet-400 transition-colors py-1">Home</a></li>
                 <li class="text-zinc-600">/</li>
-                <li><a href="${gamePath}" class="hover:text-violet-400 transition-colors py-1">${escapeHtml(gameName)}</a></li>
+                <li><a href="${hubVisiblePath}" class="hover:text-violet-400 transition-colors py-1">${escapeHtml(hubName)}</a></li>
                 <li class="text-zinc-600">/</li>
                 <li><span class="text-zinc-200 font-medium">${escapeHtml(tool.name)}</span></li>
               </ol>
@@ -353,7 +372,7 @@ TOOLS.forEach(tool => {
             <!-- H1 & Description -->
             <div class="pb-4 border-b border-zinc-800">
               <div class="flex items-center gap-2 mb-2 text-xs font-mono">
-                <a href="${gamePath}" class="text-slate-300 hover:text-violet-400 font-semibold">${escapeHtml(gameName)}</a>
+                <a href="${hubVisiblePath}" class="text-slate-300 hover:text-violet-400 font-semibold">${escapeHtml(hubName)}</a>
                 <span class="text-slate-600">·</span>
                 <span class="text-violet-400">${escapeHtml(tool.badge || 'Universal')}</span>
                 <span class="text-slate-600">·</span>
@@ -372,7 +391,7 @@ TOOLS.forEach(tool => {
                   </div>
                   <div>
                     <h2 class="text-base sm:text-lg font-bold text-white">${escapeHtml(tool.name)} Engine</h2>
-                    <p class="text-xs text-slate-400">${escapeHtml(gameName)} • ${escapeHtml(tool.formulaExplained.title)}</p>
+                    <p class="text-xs text-slate-400">${escapeHtml(hubName)} • ${escapeHtml(tool.formulaExplained.title)}</p>
                   </div>
                 </div>
                 <span class="text-xs font-mono text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded border border-cyan-500/20">Verified Math</span>
@@ -472,9 +491,9 @@ TOOLS.forEach(tool => {
 
             <!-- Game Knowledge Hub Linking Card -->
             <section class="bg-gradient-to-r from-[#0d1627] to-[#0a101d] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
-              <h2 class="text-lg sm:text-xl font-bold text-white">Explore all ${escapeHtml(gameName)} Calculators & Tools</h2>
-              <p class="text-xs text-slate-400 max-w-xl">Access the full suite of ${escapeHtml(gameName)} utilities, builders, conversion charts, and calculators in our dedicated game center.</p>
-              <a href="${gamePath}" class="inline-block px-4 py-2 bg-violet-500 text-black font-semibold text-xs rounded-xl hover:bg-violet-400 transition-all">Visit ${escapeHtml(gameName)} Hub →</a>
+              <h2 class="text-lg sm:text-xl font-bold text-white">Explore all ${escapeHtml(hubName)} Calculators & Tools</h2>
+              <p class="text-xs text-slate-400 max-w-xl">Access the full suite of ${escapeHtml(hubName)} utilities, builders, conversion charts, and calculators in our dedicated hub.</p>
+              <a href="${hubVisiblePath}" class="inline-block px-4 py-2 bg-violet-500 text-black font-semibold text-xs rounded-xl hover:bg-violet-400 transition-all">Visit ${escapeHtml(hubName)} Hub →</a>
             </section>
           </div>
         </main>
@@ -1200,11 +1219,12 @@ gameHubConfigs.forEach(cfg => {
   const html = generateSingleGameHubHtml(cfg.id);
   const gameTools = TOOLS.filter(t => t.gameId === cfg.id);
   const gameHubUrl = `${DOMAIN}${canonicalPath}`;
+  const hubName = game?.name || cfg.id;
   const gameHubJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     '@id': gameHubUrl,
-    name: `${game?.name || cfg.id} Calculators, Generators & Blueprint Tools`,
+    name: hubName,
     description,
     url: gameHubUrl,
     isPartOf: { '@id': `${DOMAIN}/#website` },
@@ -1258,7 +1278,7 @@ NON_GAME_HUBS.forEach(hub => {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     '@id': hubUrl,
-    name: hub.title,
+    name: hub.name,
     description: hub.description,
     url: hubUrl,
     isPartOf: { '@id': `${DOMAIN}/#website` },
@@ -1823,26 +1843,22 @@ const homeJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     {
+      '@id': 'https://gamingtoolshub.com/#website',
       '@type': 'WebSite',
-      '@id': `${DOMAIN}/#website`,
-      url: `${DOMAIN}/`,
-      name: 'GamingToolsHub',
-      description: homeDescription,
-      inLanguage: 'en',
-      publisher: {
-        '@id': `${DOMAIN}/#organization`
-      }
+      'description': 'Fast gaming calculators and blueprint generators for Minecraft, Roblox, Fortnite, Pokémon GO, and Palworld.',
+      'inLanguage': 'en',
+      'name': 'GamingToolsHub',
+      'publisher': {
+        '@id': 'https://gamingtoolshub.com/#organization'
+      },
+      'url': 'https://gamingtoolshub.com/'
     },
     {
+      '@id': 'https://gamingtoolshub.com/#organization',
       '@type': 'Organization',
-      '@id': `${DOMAIN}/#organization`,
-      name: 'GamingToolsHub',
-      url: `${DOMAIN}/`,
-      logo: `${DOMAIN}/logo.png`,
-      sameAs: [
-        'https://www.pinterest.com/mehrankhan1213',
-        'https://www.instagram.com/mehrankhan121314'
-      ]
+      'logo': 'https://gamingtoolshub.com/logo.png',
+      'name': 'GamingToolsHub',
+      'url': 'https://gamingtoolshub.com/'
     }
   ]
 };
@@ -1969,22 +1985,43 @@ function generateCodesIndexHtml(): string {
 const sortedCodesPages = getSortedCodesPages();
 const codesHubJsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  '@id': `${DOMAIN}/codes`,
-  name: 'Game Codes — Free Redeem Codes & Daily Links',
-  description: 'Active redeem codes and free daily links for Blox Fruits, Type Soul, Monopoly GO and more. Verified and checked daily with zero spam.',
-  url: `${DOMAIN}/codes`,
-  isPartOf: { '@id': `${DOMAIN}/#website` },
-  mainEntity: {
-    '@type': 'ItemList',
-    numberOfItems: sortedCodesPages.length,
-    itemListElement: sortedCodesPages.map((entry, idx) => ({
-      '@type': 'ListItem',
-      position: idx + 1,
-      name: entry.gameName,
-      url: `${DOMAIN}/codes/${entry.slug}`
-    }))
-  }
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${DOMAIN}/codes`,
+      name: 'Game Codes — Free Redeem Codes & Daily Links',
+      description: 'Active redeem codes and free daily links for Blox Fruits, Type Soul, Monopoly GO and more. Verified and checked daily with zero spam.',
+      url: `${DOMAIN}/codes`,
+      isPartOf: { '@id': `${DOMAIN}/#website` },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: sortedCodesPages.length,
+        itemListElement: sortedCodesPages.map((entry, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: entry.gameName,
+          url: `${DOMAIN}/codes/${entry.slug}`
+        }))
+      }
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: DOMAIN
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Codes',
+          item: `${DOMAIN}/codes`
+        }
+      ]
+    }
+  ]
 };
 
 renderPageTemplate(
@@ -2094,6 +2131,19 @@ CODES_PAGES.forEach(entry => {
 
   const codesDescription = `${entry.gameName} redeem codes (November 2026). ${entry.intro}`;
   const codesUrl = `${DOMAIN}/codes/${entry.slug}`;
+  const activeCodesList = entry.codes.length > 0
+    ? entry.codes.map((c, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: `${c.code} — ${c.reward}`
+      }))
+    : (entry.links || []).map((l, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: `${l.label} (${l.date})`,
+        url: l.url
+      }));
+
   const codesDetailJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -2132,13 +2182,9 @@ CODES_PAGES.forEach(entry => {
       },
       {
         '@type': 'ItemList',
-        name: `${entry.gameName} Active Codes`,
-        numberOfItems: entry.codes.length,
-        itemListElement: entry.codes.map((c, idx) => ({
-          '@type': 'ListItem',
-          position: idx + 1,
-          name: `${c.code} — ${c.reward}`
-        }))
+        name: `${entry.gameName} ${entry.kind === 'links' ? 'Active Free Reward Links' : 'Active Codes'}`,
+        numberOfItems: activeCodesList.length,
+        itemListElement: activeCodesList
       }
     ]
   };

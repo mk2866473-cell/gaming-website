@@ -92,10 +92,14 @@ export default function SEOHead({
 
     // BreadcrumbList Schema
     if (breadcrumbs && breadcrumbs.length > 0) {
+      const fullBreadcrumbs = breadcrumbs[0]?.name === 'Home'
+        ? breadcrumbs
+        : [{ name: 'Home', path: '' }, ...breadcrumbs];
+
       schemas.push({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbs.map((b, idx) => ({
+        itemListElement: fullBreadcrumbs.map((b, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
           name: b.name,
