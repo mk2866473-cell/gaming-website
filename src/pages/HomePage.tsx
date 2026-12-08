@@ -10,7 +10,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Search, Check, Copy, Clock } from 'lucide-react';
+import { ArrowRight, Search, Check, Copy, Clock, Cpu, Mouse } from 'lucide-react';
 import { TOOLS, GAMES, ToolItem, getGamePath } from '../data/gamesAndTools';
 import SEOHead from '../components/SEOHead';
 import { getGameIcon } from '../components/GameIcons';
@@ -666,6 +666,72 @@ export default function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
                   </div>
                 </a>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 2.5. PC & DEVICE TOOLS HUBS */}
+        <section className="pt-2 pb-16 sm:pb-20">
+          <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <h2 className="font-[var(--font-display)] text-3xl sm:text-[40px] font-bold tracking-[-0.025em] leading-[1.08] text-[var(--text)]">
+                PC &amp; Device Tools
+              </h2>
+              <p className="text-[var(--muted)] text-sm sm:text-[15.5px] max-w-[380px] leading-relaxed">
+                System compatibility, drive storage, download timing, and peripheral hardware diagnostics in your browser.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px]">
+              <a
+                href="/pc-tools"
+                onClick={(e) => handleLinkClick(e, '/pc-tools')}
+                className="gth-game-tile group relative rounded-[20px] p-6 sm:p-7 border border-[var(--border)] hover:border-white/40 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_44px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden no-underline min-h-[224px] bg-gradient-to-br from-[#0e7490] via-[#155e75] to-[#082f49]"
+              >
+                <div className="relative z-10 flex flex-col h-full">
+                  <span className="w-[50px] h-[50px] rounded-[15px] bg-white/15 border border-white/25 flex items-center justify-center text-white mb-auto shrink-0">
+                    <Cpu className="w-6 h-6" />
+                  </span>
+
+                  <h3 className="font-[var(--font-display)] text-[22px] font-bold text-white tracking-[-0.01em] mt-5 drop-shadow">
+                    PC Tools
+                  </h3>
+
+                  <p className="text-[13px] text-white/80 font-medium mt-1 leading-snug">
+                    4 free tools
+                  </p>
+
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-extrabold tracking-[0.05em] text-white bg-black/30 border border-white/20 px-3.5 py-1.5 rounded-full w-max uppercase">
+                    <span>Open PC Tools</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </a>
+
+              <a
+                href="/device-testers"
+                onClick={(e) => handleLinkClick(e, '/device-testers')}
+                className="gth-game-tile group relative rounded-[20px] p-6 sm:p-7 border border-[var(--border)] hover:border-white/40 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_44px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden no-underline min-h-[224px] bg-gradient-to-br from-[#047857] via-[#065f46] to-[#052e22]"
+              >
+                <div className="relative z-10 flex flex-col h-full">
+                  <span className="w-[50px] h-[50px] rounded-[15px] bg-white/15 border border-white/25 flex items-center justify-center text-white mb-auto shrink-0">
+                    <Mouse className="w-6 h-6" />
+                  </span>
+
+                  <h3 className="font-[var(--font-display)] text-[22px] font-bold text-white tracking-[-0.01em] mt-5 drop-shadow">
+                    Device Testers
+                  </h3>
+
+                  <p className="text-[13px] text-white/80 font-medium mt-1 leading-snug">
+                    17 free tools
+                  </p>
+
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-extrabold tracking-[0.05em] text-white bg-black/30 border border-white/20 px-3.5 py-1.5 rounded-full w-max uppercase">
+                    <span>Open Device Testers</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </a>
             </div>
           </div>
         </section>
