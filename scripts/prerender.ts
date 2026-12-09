@@ -173,13 +173,39 @@ function renderFooter(): string {
   `;
 }
 
+function applyOgImageTags(html: string, ogImagePath: string = '/og-image.png'): string {
+  const imageUrl = ogImagePath.startsWith('http') ? ogImagePath : `${DOMAIN}${ogImagePath}`;
+  let out = html;
+
+  if (/<meta property="og:image" content=".*?" \/>/i.test(out)) {
+    out = out.replace(
+      /<meta property="og:image" content=".*?" \/>/i,
+      `<meta property="og:image" content="${imageUrl}" />`
+    );
+  } else {
+    out = out.replace('</head>', `<meta property="og:image" content="${imageUrl}" />\n</head>`);
+  }
+
+  if (/<meta name="twitter:image" content=".*?" \/>/i.test(out)) {
+    out = out.replace(
+      /<meta name="twitter:image" content=".*?" \/>/i,
+      `<meta name="twitter:image" content="${imageUrl}" />`
+    );
+  } else {
+    out = out.replace('</head>', `<meta name="twitter:image" content="${imageUrl}" />\n</head>`);
+  }
+
+  return out;
+}
+
 function renderPageTemplate(
   routePath: string,
   title: string,
   description: string,
   bodyContent: string,
   jsonLd?: any,
-  overrideCanonicalPath?: string
+  overrideCanonicalPath?: string,
+  ogImagePath: string = '/og-image.png'
 ) {
   let pageHtml = baseTemplate;
   const canonicalPath = overrideCanonicalPath !== undefined ? overrideCanonicalPath : (routePath === '/' ? '/' : routePath);
@@ -214,6 +240,8 @@ function renderPageTemplate(
     /<meta name="twitter:description" content=".*?" \/>/i,
     `<meta name="twitter:description" content="${escapeHtml(description)}" />`
   );
+
+  pageHtml = applyOgImageTags(pageHtml, ogImagePath);
 
   if (jsonLd) {
     const jsonLdScript = `<script type="application/ld+json">\n${JSON.stringify(jsonLd, null, 2)}\n</script>`;
@@ -258,10 +286,31 @@ TOOLS.forEach(tool => {
     : getGamePath(tool.gameId);
 
   const hubUrl = `${DOMAIN}${hubCanonicalPath}`;
+  const toolOgImagePath = isPcTools
+    ? '/og/pc-tools.png'
+    : isDeviceTesters
+    ? '/og/device-testers.png'
+    : game?.slug
+    ? `/og/${game.slug}.png`
+    : '/og-image.png';
 
   const workedExamples = getToolWorkedExamples(tool);
   const deepDive = getToolDeepDive(tool);
   const enhancedFaqs = getEnhancedToolFaqs(tool);
+
+  const specificSameHub = tool.relatedToolIds
+    .map(id => TOOLS.find(t => t.id === id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t && t.id !== tool.id && t.gameId === tool.gameId));
+  const remainingSameHub = TOOLS.filter(
+    t => t.gameId === tool.gameId && t.id !== tool.id && !specificSameHub.some(s => s.id === t.id)
+  );
+  const relatedSiblingTools = [...specificSameHub, ...remainingSameHub].slice(0, 6);
+  const gameCodesEntry = game
+    ? CODES_PAGES.find(c => c.gameHubPath === `/games/${game.slug}`)
+    : undefined;
+  const gameQaHub = game
+    ? getQaGames().find(q => q.slug === game.slug)
+    : undefined;
 
   // Construct JSON-LD Structured Data
   const jsonLdSchemas: any[] = [
@@ -378,7 +427,7 @@ TOOLS.forEach(tool => {
                 <span class="text-slate-600">·</span>
                 <span class="text-slate-500">Verified Engine</span>
               </div>
-              <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">${escapeHtml(tool.h1 || enhancedTitle)}</h1>
+              <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">${escapeHtml(tool.name)}</h1>
               <p class="text-xs sm:text-sm text-zinc-400 mt-2 max-w-3xl leading-relaxed">${escapeHtml(tool.description)}</p>
             </div>
 
@@ -495,6 +544,45 @@ TOOLS.forEach(tool => {
               <p class="text-xs text-slate-400 max-w-xl">Access the full suite of ${escapeHtml(hubName)} utilities, builders, conversion charts, and calculators in our dedicated hub.</p>
               <a href="${hubVisiblePath}" class="inline-block px-4 py-2 bg-violet-500 text-black font-semibold text-xs rounded-xl hover:bg-violet-400 transition-all">Visit ${escapeHtml(hubName)} Hub →</a>
             </section>
+
+            ${(relatedSiblingTools.length > 0 || gameCodesEntry || gameQaHub) ? `
+            <!-- Related Tools Block -->
+            <section class="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-violet-400 block mb-1">Keep Exploring</span>
+                  <h2 class="text-lg sm:text-xl font-bold text-white">Related Tools</h2>
+                </div>
+                ${(gameCodesEntry || gameQaHub) ? `
+                <div class="flex flex-wrap gap-2">
+                  ${gameCodesEntry ? `
+                    <a href="/codes/${gameCodesEntry.slug}" class="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:border-amber-400 text-xs font-semibold text-amber-300 transition-all">
+                      ${escapeHtml(gameCodesEntry.gameName)} Codes →
+                    </a>
+                  ` : ''}
+                  ${gameQaHub ? `
+                    <a href="/qa/${gameQaHub.slug}" class="px-3.5 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 hover:border-cyan-400 text-xs font-semibold text-cyan-300 transition-all">
+                      ${escapeHtml(gameQaHub.name)} Q&amp;A Hub →
+                    </a>
+                  ` : ''}
+                </div>
+                ` : ''}
+              </div>
+              ${relatedSiblingTools.length > 0 ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${relatedSiblingTools.map(sib => `
+                  <a href="/tools/${sib.slug}" class="group bg-[#090d16] border border-slate-800/90 hover:border-violet-500/50 rounded-xl p-4 transition-all flex flex-col justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-bold text-white group-hover:text-violet-400 transition-colors mb-1">${escapeHtml(sib.name)}</h3>
+                      <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${escapeHtml(sib.shortDescription || sib.description)}</p>
+                    </div>
+                    <span class="text-xs font-semibold text-violet-400">Open Tool →</span>
+                  </a>
+                `).join('')}
+              </div>
+              ` : ''}
+            </section>
+            ` : ''}
           </div>
         </main>
 
@@ -545,6 +633,8 @@ TOOLS.forEach(tool => {
     /<meta name="twitter:description" content=".*?" \/>/i,
     `<meta name="twitter:description" content="${escapeHtml(tool.metaDescription)}" />`
   );
+
+  pageHtml = applyOgImageTags(pageHtml, toolOgImagePath);
 
   // Inject JSON-LD Schema before </head>
   pageHtml = pageHtml.replace('</head>', `${jsonLdScript}\n</head>`);
@@ -1240,13 +1330,15 @@ gameHubConfigs.forEach(cfg => {
     }
   };
 
+  const hubOgImagePath = `/og/${game?.slug || cfg.slug}.png`;
+
   // 1. Render primary game hub path at /games/<slug>
-  renderPageTemplate(`/games/${cfg.slug}`, title, description, html, gameHubJsonLd, canonicalPath);
+  renderPageTemplate(`/games/${cfg.slug}`, title, description, html, gameHubJsonLd, canonicalPath, hubOgImagePath);
 
   // 2. Render all alias paths with canonicalPath forced to /games/<slug>
   cfg.aliases.forEach(alias => {
     if (alias !== `/games/${cfg.slug}`) {
-      renderPageTemplate(alias, title, description, html, gameHubJsonLd, canonicalPath);
+      renderPageTemplate(alias, title, description, html, gameHubJsonLd, canonicalPath, hubOgImagePath);
     }
   });
 });
@@ -1346,7 +1438,7 @@ NON_GAME_HUBS.forEach(hub => {
     </div>
   `;
 
-  renderPageTemplate(hub.path, hub.title, hub.description, html, hubJsonLd);
+  renderPageTemplate(hub.path, hub.title, hub.description, html, hubJsonLd, undefined, `/og/${hub.id}.png`);
 });
 
 // 2.5 Pre-render /about
@@ -2475,6 +2567,12 @@ const clean404Html = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>404 - Page Not Found | GamingToolsHub</title>
     <meta name="robots" content="noindex, follow" />
+    <meta property="og:image" content="${DOMAIN}/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="${DOMAIN}/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

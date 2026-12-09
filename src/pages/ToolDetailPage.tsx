@@ -10,6 +10,8 @@ import {
   Calculator, CheckCircle2, Compass, Layers, ExternalLink, Zap, ShieldCheck
 } from 'lucide-react';
 import { ToolItem, getGameById, getCategoryById, TOOLS, getGamePath } from '../data/gamesAndTools';
+import { CODES_PAGES } from '../data/codesData';
+import { getQaGames } from '../data/qaData';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import ToolCard from '../components/ToolCard';
@@ -1393,17 +1395,31 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
   ];
 
   const relatedTools = useMemo(() => {
-    const specific = tool.relatedToolIds
+    const specificSameHub = tool.relatedToolIds
       .map(id => TOOLS.find(t => t.id === id))
-      .filter((t): t is ToolItem => Boolean(t && t.id !== tool.id));
+      .filter((t): t is ToolItem => Boolean(t && t.id !== tool.id && t.gameId === tool.gameId));
     const sameGame = TOOLS.filter(
-      t => t.gameId === tool.gameId && t.id !== tool.id && !specific.some(s => s.id === t.id)
+      t => t.gameId === tool.gameId && t.id !== tool.id && !specificSameHub.some(s => s.id === t.id)
     );
-    const sameCategory = TOOLS.filter(
-      t => t.categoryId === tool.categoryId && t.id !== tool.id && !specific.some(s => s.id === t.id) && !sameGame.some(s => s.id === t.id)
-    );
-    return [...specific, ...sameGame, ...sameCategory].slice(0, 6);
+    return [...specificSameHub, ...sameGame].slice(0, 6);
   }, [tool]);
+
+  const gameCodesEntry = useMemo(
+    () => (game ? CODES_PAGES.find(c => c.gameHubPath === `/games/${game.slug}`) : undefined),
+    [game]
+  );
+
+  const gameQaHub = useMemo(
+    () => (game ? getQaGames().find(q => q.slug === game.slug) : undefined),
+    [game]
+  );
+
+  const hubDisplayName =
+    tool.gameId === 'pc-tools'
+      ? 'PC Tools'
+      : tool.gameId === 'device-testers'
+      ? 'Device Testers'
+      : game?.name || 'Gaming';
 
   // Sibling tools in the same game for the Game Hub linking module
   const gameTools = useMemo(() => {
@@ -1908,25 +1924,63 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         </div>
 
         {/* Related Tools */}
-        {relatedTools.length > 0 && (
+        {(relatedTools.length > 0 || gameCodesEntry || gameQaHub) && (
           <section className="space-y-5 pt-6 border-t border-[var(--border)]">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--primary-light)] mb-1">
-                KEEP GOING
-              </p>
-              <h2 className="text-lg sm:text-xl font-bold text-[var(--text)] tracking-tight">
-                Related {game?.name || 'Gaming'} Tools &amp; Calculators
-              </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--primary-light)] mb-1">
+                  KEEP GOING
+                </p>
+                <h2 className="text-lg sm:text-xl font-bold text-[var(--text)] tracking-tight">
+                  Related {hubDisplayName} Tools
+                </h2>
+              </div>
+              {(gameCodesEntry || gameQaHub) && (
+                <div className="flex flex-wrap gap-2">
+                  {gameCodesEntry && (
+                    <a
+                      href={`/codes/${gameCodesEntry.slug}`}
+                      onClick={(e) => {
+                        if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                          e.preventDefault();
+                          onNavigate(`/codes/${gameCodesEntry.slug}`);
+                        }
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:border-amber-400 text-xs font-semibold text-amber-300 transition-all inline-flex items-center gap-1.5"
+                    >
+                      <span>{gameCodesEntry.gameName} Codes</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  {gameQaHub && (
+                    <a
+                      href={`/qa/${gameQaHub.slug}`}
+                      onClick={(e) => {
+                        if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                          e.preventDefault();
+                          onNavigate(`/qa/${gameQaHub.slug}`);
+                        }
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 hover:border-cyan-400 text-xs font-semibold text-cyan-300 transition-all inline-flex items-center gap-1.5"
+                    >
+                      <span>{gameQaHub.name} Q&amp;A Hub</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedTools.map((relTool) => (
-                <ToolCard
-                  key={relTool.id}
-                  tool={relTool}
-                  onSelectTool={(slug) => onNavigate(`/tools/${slug}`)}
-                />
-              ))}
-            </div>
+            {relatedTools.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {relatedTools.map((relTool) => (
+                  <ToolCard
+                    key={relTool.id}
+                    tool={relTool}
+                    onSelectTool={(slug) => onNavigate(`/tools/${slug}`)}
+                  />
+                ))}
+              </div>
+            )}
           </section>
         )}
 

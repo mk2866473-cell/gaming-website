@@ -4,7 +4,7 @@
  */
 
 import React, { useEffect } from 'react';
-import { ToolItem } from '../data/gamesAndTools';
+import { ToolItem, getGameById, GAMES } from '../data/gamesAndTools';
 
 interface SEOHeadProps {
   title: string;
@@ -12,6 +12,35 @@ interface SEOHeadProps {
   canonicalPath?: string;
   tool?: ToolItem;
   breadcrumbs?: Array<{ name: string; path: string }>;
+  ogImagePath?: string;
+}
+
+function resolveOgImagePath(canonicalPath: string, tool?: ToolItem, explicitPath?: string): string {
+  if (explicitPath) return explicitPath;
+
+  if (tool) {
+    if (tool.gameId === 'pc-tools') return '/og/pc-tools.png';
+    if (tool.gameId === 'device-testers') return '/og/device-testers.png';
+    const game = getGameById(tool.gameId);
+    return game ? `/og/${game.slug}.png` : '/og-image.png';
+  }
+
+  const normalized = canonicalPath.replace(/\/$/, '');
+  if (normalized === '/pc-tools') return '/og/pc-tools.png';
+  if (normalized === '/device-testers') return '/og/device-testers.png';
+
+  const matchedGame = GAMES.find(
+    g =>
+      normalized === `/games/${g.slug}` ||
+      normalized === `/games/${g.id}` ||
+      normalized === `/${g.slug}` ||
+      normalized === `/${g.id}`
+  );
+  if (matchedGame) {
+    return `/og/${matchedGame.slug}.png`;
+  }
+
+  return '/og-image.png';
 }
 
 export default function SEOHead({
@@ -19,7 +48,8 @@ export default function SEOHead({
   description,
   canonicalPath = '',
   tool,
-  breadcrumbs
+  breadcrumbs,
+  ogImagePath
 }: SEOHeadProps) {
   useEffect(() => {
     // 1. Update Title
@@ -35,7 +65,7 @@ export default function SEOHead({
     }
     metaDesc.setAttribute('content', description);
 
-    // 3. Update OpenGraph Tags
+    // 3. Update OpenGraph & Twitter Tags
     let ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle) ogTitle.setAttribute('content', formattedTitle);
 
@@ -45,6 +75,23 @@ export default function SEOHead({
     const fullUrl = `https://gamingtoolshub.com${canonicalPath}`;
     let ogUrl = document.querySelector('meta[property="og:url"]');
     if (ogUrl) ogUrl.setAttribute('content', fullUrl);
+
+    const resolvedImgPath = resolveOgImagePath(canonicalPath, tool, ogImagePath);
+    const fullImageUrl = resolvedImgPath.startsWith('http')
+      ? resolvedImgPath
+      : `https://gamingtoolshub.com${resolvedImgPath}`;
+
+    let ogImage = document.querySelector('meta[property="og:image"]');
+    if (ogImage) ogImage.setAttribute('content', fullImageUrl);
+
+    let twTitle = document.querySelector('meta[name="twitter:title"]');
+    if (twTitle) twTitle.setAttribute('content', formattedTitle);
+
+    let twDesc = document.querySelector('meta[name="twitter:description"]');
+    if (twDesc) twDesc.setAttribute('content', description);
+
+    let twImage = document.querySelector('meta[name="twitter:image"]');
+    if (twImage) twImage.setAttribute('content', fullImageUrl);
 
     // 4. Update Canonical Link
     let canonicalLink = document.querySelector('link[rel="canonical"]');

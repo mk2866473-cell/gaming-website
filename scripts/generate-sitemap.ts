@@ -22,11 +22,9 @@ fs.writeFileSync('public/robots.txt', robotsTxt);
 
 // 2. Generate sitemap.xml
 const domain = 'https://gamingtoolshub.com';
-const today = new Date().toISOString().split('T')[0];
 
 interface SitemapUrl {
   loc: string;
-  lastmod: string;
   changefreq: string;
   priority: string;
 }
@@ -38,14 +36,13 @@ function addUrl(loc: string, priority: string, changefreq: string) {
   if (!urlMap.has(loc)) {
     urlMap.set(loc, {
       loc,
-      lastmod: today,
       changefreq,
       priority
     });
   }
 }
 
-// 1. Static Routes (8 static pages)
+// 1. Static Routes (11 static pages)
 const staticRoutes = [
   { path: '/', priority: '1.0', changefreq: 'daily' },
   { path: '/tools', priority: '0.9', changefreq: 'daily' },
@@ -64,7 +61,7 @@ staticRoutes.forEach(route => {
   addUrl(`${domain}${route.path}`, route.priority, route.changefreq);
 });
 
-// 2. Data-Driven Game Hubs (26 games with tools)
+// 2. Data-Driven Game Hubs
 GAMES.forEach(game => {
   const hasTools = TOOLS.some(t => t.gameId === game.id);
   if (hasTools) {
@@ -72,7 +69,7 @@ GAMES.forEach(game => {
   }
 });
 
-// 3. Tool Entries (230 tools)
+// 3. Tool Entries
 TOOLS.forEach(tool => {
   addUrl(`${domain}/tools/${tool.slug}`, '0.8', 'weekly');
 });
@@ -93,14 +90,16 @@ QA_ENTRIES.forEach(entry => {
   addUrl(`${domain}/qa/${entry.gameSlug}/${entry.slug}`, '0.8', 'daily');
 });
 
-// 6. Build XML Output
+// 6. Web Stories
+addUrl(`${domain}/stories/minecraft-circle-generator/`, '0.7', 'monthly');
+
+// 7. Build XML Output
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
 xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
 
 urlMap.forEach(item => {
   xml += '  <url>\n';
   xml += `    <loc>${item.loc}</loc>\n`;
-  xml += `    <lastmod>${item.lastmod}</lastmod>\n`;
   xml += `    <changefreq>${item.changefreq}</changefreq>\n`;
   xml += `    <priority>${item.priority}</priority>\n`;
   xml += '  </url>\n';
