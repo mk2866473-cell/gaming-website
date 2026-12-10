@@ -7,7 +7,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   Search, Menu, X, ChevronDown, Box, Gamepad2, Swords, Compass, 
   Calculator, Shapes, ArrowLeftRight, Layers, Clock, Dices, ArrowRight,
-  Sparkles, Crosshair, HelpCircle, Gift, Cpu, Mouse
+  Sparkles, Crosshair, HelpCircle, Gift, Cpu, Mouse, Palette
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { TOOLS, getPrimaryGames, getGamePath } from '../data/gamesAndTools';
@@ -251,24 +251,16 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
     }
   ];
 
-  const isGamesActive = currentPath.startsWith('/games') || 
-    currentPath.startsWith('/minecraft') || 
-    currentPath.startsWith('/roblox') || 
-    currentPath.startsWith('/fortnite') || 
-    currentPath.startsWith('/pokemongo') || 
-    currentPath.startsWith('/palworld') ||
-    currentPath.startsWith('/honkai-star-rail') ||
-    currentPath.startsWith('/hsr') ||
-    currentPath === '/pokemon' ||
-    currentPath.startsWith('/pokemon/') ||
-    currentPath.startsWith('/league-of-legends') ||
-    currentPath === '/lol' ||
-    currentPath.startsWith('/valorant');
+  const isGamesActive = currentPath.startsWith('/games');
 
   const isCategoriesActive = currentPath.startsWith('/categories') || currentPath.includes('category=');
 
+  const creatorToolsCount = TOOLS.filter(t => t.gameId === 'creator-tools' || t.creatorHub === true).length;
+
   const isPcDeviceActive = currentPath === '/pc-tools' || 
     currentPath === '/device-testers' || 
+    currentPath === '/creator-tools' ||
+    TOOLS.some(t => (t.gameId === 'creator-tools' || t.creatorHub === true) && currentPath.startsWith(`/tools/${t.slug}`)) ||
     currentPath.startsWith('/tools/mouse-dpi-analyzer') ||
     currentPath.startsWith('/tools/cps-test') ||
     currentPath.startsWith('/tools/double-click-test') ||
@@ -544,6 +536,28 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
                             17 Tools
                           </span>
                         </button>
+
+                        <button
+                          onClick={() => handleLinkClick('/creator-tools')}
+                          className="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface-raised)] flex items-center justify-between text-xs transition-colors group"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-6 h-6 rounded bg-[var(--bg)] border border-[var(--border)] flex items-center justify-center flex-shrink-0 group-hover:border-[var(--primary)]/50">
+                              <Palette className="w-4 h-4 text-violet-400" />
+                            </div>
+                            <div>
+                              <div className="text-[var(--text-soft)] group-hover:text-[var(--primary-light)] font-medium">
+                                Creator Tools
+                              </div>
+                              <div className="text-[10px] text-[var(--muted)] line-clamp-1">
+                                Browser editors &amp; local file makers
+                              </div>
+                            </div>
+                          </div>
+                          <span className="text-[10px] font-mono text-[var(--muted)] group-hover:text-[var(--primary-light)] ml-2 bg-[var(--bg)] px-1.5 py-0.5 rounded border border-[var(--border)]">
+                            {creatorToolsCount} {creatorToolsCount === 1 ? 'Tool' : 'Tools'}
+                          </span>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -795,6 +809,19 @@ export default function Navbar({ currentPath, onNavigate, onOpenSearch }: Navbar
                     <span>Device Testers</span>
                   </div>
                   <span className="text-[10px] font-mono text-[var(--muted)]">17 Tools</span>
+                </button>
+
+                <button
+                  onClick={() => handleLinkClick('/creator-tools')}
+                  className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-soft)] hover:bg-[var(--surface-raised)] hover:text-white flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Palette className="w-4 h-4 text-violet-400" />
+                    <span>Creator Tools</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-[var(--muted)]">
+                    {creatorToolsCount} {creatorToolsCount === 1 ? 'Tool' : 'Tools'}
+                  </span>
                 </button>
               </div>
             )}

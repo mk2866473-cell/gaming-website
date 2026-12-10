@@ -281,7 +281,7 @@ export default function HsrHubPage({ onNavigate }: HsrHubPageProps) {
             </div>
 
             <div
-              onClick={() => onNavigate('/wuthering-waves')}
+              onClick={() => onNavigate('/games/wuthering-waves')}
               className="bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">
@@ -296,7 +296,7 @@ export default function HsrHubPage({ onNavigate }: HsrHubPageProps) {
             </div>
 
             <div
-              onClick={() => onNavigate('/zenless-zone-zero')}
+              onClick={() => onNavigate('/games/zenless-zone-zero')}
               className="bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">

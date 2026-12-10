@@ -42,7 +42,7 @@ function addUrl(loc: string, priority: string, changefreq: string) {
   }
 }
 
-// 1. Static Routes (11 static pages)
+// 1. Static Routes (12 static pages)
 const staticRoutes = [
   { path: '/', priority: '1.0', changefreq: 'daily' },
   { path: '/tools', priority: '0.9', changefreq: 'daily' },
@@ -55,6 +55,7 @@ const staticRoutes = [
   { path: '/reset-timers', priority: '0.9', changefreq: 'daily' },
   { path: '/pc-tools', priority: '0.8', changefreq: 'weekly' },
   { path: '/device-testers', priority: '0.8', changefreq: 'weekly' },
+  { path: '/creator-tools', priority: '0.8', changefreq: 'weekly' },
 ];
 
 staticRoutes.forEach(route => {

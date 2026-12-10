@@ -57,7 +57,7 @@ export default function NightingaleHubPage({ onNavigate }: NightingaleHubPagePro
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Nightingale', path: '/nightingale' }
+    { name: 'Nightingale', path: '/games/nightingale' }
   ];
 
   const handleShare = () => {

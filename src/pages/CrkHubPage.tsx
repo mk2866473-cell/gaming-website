@@ -62,7 +62,7 @@ export default function CrkHubPage({ onNavigate }: CrkHubPageProps) {
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Cookie Run: Kingdom', path: '/cookie-run-kingdom' }
+    { name: 'Cookie Run: Kingdom', path: '/games/cookie-run-kingdom' }
   ];
 
   const handleShare = () => {

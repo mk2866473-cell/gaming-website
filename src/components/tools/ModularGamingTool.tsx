@@ -261,18 +261,18 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
     return {
       mainLabel: 'Calculated Metric Value',
       mainValue: `${computedVal.toLocaleString()}`,
-      secondaryLabel: 'Optimal Efficiency',
-      secondaryValue: '100% Verified',
+      secondaryLabel: '',
+      secondaryValue: '',
       details: [
         { label: 'Primary Input Parameter', value: `${val1}` },
-        { label: 'Secondary Variable Factor', value: `${val2}` },
-        { label: 'Verification Standard', value: 'Official Game Mechanics Engine' }
+        { label: 'Secondary Variable Factor', value: `${val2}` }
       ]
     };
   }, [tool.id, val1, val2, toggleOption]);
 
   const handleCopy = () => {
-    const textToCopy = `[${tool.name}] Result: ${calculationResult.mainValue} (${calculationResult.mainLabel}) | ${calculationResult.secondaryValue}`;
+    const secondaryPart = calculationResult.secondaryValue ? ` | ${calculationResult.secondaryValue}` : '';
+    const textToCopy = `[${tool.name}] Result: ${calculationResult.mainValue} (${calculationResult.mainLabel})${secondaryPart}`;
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -295,9 +295,6 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-white tracking-wide">{tool.name}</span>
-              <span className="text-[10px] text-emerald-400 font-mono bg-emerald-950/60 border border-emerald-800/60 px-1.5 py-0.5 rounded">
-                Verified Engine
-              </span>
             </div>
             <p className="text-[11px] text-slate-400">Client-side instant calculations · No server lag</p>
           </div>
@@ -426,10 +423,12 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
               {calculationResult.mainValue}
             </div>
 
-            <div className="inline-flex items-center gap-2 text-xs text-slate-300 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded mb-5">
-              <span className="text-slate-400">{calculationResult.secondaryLabel}:</span>
-              <span className="font-semibold text-cyan-400">{calculationResult.secondaryValue}</span>
-            </div>
+            {calculationResult.secondaryValue && (
+              <div className="inline-flex items-center gap-2 text-xs text-slate-300 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded mb-5">
+                <span className="text-slate-400">{calculationResult.secondaryLabel}:</span>
+                <span className="font-semibold text-cyan-400">{calculationResult.secondaryValue}</span>
+              </div>
+            )}
 
             {/* Metric Breakdown Table */}
             <div className="space-y-2.5 pt-4 border-t border-slate-800/80">
@@ -443,8 +442,7 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Verified for competitive play</span>
+          <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-end text-[11px] text-slate-400">
             <span className="font-mono text-emerald-400">100% Client-Side</span>
           </div>
         </div>

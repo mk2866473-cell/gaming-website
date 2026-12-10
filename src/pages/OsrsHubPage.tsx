@@ -323,7 +323,7 @@ export default function OsrsHubPage({ onNavigate }: OsrsHubPageProps) {
             </div>
 
             <div
-              onClick={() => onNavigate('/baldurs-gate-3')}
+              onClick={() => onNavigate('/games/baldurs-gate-3')}
               className="bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">
@@ -338,7 +338,7 @@ export default function OsrsHubPage({ onNavigate }: OsrsHubPageProps) {
             </div>
 
             <div
-              onClick={() => onNavigate('/minecraft')}
+              onClick={() => onNavigate('/games/minecraft')}
               className="bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">

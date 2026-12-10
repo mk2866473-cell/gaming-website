@@ -52,7 +52,7 @@ export default function MinecraftHubPage({ onNavigate }: MinecraftHubPageProps) 
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Minecraft Tools', path: '/minecraft' }
+    { name: 'Minecraft Tools', path: '/games/minecraft' }
   ];
 
   return (
@@ -66,7 +66,7 @@ export default function MinecraftHubPage({ onNavigate }: MinecraftHubPageProps) 
 
       <div className="space-y-10 sm:space-y-12">
         {/* Hub Top Banner Ad Slot */}
-        <AdLayout.HubTop currentPath="/minecraft" />
+        <AdLayout.HubTop currentPath="/games/minecraft" />
 
         {/* Breadcrumb & Hero Header */}
         <div>

@@ -266,7 +266,7 @@ export default function PokemonHubPage({ onNavigate }: PokemonHubPageProps) {
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div
-              onClick={() => onNavigate('/pokemongo')}
+              onClick={() => onNavigate('/games/pokemongo')}
               className="bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">

@@ -59,7 +59,7 @@ export default function Ps99HubPage({ onNavigate }: Ps99HubPageProps) {
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Pet Simulator 99 Hub', path: '/ps99' }
+    { name: 'Pet Simulator 99 Hub', path: '/games/ps99' }
   ];
 
   const ps99Faqs = [
@@ -100,7 +100,7 @@ export default function Ps99HubPage({ onNavigate }: Ps99HubPageProps) {
 
       <div className="space-y-10 sm:space-y-12">
         {/* Hub Top Banner Ad Slot */}
-        <AdLayout.HubTop currentPath="/ps99" />
+        <AdLayout.HubTop currentPath="/games/ps99" />
 
         {/* Breadcrumb & Hero Header */}
         <div>

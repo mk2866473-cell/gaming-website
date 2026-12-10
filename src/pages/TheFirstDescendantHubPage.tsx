@@ -59,7 +59,7 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'The First Descendant Hub', path: '/the-first-descendant' }
+    { name: 'The First Descendant Hub', path: '/games/the-first-descendant' }
   ];
 
   const tfdFaqs = [

@@ -39,7 +39,7 @@ export default function SevenKnightsHubPage({ onNavigate }: SevenKnightsHubPageP
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Seven Knights Re:BIRTH', path: '/seven-knights-rebirth' }
+    { name: 'Seven Knights Re:BIRTH', path: '/games/seven-knights-rebirth' }
   ];
 
   const faqs = [

@@ -67,22 +67,22 @@ export default function Footer({ onNavigate }: FooterProps) {
             </h4>
             <ul className="space-y-2.5">
               <li>
-                <button onClick={() => onNavigate('/minecraft')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
+                <button onClick={() => onNavigate('/games/minecraft')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
                   Minecraft Tools
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('/roblox')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
+                <button onClick={() => onNavigate('/games/roblox')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
                   Roblox Tools
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('/fortnite')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
+                <button onClick={() => onNavigate('/games/fortnite')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
                   Fortnite Tools
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('/pokemongo')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
+                <button onClick={() => onNavigate('/games/pokemongo')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
                   Pokémon GO Tools
                 </button>
               </li>
@@ -92,17 +92,17 @@ export default function Footer({ onNavigate }: FooterProps) {
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('/coin-master')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
+                <button onClick={() => onNavigate('/games/coin-master')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
                   Coin Master Tools
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('/seven-knights-rebirth')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
+                <button onClick={() => onNavigate('/games/seven-knights-rebirth')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
                   Seven Knights Re:BIRTH
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('/monopoly-go')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
+                <button onClick={() => onNavigate('/games/monopoly-go')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
                   Monopoly GO! Tools
                 </button>
               </li>

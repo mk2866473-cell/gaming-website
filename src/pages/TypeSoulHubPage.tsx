@@ -61,7 +61,7 @@ export default function TypeSoulHubPage({ onNavigate }: TypeSoulHubPageProps) {
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Roblox Type Soul Hub', path: '/type-soul' }
+    { name: 'Roblox Type Soul Hub', path: '/games/type-soul' }
   ];
 
   const typeSoulFaqs = [
@@ -346,7 +346,7 @@ export default function TypeSoulHubPage({ onNavigate }: TypeSoulHubPageProps) {
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div 
-              onClick={() => onNavigate('/zenless-zone-zero')}
+              onClick={() => onNavigate('/games/zenless-zone-zero')}
               className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] hover:border-[rgba(139,92,246,0.5)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">
@@ -357,7 +357,7 @@ export default function TypeSoulHubPage({ onNavigate }: TypeSoulHubPageProps) {
             </div>
 
             <div 
-              onClick={() => onNavigate('/wuthering-waves')}
+              onClick={() => onNavigate('/games/wuthering-waves')}
               className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] hover:border-[rgba(34,211,238,0.5)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">
@@ -368,7 +368,7 @@ export default function TypeSoulHubPage({ onNavigate }: TypeSoulHubPageProps) {
             </div>
 
             <div 
-              onClick={() => onNavigate('/the-first-descendant')}
+              onClick={() => onNavigate('/games/the-first-descendant')}
               className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] hover:border-[rgba(34,211,238,0.5)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">

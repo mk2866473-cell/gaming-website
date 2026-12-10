@@ -64,7 +64,7 @@ export default function LethalCompanyHubPage({ onNavigate }: LethalCompanyHubPag
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Lethal Company', path: '/lethal-company' }
+    { name: 'Lethal Company', path: '/games/lethal-company' }
   ];
 
   const handleShare = () => {

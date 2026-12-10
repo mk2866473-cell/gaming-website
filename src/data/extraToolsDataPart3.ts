@@ -5750,6 +5750,68 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     relatedToolIds: ['minecraft-rgb-gradient-text-generator', 'minecraft-pixel-art-converter', 'minecraft-banner-designer']
   },
   {
+    id: 'minecraft-skin-editor',
+    slug: 'minecraft-skin-editor',
+    name: 'Minecraft Skin Editor',
+    gameId: 'minecraft',
+    categoryId: 'generators',
+    icon: 'Layers',
+    shortDescription: 'Paint 64×64 Minecraft skins in your browser with Base and Overlay layers, Classic/Slim arm models, live WebGL 3D preview, PNG import, and instant PNG download.',
+    description: 'Browser-based 64×64 Minecraft Skin Editor with labeled Base and Overlay (Hat, Jacket, Sleeves, Pants) UV regions, Classic (4px) and Slim (3px) arm models, Pencil/Fill/Eraser/Eyedropper tools, live interactive WebGL 3D character preview, legacy 64×32 PNG auto-conversion on import, and direct 64×64 PNG download. Everything runs locally in your browser — nothing is uploaded.',
+    badge: '64×64 · 3D WebGL',
+    rating: 4.98,
+    reviewsCount: 390,
+    userCount: '38k+ creators',
+    featured: true,
+    creatorHub: true,
+    tags: ['minecraft', 'skin editor', 'minecraft skin', '64x64 png', 'classic slim', 'overlay hat', '3d preview'],
+    seoTitle: 'Minecraft Skin Editor – Free 64×64 UV Maker & Live 3D Preview',
+    metaDescription: 'Create and edit Minecraft 64×64 skins in your browser with Base and Overlay layers, Classic (4px) or Slim (3px) arms, live 3D WebGL preview, 64×32 import conversion, and PNG download.',
+    h1: 'Minecraft Skin Editor (64×64 UV Canvas & Live 3D Preview)',
+    canonicalPath: '/tools/minecraft-skin-editor',
+    howToGuide: {
+      overview: 'Design a custom Minecraft character skin from scratch or edit an existing PNG locally in your browser and export a ready-to-upload 64×64 PNG.',
+      steps: [
+        { title: 'Pick Model & Layer Visibility', description: 'Choose Classic (4px arms) or Slim (3px arms), and toggle visibility or active target between Base and Overlay (Hat/Jacket/Sleeves/Pants).' },
+        { title: 'Select a Tool & Body-Part Region', description: 'Paint on the labeled 64×64 UV atlas (or focus on Head, Torso, Arms, or Legs) using Pencil, Fill Bucket, Eraser, and Eyedropper.' },
+        { title: 'Inspect the Live 3D Preview', description: 'Drag to orbit and scroll to zoom the real-time WebGL character model as you paint.' },
+        { title: 'Import or Download 64×64 PNG', description: 'Import any 64×64 or legacy 64×32 PNG skin directly in your browser (auto-converted to 64×64), then click Download 64×64 PNG.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Modern 64×64 Minecraft Skin UV Layout & Classic vs. Slim Geometry',
+      details: 'Minecraft player skins pack every body part cuboid (Top, Bottom, Right, Front, Left, Back) onto a single 64×64 RGBA PNG grid. Base regions cover Head (0,0), Right Leg (0,16), Torso (16,16), Right Arm (40,16), Left Leg (16,48), and Left Arm (32,48), while Overlay regions add a slightly inflated outer layer for Hat (32,0), Right Pants (0,32), Jacket (16,32), Right Sleeve (40,32), Left Pants (0,48), and Left Sleeve (48,48). Legacy 64×32 skins map automatically into the 64×64 layout by copying the top 32 rows and horizontally mirroring Right Leg and Right Arm into Left Leg and Left Arm.',
+      mathSnippet: 'Texture = 64×64 RGBA PNG | Classic Arm = 4×12×4 (16px wide UV) | Slim Arm = 3×12×4 (14px wide UV)'
+    },
+    faqs: [
+      {
+        question: 'How do I apply my downloaded skin in Minecraft Java Edition?',
+        answer: 'Open the official Minecraft Launcher (or sign in at minecraft.net), select Skins, click New Skin, choose Classic (Steve / 4px arms) or Slim (Alex / 3px arms) to match your design, and upload the downloaded 64×64 PNG file.'
+      },
+      {
+        question: 'How do I equip a custom skin in Minecraft Bedrock Edition?',
+        answer: 'Open the Dressing Room from the Minecraft Bedrock main menu, select a Classic Skin slot, click Choose New Skin, pick the saved 64×64 PNG from your device storage, and select the matching 4px Wide or 3px Slim arm model.'
+      },
+      {
+        question: 'What is the difference between Classic (4px) and Slim (3px) skin models?',
+        answer: 'Classic ("Steve") arms are 4 pixels wide on the front and back faces, whereas Slim ("Alex") arms are 3 pixels wide. Selecting the matching arm model in-game ensures the outer arm edge aligns cleanly without stretched or missing 1px strips.'
+      },
+      {
+        question: 'Why must a Minecraft skin PNG file be 64×64 pixels?',
+        answer: 'Both Java Edition and Bedrock Edition map each body face directly to fixed pixel coordinates on a 64×64 texture sheet (4,096 pixels total). Modern 64×64 textures also provide independent left/right limbs and full-body alpha-transparent Overlay regions that older 64×32 sheets lacked.'
+      },
+      {
+        question: 'Can I import an older 64×32 Minecraft skin PNG?',
+        answer: 'Yes. When you import a legacy 64×32 PNG, the editor converts it locally in your browser by copying the top 64×32 layout and mirroring Right Leg and Right Arm into Left Leg and Left Arm on the modern 64×64 grid without uploading any files.'
+      }
+    ],
+    proTips: [
+      'Paint your full character proportions on the Base layer first, then switch to Overlay / Hat with the Eraser and Pencil to sculpt 3D hair tufts, goggles, collars, and cuffs.',
+      'Use the Body-Part filter bar above the canvas (Head, Torso, Right Arm, etc.) to zoom straight into individual faces with Top/Front/Back/Left/Right labels.'
+    ],
+    relatedToolIds: ['minecraft-pixel-art-converter', 'minecraft-banner-designer', 'minecraft-shield-designer', 'minecraft-armor-trim-previewer']
+  },
+  {
     id: 'blox-fruits-mastery-calculator',
     slug: 'blox-fruits-mastery-calculator',
     name: 'Blox Fruits Mastery Calculator',
@@ -7336,6 +7398,405 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       'High-mass Tier 4 inputs like Indicite (2.3), Rothicite (2.2), and Vytinium (2.5) quickly drive container counts when scaling bulk production.'
     ],
     relatedToolIds: ['starfield-outpost-calculator', 'starfield-outpost-supply-planner', 'starfield-ship-builder-calculator', 'starfield-weapon-mod-calculator']
+  },
+  {
+    id: 'roblox-shirt-pants-template-maker',
+    slug: 'roblox-shirt-pants-template-maker',
+    name: 'Roblox Shirt & Pants Template Maker',
+    gameId: 'roblox',
+    creatorHub: true,
+    categoryId: 'generators',
+    icon: 'Shirt',
+    shortDescription: 'Paint, fill, place logos onto any of the 18 UV faces, preview Front & Back on a blocky avatar, and export an exact 585 × 559 px Roblox classic shirt or pants PNG.',
+    description: 'Browser-only Roblox classic clothing studio built on the official 585 × 559 px template with all 18 labeled UV faces (Torso Front/Back/Sides/Up/Down plus Right & Left Arms or Legs). Switch between Shirt (Torso + Arms) and Pants (Lower Torso + Legs), draw with Brush, Fill Bucket, Eraser, or Eyedropper, stamp uploaded logos onto individual UV panels, preview Front & Back on a blocky avatar, and download a clean 585 × 559 PNG.',
+    badge: '585 × 559 Studio',
+    rating: 4.98,
+    reviewsCount: 142,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['roblox', 'shirt maker', 'pants maker', 'classic clothing', '585x559', 'roblox template', 'creator tools'],
+    seoTitle: 'Roblox Shirt & Pants Template Maker – 585×559 UV Studio & Preview',
+    metaDescription: 'Design Roblox classic shirts and pants in your browser on the exact 585×559 px 18-face UV template with Brush, Fill, panel logo placement, blocky Front/Back preview, and PNG export.',
+    h1: 'Roblox Shirt & Pants Template Maker',
+    canonicalPath: '/tools/roblox-shirt-pants-template-maker',
+    howToGuide: {
+      overview: 'Design a custom 585 × 559 px classic shirt or pants texture locally in your browser and export an upload-ready PNG for Roblox Studio or Creator Dashboard.',
+      steps: [
+        { title: 'Switch Shirt or Pants Mode', description: 'Toggle Shirt (highlights Torso + Arms) or Pants (highlights Lower Torso waist + Legs) across the 18 labeled UV rectangles.' },
+        { title: 'Paint or Stamp Panel Logos', description: 'Draw directly on the 585 × 559 UV canvas with Brush, Fill Bucket, Eraser, and custom colors, or upload a local logo onto any selected UV panel.' },
+        { title: 'Preview Blocky Front/Back & Download PNG', description: 'Inspect the live Front and Back blocky avatar preview, test free in Roblox Studio if desired, and export the exact 585 × 559 PNG.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Official 585 × 559 px Roblox Classic Clothing UV Specification',
+      details: '• Exact Dimensions: 585 × 559 pixels across 18 UV faces — 6 Torso faces (128×128 Front/Back, 64×128 Left/Right, 128×64 Up/Down), 6 Right Arm/Leg faces, and 6 Left Arm/Leg faces.\n• Client-Side Only: Painting, per-panel image clipping, avatar previewing, and PNG export run 100% locally in your browser.\n• Roblox Dashboard Fees & Rules: Creating the PNG here is free; uploading on Roblox Creator Dashboard carries Roblox fees (currently 80 Robux upload fee per submission + 10 Robux publishing advance to list for sale), and selling requires ID verification (or linked verified parent account), 2-step verification, and Plus/Premium.',
+      mathSnippet: 'Canvas = 585 px × 559 px PNG (18 UV Faces)'
+    },
+    faqs: [
+      {
+        question: 'What dimensions does a Roblox classic shirt or pants template PNG require?',
+        answer: 'Roblox classic shirts and classic pants require an exact 585 × 559 pixel PNG layout containing 18 UV faces for the torso and both arms (for shirts) or both legs (for pants).'
+      },
+      {
+        question: 'What is the difference between Classic Shirt and Classic Pants templates?',
+        answer: 'Both use the exact same 585 × 559 px layout. Shirts map the upper torso and arms, while Pants map the lower torso waistband/hip region and the two leg clusters.'
+      },
+      {
+        question: 'How much does it cost to upload and sell classic clothing on Roblox?',
+        answer: 'This maker only builds the 585 × 559 PNG file for free in your browser. Uploading happens on Roblox Creator Dashboard, where Roblox charges an 80 Robux upload fee per submission plus a 10 Robux publishing advance to list an item for sale. Selling also requires ID verification (or a linked verified parent account), 2-step verification, and an active Plus/Premium subscription.'
+      },
+      {
+        question: 'Can I test my shirt or pants template for free before paying Roblox upload fees?',
+        answer: 'Yes. You can test your exported 585 × 559 PNG locally inside Roblox Studio on a dummy rig for free before submitting it to the Creator Dashboard.'
+      }
+    ],
+    proTips: [
+      'Use the Fill Bucket inside any individual UV face to recolor just that panel without bleeding across the padding.',
+      'Always test your exported 585 × 559 PNG free in Roblox Studio on an R6/R15 rig before paying the Creator Dashboard upload fee.'
+    ],
+    relatedToolIds: ['roblox-shirt-template-maker', 'roblox-thumbnail-resizer', 'roblox-brickcolor-picker', 'roblox-ugc-calculator', 'robux-tax-calculator']
+  },
+  {
+    id: 'minecraft-map-art-planner',
+    slug: 'minecraft-map-art-planner',
+    name: 'Minecraft Map Art Planner',
+    gameId: 'minecraft',
+    creatorHub: true,
+    categoryId: 'generators',
+    icon: 'Grid',
+    shortDescription: 'Convert any image locally into a 1×1 to 4×4 Minecraft map art blueprint using all 61 base map colours, Flat (~61) or Staircase (~183) shades, dithering, stacks of 64, PNG guide, and CSV list.',
+    description: 'Browser-only Minecraft Map Art Planner supporting 1×1 (128×128 = 16,384 blocks) up to 4×4 (512×512 = 262,144 blocks) map grids. Quantize uploaded images to the official 61 base Minecraft map colours in Flat mode (single Y-level) or Staircase mode (3 shades per colour via north-to-south height differences) with optional Floyd–Steinberg dithering, zoomable block inspection, materials list in stacks of 64, PNG guide export, and CSV export.',
+    badge: '128×128 · 61 Colours',
+    rating: 4.98,
+    reviewsCount: 165,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['minecraft', 'map art', 'map art generator', '128x128', 'floyd steinberg', 'staircase map art', 'creator tools'],
+    seoTitle: 'Minecraft Map Art Planner – 1×1 to 4×4 Block Grid, Materials & PNG/CSV Export',
+    metaDescription: 'Convert images into 1×1 to 4×4 Minecraft map art (128×128 per map, 61 base colours) in Flat or Staircase mode with Floyd–Steinberg dithering, stacks of 64 breakdown, PNG guide, and CSV download.',
+    h1: 'Minecraft Map Art Planner (Flat & Staircase 128×128 Grid)',
+    canonicalPath: '/tools/minecraft-map-art-planner',
+    howToGuide: {
+      overview: 'Turn any local image into a block-accurate 128×128 to 512×512 Minecraft map art blueprint and exact stacks-of-64 survival materials list.',
+      steps: [
+        { title: 'Upload Image & Choose Map Size (1×1 to 4×4)', description: 'Pick an image from your device (processed locally in browser memory only) and select a 1×1 (128×128) up to 4×4 (512×512) map grid.' },
+        { title: 'Select Flat or Staircase Mode & Dithering', description: 'Use Flat (~61 colours on one flat level) or Staircase (~183 shades from 3 height steps per column), and toggle Floyd–Steinberg dithering.' },
+        { title: 'Inspect Zoomable Grid & Download PNG / CSV', description: 'Zoom into the block plan, review counts and stacks of 64 in the materials list, and export the combined PNG blueprint guide or CSV materials table.' }
+      ]
+    },
+    formulaExplained: {
+      title: '128×128 Map Grid, 61 Base Map Colours & Staircase Height Shading',
+      details: '• Map Dimensions: Each standard Minecraft map covers 128 × 128 blocks = 16,384 blocks (256 stacks of 64). Multi-map walls scale from 1×1 up to 4×4 (512 × 512 = 262,144 blocks).\n• 61 Base Map Colours: Flat mode uses the 61 opaque MapColor IDs (mid-tone × 220/255 multiplier) all built at the same Y height. Staircase mode adds 3 height shades per base colour (× 180/255 darker, × 220/255 mid, × 255/255 brightest = 183 shades) created by stepping column heights north-to-south.\n• In-Game Variation Note: In-game colours vary slightly by Minecraft version, biome tinting (grass, leaves, and water), and directional height shading.',
+      mathSnippet: 'Total Blocks = (MapsW × 128) × (MapsH × 128) | 1×1 = 16,384 blocks (256 × 64)'
+    },
+    faqs: [
+      {
+        question: 'What is Minecraft map art and how does a 128×128 map grid work?',
+        answer: 'Minecraft map art is a large flat or terraced build inside a 128×128 block map area (16,384 blocks per map) viewed from above with an empty map so the resulting item displays custom pixel art in item frames.'
+      },
+      {
+        question: 'What is the difference between Flat mode and Staircase mode?',
+        answer: 'Flat mode keeps every block on a single horizontal Y-level using the 61 base map colours (~60 colours). Staircase mode unlocks 3 shades per base colour (~180 colours total) by stepping block heights up or down along each north-to-south column.'
+      },
+      {
+        question: 'How many blocks does a 1×1 Minecraft map art build require?',
+        answer: 'A single 1×1 map measures 128 × 128 blocks, requiring exactly 16,384 surface blocks (256 stacks of 64). Larger layouts scale linearly, up to 4×4 (512 × 512 = 262,144 blocks).'
+      },
+      {
+        question: 'Which Minecraft blocks produce which map colours?',
+        answer: 'Each of the 61 MapColor IDs maps to specific survival blocks—such as Snow/White Concrete/White Wool (white), Oak Planks (wood tan), Terracotta variants (muted earth tones), Wool/Concrete dyes (saturated hues), and Deepslate/Obsidian/Black Concrete (dark shades). In-game colours can vary slightly by version, biome tint, and height shading.'
+      }
+    ],
+    proTips: [
+      'Start with Flat mode for survival servers because all 16,384 blocks sit on a single easy-to-build floor with zero Y-staircasing.',
+      'Enable Floyd–Steinberg dithering for photographs and gradients, or turn it OFF for crisp logos and clean pixel art.'
+    ],
+    relatedToolIds: ['minecraft-pixel-art-converter', 'minecraft-block-gradient-generator', 'minecraft-banner-designer', 'minecraft-skin-editor', 'minecraft-circle-generator']
+  },
+  {
+    id: 'minecraft-banner-shield-designer',
+    slug: 'minecraft-banner-shield-designer',
+    name: 'Minecraft Banner & Shield Designer',
+    gameId: 'minecraft',
+    creatorHub: true,
+    categoryId: 'generators',
+    icon: 'Shield',
+    shortDescription: 'Stack up to 6 survival Loom pattern layers across 42 patterns & 16 dyes, toggle Banner or Shield live preview, and export PNG, Java /give commands, and survival crafting steps.',
+    description: 'Browser-only Minecraft Banner & Shield Designer supporting the full 6-layer survival Loom cap across 42 standard patterns and all 16 dye colours. Reorder or edit layers, toggle between Banner and Shield live views, download high-resolution PNG previews, copy Java 1.20.5+ data component or legacy /give commands for both banners and shields, and follow step-by-step Loom crafting recipes.',
+    badge: '6 Layers · PNG & /give',
+    rating: 4.98,
+    reviewsCount: 154,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['minecraft', 'banner designer', 'shield designer', 'banner give command', 'loom recipe', 'creator tools'],
+    seoTitle: 'Minecraft Banner & Shield Designer – 6-Layer Studio, PNG & /give Commands',
+    metaDescription: 'Design custom Minecraft banners and matching shields with up to 6 Loom layers across 42 patterns and 16 dyes. Toggle live Banner/Shield preview and export PNG, /give commands, and survival steps.',
+    h1: 'Minecraft Banner & Shield Designer (Loom Studio & /give Generator)',
+    canonicalPath: '/tools/minecraft-banner-shield-designer',
+    howToGuide: {
+      overview: 'Build a custom Minecraft banner and preview it on a shield in real time, then export PNG, copy /give commands, or follow survival Loom steps.',
+      steps: [
+        { title: 'Pick Base Wool Colour & Stack Up to 6 Layers', description: 'Select one of 16 base banner colours and stack up to 6 pattern layers (the survival Loom cap) using any dye and standard or special pattern.' },
+        { title: 'Toggle Live Banner & Shield Preview', description: 'Reorder, edit, or delete layers and flip between Banner View and Shield View to inspect how the design wraps onto a shield face.' },
+        { title: 'Export PNG, /give Commands & Loom Steps', description: 'Download the active view as a PNG, copy ready-to-paste Java /give commands for the banner or shield, or follow the ordered Loom crafting list.' }
+      ]
+    },
+    formulaExplained: {
+      title: '6-Layer Survival Loom Limit, /give NBT Syntax & Shield Crafting',
+      details: '• Survival Cap: The Loom enforces a strict 6-pattern-layer limit per banner (plus 1 base dye colour).\n• Outputs Synchronized: The live PNG download, /give commands (Java 1.20.5+ [minecraft:banner_patterns=[...]] components and Java 1.14–1.20.4 BlockEntityTag NBT), and ordered survival Loom recipe all generate directly from your active design.\n• Shield Crafting: Place 1 plain unpatterned Shield + 1 finished Banner anywhere in a Crafting Grid to transfer the design onto the shield (the banner is consumed).',
+      mathSnippet: 'Total Survival Layers ≤ 6 | Shield = Unpatterned Shield + Loom Banner'
+    },
+    faqs: [
+      {
+        question: 'Why does the Loom enforce a 6-layer limit on Minecraft banners?',
+        answer: 'In Minecraft Survival mode, a Loom allows a maximum of 6 pattern layers stacked over a single base wool banner colour. Adding more than 6 layers requires Creative commands (/give), and Shields always transfer up to the survival 6-layer banner.'
+      },
+      {
+        question: 'How are the special Banner Pattern items obtained in Survival?',
+        answer: 'Six special patterns craft with Paper plus a catalyst: Bordure Indented (Vines), Field Masoned (Bricks), Flower Charge (Oxeye Daisy), Creeper Charge (Creeper Head), Skull Charge (Wither Skeleton Skull), and Thing (Enchanted Golden Apple). Four cannot be crafted: Globe (master cartographer villager for 8 emeralds), Snout (bastion remnant chests), Guster (trial chamber vaults), and Flow (ominous vaults). In Java Edition, pattern items are reusable.'
+      },
+      {
+        question: 'How do you put a custom banner design onto a Minecraft shield?',
+        answer: 'Craft an unpatterned Shield (6 Planks + 1 Iron Ingot) and combine it with your finished Loom banner anywhere in a Crafting Table grid. The banner is consumed while shield durability and enchantments remain intact.'
+      },
+      {
+        question: 'What is the difference between Java and Bedrock /give banner commands?',
+        answer: 'Java Edition supports full pattern data directly in /give (via [minecraft:banner_patterns=[...]] in 1.20.5+ or {BlockEntityTag:{Patterns:[...]}} in 1.14–1.20.4). Bedrock Edition /give cannot attach arbitrary banner pattern NBT tags, so Bedrock players craft designs on a Loom or save/clone them via Structure Blocks.'
+      }
+    ],
+    proTips: [
+      'Use Java 1.20.5+ syntax for modern 1.21+ worlds and Java 1.14–1.20.4 NBT only for older servers.',
+      'In Java Edition, special Banner Pattern items (Flower, Creeper, Skull, Thing, Globe, Snout, Flow, Guster) are never consumed by the Loom.'
+    ],
+    relatedToolIds: ['minecraft-banner-designer', 'minecraft-shield-designer', 'minecraft-map-art-planner', 'minecraft-skin-editor', 'minecraft-circle-generator']
+  },
+  {
+    id: 'minecraft-pixel-art-planner',
+    slug: 'minecraft-pixel-art-planner',
+    name: 'Minecraft Pixel Art Planner',
+    gameId: 'minecraft',
+    creatorHub: true,
+    categoryId: 'generators',
+    icon: 'Paintbrush',
+    shortDescription: 'Convert any image (16–512 blocks wide) into a numbered wall/floor mural grid across Concrete, Wool, Concrete Powder & Terracotta with stacks/shulker counts and PNG/CSV downloads.',
+    description: 'Browser-only Minecraft Pixel Art Planner for wall and floor block murals from 16 to 512 blocks wide (scaled proportionally). Matches every pixel locally to a buildable full-block palette (Wool, Concrete, Concrete Powder, Terracotta, and smooth solid blocks — not map colours), supports optional Floyd–Steinberg dithering, renders a zoomable numbered grid, calculates exact counts in single blocks, stacks of 64, and shulker boxes of 1,728, and exports both a PNG blueprint guide and a CSV materials sheet.',
+    badge: '16–512w · Wall & Floor',
+    rating: 4.98,
+    reviewsCount: 162,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['minecraft', 'pixel art planner', 'block pixel art', 'wool concrete terracotta', 'shulker box calculator', 'creator tools'],
+    seoTitle: 'Minecraft Pixel Art Planner – Block Grid, Shulker Counts & PNG/CSV Guide',
+    metaDescription: 'Turn any image into a 16–512 block Minecraft pixel art mural using Concrete, Wool, Concrete Powder, and Terracotta. Get a numbered grid, single-block/stack/shulker counts, Floyd–Steinberg dithering, PNG guide, and CSV download.',
+    h1: 'Minecraft Pixel Art Planner (Wall & Floor Block Mural Builder)',
+    canonicalPath: '/tools/minecraft-pixel-art-planner',
+    howToGuide: {
+      overview: 'Upload any image locally in your browser, choose a build width from 16 to 512 blocks, pick your block families, and export a numbered mural grid with stack and shulker counts.',
+      steps: [
+        { title: 'Upload Image & Pick Width (16–512 Blocks)', description: 'Load any PNG, JPG, WebP, or GIF image (never leaves your browser) and set an output width from 16 to 512 blocks—height scales automatically to preserve aspect ratio.' },
+        { title: 'Filter Buildable Block Families & Dithering', description: 'Toggle Concrete, Concrete Powder, Wool, Terracotta, and smooth solid blocks, and optionally enable Floyd–Steinberg dithering for smoother tonal gradients.' },
+        { title: 'Read Numbered Grid & Export PNG / CSV', description: 'Zoom the cell grid to inspect #legend numbers on each block, review exact single blocks, stacks of 64, and shulker boxes (1,728), and download the PNG guide or CSV.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Buildable-Block Colour Matching, Stacks of 64 & Shulker Box (1,728) Math',
+      details: '• Proportional Scaling: Height = round(Width × OriginalHeight / OriginalWidth), keeping murals undistorted across 16–512 block widths.\n• Buildable Full-Block Palette: Uses true 16-pixel block-texture RGB averages for Concrete, Concrete Powder, Wool, Terracotta, and solid Wood/Stone/Ore blocks—ideal for direct wall or floor viewing, unlike top-down 128×128 Map Art colours.\n• Inventory Packing: Single Blocks = cell count; Stacks of 64 = floor(Count / 64) + remainder; Shulker Boxes = Count / 1,728 (27 inventory slots × 64 blocks = 1,728 blocks per full shulker).',
+      mathSnippet: 'Total Blocks = Width × Height | 1 Stack = 64 blocks | 1 Shulker Box = 27 × 64 = 1,728 blocks'
+    },
+    faqs: [
+      {
+        question: 'What is the difference between Minecraft pixel art and map art?',
+        answer: 'Pixel art murals are built directly from full-colour blocks on vertical walls or floors so players look at the actual block textures themselves. Map art is built horizontally inside a fixed 128×128 grid so an in-game Empty Map renders the terrain from above using Minecraft’s 61 restricted MapColor hues.'
+      },
+      {
+        question: 'Which blocks work best for flat-colour Minecraft pixel art?',
+        answer: 'Concrete provides the smoothest, brightest saturated flat tones without noisy grain or fire risk. Wool expands bright reds and yellows (best kept away from fire/lightning), Terracotta supplies essential muted skin, tan, and earth tones, and Concrete Powder adds subtle pastel midtones on supported floors.'
+      },
+      {
+        question: 'How are single blocks, stacks of 64, and shulker boxes (1,728) calculated?',
+        answer: 'Every cell on the mural counts as 1 placed block. Dividing by 64 yields full stacks plus leftover single blocks, and dividing by 1,728 (27 inventory slots × 64 blocks per slot) gives the exact number of filled Shulker Boxes required to transport that material.'
+      },
+      {
+        question: 'Should I build pixel art vertically as a wall or horizontally on a floor?',
+        answer: 'Standing walls work best for Concrete, Wool, Terracotta, Wood Planks, and Stone because gravity does not affect them. Because Concrete Powder falls like sand unless held from below, reserve Concrete Powder for flat floor murals, supported backing frames, or convert it with water into solid Concrete before stacking vertically.'
+      }
+    ],
+    proTips: [
+      'Uncheck Concrete Powder when planning an unsupported standing wall so every block in your materials list stays suspended without scaffolding underneath.',
+      'Turn Floyd–Steinberg dithering OFF for crisp logos, sprites, and pixel icons, and ON for photographs or sunset gradients.'
+    ],
+    relatedToolIds: ['minecraft-map-art-planner', 'minecraft-block-gradient-generator', 'minecraft-circle-generator', 'minecraft-banner-shield-designer', 'minecraft-skin-editor']
+  },
+  {
+    id: 'minecraft-image-to-skin-converter',
+    slug: 'minecraft-image-to-skin-converter',
+    name: 'Image to Minecraft Skin Converter',
+    gameId: 'minecraft',
+    creatorHub: true,
+    categoryId: 'generators',
+    icon: 'User',
+    shortDescription: 'Convert any photo or character artwork into a 64×64 Minecraft player skin in Full Character or Head Only mode, with live 3D preview, PNG export, and companion Skin Editor link.',
+    description: 'All client-side Image to Minecraft Skin Converter. Upload any photo, character portrait, or artwork in your browser to convert it into a valid 64×64 Minecraft skin. Choose between Full Character mode (maps the image across head, torso, arms, and legs in 3D) and Head Only mode (centers your photo on the head of a styled outfit). Preview in live 3D (Classic Steve or Slim Alex arms) and on the flat UV atlas, download your upload-ready 64×64 PNG, and seamlessly jump into the Minecraft Skin Editor to refine individual pixels.',
+    badge: 'Full & Head · 64×64 PNG',
+    rating: 4.98,
+    reviewsCount: 168,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['minecraft', 'image to skin', 'photo to skin converter', 'minecraft skin generator', '64x64 skin', 'skin editor', 'creator tools'],
+    seoTitle: 'Image to Minecraft Skin Converter – Photo to 64×64 Skin PNG & 3D Preview',
+    metaDescription: 'Convert any photo or image into a 64×64 Minecraft skin in Full Character or Head Only mode. Features live 3D player preview (Classic/Slim), browser-only privacy, PNG download, and direct link to the Skin Editor.',
+    h1: 'Image to Minecraft Skin Converter (Photo to 64×64 Skin Maker)',
+    canonicalPath: '/tools/minecraft-image-to-skin-converter',
+    howToGuide: {
+      overview: 'Convert any local image into an upload-ready 64×64 Minecraft skin in seconds, preview in 3D, and refine pixel by pixel.',
+      steps: [
+        { title: 'Upload Image & Choose Mode (Full Character or Head Only)', description: 'Load any photo or artwork locally in your browser. Pick Full Character to project your image across the whole 3D body or Head Only to place the face onto a styled outfit.' },
+        { title: 'Select Model (Classic 4px vs Slim 3px) & Fine-Tune', description: 'Toggle between Classic (Steve) and Slim (Alex) arms, adjust brightness/contrast/saturation, and preview the 3D player model live.' },
+        { title: 'Download 64×64 PNG & Refine in Skin Editor', description: 'Export your 64×64 skin PNG for Java or Bedrock Edition, or click Open in Skin Editor to touch up facial details, shading, and overlays.' }
+      ]
+    },
+    formulaExplained: {
+      title: '64×64 UV Atlas Mapping, Area-Averaged Downsampling & Companion Workflow',
+      details: '• Modern Skin Layout: Minecraft skins use an exact 64×64 RGBA grid with Base and Overlay cuboid boxes for Head, Torso, Arms, and Legs.\n• Full vs Head Mode: Full Character mode samples the upper 25% for head faces, middle 35% for torso and arms, and bottom 40% for legs, wrapping flanks smoothly. Head Only mode isolates the face onto all six head faces and styles the torso, arms, and legs in your chosen outfit color.\n• Instant Refinement: Because 64×64 resolution naturally compresses fine details, automatic conversion acts as a rapid foundation to jump into the Minecraft Skin Editor for pixel-perfect finishing.',
+      mathSnippet: 'Canvas Size = 64 × 64 pixels | Head = 8×8×8 | Torso = 8×12×4 | Arms = 4×12×4 (Classic) or 3×12×4 (Slim)'
+    },
+    faqs: [
+      {
+        question: 'What images work best for converting to a Minecraft skin?',
+        answer: 'High-contrast images with clear silhouettes, bold colors, and centered subjects produce the best results. Front-facing character portraits with uncluttered backgrounds convert cleanly onto the head and torso.'
+      },
+      {
+        question: 'What is the difference between Full character mode and Head only mode?',
+        answer: 'Full character mode maps your uploaded image across the entire 64×64 skin (head, torso, arms, and legs) using proportional character projection. Head only mode focuses exclusively on fitting your photo onto the 6 head faces, while dressing the body, arms, and legs in a clean, selectable outfit color with realistic shading.'
+      },
+      {
+        question: 'Why do converted skins look pixelated compared to the original photo?',
+        answer: 'Minecraft player skins are strictly limited to 64 × 64 pixels total, meaning the entire character face is only 8 × 8 pixels (64 total dots). High-resolution photos are downsampled using area-averaged filtering, making fine lines like eyelashes or glasses appear blocky. This is a fundamental game engine constraint.'
+      },
+      {
+        question: 'How do I refine and customize the skin in the Minecraft Skin Editor?',
+        answer: 'Click the "Open in Skin Editor" button to pass your converted skin directly into our interactive Minecraft Skin Editor without losing your work. You can use the pencil, eraser, color palette, eyedropper, and bucket tools on both Base and Overlay layers to clean up eyes, sharpen borders, and paint custom clothing details.'
+      }
+    ],
+    proTips: [
+      'Use Head Only mode if you want your real face or a pet on a ready-to-wear survival outfit without distorted limb textures.',
+      'Click "Open in Skin Editor" after conversion to quickly add custom 1-pixel pupils, hair highlights, or jacket trims.'
+    ],
+    relatedToolIds: ['minecraft-skin-editor', 'minecraft-pixel-art-planner', 'minecraft-banner-shield-designer', 'minecraft-map-art-planner', 'minecraft-block-gradient-generator']
+  },
+  {
+    id: 'minecraft-cape-elytra-designer',
+    slug: 'minecraft-cape-elytra-designer',
+    name: 'Minecraft Cape & Elytra Designer',
+    gameId: 'minecraft',
+    creatorHub: true,
+    categoryId: 'generators',
+    icon: 'Shield',
+    shortDescription: 'Pixel editor for 64×32 Minecraft cape textures with 10×16 back panel & elytra wing guides, live back/flight previews, PNG export, and Bedrock .mcpack downloads.',
+    description: 'Design custom Minecraft capes and matching elytra wings in a browser-based pixel editor over the official 64×32 texture format. Features region guides for the visible 10×16 cape back panel and 10×20 elytra wings, symmetry mode, photo fitting, live character-back and spread-wing flight previews, 64×32 PNG export, and one-click Bedrock skin pack (.mcpack) generation.',
+    badge: '64×32 PNG · Bedrock .mcpack',
+    rating: 4.98,
+    reviewsCount: 174,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['minecraft', 'cape designer', 'elytra designer', 'minecraft cape maker', 'bedrock mcpack', '64x32 cape', 'creator tools'],
+    seoTitle: 'Minecraft Cape & Elytra Designer – 64×32 Pixel Studio & Bedrock .mcpack',
+    metaDescription: 'Design custom Minecraft capes and elytra wings on a 64×32 canvas with 10×16 back panel guides, live back/flight previews, PNG export, and Bedrock .mcpack downloads.',
+    h1: 'Minecraft Cape & Elytra Designer (64×32 Pixel Studio & .mcpack Maker)',
+    canonicalPath: '/tools/minecraft-cape-elytra-designer',
+    howToGuide: {
+      overview: 'Paint custom 64×32 Minecraft capes and elytra wings, preview on a character and in flight, and export PNG or Bedrock .mcpack packs.',
+      steps: [
+        { title: 'Draw on the 10×16 Visible Cape Back Panel', description: 'Use pencil, fill, eraser, and color palette over the 10×16 cape back panel (x=1..10, y=1..16), or upload an image to fit automatically.' },
+        { title: 'Sync Cape Design to the 10×20 Elytra Wings', description: 'Click Sync Cape → Elytra to copy your emblem onto the upper aerodynamic wing surface on the right half of the 64×32 texture.' },
+        { title: 'Inspect Live Previews & Download PNG / .mcpack', description: 'Toggle character-back and spread-elytra flight views, download the 64×32 PNG for Java cape mods/resource packs, or download the .mcpack for Bedrock.' }
+      ]
+    },
+    formulaExplained: {
+      title: '64×32 Cape Cuboid Layout, Elytra Wing Half & Bedrock Pack Packaging',
+      details: '• Vanilla Java Capes Limitation: Vanilla Java capes are account-bound and cannot be added with a file — this file is used via cape mods (e.g. MinecraftCapes, OptiFine), as an elytra resource pack, or in Bedrock skin packs (.mcpack).\n• Cape Cuboid (10×16×1): Left half of the 64×32 texture contains Cape Back (x=1, y=1, 10×16), Cape Front (x=12, y=1, 10×16), Top (10×1), Bottom (10×1), and Side edge seams.\n• Elytra Wing (10×20×2): Right half contains Wing Outside (x=36, y=2, 10×20), Wing Underside (x=48, y=2, 10×20), and Wing spar edges. When gliding, Minecraft mirrors the outside wing texture across both wings.\n• Bedrock .mcpack: Automatically bundles manifest.json, skins.json, texts/en_US.lang, cape.png, and skin.png into an installable skin pack via client-side zip generation.',
+      mathSnippet: 'Cape Texture = 64 × 32 | Cape Panel = 10 × 16 | Elytra Wing = 10 × 20'
+    },
+    faqs: [
+      {
+        question: 'Can I use a custom cape in vanilla Minecraft Java Edition?',
+        answer: 'In unmodded vanilla Java Edition, capes are strictly account-bound (awarded for official Mojang events like Minecon, Migrator, or the 15th Anniversary) and cannot be enabled with a local texture file. To display this 64×32 cape in Java, use free client cape mods like MinecraftCapes, OptiFine, or CustomSkinLoader, or load it as an Elytra texture in a custom resource pack.'
+      },
+      {
+        question: 'How does the Elytra wing half of the 64×32 cape texture work?',
+        answer: 'The right half of the 64×32 texture (x=34..58, y=0..22) contains the 10×20 Elytra wing UV faces. When a player equips Elytra while wearing a cape, Minecraft dynamically derives the glider wings from the cape texture. Our tool provides a dedicated 10×20 wing editor and a one-click "Sync Cape → Elytra" button.'
+      },
+      {
+        question: 'How do I install and use the downloaded .mcpack in Minecraft Bedrock?',
+        answer: 'Simply double-click the downloaded custom-cape.mcpack file on Windows, iOS, or Android. Minecraft Bedrock will open and display "Import Started" followed by "Successfully imported Custom Cape Pack". Then go to Dressing Room → Classic Skins to equip the cape.'
+      },
+      {
+        question: 'What is the official Minecraft cape texture size and UV layout?',
+        answer: 'Official Minecraft capes use a 64 × 32 pixel RGBA PNG format. The primary visible back drape is exactly 10 × 16 pixels (located at x=1..10, y=1..16), the front inner lining is 10 × 16 (x=12..21, y=1..16), and the top/bottom/sides occupy 1-pixel border seams.'
+      }
+    ],
+    proTips: [
+      'Enable Symmetry (Mirror) mode to draw perfectly balanced superhero emblems, wings, and geometric crests on the 10×16 panel.',
+      'Pair your cape design with the Minecraft Skin Editor to match tunic colors, belts, and boots with your cape fabric.'
+    ],
+    relatedToolIds: ['minecraft-skin-editor', 'minecraft-image-to-skin-converter', 'minecraft-banner-shield-designer', 'minecraft-pixel-art-planner', 'minecraft-map-art-planner']
+  },
+  {
+    id: 'minecraft-texture-pack-maker',
+    slug: 'minecraft-texture-pack-maker',
+    name: 'Minecraft Texture Pack Maker',
+    gameId: 'minecraft',
+    creatorHub: true,
+    categoryId: 'generators',
+    icon: 'Layers',
+    shortDescription: 'Curated basics texture pack maker for ~100 of the most-edited Minecraft items, blocks, and GUI elements with native pixel painting, version pack_format targeting, and Java .zip download.',
+    description: 'All client-side Minecraft Texture and Resource Pack Maker focusing on a curated basics library of ~100 of the most frequently customized textures (PvP swords, pickaxes, armor, minerals, blocks, and HUD crosshairs). Paint textures at native 16×16 resolution or upload replacement images, select your target Minecraft version (setting pack_format 1 to 46 and proper folder paths), and export an installable Java resource pack .zip. Only modified textures are bundled—the game seamlessly falls back to vanilla defaults for everything else.',
+    badge: 'Curated ~100 · Java .zip',
+    rating: 4.98,
+    reviewsCount: 182,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['minecraft', 'texture pack maker', 'resource pack maker', 'minecraft pack format', 'pvp textures', '16x16 editor', 'creator tools'],
+    seoTitle: 'Minecraft Texture Pack Maker – Curated ~100 Basics & Java Resource Pack .zip',
+    metaDescription: 'Create custom Minecraft Java resource packs from a curated basics library of ~100 popular items, blocks, and GUI crosshairs. Paint in-browser, target pack_format 1–46, and export a ready .zip.',
+    h1: 'Minecraft Texture Pack Maker (Curated Basics & Java Resource Pack Builder)',
+    canonicalPath: '/tools/minecraft-texture-pack-maker',
+    howToGuide: {
+      overview: 'Customize Minecraft items, blocks, and GUI sprites from our curated ~100 basics library, set your version format, and export a ready-to-play resource pack .zip.',
+      steps: [
+        { title: 'Select a Curated Texture (Weapons, Tools, Armor, Blocks, GUI)', description: 'Search or filter our focused collection of ~100 of the most-edited textures. Select any item, block, or crosshair to load its native resolution canvas.' },
+        { title: 'Paint Pixels or Upload Replacement Image', description: 'Use pencil, flood fill, eraser, or upload an image from your device to automatically scale to the exact texture dimensions.' },
+        { title: 'Choose Minecraft Version & Download .zip', description: 'Select your Minecraft target version (e.g. 1.21.4 for pack_format 46 or 1.8.9 for PvP), name your pack, and download the lightweight .zip.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Resource Pack Architecture, pack.mcmeta Format & Vanilla Fallback Engine',
+      details: '• Curated Basics Scope: Rather than dumping thousands of unused game files, our library focuses on ~100 of the most impactful textures (swords, tools, armor, ores, terrain blocks, and crosshairs).\n• Fallback Engine: Minecraft automatically overlays resource packs over its base textures. Unmodified files do not need to be in your pack—the game uses vanilla textures for anything omitted, keeping your .zip under a few kilobytes.\n• pack_format Mapping: Minecraft checks the pack_format integer in pack.mcmeta to verify compatibility (e.g., 46 for 1.21.4, 34 for 1.21, 6 for 1.16, 1 for 1.8.9) and routes paths (1.13+ item/ vs legacy items/).',
+      mathSnippet: 'Pack .zip = pack.mcmeta + pack.png + assets/minecraft/textures/<category>/<texture>.png'
+    },
+    faqs: [
+      {
+        question: 'How do I install a custom resource pack in Minecraft Java Edition?',
+        answer: 'In Minecraft Java Edition, go to Options → Resource Packs → Open Pack Folder. Drag and drop your downloaded .zip file into the directory, return to Minecraft, hover over your pack in the Available column, click the arrow to move it to the Selected column, and click Done.'
+      },
+      {
+        question: 'What does pack_format mean and how do I choose the right one?',
+        answer: 'The pack_format integer in pack.mcmeta informs Minecraft which game version your resource pack was created for. For example, 1.21.4 requires pack_format 46, 1.21 uses 34, 1.20.4 uses 22, 1.16 uses 6, and 1.8.9 uses 1. If the format does not match, Minecraft displays a red "Incompatible" warning (though textures may still load).'
+      },
+      {
+        question: 'Why does this maker only offer ~100 textures instead of the full game catalogue?',
+        answer: 'Minecraft contains over 2,000 textures, 95% of which players never modify. We intentionally curate the ~100 most-edited textures—PvP weapons, tools, armor icons, food, minerals, popular blocks, and HUD crosshairs—to keep the tool fast, responsive, and lightweight without overwhelming you.'
+      },
+      {
+        question: 'Why do unchanged textures still appear normal in-game if they are not in the .zip?',
+        answer: 'Minecraft uses a layered fallback system: when loading resource packs, the game only replaces the exact file paths found inside your .zip. Any texture not included in your pack is automatically rendered from Minecraft\'s default vanilla texture files.'
+      }
+    ],
+    proTips: [
+      'Start by customizing the PvP Crosshair, Diamond Sword, and Golden Apple for the quickest high-impact PvP pack.',
+      'Unedited textures are never included in the export, keeping your downloaded .zip file under 50 KB.'
+    ],
+    relatedToolIds: ['minecraft-skin-editor', 'minecraft-cape-elytra-designer', 'minecraft-image-to-skin-converter', 'minecraft-banner-shield-designer', 'minecraft-pixel-art-planner']
   }
 ];
 

@@ -56,6 +56,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://gamingtoolshub.com/creator-tools</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://gamingtoolshub.com/games/minecraft</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -1496,6 +1501,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://gamingtoolshub.com/tools/minecraft-skin-editor</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://gamingtoolshub.com/tools/blox-fruits-mastery-calculator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -1632,6 +1642,41 @@
   </url>
   <url>
     <loc>https://gamingtoolshub.com/tools/starfield-outpost-manufacturing-calculator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/roblox-shirt-pants-template-maker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/minecraft-map-art-planner</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/minecraft-banner-shield-designer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/minecraft-pixel-art-planner</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/minecraft-image-to-skin-converter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/minecraft-cape-elytra-designer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/minecraft-texture-pack-maker</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

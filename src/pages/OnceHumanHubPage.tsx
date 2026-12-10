@@ -62,7 +62,7 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Once Human Hub', path: '/once-human' }
+    { name: 'Once Human Hub', path: '/games/once-human' }
   ];
 
   const onceHumanFaqs = [

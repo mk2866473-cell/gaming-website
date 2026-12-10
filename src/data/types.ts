@@ -49,6 +49,7 @@ export interface ToolItem {
   reviewsCount: number;
   userCount: string;
   featured?: boolean;
+  creatorHub?: boolean;
   tags: string[];
   
   // SEO & Editorial Content

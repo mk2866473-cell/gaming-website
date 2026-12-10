@@ -61,7 +61,7 @@ export default function ZenlessZoneZeroHubPage({ onNavigate }: ZenlessZoneZeroHu
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Zenless Zone Zero Hub', path: '/zenless-zone-zero' }
+    { name: 'Zenless Zone Zero Hub', path: '/games/zenless-zone-zero' }
   ];
 
   const zzzFaqs = [
@@ -346,7 +346,7 @@ export default function ZenlessZoneZeroHubPage({ onNavigate }: ZenlessZoneZeroHu
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div 
-              onClick={() => onNavigate('/wuthering-waves')}
+              onClick={() => onNavigate('/games/wuthering-waves')}
               className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] hover:border-[rgba(34,211,238,0.5)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">
@@ -357,7 +357,7 @@ export default function ZenlessZoneZeroHubPage({ onNavigate }: ZenlessZoneZeroHu
             </div>
 
             <div 
-              onClick={() => onNavigate('/once-human')}
+              onClick={() => onNavigate('/games/once-human')}
               className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] hover:border-[rgba(139,92,246,0.5)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">
@@ -368,7 +368,7 @@ export default function ZenlessZoneZeroHubPage({ onNavigate }: ZenlessZoneZeroHu
             </div>
 
             <div 
-              onClick={() => onNavigate('/genshin')}
+              onClick={() => onNavigate('/games/genshin')}
               className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] hover:border-[rgba(139,92,246,0.5)] rounded-2xl p-4 cursor-pointer transition-all group"
             >
               <div className="flex items-center justify-between">

@@ -15,6 +15,7 @@ import {
 import { CODES_PAGES, CodesPageData } from '../src/data/codesData';
 import { QA_ENTRIES, getQaGames, getQaEntriesByGame, QaEntry } from '../src/data/qaData';
 import { RESET_TIMER_GAMES, RELATED_RESET_HUBS, RESET_TIMER_FAQS } from '../src/data/resetTimers';
+import { buildPageKeywords } from '../src/components/SEOHead';
 
 const DIST_DIR = path.resolve('dist');
 const BASE_TEMPLATE_PATH = path.join(DIST_DIR, 'index.html');
@@ -216,6 +217,11 @@ function renderPageTemplate(
     /<meta name="description" content=".*?" \/>/i,
     `<meta name="description" content="${escapeHtml(description)}" />`
   );
+  const pageKeywords = buildPageKeywords(title, canonicalPath);
+  pageHtml = pageHtml.replace(
+    /<meta name="keywords" content=".*?" \/>/i,
+    `<meta name="keywords" content="${escapeHtml(pageKeywords)}" />`
+  );
   pageHtml = pageHtml.replace(
     /<link rel="canonical" href=".*?" \/>/i,
     `<link rel="canonical" href="${canonicalUrl}" />`
@@ -266,23 +272,30 @@ TOOLS.forEach(tool => {
   const game = getGameById(tool.gameId);
   const isPcTools = tool.gameId === 'pc-tools';
   const isDeviceTesters = tool.gameId === 'device-testers';
+  const isCreatorTools = tool.gameId === 'creator-tools';
 
   const hubName = isPcTools
     ? 'PC Tools'
     : isDeviceTesters
     ? 'Device Testers'
+    : isCreatorTools
+    ? 'Creator Tools'
     : (game?.name || 'Gaming');
 
   const hubCanonicalPath = isPcTools
     ? '/pc-tools'
     : isDeviceTesters
     ? '/device-testers'
+    : isCreatorTools
+    ? '/creator-tools'
     : `/games/${game?.slug || tool.gameId}`;
 
   const hubVisiblePath = isPcTools
     ? '/pc-tools'
     : isDeviceTesters
     ? '/device-testers'
+    : isCreatorTools
+    ? '/creator-tools'
     : getGamePath(tool.gameId);
 
   const hubUrl = `${DOMAIN}${hubCanonicalPath}`;
@@ -290,6 +303,8 @@ TOOLS.forEach(tool => {
     ? '/og/pc-tools.png'
     : isDeviceTesters
     ? '/og/device-testers.png'
+    : isCreatorTools
+    ? '/og-image.png'
     : game?.slug
     ? `/og/${game.slug}.png`
     : '/og-image.png';
@@ -424,8 +439,6 @@ TOOLS.forEach(tool => {
                 <a href="${hubVisiblePath}" class="text-slate-300 hover:text-violet-400 font-semibold">${escapeHtml(hubName)}</a>
                 <span class="text-slate-600">·</span>
                 <span class="text-violet-400">${escapeHtml(tool.badge || 'Universal')}</span>
-                <span class="text-slate-600">·</span>
-                <span class="text-slate-500">Verified Engine</span>
               </div>
               <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">${escapeHtml(tool.name)}</h1>
               <p class="text-xs sm:text-sm text-zinc-400 mt-2 max-w-3xl leading-relaxed">${escapeHtml(tool.description)}</p>
@@ -433,7 +446,7 @@ TOOLS.forEach(tool => {
 
             <!-- Interactive Tool Launchpad -->
             <div id="interactive-tool-launcher" class="bg-[#0c122e] border border-indigo-900/60 rounded-2xl p-6 sm:p-8 space-y-4">
-              <div class="flex items-center justify-between border-b border-indigo-900/40 pb-4">
+              <div class="flex items-center border-b border-indigo-900/40 pb-4">
                 <div class="flex items-center gap-3">
                   <div class="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-violet-400 font-bold">
                     ⚡
@@ -443,7 +456,6 @@ TOOLS.forEach(tool => {
                     <p class="text-xs text-slate-400">${escapeHtml(hubName)} • ${escapeHtml(tool.formulaExplained.title)}</p>
                   </div>
                 </div>
-                <span class="text-xs font-mono text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded border border-cyan-500/20">Verified Math</span>
               </div>
               <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
                 ${escapeHtml(tool.shortDescription || tool.howToGuide.overview)}
@@ -604,6 +616,13 @@ TOOLS.forEach(tool => {
     `<meta name="description" content="${escapeHtml(tool.metaDescription)}" />`
   );
 
+  // Replace Meta Keywords
+  const toolKeywords = buildPageKeywords(fullTitle, `/tools/${tool.slug}`, tool);
+  pageHtml = pageHtml.replace(
+    /<meta name="keywords" content=".*?" \/>/i,
+    `<meta name="keywords" content="${escapeHtml(toolKeywords)}" />`
+  );
+
   // Replace Canonical Link
   pageHtml = pageHtml.replace(
     /<link rel="canonical" href=".*?" \/>/i,
@@ -675,9 +694,8 @@ function generateToolsDirectoryHtml(): string {
           ${gameTools.map(tool => `
             <a href="/tools/${tool.slug}" class="group bg-[#0e1422] border border-slate-800 hover:border-violet-500/50 rounded-xl p-4 transition-all duration-200 flex flex-col justify-between">
               <div>
-                <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2 mb-2">
                   <span class="text-xs font-mono font-semibold text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">${escapeHtml(tool.badge || 'Tool')}</span>
-                  <span class="text-[11px] text-slate-500 font-mono">${escapeHtml(tool.userCount || '10k+')} users</span>
                 </div>
                 <h3 class="text-sm font-bold text-white group-hover:text-violet-400 transition-colors mb-1.5">${escapeHtml(tool.name)}</h3>
                 <p class="text-xs text-slate-400 leading-relaxed line-clamp-2">${escapeHtml(tool.shortDescription || tool.description)}</p>
@@ -940,7 +958,7 @@ function generateSingleGameHubHtml(gameId: string): string {
           </nav>
           <div class="pb-6 border-b border-zinc-800">
             <div class="flex items-center gap-2 mb-2 text-xs font-mono">
-              <span class="text-violet-400 font-bold bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">${gameTools.length} Verified Tools</span>
+              <span class="text-violet-400 font-bold bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">${gameTools.length} Tools</span>
               <span class="text-slate-600">·</span>
               <span class="text-slate-400">Zero Server Lag</span>
               <span class="text-slate-600">·</span>
@@ -975,9 +993,8 @@ function generateSingleGameHubHtml(gameId: string): string {
               ${gameTools.map(tool => `
                 <a href="/tools/${tool.slug}" class="group bg-[#0e1422] border border-slate-800 hover:border-violet-500/50 rounded-xl p-5 transition-all flex flex-col justify-between">
                   <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 mb-2">
                       <span class="text-xs font-mono font-semibold text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">${escapeHtml(tool.badge || 'Tool')}</span>
-                      <span class="text-[11px] text-slate-500 font-mono">${escapeHtml(tool.userCount || '10k+')} users</span>
                     </div>
                     <h3 class="text-base font-bold text-white group-hover:text-violet-400 transition-colors mb-2">${escapeHtml(tool.name)}</h3>
                     <p class="text-xs text-slate-400 leading-relaxed line-clamp-3">${escapeHtml(tool.shortDescription || tool.description)}</p>
@@ -1343,7 +1360,7 @@ gameHubConfigs.forEach(cfg => {
   });
 });
 
-// 2.4.1 Pre-render /pc-tools and /device-testers hubs
+// 2.4.1 Pre-render /pc-tools, /device-testers, and /creator-tools hubs
 const NON_GAME_HUBS = [
   {
     path: '/pc-tools',
@@ -1351,7 +1368,9 @@ const NON_GAME_HUBS = [
     name: 'PC Tools',
     title: 'PC Gaming Tools – 4 Free Tools | GamingToolsHub',
     description: 'Explore 4 free PC gaming tools: Game Compatibility Checker, Game Storage Planner, Download Time Calculator, and Universal FOV Converter.',
-    badge: '4 free tools'
+    badge: '4 free tools',
+    ogImage: '/og/pc-tools.png',
+    includeBreadcrumbSchema: false
   },
   {
     path: '/device-testers',
@@ -1359,14 +1378,28 @@ const NON_GAME_HUBS = [
     name: 'Device Testers',
     title: 'Device Testers & Hardware Diagnostics – 17 Free Tools | GamingToolsHub',
     description: 'Benchmark and diagnose your gaming peripherals with 17 free tools: Mouse DPI Analyzer, CPS Test, Polling Rate, Keyboard Ghosting, Stick Drift, and Monitor Hz.',
-    badge: '17 free tools'
+    badge: '17 free tools',
+    ogImage: '/og/device-testers.png',
+    includeBreadcrumbSchema: false
+  },
+  {
+    path: '/creator-tools',
+    id: 'creator-tools',
+    name: 'Creator Tools',
+    title: 'Creator Tools – Free Browser-Based Editors & File Makers | GamingToolsHub',
+    description: 'Free browser-based editors and makers where you design something and download the finished file — everything runs in the browser, nothing is uploaded.',
+    badge: 'Browser-Based Makers',
+    ogImage: '/og-image.png',
+    includeBreadcrumbSchema: true
   }
 ];
 
 NON_GAME_HUBS.forEach(hub => {
-  const hubTools = TOOLS.filter(t => t.gameId === hub.id);
+  const hubTools = TOOLS.filter(
+    t => t.gameId === hub.id || (hub.id === 'creator-tools' && t.creatorHub === true)
+  );
   const hubUrl = `${DOMAIN}${hub.path}`;
-  const hubJsonLd = {
+  const collectionSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     '@id': hubUrl,
@@ -1385,6 +1418,58 @@ NON_GAME_HUBS.forEach(hub => {
       }))
     }
   };
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: DOMAIN
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: hub.name,
+        item: hubUrl
+      }
+    ]
+  };
+  const hubJsonLd = hub.includeBreadcrumbSchema
+    ? [collectionSchema, breadcrumbSchema]
+    : collectionSchema;
+
+  const badgeText = hub.id === 'creator-tools'
+    ? `${hubTools.length} ${hubTools.length === 1 ? 'free tool' : 'free tools'}`
+    : hub.badge;
+
+  const toolsGridContent = hubTools.length > 0
+    ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${hubTools.map(tool => `
+                <a href="/tools/${tool.slug}" class="group bg-[#0e1422] border border-slate-800 hover:border-emerald-500/50 rounded-xl p-5 transition-all flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-xs font-mono font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">${escapeHtml(tool.badge || 'Tool')}</span>
+                      <span class="text-xs text-amber-400 font-bold flex items-center gap-1">★ ${tool.rating}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white group-hover:text-emerald-400 transition-colors mb-1.5">${escapeHtml(tool.name)}</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">${escapeHtml(tool.shortDescription)}</p>
+                  </div>
+                  <div class="pt-3 border-t border-slate-850 flex items-center text-xs font-semibold text-emerald-400 group-hover:translate-x-0.5 transition-transform">
+                    <span>Open Tool →</span>
+                  </div>
+                </a>
+              `).join('')}
+            </div>
+    `
+    : `
+            <div class="bg-[#0e1422] border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+              <p class="text-base font-semibold text-slate-200">Creator Tools are arriving soon.</p>
+              <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">This hub will host free browser-based editors and file makers that run entirely on your device — design right in your browser and download the finished file with zero server uploads.</p>
+            </div>
+    `;
 
   const html = `
     <div class="min-h-screen bg-[#080c14] text-slate-100 flex flex-col justify-between selection:bg-violet-500 selection:text-black">
@@ -1400,7 +1485,7 @@ NON_GAME_HUBS.forEach(hub => {
           </nav>
           <div class="pb-6 border-b border-zinc-800">
             <div class="flex items-center gap-2 mb-2 text-xs font-mono">
-              <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">${escapeHtml(hub.badge)}</span>
+              <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">${escapeHtml(badgeText)}</span>
               <span class="text-slate-600">·</span>
               <span class="text-slate-400">Zero Server Lag</span>
               <span class="text-slate-600">·</span>
@@ -1413,24 +1498,7 @@ NON_GAME_HUBS.forEach(hub => {
           <!-- Tools Grid -->
           <section class="space-y-4">
             <h2 class="text-xl font-bold text-white">All ${escapeHtml(hub.name)} (${hubTools.length})</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${hubTools.map(tool => `
-                <a href="/tools/${tool.slug}" class="group bg-[#0e1422] border border-slate-800 hover:border-emerald-500/50 rounded-xl p-5 transition-all flex flex-col justify-between">
-                  <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                      <span class="text-xs font-mono font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">${escapeHtml(tool.badge || 'Tool')}</span>
-                      <span class="text-xs text-amber-400 font-bold flex items-center gap-1">★ ${tool.rating}</span>
-                    </div>
-                    <h3 class="text-base font-bold text-white group-hover:text-emerald-400 transition-colors mb-1.5">${escapeHtml(tool.name)}</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed mb-4">${escapeHtml(tool.shortDescription)}</p>
-                  </div>
-                  <div class="pt-3 border-t border-slate-850 flex items-center justify-between text-xs font-semibold text-emerald-400 group-hover:translate-x-0.5 transition-transform">
-                    <span>Open Tool →</span>
-                    <span class="text-[11px] text-slate-500 font-mono">${escapeHtml(tool.userCount)}</span>
-                  </div>
-                </a>
-              `).join('')}
-            </div>
+            ${toolsGridContent}
           </section>
         </main>
       </div>
@@ -1438,7 +1506,7 @@ NON_GAME_HUBS.forEach(hub => {
     </div>
   `;
 
-  renderPageTemplate(hub.path, hub.title, hub.description, html, hubJsonLd, undefined, `/og/${hub.id}.png`);
+  renderPageTemplate(hub.path, hub.title, hub.description, html, hubJsonLd, undefined, hub.ogImage);
 });
 
 // 2.5 Pre-render /about
@@ -1897,9 +1965,8 @@ function generateHomePageHtml(): string {
               ${featuredTools.map(tool => `
                 <a href="/tools/${tool.slug}" class="group bg-[#0e1422] border border-slate-800 hover:border-violet-500/50 rounded-xl p-5 transition-all flex flex-col justify-between">
                   <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 mb-2">
                       <span class="text-xs font-mono font-semibold text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">${escapeHtml(tool.badge || 'Popular')}</span>
-                      <span class="text-[11px] text-slate-500 font-mono">${escapeHtml(tool.userCount || '25k+')} users</span>
                     </div>
                     <h3 class="text-base font-bold text-white group-hover:text-violet-400 transition-colors mb-2">${escapeHtml(tool.name)}</h3>
                     <p class="text-xs text-slate-400 leading-relaxed line-clamp-3">${escapeHtml(tool.shortDescription || tool.description)}</p>
@@ -2748,6 +2815,11 @@ const RETIRED_TOOL_REDIRECTS: Array<{ retiredSlug: string; targetSlug: string; t
     retiredSlug: 'robux-calculator',
     targetSlug: 'robux-to-usd-calculator',
     targetName: 'Robux to USD Calculator'
+  },
+  {
+    retiredSlug: 'roblox-tax-calculator',
+    targetSlug: 'robux-tax-calculator',
+    targetName: 'Robux Tax Calculator'
   },
   {
     retiredSlug: 'blox-fruits-calculator',

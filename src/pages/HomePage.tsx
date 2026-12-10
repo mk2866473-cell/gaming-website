@@ -14,6 +14,7 @@ import { ArrowRight, Search, Check, Copy, Clock, Cpu, Mouse } from 'lucide-react
 import { TOOLS, GAMES, ToolItem, getGamePath } from '../data/gamesAndTools';
 import SEOHead from '../components/SEOHead';
 import { getGameIcon } from '../components/GameIcons';
+import { CreatorToolIcon, isCreatorTool } from '../components/CreatorToolIcon';
 import AdLayout from '../components/ads/AdLayout';
 import BrandLogo from '../components/BrandLogo';
 
@@ -840,7 +841,11 @@ export default function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
                       >
                         <div className="flex items-center gap-3 mb-2.5">
                           <span className="w-10 h-10 rounded-[12px] bg-[rgba(139,92,246,0.14)] border border-[rgba(139,92,246,0.3)] flex items-center justify-center text-[var(--primary-light)] shrink-0">
-                            {getGameIcon(tool?.gameId ?? '', 'w-5 h-5')}
+                            {tool && isCreatorTool(tool) ? (
+                              <CreatorToolIcon iconName={tool.icon} className="w-5 h-5" />
+                            ) : (
+                              getGameIcon(tool?.gameId ?? '', 'w-5 h-5')
+                            )}
                           </span>
                           <div className="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[var(--accent)]">
                             {spec.gameLabel}

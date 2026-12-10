@@ -7,6 +7,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ToolItem, getGameById, getCategoryById } from '../data/gamesAndTools';
 import { getGameIcon } from './GameIcons';
+import { CreatorToolIcon, isCreatorTool } from './CreatorToolIcon';
 
 interface ToolCardProps {
   tool: ToolItem;
@@ -518,8 +519,13 @@ export default function ToolCard({ tool, onSelectTool }: ToolCardProps) {
   const statusBadge = getStatusBadge(tool);
   const technicalMetadata = getTechnicalMetadata(tool);
 
-  // Compact icon rendering with game vector logo
+  const creatorTool = isCreatorTool(tool);
+
+  // Compact icon rendering — Creator Tools use a plain tool-specific icon (never a Minecraft logo)
   const renderIcon = () => {
+    if (creatorTool) {
+      return <CreatorToolIcon iconName={tool.icon} className="w-3.5 h-3.5 text-[var(--primary-light)]" />;
+    }
     return getGameIcon(tool.gameId, 'w-3.5 h-3.5');
   };
 
@@ -544,7 +550,7 @@ export default function ToolCard({ tool, onSelectTool }: ToolCardProps) {
               {renderIcon()}
             </div>
             <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[rgba(139,92,246,0.15)] text-[var(--primary-light)] font-semibold text-[11px] truncate">
-              {game?.shortName || game?.name || 'Gaming'}
+              {tool.gameId === 'creator-tools' ? 'Creator Tools' : (game?.shortName || game?.name || 'Gaming')}
             </span>
             <span className="text-[var(--muted)]">·</span>
             <span className="text-[var(--muted)] text-[11px] truncate">

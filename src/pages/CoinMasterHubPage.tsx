@@ -33,7 +33,7 @@ export default function CoinMasterHubPage({ onNavigate }: CoinMasterHubPageProps
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Coin Master', path: '/coin-master' }
+    { name: 'Coin Master', path: '/games/coin-master' }
   ];
 
   const faqs = [

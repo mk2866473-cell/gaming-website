@@ -70,17 +70,21 @@ export default function PalworldHubPage({ onNavigate }: PalworldHubPageProps) {
         title="Palworld Calculators & Breeding Tools – Verified v0.3.5 Mechanics"
         description="Comprehensive Palworld calculators: official CombiRank breeding outcomes, reverse breeding parents, 0-30% IV appraisal, damage math, capture rates, and base team automation."
         canonicalPath="/games/palworld"
+        breadcrumbs={[
+          { name: 'Games', path: '/games' },
+          { name: 'Palworld Tools', path: '/games/palworld' }
+        ]}
       />
 
       <div className="space-y-12">
         {/* Hub Top Banner Ad Slot */}
-        <AdLayout.HubTop currentPath="/palworld" />
+        <AdLayout.HubTop currentPath="/games/palworld" />
 
         {/* Navigation Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs font-mono text-[var(--muted)]">
           <button onClick={() => onNavigate('/')} className="hover:text-white transition-colors">Home</button>
           <span>/</span>
-          <button onClick={() => onNavigate('/tools')} className="hover:text-white transition-colors">Games</button>
+          <button onClick={() => onNavigate('/games')} className="hover:text-white transition-colors">Games</button>
           <span>/</span>
           <span className="text-[var(--accent)]">Palworld Tools</span>
         </nav>
@@ -106,7 +110,7 @@ export default function PalworldHubPage({ onNavigate }: PalworldHubPageProps) {
           </div>
 
           {/* Quick Metrics */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
               <div className="text-xs text-[var(--text-soft)] font-medium">Game Version</div>
               <div className="text-lg font-bold text-[var(--text)] font-mono">v0.3.5 / 1.0+</div>
@@ -118,10 +122,6 @@ export default function PalworldHubPage({ onNavigate }: PalworldHubPageProps) {
             <div className="p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
               <div className="text-xs text-[var(--text-soft)] font-medium">Calculation Speed</div>
               <div className="text-lg font-bold text-[var(--primary-light)] font-mono">Instant 0ms</div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
-              <div className="text-xs text-[var(--text-soft)] font-medium">Formulas</div>
-              <div className="text-lg font-bold text-[var(--primary-light)] font-mono">100% Verified</div>
             </div>
           </div>
         </div>

@@ -62,7 +62,7 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Monopoly GO!', path: '/monopoly-go' }
+    { name: 'Monopoly GO!', path: '/games/monopoly-go' }
   ];
 
   const handleShare = () => {

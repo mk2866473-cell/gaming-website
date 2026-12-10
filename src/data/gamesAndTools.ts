@@ -480,82 +480,97 @@ export function getPrimaryGames(): GameInfo[] {
   return PRIMARY_GAME_IDS.map(id => GAMES.find(g => g.id === id)).filter((g): g is GameInfo => Boolean(g));
 }
 
-export function getGamePath(gameId: string): string {
-  switch (gameId) {
-    case 'minecraft': return '/minecraft';
-    case 'roblox': return '/roblox';
-    case 'fortnite': return '/fortnite';
-    case 'pokemongo': return '/pokemongo';
-    case 'palworld': return '/games/palworld';
-    case 'genshin': return '/games?game=genshin';
-    case 'growagarden':
-    case 'grow-a-garden': return '/games/grow-a-garden';
-    case 'helldivers2':
-    case 'helldivers-2': return '/helldivers-2';
-    case 'ps99':
-    case 'pet-simulator-99': return '/ps99';
-    case 'tfd':
-    case 'the-first-descendant': return '/the-first-descendant';
-    case 'oncehuman':
-    case 'once-human': return '/once-human';
-    case 'wuwa':
-    case 'wuthering-waves': return '/wuthering-waves';
-    case 'zzz':
-    case 'zenless-zone-zero': return '/zenless-zone-zero';
-    case 'typesoul':
-    case 'type-soul':
-    case 'roblox-type-soul': return '/type-soul';
-    case 'bg3':
-    case 'baldurs-gate-3': return '/baldurs-gate-3';
-    case 'lethalcompany':
-    case 'lethal-company': return '/lethal-company';
-    case 'starfield': return '/starfield';
-    case 'enshrouded': return '/enshrouded';
-    case 'nightingale': return '/nightingale';
-    case 'crk':
-    case 'cookie-run-kingdom':
-    case 'cookie-run': return '/cookie-run-kingdom';
-    case 'afkj':
-    case 'afk-journey':
-    case 'afkjourney': return '/afk-journey';
-    case 'mogo':
-    case 'monopoly-go':
-    case 'monopolygo': return '/monopoly-go';
-    case 'sk':
-    case 'seven-knights-rebirth': return '/seven-knights-rebirth';
-    case 'cm':
-    case 'coin-master': return '/coin-master';
-    case 'gtaonline':
-    case 'gta-online': return '/games/gta-online';
-    case 'gta6':
-    case 'gta-6': return '/games/gta-6';
-    case 'hsr':
-    case 'honkai-star-rail': return '/games/honkai-star-rail';
-    case 'pokemon': return '/games/pokemon';
-    case 'osrs':
-    case 'old-school-runescape': return '/games/osrs';
-    case 'pubg-mobile':
-    case 'pubgmobile':
-    case 'bgmi': return '/games/pubg-mobile';
-    case 'free-fire':
-    case 'freefire':
-    case 'free-fire-max': return '/games/free-fire';
-    case 'league-of-legends':
-    case 'lol': return '/games/league-of-legends';
-    case 'valorant': return '/games/valorant';
-    case 'cs2':
-    case 'counter-strike-2':
-    case 'counterstrike2': return '/games/cs2';
-    case 'cod':
-    case 'call-of-duty':
-    case 'warzone': return '/games/cod';
-    case 'eafc':
-    case 'ea-fc':
-    case 'ea-sports-fc': return '/games/eafc';
-    case 'pc-tools': return '/pc-tools';
-    case 'device-testers': return '/device-testers';
-    default: return `/games?game=${gameId}`;
+const LEGACY_GAME_ID_OR_ALIAS_TO_CANONICAL_SLUG: Record<string, string> = {
+  // Exact id -> canonical slug mappings & legacy aliases
+  'helldivers2': 'helldivers-2',
+  'helldivers-2': 'helldivers-2',
+  'pet-simulator-99': 'ps99',
+  'ps99': 'ps99',
+  'pokemon-go': 'pokemongo',
+  'pokemongo': 'pokemongo',
+  'genshin-impact': 'genshin',
+  'genshin': 'genshin',
+  'growagarden': 'grow-a-garden',
+  'grow-a-garden': 'grow-a-garden',
+  'tfd': 'the-first-descendant',
+  'the-first-descendant': 'the-first-descendant',
+  'oncehuman': 'once-human',
+  'once-human': 'once-human',
+  'wuwa': 'wuthering-waves',
+  'wuthering-waves': 'wuthering-waves',
+  'zzz': 'zenless-zone-zero',
+  'zenless-zone-zero': 'zenless-zone-zero',
+  'typesoul': 'type-soul',
+  'type-soul': 'type-soul',
+  'roblox-type-soul': 'type-soul',
+  'bg3': 'baldurs-gate-3',
+  'baldurs-gate-3': 'baldurs-gate-3',
+  'lethalcompany': 'lethal-company',
+  'lethal-company': 'lethal-company',
+  'content-warning': 'lethal-company',
+  'contentwarning': 'lethal-company',
+  'crk': 'cookie-run-kingdom',
+  'cookie-run': 'cookie-run-kingdom',
+  'cookie-run-kingdom': 'cookie-run-kingdom',
+  'afkj': 'afk-journey',
+  'afkjourney': 'afk-journey',
+  'afk-journey': 'afk-journey',
+  'mogo': 'monopoly-go',
+  'monopolygo': 'monopoly-go',
+  'monopoly-go': 'monopoly-go',
+  'sk': 'seven-knights-rebirth',
+  'seven-knights-rebirth': 'seven-knights-rebirth',
+  'cm': 'coin-master',
+  'coin-master': 'coin-master',
+  'gtaonline': 'gta-online',
+  'gta-online': 'gta-online',
+  'gta6': 'gta-6',
+  'gta-6': 'gta-6',
+  'hsr': 'honkai-star-rail',
+  'honkai-star-rail': 'honkai-star-rail',
+  'old-school-runescape': 'osrs',
+  'osrs': 'osrs',
+  'pubgmobile': 'pubg-mobile',
+  'pubg-mobile': 'pubg-mobile',
+  'bgmi': 'pubg-mobile',
+  'freefire': 'free-fire',
+  'free-fire': 'free-fire',
+  'free-fire-max': 'free-fire',
+  'lol': 'league-of-legends',
+  'league-of-legends': 'league-of-legends',
+  'counter-strike-2': 'cs2',
+  'counterstrike2': 'cs2',
+  'cs2': 'cs2',
+  'call-of-duty': 'cod',
+  'warzone': 'cod',
+  'cod': 'cod',
+  'ea-fc': 'eafc',
+  'ea-sports-fc': 'eafc',
+  'eafc': 'eafc',
+};
+
+export function resolveCanonicalGamePath(rawIdOrSlug: string): string | null {
+  const key = rawIdOrSlug.trim().toLowerCase();
+  if (!key) return null;
+
+  if (key === 'pc-tools') return '/pc-tools';
+  if (key === 'device-testers') return '/device-testers';
+  if (key === 'creator-tools') return '/creator-tools';
+
+  const direct = GAMES.find(g => g.id.toLowerCase() === key || g.slug.toLowerCase() === key);
+  if (direct) return `/games/${direct.slug}`;
+
+  const mappedSlug = LEGACY_GAME_ID_OR_ALIAS_TO_CANONICAL_SLUG[key];
+  if (mappedSlug) {
+    const matched = GAMES.find(g => g.slug === mappedSlug || g.id === mappedSlug);
+    if (matched) return `/games/${matched.slug}`;
   }
+
+  return null;
+}
+
+export function getGamePath(gameId: string): string {
+  return resolveCanonicalGamePath(gameId) || '/games';
 }
 
 export const CATEGORIES: CategoryInfo[] = [

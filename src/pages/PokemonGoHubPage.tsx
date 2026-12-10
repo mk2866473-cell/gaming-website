@@ -67,11 +67,15 @@ export default function PokemonGoHubPage({ onNavigate }: PokemonGoHubPageProps) 
         title="Pokémon GO Calculators & Tools – CP, IV, PvP & Stardust"
         description="Verified Pokémon GO calculators for trainers: official CPM Combat Power formulas, IV appraisal, Great/Ultra PvP rankers, raid TTW, and stardust budgets."
         canonicalPath="/games/pokemongo"
+        breadcrumbs={[
+          { name: 'Games', path: '/games' },
+          { name: 'Pokémon GO Tools', path: '/games/pokemongo' }
+        ]}
       />
 
       <div className="space-y-12">
         {/* Hub Top Banner Ad Slot */}
-        <AdLayout.HubTop currentPath="/pokemongo" />
+        <AdLayout.HubTop currentPath="/games/pokemongo" />
 
         {/* Dynamic Game Codes Banner */}
         <HubCodesBanner hubPath="/games/pokemongo" onNavigate={onNavigate} />
@@ -80,7 +84,7 @@ export default function PokemonGoHubPage({ onNavigate }: PokemonGoHubPageProps) 
         <nav className="flex items-center gap-2 text-xs font-mono text-[var(--muted)]">
           <button onClick={() => onNavigate('/')} className="hover:text-white transition-colors">Home</button>
           <span>/</span>
-          <button onClick={() => onNavigate('/tools')} className="hover:text-white transition-colors">Games</button>
+          <button onClick={() => onNavigate('/games')} className="hover:text-white transition-colors">Games</button>
           <span>/</span>
           <span className="text-[var(--primary-light)]">Pokémon GO Tools</span>
         </nav>
@@ -106,7 +110,7 @@ export default function PokemonGoHubPage({ onNavigate }: PokemonGoHubPageProps) 
           </div>
 
           {/* Quick Metrics */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
               <div className="text-xs text-[var(--text-soft)] font-medium">CPM Cap</div>
               <div className="text-lg font-bold text-[var(--text)] font-mono">Level 50 (51 Buddy)</div>
@@ -118,10 +122,6 @@ export default function PokemonGoHubPage({ onNavigate }: PokemonGoHubPageProps) 
             <div className="p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
               <div className="text-xs text-[var(--text-soft)] font-medium">Client Speed</div>
               <div className="text-lg font-bold text-[var(--primary-light)] font-mono">Instant 0ms</div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
-              <div className="text-xs text-[var(--text-soft)] font-medium">Game Parity</div>
-              <div className="text-lg font-bold text-[var(--primary-light)] font-mono">100% Verified</div>
             </div>
           </div>
         </div>

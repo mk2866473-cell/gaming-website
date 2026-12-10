@@ -17,6 +17,7 @@ import SEOHead from '../components/SEOHead';
 import ToolCard from '../components/ToolCard';
 import AdLayout from '../components/ads/AdLayout';
 import { getGameIcon } from '../components/GameIcons';
+import { CreatorToolIcon, isCreatorTool } from '../components/CreatorToolIcon';
 import { 
   getToolWorkedExamples, 
   getToolDeepDive, 
@@ -51,6 +52,13 @@ const MinecraftArmorTrimPreviewer = React.lazy(() => import('../components/tools
 const MinecraftShieldDesigner = React.lazy(() => import('../components/tools/MinecraftShieldDesigner'));
 const MinecraftPotionDurationConverter = React.lazy(() => import('../components/tools/MinecraftPotionDurationConverter'));
 const MinecraftBlockGradientGenerator = React.lazy(() => import('../components/tools/MinecraftBlockGradientGenerator'));
+const MinecraftSkinEditor = React.lazy(() => import('../components/tools/MinecraftSkinEditor'));
+const MinecraftMapArtPlanner = React.lazy(() => import('../components/tools/MinecraftMapArtPlanner'));
+const MinecraftBannerShieldDesigner = React.lazy(() => import('../components/tools/MinecraftBannerShieldDesigner'));
+const MinecraftPixelArtPlanner = React.lazy(() => import('../components/tools/MinecraftPixelArtPlanner'));
+const MinecraftImageToSkinConverter = React.lazy(() => import('../components/tools/MinecraftImageToSkinConverter'));
+const MinecraftCapeElytraDesigner = React.lazy(() => import('../components/tools/MinecraftCapeElytraDesigner'));
+const MinecraftTexturePackMaker = React.lazy(() => import('../components/tools/MinecraftTexturePackMaker'));
 // Roblox tools
 const RobuxTaxCalculator = React.lazy(() => import('../components/tools/RobuxTaxCalculator'));
 const RobuxCalculator = React.lazy(() => import('../components/tools/RobuxCalculator'));
@@ -75,6 +83,7 @@ const RobloxFontGenerator = React.lazy(() => import('../components/tools/RobloxF
 const RobloxUgcCalculator = React.lazy(() => import('../components/tools/RobloxUgcCalculator'));
 const RobloxGameRevenueEstimator = React.lazy(() => import('../components/tools/RobloxGameRevenueEstimator'));
 const RobloxShirtTemplateMaker = React.lazy(() => import('../components/tools/RobloxShirtTemplateMaker'));
+const RobloxShirtPantsTemplateMaker = React.lazy(() => import('../components/tools/RobloxShirtPantsTemplateMaker'));
 const RobloxThumbnailResizer = React.lazy(() => import('../components/tools/RobloxThumbnailResizer'));
 const RobloxStudsConverter = React.lazy(() => import('../components/tools/RobloxStudsConverter'));
 const RobloxBrickColorPicker = React.lazy(() => import('../components/tools/RobloxBrickColorPicker'));
@@ -518,6 +527,20 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <MinecraftPotionDurationConverter />;
       case 'minecraft-block-gradient-generator':
         return <MinecraftBlockGradientGenerator />;
+      case 'minecraft-skin-editor':
+        return <MinecraftSkinEditor />;
+      case 'minecraft-map-art-planner':
+        return <MinecraftMapArtPlanner />;
+      case 'minecraft-banner-shield-designer':
+        return <MinecraftBannerShieldDesigner />;
+      case 'minecraft-pixel-art-planner':
+        return <MinecraftPixelArtPlanner />;
+      case 'minecraft-image-to-skin-converter':
+        return <MinecraftImageToSkinConverter onNavigate={onNavigate} />;
+      case 'minecraft-cape-elytra-designer':
+        return <MinecraftCapeElytraDesigner onNavigate={onNavigate} />;
+      case 'minecraft-texture-pack-maker':
+        return <MinecraftTexturePackMaker onNavigate={onNavigate} />;
       case 'robux-tax-calculator':
         return <RobuxTaxCalculator />;
       case 'roblox-limited-resale-split-calculator':
@@ -566,6 +589,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <RobloxGameRevenueEstimator />;
       case 'roblox-shirt-template-maker':
         return <RobloxShirtTemplateMaker />;
+      case 'roblox-shirt-pants-template-maker':
+        return <RobloxShirtPantsTemplateMaker />;
       case 'roblox-thumbnail-resizer':
         return <RobloxThumbnailResizer />;
       case 'roblox-studs-converter':
@@ -1388,6 +1413,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
             ? { name: 'PC Tools', path: '/pc-tools' }
             : tool.gameId === 'device-testers'
             ? { name: 'Device Testers', path: '/device-testers' }
+            : tool.gameId === 'creator-tools'
+            ? { name: 'Creator Tools', path: '/creator-tools' }
             : { name: 'Tools', path: '/tools' }
         ]),
     ...(category ? [{ name: category.name, path: `/categories?cat=${category.id}` }] : []),
@@ -1419,6 +1446,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
       ? 'PC Tools'
       : tool.gameId === 'device-testers'
       ? 'Device Testers'
+      : tool.gameId === 'creator-tools'
+      ? 'Creator Tools'
       : game?.name || 'Gaming';
 
   // Sibling tools in the same game for the Game Hub linking module
@@ -1474,13 +1503,17 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                {game && (
+                {(game || isCreatorTool(tool)) && (
                   <button
                     onClick={() => onNavigate(gamePath)}
                     className="text-xs font-semibold text-[var(--text-soft)] hover:text-[var(--accent)] font-mono transition-colors flex items-center gap-1.5"
                   >
-                    {getGameIcon(game.id, 'w-4 h-4')}
-                    <span>{game.name}</span>
+                    {isCreatorTool(tool) ? (
+                      <CreatorToolIcon iconName={tool.icon} className="w-4 h-4 text-[var(--primary-light)]" />
+                    ) : (
+                      getGameIcon(game!.id, 'w-4 h-4')
+                    )}
+                    <span>{game?.name || hubDisplayName}</span>
                   </button>
                 )}
                 {category && (
@@ -1502,15 +1535,17 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                     </span>
                   </>
                 )}
-                <span className="text-[var(--muted)]">·</span>
-                <span className="text-[11px] text-[var(--muted)] font-mono">Verified Engine</span>
               </div>
 
-              {/* One Clear H1 for SEO with Game Logo */}
+              {/* One Clear H1 for SEO with Icon */}
               <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight flex items-center gap-3 sm:gap-3.5 flex-wrap">
-                {game && (
+                {(game || isCreatorTool(tool)) && (
                   <span className="p-2 sm:p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-md inline-flex items-center justify-center shrink-0">
-                    {getGameIcon(game.id, 'w-7 h-7 sm:w-8 sm:h-8')}
+                    {isCreatorTool(tool) ? (
+                      <CreatorToolIcon iconName={tool.icon} className="w-7 h-7 sm:w-8 sm:h-8 text-[var(--primary-light)]" />
+                    ) : (
+                      getGameIcon(game!.id, 'w-7 h-7 sm:w-8 sm:h-8')
+                    )}
                   </span>
                 )}
                 <span>{tool.h1}</span>
@@ -1528,8 +1563,6 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <strong>{tool.rating}</strong>
                 </span>
-                <span>•</span>
-                <span>{tool.userCount}</span>
               </div>
               <button
                 onClick={handleShare}
@@ -1632,16 +1665,11 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
             {/* 3 to 5 Worked Real-World Examples & Scenarios */}
             {workedExamples && workedExamples.length > 0 && (
               <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-6">
-                <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
-                  <div className="flex items-center gap-2.5">
-                    <Calculator className="w-5 h-5 text-[var(--primary-light)]" />
-                    <h2 className="text-lg sm:text-xl font-bold text-white">
-                      Worked Examples & Real-World Scenarios ({workedExamples.length})
-                    </h2>
-                  </div>
-                  <span className="text-[11px] font-mono text-[var(--primary-light)] bg-[rgba(139,92,246,0.1)] border border-[rgba(139,92,246,0.2)] px-2.5 py-0.5 rounded-full hidden sm:inline-block">
-                    Verified Calculations
-                  </span>
+                <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)]">
+                  <Calculator className="w-5 h-5 text-[var(--primary-light)]" />
+                  <h2 className="text-lg sm:text-xl font-bold text-white">
+                    Worked Examples & Real-World Scenarios ({workedExamples.length})
+                  </h2>
                 </div>
 
                 <div className="space-y-5">

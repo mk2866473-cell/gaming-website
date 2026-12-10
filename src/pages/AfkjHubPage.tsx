@@ -63,7 +63,7 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'AFK Journey', path: '/afk-journey' }
+    { name: 'AFK Journey', path: '/games/afk-journey' }
   ];
 
   const handleShare = () => {

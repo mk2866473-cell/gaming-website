@@ -47,6 +47,7 @@ const GtaOnlineHubPage = React.lazy(() => import('./pages/GtaOnlineHubPage'));
 const Gta6HubPage = React.lazy(() => import('./pages/Gta6HubPage'));
 const PcToolsHubPage = React.lazy(() => import('./pages/PcToolsHubPage'));
 const DeviceTestersHubPage = React.lazy(() => import('./pages/DeviceTestersHubPage'));
+const CreatorToolsHubPage = React.lazy(() => import('./pages/CreatorToolsHubPage'));
 const ToolsDirectoryPage = React.lazy(() => import('./pages/ToolsDirectoryPage'));
 const ToolDetailPage = React.lazy(() => import('./pages/ToolDetailPage'));
 const GamesPage = React.lazy(() => import('./pages/GamesPage'));
@@ -63,21 +64,40 @@ const QaGameHubPage = React.lazy(() => import('./pages/QaGameHubPage'));
 const QaDetailPage = React.lazy(() => import('./pages/QaDetailPage'));
 const ResetTimersPage = React.lazy(() => import('./pages/ResetTimersPage'));
 
-import { getToolBySlug } from './data/gamesAndTools';
+import { getToolBySlug, resolveCanonicalGamePath } from './data/gamesAndTools';
 import { getCodesPageBySlug } from './data/codesData';
 import { getQaEntry } from './data/qaData';
 import AdLayout from './components/ads/AdLayout';
 
 const RETIRED_TOOL_REDIRECTS: Record<string, string> = {
   'robux-calculator': 'robux-to-usd-calculator',
+  'roblox-tax-calculator': 'robux-tax-calculator',
   'blox-fruits-calculator': 'blox-fruits-trading-calculator',
   'blox-fruits-stat-reset-planner': 'blox-fruits-stat-calculator',
   'roblox-developer-earnings-calculator': 'roblox-group-payout-calculator'
 };
 
+const NON_GAME_TOP_LEVEL_ROUTES = new Set([
+  '/',
+  '/tools',
+  '/games',
+  '/categories',
+  '/about',
+  '/privacy',
+  '/terms',
+  '/disclaimer',
+  '/reset-timers',
+  '/codes',
+  '/qa',
+  '/pc-tools',
+  '/device-testers',
+  '/creator-tools'
+]);
+
 function resolveRedirectedRoute(path: string): string {
   const [pathname, query = ''] = path.split('?');
-  const clean = pathname.replace(/\/+$/, '');
+  const clean = (pathname === '/' ? '/' : pathname.replace(/\/+$/, '')) || '/';
+
   if (clean.startsWith('/tools/')) {
     const slug = clean.replace('/tools/', '');
     const targetSlug = RETIRED_TOOL_REDIRECTS[slug];
@@ -85,6 +105,41 @@ function resolveRedirectedRoute(path: string): string {
       return `/tools/${targetSlug}${query ? `?${query}` : ''}`;
     }
   }
+
+  // Redirect /games?game=<slug-or-alias> to canonical /games/<slug>
+  if (clean === '/games' && query) {
+    const params = new URLSearchParams(query);
+    const gameParam = params.get('game');
+    if (gameParam) {
+      const canonicalHub = resolveCanonicalGamePath(gameParam);
+      if (canonicalHub) {
+        params.delete('game');
+        const remaining = params.toString();
+        return `${canonicalHub}${remaining ? `?${remaining}` : ''}`;
+      }
+    }
+  }
+
+  // Redirect /games/<alias> (e.g. /games/hsr, /games/pet-simulator-99, /games/pokemon-go) to canonical /games/<slug>
+  if (clean.startsWith('/games/')) {
+    const sub = clean.slice('/games/'.length);
+    if (sub && !sub.includes('/')) {
+      const canonicalHub = resolveCanonicalGamePath(sub);
+      if (canonicalHub && canonicalHub !== clean) {
+        return `${canonicalHub}${query ? `?${query}` : ''}`;
+      }
+    }
+  }
+
+  // Redirect legacy single-segment game hub paths (e.g. /minecraft, /roblox, /ps99, /helldivers-2) to /games/<slug>
+  if (!NON_GAME_TOP_LEVEL_ROUTES.has(clean) && !clean.includes('/', 1)) {
+    const seg = clean.slice(1);
+    const canonicalHub = resolveCanonicalGamePath(seg);
+    if (canonicalHub && canonicalHub !== clean) {
+      return `${canonicalHub}${query ? `?${query}` : ''}`;
+    }
+  }
+
   return path;
 }
 
@@ -268,9 +323,15 @@ export default function App() {
       return <GamesPage selectedGameSlug="genshin" onNavigate={navigate} />;
     }
 
-    // 7.0 Dedicated FPS & Aim Esports Hub
+    // 7.0 Dedicated FPS & Aim Esports, Esports & Competitive, and Gaming Utilities Hubs
     if (cleanRoute === '/fps' || cleanRoute === '/games/fps') {
       return <GamesPage selectedGameSlug="fps" onNavigate={navigate} />;
+    }
+    if (cleanRoute === '/esports' || cleanRoute === '/games/esports') {
+      return <GamesPage selectedGameSlug="esports" onNavigate={navigate} />;
+    }
+    if (cleanRoute === '/general' || cleanRoute === '/games/general') {
+      return <GamesPage selectedGameSlug="general" onNavigate={navigate} />;
     }
 
     // 7.1 Dedicated Helldivers 2 Hub / Filter
@@ -386,6 +447,11 @@ export default function App() {
     // 7.22 Dedicated Device Testers Hub
     if (cleanRoute === '/device-testers') {
       return <DeviceTestersHubPage onNavigate={navigate} />;
+    }
+
+    // 7.23 Dedicated Creator Tools Hub
+    if (cleanRoute === '/creator-tools') {
+      return <CreatorToolsHubPage onNavigate={navigate} />;
     }
 
     // 8. Individual Tool Page (/tools/:slug)

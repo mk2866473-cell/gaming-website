@@ -5,7 +5,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { Search, ArrowUpDown } from 'lucide-react';
-import { TOOLS, GAMES, CATEGORIES, ToolItem, getGameById } from '../data/gamesAndTools';
+import { TOOLS, GAMES, CATEGORIES, ToolItem, getGameById, getGamePath } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
 import BrandLogo from '../components/BrandLogo';
 import Breadcrumbs from '../components/Breadcrumbs';
@@ -209,7 +209,7 @@ export default function ToolsDirectoryPage({ onNavigate }: ToolsDirectoryPagePro
                 key={tool.id}
                 tool={tool}
                 onSelectTool={(slug) => onNavigate(`/tools/${slug}`)}
-                onNavigateToGame={(gameSlug) => onNavigate(`/games?game=${gameSlug}`)}
+                onNavigateToGame={(gameSlug) => onNavigate(getGamePath(gameSlug))}
               />
             ))}
           </div>

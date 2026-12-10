@@ -7,6 +7,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Search, X, ArrowRight, Gamepad2, Sparkles, Filter } from 'lucide-react';
 import { TOOLS, GAMES, ToolItem, GameInfo, getGamePath, getGameById } from '../data/gamesAndTools';
 import { getGameIcon } from './GameIcons';
+import { CreatorToolIcon, isCreatorTool } from './CreatorToolIcon';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -277,7 +278,11 @@ export default function SearchModal({ isOpen, onClose, onSelectTool, onNavigate 
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-[#0c122e] border border-indigo-950 flex items-center justify-center flex-shrink-0 group-hover:border-indigo-800 transition-colors">
-                        {getGameIcon(tool.gameId, 'w-4 h-4')}
+                        {isCreatorTool(tool) ? (
+                          <CreatorToolIcon iconName={tool.icon} className="w-4 h-4 text-[var(--primary-light)]" />
+                        ) : (
+                          getGameIcon(tool.gameId, 'w-4 h-4')
+                        )}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">

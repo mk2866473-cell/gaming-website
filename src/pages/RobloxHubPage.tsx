@@ -61,7 +61,7 @@ export default function RobloxHubPage({ onNavigate }: RobloxHubPageProps) {
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Roblox Tools', path: '/roblox' }
+    { name: 'Roblox Tools', path: '/games/roblox' }
   ];
 
   return (
@@ -75,7 +75,7 @@ export default function RobloxHubPage({ onNavigate }: RobloxHubPageProps) {
 
       <div className="space-y-10 sm:space-y-12">
         {/* Hub Top Banner Ad Slot */}
-        <AdLayout.HubTop currentPath="/roblox" />
+        <AdLayout.HubTop currentPath="/games/roblox" />
 
         {/* Dynamic Game Codes Banner */}
         <HubCodesBanner hubPath="/games/roblox" onNavigate={onNavigate} />

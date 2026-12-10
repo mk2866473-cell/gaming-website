@@ -96,7 +96,7 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Helldivers 2 Utilities', path: '/helldivers-2' }
+    { name: 'Helldivers 2 Utilities', path: '/games/helldivers-2' }
   ];
 
   return (
@@ -105,10 +105,11 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
         title="Helldivers 2 Utilities Hub - 16 Free Calculators, Recoil & War Maps 2026"
         description="Official Helldivers 2 Utilities Hub 2026. 16 free calculators: Recoil Pattern Visualizer, Enemy Weakness Matrix, Armor Tier List, Super Credits Farm, Warbond Medals, and Galactic War Map."
         canonicalPath="/games/helldivers-2"
+        breadcrumbs={breadcrumbs}
       />
 
       {/* Hub Top Banner Ad Slot */}
-      <AdLayout.HubTop currentPath="/helldivers-2" />
+      <AdLayout.HubTop currentPath="/games/helldivers-2" />
 
       {/* Hero Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">

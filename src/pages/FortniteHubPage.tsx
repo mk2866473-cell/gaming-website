@@ -57,7 +57,7 @@ export default function FortniteHubPage({ onNavigate }: FortniteHubPageProps) {
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Fortnite Tools', path: '/fortnite' }
+    { name: 'Fortnite Tools', path: '/games/fortnite' }
   ];
 
   return (
@@ -71,7 +71,7 @@ export default function FortniteHubPage({ onNavigate }: FortniteHubPageProps) {
 
       <div className="space-y-10 sm:space-y-12">
         {/* Hub Top Banner Ad Slot */}
-        <AdLayout.HubTop currentPath="/fortnite" />
+        <AdLayout.HubTop currentPath="/games/fortnite" />
 
         {/* Breadcrumb & Hero Header */}
         <div>

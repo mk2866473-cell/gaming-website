@@ -61,7 +61,7 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Starfield', path: '/starfield' }
+    { name: 'Starfield', path: '/games/starfield' }
   ];
 
   const faqs = [

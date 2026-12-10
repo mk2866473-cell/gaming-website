@@ -64,7 +64,7 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: "Baldur's Gate 3", path: '/baldurs-gate-3' }
+    { name: "Baldur's Gate 3", path: '/games/baldurs-gate-3' }
   ];
 
   const faqs = [

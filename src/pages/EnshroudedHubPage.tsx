@@ -63,7 +63,7 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
 
   const breadcrumbs = [
     { name: 'Games', path: '/games' },
-    { name: 'Enshrouded', path: '/enshrouded' }
+    { name: 'Enshrouded', path: '/games/enshrouded' }
   ];
 
   const handleShare = () => {
