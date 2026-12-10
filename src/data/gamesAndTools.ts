@@ -624,6 +624,13 @@ export const CATEGORIES: CategoryInfo[] = [
     icon: 'Dices'
   },
   {
+    id: 'general',
+    slug: 'general',
+    name: 'General',
+    description: 'General creative makers and non-game utility generators.',
+    icon: 'Palette'
+  },
+  {
     id: 'pc-tools',
     slug: 'pc-tools',
     name: 'PC Tools',

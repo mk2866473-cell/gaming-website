@@ -1651,6 +1651,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://gamingtoolshub.com/tools/roblox-classic-t-shirt-maker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://gamingtoolshub.com/tools/minecraft-map-art-planner</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -1677,6 +1682,26 @@
   </url>
   <url>
     <loc>https://gamingtoolshub.com/tools/minecraft-texture-pack-maker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/minecraft-painting-creator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/perler-bead-pattern-maker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/cross-stitch-pattern-maker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/gaming-clan-logo-maker</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

@@ -124,6 +124,9 @@ function getTechnicalMetadata(tool: ToolItem): string {
     if (tool.id.includes('stronghold')) {
       return 'Eye Triangulation';
     }
+    if (tool.id.includes('painting-creator')) {
+      return '7 Sizes · Java .zip Pack';
+    }
     if (tool.id.includes('pixel')) {
       return '16 Map Colours';
     }
@@ -392,6 +395,7 @@ function getTechnicalMetadata(tool: ToolItem): string {
   }
 
   if (tool.gameId === 'roblox') {
+    if (tool.id === 'roblox-classic-t-shirt-maker') return '512×512 PNG · Front Safe Area';
     if (tool.id.includes('resale-split')) return '50 / 10 / 10 / 30 Split';
     if (tool.id.includes('robux') || tool.id.includes('devex')) return 'DevEx $0.0038 Rate';
     if (tool.id.includes('tax')) return '30% Marketplace Net';
@@ -418,6 +422,18 @@ function getTechnicalMetadata(tool: ToolItem): string {
     if (tool.id.includes('hangar-cargo')) return '50 Crates · 3 Tiers';
     if (tool.id.includes('vehicle-cargo')) return '40 Cars · 10 Collections';
     return 'Title Update 1.73';
+  }
+
+  if (tool.id === 'cross-stitch-pattern-maker') {
+    return '489 DMC Floss · 14/16/18ct · PDF';
+  }
+
+  if (tool.id === 'perler-bead-pattern-maker') {
+    return 'Perler · Hama · Artkal · PNG/PDF';
+  }
+
+  if (tool.id === 'gaming-clan-logo-maker') {
+    return '1024×1024 PNG · Vector Crest';
   }
 
   if (tool.gameId === 'general') {

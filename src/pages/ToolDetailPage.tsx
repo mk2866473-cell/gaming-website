@@ -59,6 +59,7 @@ const MinecraftPixelArtPlanner = React.lazy(() => import('../components/tools/Mi
 const MinecraftImageToSkinConverter = React.lazy(() => import('../components/tools/MinecraftImageToSkinConverter'));
 const MinecraftCapeElytraDesigner = React.lazy(() => import('../components/tools/MinecraftCapeElytraDesigner'));
 const MinecraftTexturePackMaker = React.lazy(() => import('../components/tools/MinecraftTexturePackMaker'));
+const MinecraftPaintingCreator = React.lazy(() => import('../components/tools/MinecraftPaintingCreator'));
 // Roblox tools
 const RobuxTaxCalculator = React.lazy(() => import('../components/tools/RobuxTaxCalculator'));
 const RobuxCalculator = React.lazy(() => import('../components/tools/RobuxCalculator'));
@@ -84,6 +85,7 @@ const RobloxUgcCalculator = React.lazy(() => import('../components/tools/RobloxU
 const RobloxGameRevenueEstimator = React.lazy(() => import('../components/tools/RobloxGameRevenueEstimator'));
 const RobloxShirtTemplateMaker = React.lazy(() => import('../components/tools/RobloxShirtTemplateMaker'));
 const RobloxShirtPantsTemplateMaker = React.lazy(() => import('../components/tools/RobloxShirtPantsTemplateMaker'));
+const RobloxClassicTShirtMaker = React.lazy(() => import('../components/tools/RobloxClassicTShirtMaker'));
 const RobloxThumbnailResizer = React.lazy(() => import('../components/tools/RobloxThumbnailResizer'));
 const RobloxStudsConverter = React.lazy(() => import('../components/tools/RobloxStudsConverter'));
 const RobloxBrickColorPicker = React.lazy(() => import('../components/tools/RobloxBrickColorPicker'));
@@ -458,6 +460,9 @@ const StickDriftTest = React.lazy(() => import('../components/tools/StickDriftTe
 const ControllerVibrationTest = React.lazy(() => import('../components/tools/ControllerVibrationTest'));
 const AimTrainer = React.lazy(() => import('../components/tools/AimTrainer'));
 const PcDevicePendingToolNotice = React.lazy(() => import('../components/tools/PcDevicePendingToolNotice'));
+const PerlerBeadPatternMaker = React.lazy(() => import('../components/tools/PerlerBeadPatternMaker'));
+const CrossStitchPatternMaker = React.lazy(() => import('../components/tools/CrossStitchPatternMaker'));
+const GamingClanLogoMaker = React.lazy(() => import('../components/tools/GamingClanLogoMaker'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -541,6 +546,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <MinecraftCapeElytraDesigner onNavigate={onNavigate} />;
       case 'minecraft-texture-pack-maker':
         return <MinecraftTexturePackMaker onNavigate={onNavigate} />;
+      case 'minecraft-painting-creator':
+        return <MinecraftPaintingCreator onNavigate={onNavigate} />;
       case 'robux-tax-calculator':
         return <RobuxTaxCalculator />;
       case 'roblox-limited-resale-split-calculator':
@@ -591,6 +598,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <RobloxShirtTemplateMaker />;
       case 'roblox-shirt-pants-template-maker':
         return <RobloxShirtPantsTemplateMaker />;
+      case 'roblox-classic-t-shirt-maker':
+        return <RobloxClassicTShirtMaker onNavigate={onNavigate} />;
       case 'roblox-thumbnail-resizer':
         return <RobloxThumbnailResizer />;
       case 'roblox-studs-converter':
@@ -1377,6 +1386,12 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <ControllerVibrationTest />;
       case 'aim-trainer':
         return <AimTrainer />;
+      case 'perler-bead-pattern-maker':
+        return <PerlerBeadPatternMaker />;
+      case 'cross-stitch-pattern-maker':
+        return <CrossStitchPatternMaker />;
+      case 'gaming-clan-logo-maker':
+        return <GamingClanLogoMaker />;
       default:
         if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
           return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;
@@ -1403,7 +1418,7 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
     }
   };
 
-  const gamePath = game ? getGamePath(game.id) : '/games';
+  const gamePath = game ? getGamePath(game.id) : getGamePath(tool.gameId);
 
   const breadcrumbs = [
     ...(game
@@ -1417,16 +1432,22 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
             ? { name: 'Creator Tools', path: '/creator-tools' }
             : { name: 'Tools', path: '/tools' }
         ]),
-    ...(category ? [{ name: category.name, path: `/categories?cat=${category.id}` }] : []),
+    ...(category && tool.gameId !== 'creator-tools'
+      ? [{ name: category.name, path: `/categories?cat=${category.id}` }]
+      : []),
     { name: tool.name, path: `/tools/${tool.slug}` }
   ];
 
   const relatedTools = useMemo(() => {
+    const allowCrossHub = tool.gameId === 'creator-tools';
     const specificSameHub = tool.relatedToolIds
       .map(id => TOOLS.find(t => t.id === id))
-      .filter((t): t is ToolItem => Boolean(t && t.id !== tool.id && t.gameId === tool.gameId));
+      .filter((t): t is ToolItem => Boolean(t && t.id !== tool.id && (allowCrossHub || t.gameId === tool.gameId)));
     const sameGame = TOOLS.filter(
-      t => t.gameId === tool.gameId && t.id !== tool.id && !specificSameHub.some(s => s.id === t.id)
+      t =>
+        t.id !== tool.id &&
+        !specificSameHub.some(s => s.id === t.id) &&
+        (allowCrossHub ? (t.creatorHub === true || t.gameId === 'creator-tools') : t.gameId === tool.gameId)
     );
     return [...specificSameHub, ...sameGame].slice(0, 6);
   }, [tool]);
@@ -1450,8 +1471,11 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
       ? 'Creator Tools'
       : game?.name || 'Gaming';
 
-  // Sibling tools in the same game for the Game Hub linking module
+  // Sibling tools in the same game (or Creator Tools hub) for the Hub linking module
   const gameTools = useMemo(() => {
+    if (tool.gameId === 'creator-tools') {
+      return TOOLS.filter(t => (t.creatorHub === true || t.gameId === 'creator-tools') && t.id !== tool.id).slice(0, 6);
+    }
     return TOOLS.filter(t => t.gameId === tool.gameId && t.id !== tool.id).slice(0, 6);
   }, [tool.gameId, tool.id]);
 
@@ -1849,20 +1873,20 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
               </section>
             )}
 
-            {/* Dedicated Game Hub & Ecosystem Linking Module */}
-            {game && (
+            {/* Dedicated Game / Creator Hub & Ecosystem Linking Module */}
+            {(game || tool.gameId === 'creator-tools') && (
               <section className="bg-gradient-to-r from-[var(--surface)] to-[var(--bg)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--accent)] block mb-1">
-                      Official Game Knowledge Hub
+                      {game ? 'Official Game Knowledge Hub' : 'Official Creator Hub'}
                     </span>
                     <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
                       <Compass className="w-5 h-5 text-[var(--accent)]" />
-                      More {game.name} Calculators & Tools
+                      More {hubDisplayName} {game ? 'Calculators & Tools' : ''}
                     </h2>
                     <p className="text-xs text-[var(--muted)] mt-1 max-w-xl">
-                      Access the full suite of {game.name} utilities, builders, conversion charts, and calculators in our dedicated game center.
+                      Access the full suite of {hubDisplayName} utilities, builders, conversion charts, and makers in our dedicated hub.
                     </p>
                   </div>
 
@@ -1870,7 +1894,7 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                     onClick={() => onNavigate(gamePath)}
                     className="px-4 py-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] text-white font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-lg self-start sm:self-auto flex-shrink-0"
                   >
-                    <span>Visit {game.name} Hub</span>
+                    <span>Visit {hubDisplayName} Hub</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1879,7 +1903,7 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                 {gameTools.length > 0 && (
                   <div className="pt-3 border-t border-[var(--border)]">
                     <span className="text-[11px] text-[var(--muted)] block mb-2 font-medium">
-                      Popular {game.name} utilities:
+                      Popular {hubDisplayName} utilities:
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {gameTools.map(t => (
@@ -1928,12 +1952,12 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className="bg-[var(--bg)] px-3 py-1.5 rounded-lg border border-[var(--border)]">
-                  <span className="text-[10px] text-[var(--muted)] block">Game</span>
+                  <span className="text-[10px] text-[var(--muted)] block">{game ? 'Game' : 'Hub'}</span>
                   <button
                     onClick={() => onNavigate(gamePath)}
                     className="font-semibold text-[var(--primary-light)] hover:text-[var(--accent)] hover:underline truncate block max-w-full text-left transition-colors"
                   >
-                    {game?.name || 'General'}
+                    {game?.name || hubDisplayName}
                   </button>
                 </div>
 
@@ -1960,7 +1984,7 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                   KEEP GOING
                 </p>
                 <h2 className="text-lg sm:text-xl font-bold text-[var(--text)] tracking-tight">
-                  Related {hubDisplayName} Tools
+                  {hubDisplayName === 'Creator Tools' ? 'Related Creator Tools' : `Related ${hubDisplayName} Tools`}
                 </h2>
               </div>
               {(gameCodesEntry || gameQaHub) && (

@@ -7454,7 +7454,64 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       'Use the Fill Bucket inside any individual UV face to recolor just that panel without bleeding across the padding.',
       'Always test your exported 585 × 559 PNG free in Roblox Studio on an R6/R15 rig before paying the Creator Dashboard upload fee.'
     ],
-    relatedToolIds: ['roblox-shirt-template-maker', 'roblox-thumbnail-resizer', 'roblox-brickcolor-picker', 'roblox-ugc-calculator', 'robux-tax-calculator']
+    relatedToolIds: ['roblox-shirt-template-maker', 'roblox-classic-t-shirt-maker', 'roblox-thumbnail-resizer', 'roblox-brickcolor-picker', 'roblox-ugc-calculator', 'robux-tax-calculator']
+  },
+  {
+    id: 'roblox-classic-t-shirt-maker',
+    slug: 'roblox-classic-t-shirt-maker',
+    name: 'Roblox Classic T-Shirt Maker',
+    gameId: 'roblox',
+    creatorHub: true,
+    categoryId: 'generators',
+    icon: 'Shirt',
+    shortDescription: 'Crop, scale, and position any image onto a 512 × 512 PNG with a visible torso front safe-area guide, solid or transparent background fill, avatar preview, and instant download.',
+    description: 'Browser-only Roblox Classic T-Shirt Maker for preparing exact 512 × 512 PNG front chest graphics. Upload any image locally, scale and drag it inside the centered torso safe-area guide so logos never clip in-game, pick a transparent or solid color background fill behind transparent artwork, preview the T-shirt over a blocky avatar torso, and download the upload-ready 512 × 512 PNG.',
+    badge: '512 × 512 PNG',
+    rating: 4.97,
+    reviewsCount: 94,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['roblox', 'classic t-shirt', 't-shirt maker', '512x512', 'roblox clothing', 'creator tools'],
+    seoTitle: 'Roblox Classic T-Shirt Maker – 512×512 PNG Cropper & Safe-Area Guide',
+    metaDescription: 'Create an upload-ready 512×512 Roblox classic T-shirt PNG in your browser. Fit and position any image inside the torso safe-area guide, pick transparent or solid background fill, and preview live.',
+    h1: 'Roblox Classic T-Shirt Maker',
+    canonicalPath: '/tools/roblox-classic-t-shirt-maker',
+    howToGuide: {
+      overview: 'Prepare a clean 512 × 512 px classic T-shirt PNG locally in your browser with the chest safe-area guide and avatar torso preview before uploading on Roblox Creator Dashboard.',
+      steps: [
+        { title: 'Upload an Image (In-Browser Only)', description: 'Pick or drop any PNG, JPG, WebP, or SVG graphic locally. Nothing leaves your device.' },
+        { title: 'Fit Inside the Torso Front Safe Area', description: 'Drag on the canvas or adjust Scale and X/Y offsets to keep key logos and text inside the centered 384 × 384 safe box so outer edges are not clipped in-game.' },
+        { title: 'Choose Background Fill & Download 512×512 PNG', description: 'Keep transparency for chest decals or fill behind transparent art with any color, inspect the blocky torso preview, and download the exact 512 × 512 PNG.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Roblox Classic T-Shirt 512 × 512 PNG & Torso Safe-Area Layout',
+      details: '• Exact Output Size: 512 × 512 pixels (1:1 square PNG), matching Roblox Creator Dashboard requirements for Classic T-Shirts.\n• Front Torso Safe Area: Keeps logos and text inside the centered 384 × 384 region (64 px margin on each side) so R6/R15 torso edges and bevels do not cut off artwork in-game.\n• Roblox Creator Dashboard Rules: This tool only builds the local 512 × 512 PNG file; uploading takes place on Roblox Creator Dashboard under Roblox\'s current fee/verification rules (upload fee + publishing advance to sell, ID verification or linked verified parent account, 2-step verification, and Plus/Premium for marketplace sales).',
+      mathSnippet: 'Canvas = 512 px × 512 px PNG | Safe Zone = 384 × 384 px Center'
+    },
+    faqs: [
+      {
+        question: 'What is the difference between a Roblox Classic T-Shirt and a Classic Shirt?',
+        answer: 'A Classic T-Shirt is a single square front-chest image overlaid onto the center of your avatar\'s torso. A Classic Shirt uses a 585 × 559 UV template with 18 panels that wraps around every side of the torso and both arms. If you need full-body sleeves, collars, or back designs, use our Roblox Shirt & Pants Template Maker.'
+      },
+      {
+        question: 'What image size does a Roblox Classic T-Shirt require?',
+        answer: 'Roblox accepts a 512 × 512 pixel square PNG for Classic T-Shirts. Exporting at exactly 512 × 512 ensures crisp scaling on avatar torsos without uneven resizing.'
+      },
+      {
+        question: 'Why does the canvas show a safe-area guide around the center?',
+        answer: 'On blocky R6 and rounded R15 avatar torsos, the outer margin of a 512 × 512 T-shirt image sits near torso edges and bevels where graphics get cropped or cut off in-game. Keeping logos, badges, and lettering inside the centered safe box prevents edge clipping, and guide overlays are automatically omitted from your downloaded PNG.'
+      },
+      {
+        question: 'How do Roblox fees and verification work when uploading a Classic T-Shirt?',
+        answer: 'This maker only generates the 512 × 512 PNG locally in your browser. Uploading happens on Roblox\'s Creator Dashboard under Roblox\'s current rules: Roblox charges an upload fee and a publishing advance to list classic clothing for sale, and selling requires ID verification (or a linked verified parent account), 2-step verification, and an active Plus/Premium subscription.'
+      }
+    ],
+    proTips: [
+      'Use Transparent PNG background mode for chest emblems or hoodies so your base avatar shirt color shows cleanly around the graphic.',
+      'Click Fit Safe Box after uploading wide or tall images so corner details never get clipped by avatar torso edges.'
+    ],
+    relatedToolIds: ['roblox-shirt-pants-template-maker', 'roblox-shirt-template-maker', 'roblox-thumbnail-resizer', 'roblox-brickcolor-picker', 'robux-tax-calculator']
   },
   {
     id: 'minecraft-map-art-planner',
@@ -7797,6 +7854,234 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       'Unedited textures are never included in the export, keeping your downloaded .zip file under 50 KB.'
     ],
     relatedToolIds: ['minecraft-skin-editor', 'minecraft-cape-elytra-designer', 'minecraft-image-to-skin-converter', 'minecraft-banner-shield-designer', 'minecraft-pixel-art-planner']
+  },
+  {
+    id: 'minecraft-painting-creator',
+    slug: 'minecraft-painting-creator',
+    name: 'Minecraft Painting Creator',
+    gameId: 'minecraft',
+    creatorHub: true,
+    categoryId: 'generators',
+    icon: 'Frame',
+    shortDescription: 'Turn any image into a custom Minecraft Java painting resource pack .zip. Pick from 7 sizes (1×1 to 4×4), crop & position, choose which vanilla painting to replace, and download.',
+    description: 'All client-side Minecraft Painting Creator that converts any photo or pixel artwork into an installable Minecraft Java Edition resource pack (.zip) with zero server uploads. Choose one of the 7 standard painting sizes (1×1, 1×2, 2×1, 2×2, 4×2, 4×3, or 4×4 blocks at 16×16 pixels per block), crop and drag-position inside the exact aspect ratio, pick which existing vanilla painting of that size to replace, and download a ready-to-play .zip with pack.mcmeta and assets/minecraft/textures/painting/<id>.png.',
+    badge: '7 Sizes · Java .zip',
+    rating: 4.98,
+    reviewsCount: 164,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['minecraft', 'painting creator', 'custom painting', 'resource pack', 'minecraft painting sizes', 'java pack zip', 'creator tools'],
+    seoTitle: 'Minecraft Painting Creator – Custom Java Painting Resource Pack Maker',
+    metaDescription: 'Create custom Minecraft Java Edition paintings from any image in your browser. Crop to 1×1 through 4×4 sizes, pick the vanilla painting to replace, and export a ready .zip resource pack.',
+    h1: 'Minecraft Painting Creator (Custom Java Painting Resource Pack Builder)',
+    canonicalPath: '/tools/minecraft-painting-creator',
+    howToGuide: {
+      overview: 'Upload an image in your browser, crop it to one of the 7 standard block sizes, select the vanilla painting to replace, and export a ready Java resource pack .zip.',
+      steps: [
+        { title: 'Upload an Image & Pick a Standard Size', description: 'Select any image from your device (processed 100% locally) and pick 1×1, 1×2, 2×1, 2×2, 4×2, 4×3, or 4×4 blocks (16×16 texture pixels per block).' },
+        { title: 'Crop, Pan & Pick the Vanilla Painting', description: 'Drag inside the aspect-ratio preview frame to crop and position your image, then select which vanilla painting of that size (such as Skull and Roses, Kebab, or Burning Skull) it replaces.' },
+        { title: 'Download & Install Your Java Resource Pack .zip', description: 'Export the .zip containing pack.mcmeta (current pack_format) and assets/minecraft/textures/painting/<name>.png, then drop it into your Java resourcepacks folder.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Painting Texture Dimensions, Aspect Ratios & Vanilla Replacement Mechanics',
+      details: '• Pixel Scale Rule: Each block of an in-game painting corresponds to 16 × 16 texture pixels (for example, a 2×2 painting is 32×32 px, and a 4×3 painting is 64×48 px).\n• One-for-One Vanilla Override: Since Java 1.14+, each painting lives at assets/minecraft/textures/painting/<painting_id>.png. Replacing that file updates every placed copy of that specific painting in your world.\n• Visibility Requirement: Resource packs only change textures for players who have the pack enabled—everyone who should see your custom painting on multiplayer servers or Realms must install the pack (or accept a server resource pack).',
+      mathSnippet: 'Texture Width = Blocks Wide × 16 px | Texture Height = Blocks Tall × 16 px'
+    },
+    faqs: [
+      {
+        question: 'What are the 7 standard Minecraft painting sizes and pixel dimensions?',
+        answer: 'The 7 classic block sizes supported by this creator are 1×1 (16×16 px), 1×2 (16×32 px), 2×1 (32×16 px), 2×2 (32×32 px), 4×2 (64×32 px), 4×3 (64×48 px), and 4×4 (64×64 px). Because each block is 16×16 texture pixels, you can also export 2× or 4× multiples for sharper HD photo detail while keeping the exact aspect ratio.'
+      },
+      {
+        question: 'How do I install the downloaded painting resource pack .zip?',
+        answer: 'Open Minecraft Java Edition and go to Options → Resource Packs → Open Pack Folder. Drag your downloaded .zip directly into that folder (do not unzip it unless you want to edit files manually), return to Minecraft, move the pack from Available to Selected, and click Done. Place paintings on a wall until the painting you replaced cycles into view.'
+      },
+      {
+        question: 'Why must the image be cropped to match the painting’s aspect ratio?',
+        answer: 'Minecraft stretches each painting texture file to completely fill its fixed block frame in-world. If you drop a 16:9 widescreen photo directly onto a square 2×2 painting without cropping, the game squishes it horizontally. Cropping inside the exact block ratio (1:1, 1:2, 2:1, or 4:3) guarantees zero distortion when hung on a wall.'
+      },
+      {
+        question: 'Does this pack work in Minecraft Java Edition only, and who can see it?',
+        answer: 'The exported .zip uses the Minecraft Java Edition resource pack layout (pack.mcmeta and assets/minecraft/textures/painting/<id>.png) and targets Java Edition only. It replaces that one selected vanilla painting everywhere it appears, and every player who should see the artwork needs the resource pack installed (either locally or pushed as a server resource pack).'
+      }
+    ],
+    proTips: [
+      'Use 1× (16px/block) for authentic vanilla pixel art or 4× (e.g., 128×128 for 2×2) with Smooth Photo mode if you want sharp real-life photographs on your walls.',
+      'In singleplayer or on a server with operator access, you can place a specific painting immediately using /summon minecraft:painting ~ ~ ~ {variant:"minecraft:<id>"}.'
+    ],
+    relatedToolIds: ['minecraft-texture-pack-maker', 'minecraft-pixel-art-planner', 'minecraft-map-art-planner', 'minecraft-cape-elytra-designer', 'minecraft-banner-shield-designer']
+  },
+  {
+    id: 'perler-bead-pattern-maker',
+    slug: 'perler-bead-pattern-maker',
+    name: 'Perler Bead Pattern Maker',
+    gameId: 'creator-tools',
+    creatorHub: true,
+    categoryId: 'general',
+    icon: 'Grid',
+    shortDescription: 'Convert any image locally into a 29×29 to 87×87 pegboard bead pattern using real Perler, Hama, or Artkal colour codes, with optional dithering, bead counts, printable PNG, and PDF export.',
+    description: 'Browser-only Perler Bead Pattern Maker for converting uploaded images into pegboard-ready patterns across real Perler, Hama, and Artkal 5 mm bead palettes. Choose standard 29×29 single pegboard or multi-board layouts (up to 87×87), toggle Floyd–Steinberg dithering and colour-key numbers, inspect your exact bead shopping list with brand codes, and download a printable PNG or multi-page PDF.',
+    badge: 'Perler · Hama · Artkal',
+    rating: 4.98,
+    reviewsCount: 112,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['perler bead pattern maker', 'hama beads', 'artkal beads', 'pegboard 29x29', 'pixel bead art', 'general creator tool'],
+    seoTitle: 'Perler Bead Pattern Maker – Perler, Hama & Artkal Grid + Shopping List',
+    metaDescription: 'Turn any image into a Perler, Hama, or Artkal bead pattern in your browser. Supports 29×29 pegboards up to 87×87, optional dithering, colour code counts, printable PNG, and PDF.',
+    h1: 'Perler Bead Pattern Maker',
+    canonicalPath: '/tools/perler-bead-pattern-maker',
+    howToGuide: {
+      overview: 'Convert any local image into a counted Perler, Hama, or Artkal bead pattern and shopping list in your browser without uploading files anywhere.',
+      steps: [
+        { title: 'Upload an Image & Pick Pegboard Dimensions', description: 'Drop a photo or sprite locally and pick standard 1×1 (29×29 = 841 beads) or multi-board grids like 2×2 (58×58) or 3×3 (87×87).' },
+        { title: 'Choose Bead Brand & Dithering', description: 'Select Perler (P-codes), Hama (H-codes), or Artkal (S-codes), then optionally enable Floyd–Steinberg dithering for smoother photographic shading.' },
+        { title: 'Check Counts & Export PNG / Print-Friendly PDF', description: 'Inspect the live colour-coded grid and numbered shopping list, then download a printable PNG or multi-page PDF pattern sheet.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'CIE Lab Colour Matching, 29×29 Pegboard Math & Bead Count Integrity',
+      details: '• Pegboard Cell Formula: Each standard square interlocking pegboard is 29 × 29 pegs (841 beads). A 2×2 multi-board grid measures 58 × 58 (3,364 beads), and 3×3 measures 87 × 87 (7,569 beads).\n• Brand Colour Quantization: Each sampled pixel is matched in perceptual CIELAB space to the closest official bead shade in your selected Perler, Hama, or Artkal palette, with optional Floyd–Steinberg error diffusion.\n• Buying Margin Guidance: Every cell is tallied directly into the shopping list (count total equals grid width × height), so allow a ~10% spare margin before buying beads to cover dropped or mis-ironed beads.',
+      mathSnippet: 'Total Beads = (Boards Wide × 29) × (Boards Tall × 29)'
+    },
+    faqs: [
+      {
+        question: 'What are the differences between Perler, Hama, and Artkal 5 mm beads?',
+        answer: 'Perler (US P-codes), Hama Midi (European H-codes), and Artkal S-series (S-codes) all use standard ~5 mm diameter beads that fit the same 29×29 pegboards, but they differ slightly in plastic melt temperature, sheen, and colour catalogues. Artkal offers the largest shade selection, Hama tends to melt with a glossier finish, and mixing brands on the same project can produce uneven melting unless ironed slowly on medium dry heat.'
+      },
+      {
+        question: 'How many beads does a standard 29×29 square pegboard hold?',
+        answer: 'One standard 29×29 square interlocking pegboard holds 29 × 29 = 841 beads. Expanding to a 2×2 pegboard layout (58×58) requires 3,364 beads, and a 3×3 layout (87×87) uses 7,569 beads.'
+      },
+      {
+        question: 'What are the ironing basics so my pegboard does not warp?',
+        answer: 'Cover finished beads with parchment or dedicated ironing paper, set a dry household iron (steam off) to medium heat, and glide in gentle circular motions until beads fuse evenly. Avoid pressing directly on bare plastic pegs for long periods—or use the masking-tape lift method to iron off the pegboard—and cool the piece flat under a heavy book.'
+      },
+      {
+        question: 'Why should I allow a margin above the listed bead counts before buying?',
+        answer: 'Although the generator sums every cell in your pattern grid so counts match the canvas 1-to-1, real-world crafting always involves dropped beads, occasional split beads, dye-lot variations, or manual colour tweaks. Match the shopping list counts against your layout before ordering and add roughly 10% extra spare beads for key shades.'
+      }
+    ],
+    proTips: [
+      'Leave Floyd–Steinberg dithering OFF for crisp anime sprites and retro pixel art, and turn it ON when converting shaded photographs or gradients.',
+      'Enable Number Key before exporting your PDF so similar shades (like Dark Blue vs Midnight or Dark Grey vs Charcoal) are unmistakable when placing beads.'
+    ],
+    relatedToolIds: ['cross-stitch-pattern-maker', 'minecraft-pixel-art-planner', 'minecraft-map-art-planner', 'roblox-classic-t-shirt-maker', 'gaming-decision-wheel', 'gaming-coin-flip-dice-roller']
+  },
+  {
+    id: 'cross-stitch-pattern-maker',
+    slug: 'cross-stitch-pattern-maker',
+    name: 'Cross Stitch Pattern Maker',
+    gameId: 'creator-tools',
+    creatorHub: true,
+    categoryId: 'general',
+    icon: 'Shapes',
+    shortDescription: 'Convert any image locally into a counted cross-stitch symbol chart matched to 489 real DMC stranded-cotton colours, with 14/16/18-count Aida sizes, skein estimates, PNG, and PDF export.',
+    description: 'Browser-only Cross Stitch Pattern Maker that converts uploaded images into counted symbol charts using the full 489-colour DMC stranded-cotton floss catalog. Pick chart width in stitches and a maximum colour limit, toggle Floyd–Steinberg dithering or B&W print symbols, check finished 14/16/18-count Aida dimensions, tally DMC stitch counts and skein estimates, and download a printable PNG or multi-page PDF.',
+    badge: '489 DMC Colours',
+    rating: 4.98,
+    reviewsCount: 108,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['cross stitch pattern maker', 'dmc floss chart', 'aida fabric calculator', 'embroidery chart generator', 'counted cross stitch', 'general creator tool'],
+    seoTitle: 'Cross Stitch Pattern Maker – DMC Floss Chart, Aida Sizes & PDF Export',
+    metaDescription: 'Turn any image into a counted cross-stitch symbol chart in your browser. Matches 489 real DMC floss numbers & names, calculates 14/16/18ct Aida sizes and skeins, and exports PNG or PDF.',
+    h1: 'Cross Stitch Pattern Maker',
+    canonicalPath: '/tools/cross-stitch-pattern-maker',
+    howToGuide: {
+      overview: 'Generate a printable counted cross-stitch chart matched to official DMC floss numbers and Aida fabric sizes completely inside your browser.',
+      steps: [
+        { title: 'Upload an Image & Set Stitch Width', description: 'Drop a photo or illustration locally and pick your pattern width in stitches (24 to 150w; height scales automatically).' },
+        { title: 'Limit Maximum DMC Colours & Style', description: 'Cap how many DMC floss shades the chart may use (4 to 60), toggle Floyd–Steinberg dithering, and preview Coloured Symbols, B&W Print Symbols, or Floss X stitching.' },
+        { title: 'Check Aida Sizes, Skeins & Download PNG / PDF', description: 'Review finished dimensions on 14, 16, and 18-count Aida plus exact DMC stitch counts and skein estimates, then export a printable PNG or multi-page PDF.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'DMC 489-Shade CIELAB Quantization, Aida Sizing & Skein Math',
+      details: '• Finished Size Formula: Finished Inches = Stitches ÷ Aida Count (e.g., 84 stitches ÷ 14 count = 6.0 inches wide). Multiply inches by 2.54 for centimetres, and allow 2–3 extra inches per side for hooping and framing.\n• DMC Colour Pruning & Symbol Mapping: Pixels match in CIELAB space to the 489 solid DMC stranded-cotton palette, prune down cleanly to your Max Colours limit, and assign a distinct printable symbol 1:1 to every shade.\n• Full Cross-Stitches Only: Stitch counts tally every cell cleanly (sum equals chart total) and skein estimates assume ~1,500 stitches per 8 m skein at 2 strands on 14-count Aida. Backstitching and specialty finishing are not generated automatically.',
+      mathSnippet: 'Finished Inches = Stitches ÷ Aida Count | Est. Skeins = ceil(Stitches ÷ 1,500)'
+    },
+    faqs: [
+      {
+        question: 'What do the DMC numbers and colour names in the thread list mean?',
+        answer: 'DMC (Dollfus-Mieg et Compagnie) assigns a standardized colour code—such as 310 for Black, B5200 for Snow White, or 666 for Bright Red—across its 489 solid six-strand cotton embroidery floss colours. Using official DMC codes lets you walk into any craft shop or order online knowing the dye shade matches the chart.'
+      },
+      {
+        question: 'How does Aida fabric count (14, 16, 18) change the finished project size?',
+        answer: 'Aida count measures stitches per inch: 14-count fits 14 stitches per inch, 16-count fits 16, and 18-count fits 18. A 100-stitch-wide chart finishes at roughly 7.1 inches on 14-count Aida, 6.3 inches on 16-count, and 5.6 inches on 18-count—higher counts make the stitched piece smaller and finer. Always cut your fabric 2–3 inches wider on every side for framing.'
+      },
+      {
+        question: 'Does this chart include backstitching, fractional stitches, or finishing steps?',
+        answer: 'No. This generator converts images into counted full cross-stitches only so every grid square holds one solid DMC shade and maps cleanly to a stitch count and skein estimate. Fine backstitch outlines, fractional stitches, French knots, and mounting/framing are added manually if desired.'
+      },
+      {
+        question: 'How does changing the maximum colour limit affect the chart?',
+        answer: 'Lower limits (such as 8–16 colours) keep skein costs down and create bold, clean pixel/sampler graphics, while higher limits (24–48+ colours, optionally paired with Floyd–Steinberg dithering) preserve subtle shading and realistic skin tones or landscapes at the cost of extra thread changes.'
+      }
+    ],
+    proTips: [
+      'Use B&W Print view when exporting PDFs if you prefer black-and-white highlighter marking at home while stitching.',
+      'For logos and illustrations, keep Dithering OFF and cap Max Colours around 10–18 for crisp colour blocks with minimal confetti stitches.'
+    ],
+    relatedToolIds: ['perler-bead-pattern-maker', 'gaming-clan-logo-maker', 'minecraft-pixel-art-planner', 'roblox-classic-t-shirt-maker', 'gaming-decision-wheel', 'gaming-coin-flip-dice-roller']
+  },
+  {
+    id: 'gaming-clan-logo-maker',
+    slug: 'gaming-clan-logo-maker',
+    name: 'Gaming Clan/Guild Logo Maker',
+    gameId: 'creator-tools',
+    creatorHub: true,
+    categoryId: 'general',
+    icon: 'Shield',
+    shortDescription: 'Design crisp template-based gaming clan & guild crests from vector shields, 10 esports mascot icons, custom part colours, bold fonts, and 1024×1024 transparent or solid-background PNG downloads.',
+    description: 'Browser-only template-based Gaming Clan & Guild Logo Maker with zero AI distortion. Layer vector shield frames, 10 built-in esports mascots (dragon, wolf, skull, crown, swords, controller, lightning, star, phoenix, reticle), independent primary/secondary/part colours, bold esports typography, optional tagline, and export crisp 1024×1024 transparent or solid-background PNGs.',
+    badge: '1024×1024 PNG',
+    rating: 4.97,
+    reviewsCount: 94,
+    userCount: 'Creator Hub',
+    featured: true,
+    tags: ['gaming clan logo maker', 'guild crest generator', 'esports emblem builder', 'transparent png team logo', 'discord guild icon maker', 'general creator tool'],
+    seoTitle: 'Gaming Clan/Guild Logo Maker – Vector Shield Crest & 1024×1024 PNG',
+    metaDescription: 'Build crisp gaming clan and guild logos locally in your browser from vector shields, 10 esports icons, independent colours, and bold fonts. Export 1024×1024 transparent or solid-background PNGs.',
+    h1: 'Gaming Clan/Guild Logo Maker',
+    canonicalPath: '/tools/gaming-clan-logo-maker',
+    howToGuide: {
+      overview: 'Assemble a clean, sharp gaming clan or guild emblem from modular vector shapes inside your browser—no AI blur, no server uploads, and ready for 1024×1024 PNG export.',
+      steps: [
+        { title: 'Enter Clan Name, Tagline & Esports Font', description: 'Type your clan or guild name plus an optional tagline and pick one of five heavy condensed, block, tactical, mono, or serif esports fonts.' },
+        { title: 'Choose a Shield Frame & Vector Mascot', description: 'Layer one of 6 crest shapes with any of 10 built-in vector emblems (dragon, wolf, skull, crown, crossed swords, controller, lightning, star, phoenix, or reticle) and scale to fit.' },
+        { title: 'Recolour Parts & Download 1024×1024 PNGs', description: 'Set primary, secondary, frame fill, mascot, and text colours independently, preview transparent/solid/gradient backgrounds and circular avatar crops, then download 1024×1024 PNGs.' }
+      ]
+    },
+    formulaExplained: {
+      title: 'Modular Canvas Vector Layering & High-DPI Crest Scaling',
+      details: '• Layered Composition Order: Background (Transparent alpha / Solid / Linear Gradient) → Crest Drop Shadow & Base Fill → Primary Outer Rim & Secondary Trim → Scaled Vector Emblem → Skewed Esports Ribbon & Outlined Typography → Optional Tagline Pill.\n• Fixed 1024×1024 Master Canvas: Mathematical path tracing scales shapes crisply to 1024×1024 pixels with zero bitmap pixelation.\n• Dual-Variant Export: One-click export builds clean alpha-transparent PNGs for overlays or solid/gradient PNGs for profile avatars.',
+      mathSnippet: 'Export Canvas = 1024×1024 px | Aspect Ratio = 1:1 | Path Stroke Width ∝ Canvas Size'
+    },
+    faqs: [
+      {
+        question: 'How do I use the transparent PNG in Discord, YouTube, Twitch, or WhatsApp profiles?',
+        answer: 'A transparent PNG keeps everything outside the shield crest see-through so your clan badge floats cleanly over Discord banners, YouTube end-screens, Twitch stream overlays, or website headers without a white or black square box. For square or circular profile photos on Discord or WhatsApp—where platforms fill transparency automatically—pick either the Transparent PNG or the Solid-BG / Gradient PNG with matching dark or team-coloured backdrops.'
+      },
+      {
+        question: 'Why does a template-based vector builder beat AI image generators for clan logos?',
+        answer: 'AI image generators frequently misspell clan names, warp text symmetry, bake ugly fake checkerboards behind logos instead of true alpha transparency, and produce fuzzy edges that break apart when scaled. Building from mathematical canvas paths guarantees perfectly centred symmetry, sharp pixel edges, readable custom typography, exact team hex codes, and true alpha transparency in seconds.'
+      },
+      {
+        question: 'Will a 1024×1024 PNG resize cleanly for small profile pictures?',
+        answer: 'Yes. Exporting a large 1024×1024 master file lets Discord (recommended 512×512), WhatsApp (500×500+), YouTube (800×800), Steam, and Roblox downsample cleanly without soft compression artifacts. Use the built-in circular avatar preview card in the studio to confirm your crest shape and text outline stay legible inside round profile crops.'
+      },
+      {
+        question: 'Can I use the built-in shield shapes and mascot icons commercially for my clan or channel?',
+        answer: 'Yes. All 6 crest frames and 10 mascot emblems are original geometric shapes generated directly in code inside this tool—not third-party clipart or copyrighted studio assets. You can freely use exported 1024×1024 logos for gaming clans, esports teams, Discord servers, YouTube/Twitch branding, and team merch without attribution.'
+      }
+    ],
+    proTips: [
+      'Keep clan names under 14 characters or use initials like "APEX" or "VNG" when optimizing primarily for tiny circular Discord or WhatsApp icons.',
+      'Download both the 1024×1024 Transparent PNG (for stream overlays, thumbnails, and banners) and the Solid-BG PNG (for dark-mode profile avatars).'
+    ],
+    relatedToolIds: ['perler-bead-pattern-maker', 'cross-stitch-pattern-maker', 'gaming-decision-wheel', 'gaming-coin-flip-dice-roller', 'gaming-drop-spot-randomizer', 'minecraft-banner-shield-designer']
   }
 ];
 

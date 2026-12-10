@@ -313,11 +313,15 @@ TOOLS.forEach(tool => {
   const deepDive = getToolDeepDive(tool);
   const enhancedFaqs = getEnhancedToolFaqs(tool);
 
+  const allowCrossHub = isCreatorTools;
   const specificSameHub = tool.relatedToolIds
     .map(id => TOOLS.find(t => t.id === id))
-    .filter((t): t is NonNullable<typeof t> => Boolean(t && t.id !== tool.id && t.gameId === tool.gameId));
+    .filter((t): t is NonNullable<typeof t> => Boolean(t && t.id !== tool.id && (allowCrossHub || t.gameId === tool.gameId)));
   const remainingSameHub = TOOLS.filter(
-    t => t.gameId === tool.gameId && t.id !== tool.id && !specificSameHub.some(s => s.id === t.id)
+    t =>
+      t.id !== tool.id &&
+      !specificSameHub.some(s => s.id === t.id) &&
+      (allowCrossHub ? (t.creatorHub === true || t.gameId === 'creator-tools') : t.gameId === tool.gameId)
   );
   const relatedSiblingTools = [...specificSameHub, ...remainingSameHub].slice(0, 6);
   const gameCodesEntry = game
@@ -327,6 +331,11 @@ TOOLS.forEach(tool => {
     ? getQaGames().find(q => q.slug === game.slug)
     : undefined;
 
+  const appCategory =
+    tool.gameId === 'creator-tools' || tool.id === 'perler-bead-pattern-maker'
+      ? 'UtilitiesApplication'
+      : 'GameApplication';
+
   // Construct JSON-LD Structured Data
   const jsonLdSchemas: any[] = [
     {
@@ -335,7 +344,7 @@ TOOLS.forEach(tool => {
       '@id': `${canonicalUrl}#webapplication`,
       name: tool.name,
       url: canonicalUrl,
-      applicationCategory: 'GameApplication',
+      applicationCategory: appCategory,
       operatingSystem: 'All Modern Browsers',
       browserRequirements: 'Requires JavaScript, HTML5',
       inLanguage: 'en',

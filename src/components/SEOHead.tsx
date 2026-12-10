@@ -234,12 +234,17 @@ export default function SEOHead({
         }
       });
     } else {
+      const appCategory =
+        tool && (tool.gameId === 'creator-tools' || tool.id === 'perler-bead-pattern-maker')
+          ? 'UtilitiesApplication'
+          : 'GameApplication';
+
       schemas.push({
         '@context': 'https://schema.org',
         '@type': 'WebApplication',
         name: tool ? tool.name : 'GamingToolsHub',
         url: fullUrl,
-        applicationCategory: 'GameApplication',
+        applicationCategory: appCategory,
         operatingSystem: 'All Modern Browsers',
         description: description,
         offers: {

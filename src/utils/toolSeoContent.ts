@@ -564,6 +564,28 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // 3c-9. Minecraft Painting Creator
+  if (id === 'minecraft-painting-creator') {
+    return [
+      {
+        title: 'Example 1: Turning a Square Portrait into a 2×2 Vanilla Painting (Skull and Roses)',
+        scenario: 'Replacing the classic 2×2 Skull and Roses painting with a custom avatar at vanilla pixel density.',
+        inputValues: { 'Painting Size': '2×2 Blocks (1:1)', 'Target Painting': 'Skull and Roses (skull_and_roses.png)', 'Resolution': '1× Vanilla (32 × 32 px)' },
+        calculation: 'Each block equals 16×16 texture pixels, so a 2×2 painting exports as 32×32 px. Setting pack_format: 46 in pack.mcmeta places the cropped PNG at assets/minecraft/textures/painting/skull_and_roses.png inside the .zip.',
+        result: 'Ready Java resource pack .zip replacing skull_and_roses.png wherever that 2×2 painting hangs in-game.',
+        takeaway: 'Every player on a multiplayer server who should see your portrait needs the same resource pack installed or enabled via server.properties.'
+      },
+      {
+        title: 'Example 2: Cropping a Wide Panorama onto the 4×2 Fighters Canvas',
+        scenario: 'Fitting a wide 1920×1080 screenshot cleanly onto the 4×2 landscape Fighters painting without vertical stretching.',
+        inputValues: { 'Painting Size': '4×2 Blocks (2:1)', 'Target Painting': 'Fighters (fighters.png)', 'Scale Mode': '4× HD (256 × 128 px) · Smooth Photo' },
+        calculation: 'Dragging vertically centers the horizon across the 2:1 aspect frame (4 blocks wide by 2 tall). Scaling 4× exports a crisp 256×128 px texture inside assets/minecraft/textures/painting/fighters.png.',
+        result: 'Distortion-free 2:1 banner painting ready to hang on wide survival base walls in Java 1.21.4.',
+        takeaway: 'Cropping inside the matching 2:1 frame prevents Minecraft from stretching or squishing your original screenshot.'
+      }
+    ];
+  }
+
   // 3d. Minecraft Stronghold Finder
   if (id === 'minecraft-stronghold-finder') {
     return [
@@ -1182,6 +1204,28 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // 4p-3. Roblox Classic T-Shirt Maker (512x512 Front Graphic & Safe Area)
+  if (id === 'roblox-classic-t-shirt-maker') {
+    return [
+      {
+        title: 'Example 1: Fitting a Transparent Logo Inside the Front Torso Safe Area',
+        scenario: 'A creator uploads a 1024×768 clan badge PNG with alpha transparency, clicks Fit Safe Box, and exports with Transparent PNG background.',
+        inputValues: { 'Scale': '75% (Fit Safe Box)', 'Background Fill': 'Transparent Alpha', 'Output': '512 × 512 px PNG' },
+        calculation: 'Scaling to 75% fits the longest edge inside the centered 384 × 384 safe box with 64 px outer margins so torso bevels never cut off the crest edges.',
+        result: 'Clean 512 × 512 px transparent Classic T-Shirt PNG (guide lines excluded)',
+        takeaway: 'Keep all essential lettering and emblems inside the cyan safe-area box before uploading to Roblox Creator Dashboard.'
+      },
+      {
+        title: 'Example 2: Adding a Solid Shirt Backdrop Behind a Cropped Icon',
+        scenario: 'A creator drops a sticker with uneven edges, toggles Solid Fill (#1e293b Charcoal), adjusts Y offset to +12 px for chest placement, and checks the avatar preview.',
+        inputValues: { 'Background Fill': 'Solid (#1e293b)', 'Offset': 'X: 0 px, Y: +12 px', 'Output': '512 × 512 px PNG' },
+        calculation: 'Solid #1e293b fills the full 512 × 512 canvas behind the scaled sticker while the avatar preview checks chest alignment over a matching torso shirt.',
+        result: 'Cohesive 512 × 512 px graphic tee ready for Roblox Studio or Creator Dashboard',
+        takeaway: 'If you need sleeves, collar seams, or back artwork wrapped around the torso, switch to the 585 × 559 Roblox Shirt & Pants Template Maker.'
+      }
+    ];
+  }
+
   // 4q. Roblox Game Icon & Thumbnail Resizer
   if (id === 'roblox-thumbnail-resizer') {
     return [
@@ -1200,6 +1244,72 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
         calculation: 'Canvas crops the positioned frame to 1920 × 1080 px (16:9) locally in the browser and downloads a compressed JPG.',
         result: 'Exact 1920 × 1080 px (16:9) Experience Thumbnail',
         takeaway: 'Use up to 10 images/videos per experience gallery at 1920 × 1080 px for sharp widescreen presentation.'
+      }
+    ];
+  }
+
+  // 4q-2. Perler Bead Pattern Maker
+  if (id === 'perler-bead-pattern-maker') {
+    return [
+      {
+        title: 'Example 1: Single 1×1 Square Pegboard (29×29) Sprite in Perler Beads',
+        scenario: 'A crafter uploads a clean game sprite, chooses Perler palette on a 1×1 pegboard with dithering OFF, and inspects the counted shopping list.',
+        inputValues: { 'Brand': 'Perler (P-codes)', 'Pegboards': '1×1 (29×29)', 'Dithering': 'OFF' },
+        calculation: 'Total grid cells = 29 × 29 = 841 beads. Perceptual Lab matching maps every pixel cleanly to solid Perler colours (e.g. P01 White, P05 Red, P18 Black), and the shopping list sums to 841.',
+        result: '841-bead pattern + printable PNG & PDF shopping list',
+        takeaway: 'Add a ~10% spare margin per colour before ordering bags so dropped or cracked beads never stall a build.'
+      },
+      {
+        title: 'Example 2: Multi-Board 2×2 Photo Portrait (58×58) in Artkal with Dithering',
+        scenario: 'Converting a detailed portrait across 4 interlocking pegboards (2×2 = 58×58) using Artkal S-series beads with Floyd–Steinberg dithering ON.',
+        inputValues: { 'Brand': 'Artkal (S-codes)', 'Pegboards': '2×2 (58×58 = 4 boards)', 'Dithering': 'ON' },
+        calculation: 'Total grid cells = 58 × 58 = 3,364 beads. Floyd–Steinberg error diffusion blends facial highlights across Artkal S01, S24 Skin, S90 Apricot, and S22 Caramel while cyan seam lines mark the 4 pegboard quadrants.',
+        result: '3,364-bead multi-page PDF with quadrant seams and numbered legend',
+        takeaway: 'Keep Number Key ON for multi-board portraits so closely shaded skin tones stay easy to distinguish under room lighting.'
+      }
+    ];
+  }
+
+  // 4q-3. Cross Stitch Pattern Maker
+  if (id === 'cross-stitch-pattern-maker') {
+    return [
+      {
+        title: 'Example 1: 70-Stitch Floral Motif on 14-Count Aida (16 DMC Colours)',
+        scenario: 'A stitcher uploads a botanical graphic at 70 stitches wide (70×70 = 4,900 stitches) capped at 16 DMC colours with dithering OFF.',
+        inputValues: { 'Chart Grid': '70 × 70 stitches', 'Max DMC Colours': '16', 'Fabric Count': '14-count Aida' },
+        calculation: 'Finished size = 70 ÷ 14 = 5.0" × 5.0" (12.7 × 12.7 cm). Dominant background DMC Blanc / B5200 stitches (~2,100) require 2 skeins (`ceil(2100/1500)`), while 15 motif shades each need 1 skein; all 4,900 stitches sum cleanly.',
+        result: '5.0" × 5.0" counted symbol chart with 16 unique symbols + printable PDF',
+        takeaway: 'Add 2–3 inches of blank Aida around all four sides before cutting your fabric for a hoop or frame.'
+      },
+      {
+        title: 'Example 2: Detailed 120-Stitch Landscape on 18-Count Aida (36 DMC Colours + Dithering)',
+        scenario: 'Converting a scenic photo at 120 × 90 stitches with 36 DMC shades and Floyd–Steinberg dithering ON for smooth sky gradients.',
+        inputValues: { 'Chart Grid': '120 × 90 stitches (10,800 total)', 'Max DMC Colours': '36', 'Fabric Count': '18-count Aida' },
+        calculation: 'Finished size on 18-ct Aida = 120 ÷ 18 = 6.7" wide × 90 ÷ 18 = 5.0" tall. All 10,800 stitches assign 1:1 to 36 distinct symbols and DMC numbers (such as 336 Navy, 519 Sky Blue, 3346 Hunter Green).',
+        result: '6.7" × 5.0" high-detail chart + multi-page PDF symbol legend & thread list',
+        takeaway: 'Remember that full cross-stitches only are charted—add manual backstitching afterward if crisp text or sharp outlines are desired.'
+      }
+    ];
+  }
+
+  // 4q-4. Gaming Clan/Guild Logo Maker
+  if (id === 'gaming-clan-logo-maker') {
+    return [
+      {
+        title: 'Example 1: Competitive Discord & YouTube Crest (Transparent 1024×1024 PNG)',
+        scenario: 'A team leader selects the Winged Crest frame, Wolf mascot at 105% scale, Cyber Violet colours, and exports a transparent PNG for Discord banners and YouTube thumbnails.',
+        inputValues: { 'Frame & Icon': 'Winged Crest + Wolf (105%)', 'Text & Font': 'APEX VANGUARD (Arena Condensed)', 'Background': 'Transparent Alpha' },
+        calculation: 'Canvas renders 5 layered geometric paths mathematically at 1024×1024 px with bold 14% dark text stroke around the clan ribbon and clean alpha transparency outside the shield contour.',
+        result: '1024×1024 Transparent PNG ready for overlays, banners, and transparent watermarks',
+        takeaway: 'Keep transparent exports handy for video thumbnails and stream alerts while exporting a matching solid dark PNG for round profile avatars.'
+      },
+      {
+        title: 'Example 2: Circular Avatar Badge for Guild WhatsApp & Team Profiles',
+        scenario: 'Customizing an Octagon Arena shield with the Crown icon, Crimson Fury palette, and a solid #12080a background for sharp round-crop visibility.',
+        inputValues: { 'Frame & Icon': 'Octagon + Crown (100%)', 'Text & Tagline': 'IRON CROWN · EST. 2026', 'Background': 'Solid #12080a' },
+        calculation: 'Circular avatar check verifies the outer rim sits comfortably inside the round profile safe ring while high-contrast #fef2f2 lettering remains readable down to 64×64 px.',
+        result: '1024×1024 Solid-BG PNG calibrated for Discord, WhatsApp, Steam, and YouTube icons',
+        takeaway: 'Shorter 1–2 word guild names scale larger inside the slanted banner ribbon for unmistakable small-screen legibility.'
       }
     ];
   }
@@ -7331,6 +7441,23 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'minecraft-painting-creator') {
+    return {
+      title: 'Minecraft Java Painting Textures: Block Ratios, File Paths & Multiplayer Sharing',
+      summary: 'How Minecraft maps painting dimensions onto 16×16 pixel multiples, why cropping preserves aspect ratios, and how resource pack overrides work in Java Edition.',
+      paragraphs: [
+        'Since Java Edition 1.14, Minecraft stores every painting as an individual PNG image inside assets/minecraft/textures/painting/<name>.png rather than one combined kz.png sprite sheet. Each block a painting spans in the world corresponds to a 16 × 16 pixel grid by default—meaning a 1×1 painting (such as Kebab or Aztec) uses 16×16 pixels, a 2×2 painting (like Skull and Roses or Wither) uses 32×32 pixels, and the massive 4×4 Pointer or Burning Skull canvases use 64×64 pixels.',
+        'Because Minecraft maps the entire texture file directly onto the painting’s rectangular wooden frame, matching the block aspect ratio before exporting is essential. Uploading a vertical phone photo straight into a 2×1 or 4×2 landscape painting causes severe horizontal stretching unless it is cropped to 2:1 first. Cropping interactively with zoom and drag positioning lets you compose your artwork across exact block boundaries before packaging.',
+        'Resource packs act strictly as client-side visual replacements: replacing fighters.png updates every 4×2 Fighters painting across your world, while leaving all other paintings vanilla. If you play on a multiplayer server or Realm, friends will still see the original vanilla painting unless they install your .zip resource pack locally or the server pushes it as a server resource pack.'
+      ],
+      keyPoints: [
+        '7 Classic Block Ratios: Supports 1×1 (16×16), 1×2 (16×32), 2×1 (32×16), 2×2 (32×32), 4×2 (64×32), 4×3 (64×48), and 4×4 (64×64).',
+        'Exact Texture Routing: Packages pack.mcmeta (current pack_format 46 for Java 1.21.4) alongside assets/minecraft/textures/painting/<id>.png.',
+        'Java Edition Sharing: Only replaces the chosen vanilla painting wherever placed; every player who wants to see it needs the pack installed.'
+      ]
+    };
+  }
+
   if (tool.id === 'minecraft-stronghold-finder') {
     return {
       title: 'How Eye of Ender Triangulation & Stronghold Rings Work',
@@ -7755,6 +7882,74 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         '18 Exact UV Panels (585 × 559 px): Torso 128×128 Front/Back, 64×128 sides, 128×64 caps, plus R & L Arm/Leg clusters.',
         'Browser-Only Pixel & Logo Studio: Brush, panel-bounded Fill Bucket, Eraser, Eyedropper, per-panel logo clipping, and Front/Back avatar preview.',
         'Honest Upload & Cost Rules: Test free in Roblox Studio first; Roblox Creator Dashboard charges 80 Robux upload + 10 Robux publishing advance and requires ID verification, 2FA, and Plus/Premium to sell.'
+      ]
+    };
+  }
+
+  if (tool.id === 'roblox-classic-t-shirt-maker') {
+    return {
+      title: 'How Roblox Classic T-Shirts Work (512 × 512 Size, Safe Area & Upload Rules)',
+      summary: 'Prepare crisp 512 × 512 px front chest graphics locally in your browser using the torso safe-area guide, background fill options, and live avatar preview.',
+      paragraphs: [
+        'Unlike a Roblox Classic Shirt (which uses an 18-panel 585 × 559 UV wrap across both arms and every face of the torso), a Classic T-Shirt is a single 512 × 512 square image overlaid onto the front chest of the avatar torso. Because it sits on the front face alone, you do not need complex UV panel painting for badges, logos, or graphic chest prints.',
+        'In-game R6 and R15 torso meshes clip or curve slightly near the outer edges, so graphics placed right against the 512 × 512 border can get cropped off on an avatar. Keeping key logos and text inside the centered 384 × 384 safe-area box prevents cutoff while still letting background fills cover the full 512 × 512 canvas.',
+        'Everything runs 100% locally in your browser — no artwork is uploaded to any server. Once you download the clean 512 × 512 PNG (guide overlays are never saved into the file), uploading and listing happen on Roblox Creator Dashboard under Roblox\'s current rules, including upload fee and publishing advance charges plus ID verification (or linked verified parent account), 2-step verification, and Plus/Premium to sell on Marketplace.'
+      ],
+      keyPoints: [
+        'Classic T-Shirt vs Shirt: T-shirts place one 512 × 512 graphic on the torso front; full-wrap Shirts & Pants use a 585 × 559 18-panel template.',
+        'Safe-Area Guide (384 × 384 Center): Prevents chest text or crest corners from clipping off avatar torso edges in-game.',
+        'Creator Dashboard Disclosure: Tool outputs the local 512 × 512 PNG only; uploading and selling follow Roblox\'s upload fee, publishing advance, ID/parent verification, 2FA, and Plus/Premium rules.'
+      ]
+    };
+  }
+
+  if (tool.id === 'perler-bead-pattern-maker') {
+    return {
+      title: 'Pegboard Sizing, Real Bead Brand Palettes & Printable Pattern Workflow',
+      summary: 'Design accurate fuse-bead patterns across Perler, Hama, and Artkal 5 mm palettes locally in your browser with numbered key overlays and print-ready PDF shopping lists.',
+      paragraphs: [
+        'Every standard square interlocking pegboard measures 29 × 29 pegs — holding exactly 841 five-millimetre fuse beads. Scaling up to multi-board projects multiplies straight across: a 2×2 square requires 4 boards (58 × 58 = 3,364 beads), while 3×3 uses 9 boards (87 × 87 = 7,569 beads). Clear cyan seam lines divide your canvas at every 29-bead boundary so each section aligns cleanly on physical pegboards.',
+        'Rather than inventing generic hex colours you cannot buy, every cell maps in perceptual CIELAB space to an official colour code and name from your chosen brand — Perler (P-series), Hama Midi (H-series), or Artkal S-series. Toggle Floyd–Steinberg dithering off for crisp sprites and logos, or turn it on to smooth photographic skin tones and sunsets.',
+        'Before ordering supplies, match your bead counts carefully against the generated shopping list and allow a small ~10% margin for dropped beads, minor edits, or ironing mistakes. Both the printable PNG sheet and multi-page PDF are built entirely inside your browser.'
+      ],
+      keyPoints: [
+        'Official Brand Codes: Quantize cleanly to real Perler (P), Hama (H), or Artkal (S) palettes with exact codes and colour names.',
+        '29×29 Pegboard Multipliers: Instant 1×1 (841 beads) up to 3×3 (7,569 beads) layouts with visible board seams and numbered symbols.',
+        'Exact Grid Tally + PDF/PNG: Every cell sums strictly into the shopping list; allow a ~10% spare margin before purchasing beads.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cross-stitch-pattern-maker') {
+    return {
+      title: 'How DMC Colour Matching, Symbol Charts & Aida Fabric Sizing Work',
+      summary: 'Turn any local image into a counted cross-stitch symbol chart across 489 solid DMC floss shades with 14/16/18-count Aida dimensions, skein estimates, and print-ready PDFs.',
+      paragraphs: [
+        'Each stitch square on a counted cross-stitch chart maps directly to one real shade from the ~489 solid DMC stranded-cotton embroidery floss catalogue, complete with official colour number (such as 310 Black, Blanc, or 321 Red) and colour name. Because complex photographs contain thousands of subtle RGB variations, setting a Max Colours limit prunes the palette to the strongest perceptually distinct DMC shades before mapping every stitch 1:1 to a legible symbol.',
+        'Finished dimensions depend directly on your chosen Aida fabric count: 14-count Aida holds 14 stitches per inch, 16-count holds 16, and 18-count holds 18. A 112-stitch motif finishes at 8.0 inches wide on 14-count Aida, 7.0 inches on 16-count, and 6.2 inches on 18-count—always add 2 to 3 inches of margin on each side before cutting fabric.',
+        'All chart generation, symbol assignment, Aida math, and PNG/PDF rendering happen inside your browser without uploading files. Note that generated patterns contain counted full cross-stitches only; backstitch outlines, fractional stitches, and physical finishing instructions are not included automatically.'
+      ],
+      keyPoints: [
+        '489 Real DMC Floss Shades: CIELAB nearest-colour matching with authentic DMC numbers, names, and ~1,500-stitch/skein estimates.',
+        '1:1 Symbol Chart & Bold 10×10 Ruling: Distinct symbols map directly to the legend across Colour+Symbol, B&W Print, and Floss X views.',
+        '14 / 16 / 18 Count Aida Estimates: Instant finished inches and cm plus print-friendly PDF chart and thread shopping list.'
+      ]
+    };
+  }
+
+  if (tool.id === 'gaming-clan-logo-maker') {
+    return {
+      title: 'How Template-Based Vector Clan Logo Layering & 1024×1024 Exports Work',
+      summary: 'Assemble sharp symmetrical esports emblems from modular shield frames, built-in vector mascots, independent hex colours, and dual transparent/solid 1024×1024 PNG exports.',
+      paragraphs: [
+        'Unlike AI image generators that mangle clan spelling, bake fake checkerboard backgrounds into exports, or soften borders, this modular logo studio draws every shield contour, inner metallic trim, mascot silhouette, and slanted text ribbon mathematically onto an HTML5 Canvas at full 1024×1024 export resolution.',
+        'Every layer can be customized independently without starting over: swap between six shield shapes, ten original vector game icons (dragon, wolf, skull, crown, crossed swords, controller, lightning bolt, star, phoenix, or reticle), five bold esports font styles, and per-part hex colour pickers.',
+        'Because Discord, YouTube, Twitch, and WhatsApp treat transparent pixels and circular crops differently, the studio renders an instant 64×64 circular avatar preview alongside one-click downloads for both a 1024×1024 Transparent PNG and a 1024×1024 Solid/Gradient-BG PNG. Every built-in asset runs purely client-side and is cleared for personal and commercial clan branding.'
+      ],
+      keyPoints: [
+        'Zero AI Distortion: Vector shield shapes + 10 original canvas icons deliver crisp symmetry and exact clan spelling.',
+        'Independent Part Recolouring: Adjust Primary Rim, Secondary Trim, Shield Base, Mascot Icon, Text Colour, and Background mode separately.',
+        'Dual 1024×1024 Exports: Instant alpha-transparent PNG for stream overlays/banners and Solid/Gradient PNG for round social avatars.'
       ]
     };
   }
@@ -11610,6 +11805,7 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'minecraft-image-to-skin-converter' ||
     slug === 'minecraft-cape-elytra-designer' ||
     slug === 'minecraft-texture-pack-maker' ||
+    slug === 'minecraft-painting-creator' ||
     slug === 'blox-fruits-mastery-calculator' ||
     slug === 'blox-fruits-awakening-calculator' ||
     slug === 'blox-fruits-race-v4-calculator' ||
@@ -11623,6 +11819,10 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'roblox-game-revenue-estimator' ||
     slug === 'roblox-shirt-template-maker' ||
     slug === 'roblox-shirt-pants-template-maker' ||
+    slug === 'roblox-classic-t-shirt-maker' ||
+    slug === 'perler-bead-pattern-maker' ||
+    slug === 'cross-stitch-pattern-maker' ||
+    slug === 'gaming-clan-logo-maker' ||
     slug === 'roblox-thumbnail-resizer' ||
     slug === 'roblox-studs-converter' ||
     slug === 'roblox-brickcolor-picker' ||
