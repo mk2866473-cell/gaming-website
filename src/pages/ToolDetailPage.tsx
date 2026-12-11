@@ -463,6 +463,21 @@ const PcDevicePendingToolNotice = React.lazy(() => import('../components/tools/P
 const PerlerBeadPatternMaker = React.lazy(() => import('../components/tools/PerlerBeadPatternMaker'));
 const CrossStitchPatternMaker = React.lazy(() => import('../components/tools/CrossStitchPatternMaker'));
 const GamingClanLogoMaker = React.lazy(() => import('../components/tools/GamingClanLogoMaker'));
+const Dota2MmrRankCalculator = React.lazy(() => import('../components/tools/Dota2MmrRankCalculator'));
+const Dota2HeroCounterPicker = React.lazy(() => import('../components/tools/Dota2HeroCounterPicker'));
+const Dota2DraftSimulator = React.lazy(() => import('../components/tools/Dota2DraftSimulator'));
+const Dota2ItemBuildPlanner = React.lazy(() => import('../components/tools/Dota2ItemBuildPlanner'));
+const Dota2DamageCalculator = React.lazy(() => import('../components/tools/Dota2DamageCalculator'));
+const Dota2AttributeStatsCalculator = React.lazy(() => import('../components/tools/Dota2AttributeStatsCalculator'));
+const Dota2RoshanTimer = React.lazy(() => import('../components/tools/Dota2RoshanTimer'));
+const Dota2BuybackCalculator = React.lazy(() => import('../components/tools/Dota2BuybackCalculator'));
+const Dota2XpLevelCalculator = React.lazy(() => import('../components/tools/Dota2XpLevelCalculator'));
+const Dota2LastHitTrainer = React.lazy(() => import('../components/tools/Dota2LastHitTrainer'));
+const Dota2WardTimer = React.lazy(() => import('../components/tools/Dota2WardTimer'));
+const Dota2CreepStackTimer = React.lazy(() => import('../components/tools/Dota2CreepStackTimer'));
+const Dota2ComebackGoldCalculator = React.lazy(() => import('../components/tools/Dota2ComebackGoldCalculator'));
+const Dota2RandomHeroGenerator = React.lazy(() => import('../components/tools/Dota2RandomHeroGenerator'));
+const Dota2HeroComparison = React.lazy(() => import('../components/tools/Dota2HeroComparison'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -1392,6 +1407,36 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <CrossStitchPatternMaker />;
       case 'gaming-clan-logo-maker':
         return <GamingClanLogoMaker />;
+      case 'dota2-mmr-rank-calculator':
+        return <Dota2MmrRankCalculator />;
+      case 'dota2-hero-counter-picker':
+        return <Dota2HeroCounterPicker />;
+      case 'dota2-draft-simulator':
+        return <Dota2DraftSimulator />;
+      case 'dota2-item-build-planner':
+        return <Dota2ItemBuildPlanner />;
+      case 'dota2-damage-calculator':
+        return <Dota2DamageCalculator />;
+      case 'dota2-attribute-stats-calculator':
+        return <Dota2AttributeStatsCalculator />;
+      case 'dota2-roshan-timer':
+        return <Dota2RoshanTimer />;
+      case 'dota2-buyback-calculator':
+        return <Dota2BuybackCalculator />;
+      case 'dota2-xp-level-calculator':
+        return <Dota2XpLevelCalculator />;
+      case 'dota2-last-hit-trainer':
+        return <Dota2LastHitTrainer />;
+      case 'dota2-ward-timer':
+        return <Dota2WardTimer />;
+      case 'dota2-creep-stack-timer':
+        return <Dota2CreepStackTimer />;
+      case 'dota2-comeback-gold-calculator':
+        return <Dota2ComebackGoldCalculator />;
+      case 'dota2-random-hero-generator':
+        return <Dota2RandomHeroGenerator />;
+      case 'dota2-hero-comparison':
+        return <Dota2HeroComparison />;
       default:
         if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
           return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;

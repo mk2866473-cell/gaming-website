@@ -31,6 +31,7 @@ const ValorantHubPage = React.lazy(() => import('./pages/ValorantHubPage'));
 const Cs2HubPage = React.lazy(() => import('./pages/Cs2HubPage'));
 const CodHubPage = React.lazy(() => import('./pages/CodHubPage'));
 const EafcHubPage = React.lazy(() => import('./pages/EafcHubPage'));
+const Dota2HubPage = React.lazy(() => import('./pages/Dota2HubPage'));
 const TypeSoulHubPage = React.lazy(() => import('./pages/TypeSoulHubPage'));
 const Bg3HubPage = React.lazy(() => import('./pages/Bg3HubPage'));
 const LethalCompanyHubPage = React.lazy(() => import('./pages/LethalCompanyHubPage'));
@@ -313,6 +314,11 @@ export default function App() {
       return <EafcHubPage onNavigate={navigate} />;
     }
 
+    // 5.10 Dedicated Dota 2 Hub
+    if (cleanRoute === '/dota2' || cleanRoute === '/dota-2' || cleanRoute === '/games/dota2' || cleanRoute === '/games/dota-2') {
+      return <Dota2HubPage onNavigate={navigate} />;
+    }
+
     // 6. Dedicated Palworld Hub
     if (cleanRoute === '/games/palworld' || cleanRoute === '/palworld' || cleanRoute === '/games/palworld/') {
       return <PalworldHubPage onNavigate={navigate} />;
@@ -511,6 +517,9 @@ export default function App() {
       }
       if (gameSlug === 'eafc' || gameSlug === 'ea-fc' || gameSlug === 'ea-sports-fc') {
         return <EafcHubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'dota2' || gameSlug === 'dota-2') {
+        return <Dota2HubPage onNavigate={navigate} />;
       }
       if (gameSlug === 'palworld') {
         return <PalworldHubPage onNavigate={navigate} />;

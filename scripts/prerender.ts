@@ -1221,6 +1221,13 @@ const gameHubConfigs: {
     description: 'EA FC hub featuring the live EA FC 27 Ultimate Team Chemistry Calculator (0–33, ICON, Hero & Hall of FUT rules verified Dec 2026) and 13 free tools.',
   },
   {
+    id: 'dota2',
+    slug: 'dota-2',
+    aliases: ['/dota-2', '/dota2', '/games/dota2'],
+    title: 'Dota 2 Calculators & Tools – Economy, Armor & Match Utilities | GamingToolsHub',
+    description: 'Dedicated Dota 2 hub for hero armor & physical effective HP math, passive gold & GPM/XPM economy pacing, buyback thresholds, and match timers.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],

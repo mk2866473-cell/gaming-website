@@ -1314,6 +1314,336 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // Dota 2 MMR & Rank Calculator
+  if (id === 'dota2-mmr-rank-calculator') {
+    return [
+      {
+        title: 'Example 1: Climbing from Crusader 5 (2,250 MMR) to Archon 1 (2,310 MMR) at 56% Win Rate',
+        scenario: 'A core player calibrates at 2,250 MMR (Crusader 5, 48% progress to Archon) and forecasts the climb to Archon 1 (2,310 MMR) with a steady 56% ranked win rate at ±25 MMR per match.',
+        inputValues: { 'Current MMR': '2,250 MMR (Crusader 5)', 'Target Goal': '2,310 MMR (Archon 1)', 'Win Rate': '56%', 'Solo Delta': '±25 MMR' },
+        calculation: 'Net MMR/game = 25 × (2 × 0.56 - 1) = +3.0 MMR. Gap = 60 MMR. Net unanswered wins needed = ceil(60 / 25) = 3 wins. Total matches = ceil(60 / 3.0) = 20 games (11 wins, 9 losses). Total playtime at ~38 min/game = 12.7 hours.',
+        result: '20 matches (11W–9L) · ~12.7 hours of ranked play to reach Archon 1',
+        takeaway: 'A modest 56% win rate achieves a +3.0 net MMR per match, promoting you within 20 ranked games.'
+      },
+      {
+        title: 'Example 2: Legend 5 to Ancient 1 (3,696 to 3,850 MMR) at 60% Ranked Win Rate',
+        scenario: 'An offlaner climbing from 3,696 MMR (Legend 5) into Ancient 1 (3,850 MMR) maintains an aggressive 60% win rate on a refined 3-hero comfort pool.',
+        inputValues: { 'Current MMR': '3,696 MMR (Legend 5)', 'Target Goal': '3,850 MMR (Ancient 1)', 'Win Rate': '60%', 'Solo Delta': '±25 MMR' },
+        calculation: 'Net MMR/game = 25 × (2 × 0.60 - 1) = +5.0 MMR. Gap = 154 MMR (1 full star bracket). Net wins = ceil(154 / 25) = 7 wins. Total matches = ceil(154 / 5.0) = 31 games (19 wins, 12 losses). Estimated playtime = 31 × 38 min = ~19.6 hours.',
+        result: '31 matches (19W–12L) · ~19.6 hours to hit Ancient 1 (top 8.9% globally)',
+        takeaway: 'A 60% win rate yields +5.0 net MMR per game, cutting the games required for a full medal division down to ~31 matches.'
+      }
+    ];
+  }
+
+  // Dota 2 Hero Counter Picker
+  if (id === 'dota2-hero-counter-picker') {
+    return [
+      {
+        title: 'Example 1: Countering an Illusion Swarm Lineup (Phantom Lancer + Chaos Knight)',
+        scenario: 'The enemy team drafts Phantom Lancer as safe-lane carry and Chaos Knight as mid. The drafter enters both heroes into the picker to identify optimal offlane and carry counter-picks.',
+        inputValues: { 'Enemy 1': 'Phantom Lancer (Carry)', 'Enemy 2': 'Chaos Knight (Carry/Mid)', 'Draft Slots': '2 Selected' },
+        calculation: 'Earthshaker receives +8.0 pts (Echo Slam releases quadratic echo waves off every illusion, hard countering both). Sven receives +8.0 pts (God\'s Strength + Great Cleave wipes illusion swarms in 2 hits). Medusa receives +8.0 pts (Stone Gaze instantly destroys Phantasm illusions and petrifies PL swarms).',
+        result: 'Top Recommendations: Earthshaker (Offlane/Support), Sven (Carry), Medusa (Carry)',
+        takeaway: 'Illusion swarms are countered by quadratic AoE damage and Cleave mechanics that turn high unit counts into immense self-damage.'
+      },
+      {
+        title: 'Example 2: Countering Heavy Sustain & Passive Evasion (Huskar + Bristleback + PA)',
+        scenario: 'Facing a high-sustain, passive-heavy enemy draft consisting of Huskar, Bristleback, and Phantom Assassin across their core roles.',
+        inputValues: { 'Enemy 1': 'Huskar (Mid)', 'Enemy 2': 'Bristleback (Offlane)', 'Enemy 3': 'Phantom Assassin (Carry)' },
+        calculation: 'Viper receives +12.0 pts with a triple hard-counter: Nethertoxin Break turns off Berserker\'s Blood (Huskar), Bristleback & Warpath (Bristleback), and Blur evasion & Coup de Grace crits (PA). Ancient Apparition scores +7.0 pts (Ice Blast completely negates Huskar and Bristleback healing). Axe scores +6.5 pts (Call pierces BKB + Counter Helix pure damage ignores PA evasion).',
+        result: 'Top Recommendations: Viper (Mid/Offlane), Ancient Apparition (Support), Axe (Offlane)',
+        takeaway: 'Mechanical counters like Break and 100% healing negation completely neutralize enemy passive scaling and high health sustain.'
+      }
+    ];
+  }
+
+  // Dota 2 Captain's Mode Draft Simulator
+  if (id === 'dota2-draft-simulator') {
+    return [
+      {
+        title: 'Example 1: First-Pick Radiant Draft (Securing Premier Meta Core + Teamfight Initiation)',
+        scenario: 'Drafting as Radiant with First Pick advantage, banning out early hard-disables and building a cohesive 5v5 team around high teamfight initiation.',
+        inputValues: { 'Faction': 'Radiant (1st Pick)', 'Phase 1 Bans': 'Enigma, Doom, Viper, Earthshaker', 'Phase 1 Pick': 'Faceless Void (Carry)' },
+        calculation: 'Radiant claims priority pick Faceless Void. In Phase 2, Radiant adds Invoker (Cataclysm Chrono combo) and Tidehunter (Ravage initiation), reaching 85/100 teamfight initiation and 90/100 crowd control.',
+        result: 'Draft Edge: Radiant (+6.5 net counter advantage) with a Mid-to-Late Game Timing power spike',
+        takeaway: 'First-pick Radiant guarantees securing premier meta anchors while crafting devastating teamfight synergy combos.'
+      },
+      {
+        title: 'Example 2: Second-Pick Dire Draft (Exploiting Double-Pick & Phase 3 Last-Pick Core)',
+        scenario: 'Drafting as Dire to leverage the simultaneous 2nd & 3rd picks in Phase 1 and the uncounterable 24th final pick in Phase 3 against an enemy magic draft.',
+        inputValues: { 'Faction': 'Dire (2nd Pick)', 'Phase 1 Double-Pick': 'Crystal Maiden + Centaur Warrunner', 'Phase 3 Last Pick': 'Anti-Mage' },
+        calculation: 'Radiant commits to Medusa and Zeus in Phase 2. Dire exploits the Phase 3 final counter-pick with Anti-Mage, completely neutralizing Medusa\'s Mana Shield and Zeus\'s high-mana pool with Mana Void (+10.5 matchup score).',
+        result: 'Draft Edge: Dire (+8.0 net advantage) with 95/100 Physical DPS and Late-Game Hypercarry advantage',
+        takeaway: 'Second-pick Dire yields immense strategic value when holding the final core pick to execute a devastating mechanical counter.'
+      }
+    ];
+  }
+
+  // Dota 2 Item Build Planner
+  if (id === 'dota2-item-build-planner') {
+    return [
+      {
+        title: 'Example 1: Level 20 Carry Farming Loadout (Juggernaut at 620 GPM)',
+        scenario: 'Planning a standard Battle Fury + Manta + BKB core transition into Butterfly and Satanic for a Level 20 Juggernaut averaging 620 GPM.',
+        inputValues: { 'Hero & Level': 'Juggernaut (Lvl 20)', 'Early Items (Sold later)': 'Quelling Blade (100g) + Magic Wand (450g)', 'Active 6-Slot Core': 'Power Treads, Battle Fury, Manta Style, BKB, Butterfly, Satanic', 'Target Pace': '620 GPM' },
+        calculation: 'Total Gold Spent = 100 + 450 + 1,400 + 4,100 + 4,650 + 4,050 + 5,450 + 5,050 = 25,250g. Active Loadout Value = 24,700g. Power Treads + Battle Fury completes around 8:58 (6,050g - 600g ÷ 620 GPM). Combined Level 20 + Item stats deliver ~3,040 HP, 34+ Armor (~9,200 Phys EHP), 330+ Attack Damage, and 35% Evasion.',
+        result: '25,250g Total Build · 8:58 Battle Fury ETA · ~9,200 Physical EHP',
+        takeaway: 'Toggling early lane items to Sold gives accurate 6-slot late-game combat stats while tracking true cumulative gold timing.'
+      },
+      {
+        title: 'Example 2: Level 18 Offlane Blink Initiator (Axe at 490 GPM)',
+        scenario: 'Evaluating an Axe initiation timing with Phase Boots, Blink Dagger, Blade Mail, Black King Bar, Aghanim\'s Shard, and Shiva\'s Guard.',
+        inputValues: { 'Hero & Level': 'Axe (Lvl 18)', 'Early Item (Sold)': 'Bracer (505g)', 'Core Timeline': 'Phase Boots (1,500g) → Blink (2,250g) → Blade Mail (2,100g) → BKB (4,050g) → Shard (1,400g) → Shiva\'s (5,175g)' },
+        calculation: 'Blink Dagger completion hits at 4,255g cumulative cost (~7:27 at 490 GPM after 600 starting gold). Adding Blade Mail (+7 Armor), Phase Boots (+4 Armor), and Shiva\'s Guard (+15 Armor) pushes Armor above 35 (~68% physical reduction), scaling effective physical HP well past 9,000 EHP.',
+        result: '16,980g Total Build · 7:27 Blink Timing · 35+ Armor & High Phys EHP',
+        takeaway: 'Prioritizing Blink Dagger + Blade Mail before heavy 5,000g luxury armor maximizes mid-game Berserker\'s Call kill pressure.'
+      }
+    ];
+  }
+
+  // 4q5. Dota 2 Damage & Armor Calculator
+  if (id === 'dota2-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: Carry Physical Burst vs Armored Offlaner (Desolator + AC vs Shiva\'s Guard)',
+        scenario: 'Evaluating 280 raw physical attack damage against a 2,400 HP defender with 12 base armor before and after equipping Desolator (-6 armor), Assault Cuirass (-5 armor), and Shiva\'s Guard (+15 armor).',
+        inputValues: { 'Raw Attack': '280 Physical', 'Defender Base': '2,400 HP · 12 Armor', 'Attacker Items': 'Desolator (-6) + Assault Cuirass (-5)', 'Defender Item': 'Shiva\'s Guard (+15 Armor)' },
+        calculation: 'Without Items: 12 Armor reduces physical damage by 41.9% (162.8 damage per hit; 4,128 Physical EHP; 15 hits to kill). With Items: Net Armor = 12 + 15 − 11 = 16 Armor (49.0% reduction → 142.9 damage per hit; 4,704 Physical EHP; 17 hits to kill).',
+        result: 'Without Items: 162.8 dmg (15 hits) | With Items: 142.9 dmg (17 hits)',
+        takeaway: 'Every +1 Armor adds exactly +6% base HP to Effective Physical HP, while armor shred directly strips that linear EHP gain.'
+      },
+      {
+        title: 'Example 2: Mid Magic Nuke vs Multiplicative Magic Resistance (Kaya vs Eternal Shroud)',
+        scenario: 'Measuring an 850-damage magic nuke against a 2,000 HP target with 25% base magic resistance when comparing no items against Kaya (+10% Spell Amp) vs Eternal Shroud (+25% Magic Res).',
+        inputValues: { 'Raw Spell Damage': '850 Magic', 'Defender Base': '2,000 HP · 25% Magic Res', 'Attacker Item': 'Kaya (+10% Spell Amp)', 'Defender Item': 'Eternal Shroud (+25% Magic Res)' },
+        calculation: 'Without Items: 850 × (1 − 0.25) = 637.5 magic damage (2,667 Magic EHP; 4 casts to kill). With Items: Amplified spell = 850 × 1.10 = 935 raw; Defender Magic Res = 1 − (0.75 × 0.75) = 43.75%; Post-mitigation = 935 × 0.5625 = 525.9 damage (3,556 Magic EHP; 4 casts).',
+        result: 'Without Items: 637.5 dmg | With Items: 525.9 dmg (43.8% Magic Res)',
+        takeaway: 'Magic resistance stacks multiplicatively rather than additively—two 25% resistance layers yield 43.75%, not 50%.'
+      }
+    ];
+  }
+
+  // 4q6. Dota 2 Attribute & Derived Stats Calculator
+  if (id === 'dota2-attribute-stats-calculator') {
+    return [
+      {
+        title: 'Example 1: Strength Core Scaling to Level 25 with Heart & Power Treads (Axe)',
+        scenario: 'Calculating total Health, HP regen, Armor, and Attack Damage for a Level 25 Axe with Power Treads (+10 STR) and Heart of Tarrasque (+40 STR, +250 HP).',
+        inputValues: { 'Hero': 'Axe (Level 25)', 'Base & Growth': '25 Base STR + (24 × 2.8 STR/lvl) = 92.2 Natural STR', 'Equipped Items': 'Power Treads (+10 STR) + Heart of Tarrasque (+40 STR, +250 HP)', 'Primary Attribute': 'Strength' },
+        calculation: 'Total Strength = 92.2 + 50 = 142.2 STR. Max HP = 120 (base) + (142.2 × 22) + 250 (Heart flat) = 3,500 HP. HP Regen = 2.5 (base) + (142.2 × 0.1) = +16.72 HP/s. Base Armor + Agility Armor (68 AGI ÷ 6 = 11.3) = 10.3 Armor (38.2% phys reduction, ~5,660 Phys EHP). Primary Damage from STR = +142 Attack Damage.',
+        result: '142 STR · 3,500 Max HP · +16.7 HP/s regen · ~5,660 Physical EHP · +142 Attack Damage',
+        takeaway: 'Each +1 Strength yields +22 Max HP and +0.1 HP/s regen, plus +1 full Attack Damage for Strength-primary heroes.'
+      },
+      {
+        title: 'Example 2: Universal Hero Stat Conversion with Eye of Skadi (Abaddon)',
+        scenario: 'Comparing how an all-stats item like Eye of Skadi (+22 STR, +22 AGI, +22 INT) benefits a Universal hero versus a traditional single-attribute core.',
+        inputValues: { 'Hero': 'Abaddon (Universal)', 'Item': 'Eye of Skadi (+22 all stats, +220 HP, +220 Mana)', 'Total Added Attributes': '66 stats (22 STR + 22 AGI + 22 INT)' },
+        calculation: 'Universal Damage = 66 total stats × 0.7 = +46.2 Attack Damage. Health bonus = (22 × 22) + 220 = +704 HP. Mana bonus = (22 × 12) + 220 = +484 Mana. Armor bonus = 22 ÷ 6 = +3.67 Armor. Attack Speed = +22 AS. Magic Resistance bonus = +2.2%.',
+        result: '+46.2 Attack Damage · +704 HP · +484 Mana · +3.67 Armor · +22 Attack Speed',
+        takeaway: 'Universal heroes convert every attribute point into +0.7 Attack Damage, making all-stat items 40% more offensive than on single-stat heroes while preserving full defensive scaling.'
+      }
+    ];
+  }
+
+  // 4q7. Dota 2 Roshan & Aegis Timer
+  if (id === 'dota2-roshan-timer') {
+    return [
+      {
+        title: 'Example 1: First Roshan Slain at 22:15 (Aegis Expiry & 8–11 Min Window)',
+        scenario: 'Your carry kills the 1st Roshan at match clock 22:15 and picks up the Aegis of the Immortal immediately.',
+        inputValues: { 'Roshan Death Clock': '22:15', 'Kill Number': '1st Roshan', 'Drops': 'Aegis of the Immortal' },
+        calculation: 'Aegis Expiry = 22:15 + 5:00 = 27:15 match time. Minimum Respawn Window Opens = 22:15 + 8:00 = 30:15 (Daytime → Radiant Bottom-Right Pit). Latest Guaranteed Respawn = 22:15 + 11:00 = 33:15.',
+        result: '27:15 aegis | 30:15 - 33:15 rosh',
+        takeaway: 'Force high-ground or outer tower sieges before 27:15 while Aegis is live, then place vision around the Radiant pit prior to 30:15.'
+      },
+      {
+        title: 'Example 2: Third Roshan Slain at 36:40 (Cheese & Refresher Shard Window)',
+        scenario: 'Your team secures the 3rd Roshan at 36:40 during Nighttime, picking up Aegis, Cheese, and Refresher Shard.',
+        inputValues: { 'Roshan Death Clock': '36:40', 'Kill Number': '3rd+ Roshan', 'Drops': 'Aegis + Cheese + Refresher Shard' },
+        calculation: 'Aegis Expiry = 36:40 + 5:00 = 41:40. Earliest Next Roshan Spawn = 36:40 + 8:00 = 44:40 (Nighttime at 44:40 → Dire Top-Left Pit until 45:00 Day switch). Latest Guaranteed Spawn = 36:40 + 11:00 = 47:40.',
+        result: '41:40 aegis | 44:40 - 47:40 rosh',
+        takeaway: 'With Cheese (2,500 HP / 1,500 Mana) and Refresher Shard enabling double ultimates, coordinate your push before 41:40 Aegis expiry.'
+      }
+    ];
+  }
+
+  // 4q8. Dota 2 Buyback Cost & Cooldown Calculator
+  if (id === 'dota2-buyback-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 25 Late-Game Carry (26,000 Net Worth Buyback Reserve)',
+        scenario: 'A Level 25 carry holding 2,900 current gold (950 reliable gold) wants to verify whether they can buy an item component or must save for buyback before pushing high ground.',
+        inputValues: { 'Hero Level': 'Level 25 (100s Base Respawn)', 'Net Worth': '26,000 gold', 'Current / Reliable Gold': '2,900g / 950g' },
+        calculation: 'Buyback Cost = 200 + (26,000 ÷ 13) = 2,200 gold. Unreliable Death Loss Cap = 26,000 ÷ 40 = 650 gold. Gold Remaining After Death = 2,900 − 650 = 2,250 gold. Surplus Above Buyback = 2,250 − 2,200 = +50 gold spare. Cooldown = 8:00 (480s). Next Death w/ Penalty = 125s.',
+        result: '2,200g Buyback Cost · 8:00 CD · 2,850g Safe Reserve (+50g spare)',
+        takeaway: 'With only +50g above safe reserve, spending 300g on anything puts buyback at risk if caught and killed first.'
+      },
+      {
+        title: 'Example 2: Level 15 Mid Core (12,500 Net Worth Mid-Game Skirmish)',
+        scenario: 'Evaluating buyback cost, respawn penalty, and death gold loss for a Level 15 midlaner defending a Tier 2 Roshan contest.',
+        inputValues: { 'Hero Level': 'Level 15 (50s Base Respawn)', 'Net Worth': '12,500 gold', 'Current / Reliable Gold': '1,650g / 550g' },
+        calculation: 'Buyback Cost = 200 + (12,500 ÷ 13) = 1,162 gold. Max Death Gold Loss = 12,500 ÷ 40 = 312 gold. Gold Remaining After Death = 1,650 − 312 = 1,338 gold (+176g surplus). Next Death Respawn = 50s + 25s = 75s.',
+        result: '1,162g Buyback Cost · 8:00 CD · 1,474g Safe Reserve (+176g spare)',
+        takeaway: 'Mid-game cores save 50 seconds immediately on buyback, but must respect the 8:00 cooldown and 75-second next death timer.'
+      }
+    ];
+  }
+
+  // 4q9. Dota 2 XP & Level Calculator
+  if (id === 'dota2-xp-level-calculator') {
+    return [
+      {
+        title: 'Example 1: Solo Midlaner Pushing Level 5 → Level 6 Ultimate Timing',
+        scenario: 'A Level 5 solo mid hero sitting at 25% XP bar progress wants to know how many creep waves remain to hit Level 6 (2,400 cumulative XP) uncontested.',
+        inputValues: { 'Current Level': 'Level 5 (1,680 base XP + 25% of 720 span = 1,860 XP)', 'Target Level': 'Level 6 (2,400 XP)', 'Sharing': 'Solo (100% XP)' },
+        calculation: 'XP Needed = 2,400 − 1,860 = 540 XP. One standard wave (3 × 57 Melee + 69 Ranged) yields 240 XP. Waves Needed = ceil(540 ÷ 240) = 3 standard waves (2 full waves leave 60 XP remaining, reached on the very next Melee or Ranged creep).',
+        result: '540 XP Needed · 3 Standard Waves (2 full waves + 1 creep)',
+        takeaway: 'Securing the 69 XP Ranged Creep on waves 6 and 7 guarantees a fast Level 6 power spike ahead of the opponent.'
+      },
+      {
+        title: 'Example 2: Under-leveled Support Jumping via 2nd Tome or 14:00 Wisdom Rune',
+        scenario: 'A Level 4 support at 40% bar progress (1,320 total XP) evaluates whether the 2nd Tome of Knowledge (20:00) or a 14:00 Wisdom Rune grants Level 6 immediately.',
+        inputValues: { 'Current Total XP': '1,320 XP (Level 4 @ 40%)', '2nd Tome Value': '700 + 135 = +835 XP', '14:00 Wisdom Value': '2 × 280 = +560 XP' },
+        calculation: 'With 14:00 Wisdom Rune: 1,320 + 560 = 1,880 total XP → Jumps immediately to Level 5 (1,680 threshold) with 200/720 toward Level 6. With 2nd Tome of Knowledge (+835 XP): 1,320 + 835 = 2,155 XP → Level 5 at 66% toward Level 6 (just 245 XP shy).',
+        result: '14:00 Wisdom = Level 5 (1,880 XP) · 2nd Tome = Level 5 (2,155 XP)',
+        takeaway: 'Combined Wisdom Rune team value (560 × 2 = 1,120 total team XP) helps lagging supports unlock critical Level 6 ultimates.'
+      }
+    ];
+  }
+
+  // 4q10. Dota 2 Last-Hit Timing Trainer
+  if (id === 'dota2-last-hit-trainer') {
+    return [
+      {
+        title: 'Example 1: Standard Melee Carry vs Quelling Blade Carry on Melee Creep',
+        scenario: 'Timing a last hit on a 550 HP Melee Creep draining at 115 HP/sec with base 58 Attack Damage versus equipping Quelling Blade (66 Attack Damage).',
+        inputValues: { 'Creep': 'Melee Creep (550 Max HP, ~38g)', 'Drain Speed': '115 HP/sec', 'Without vs With Quelling': '58 Dmg vs 66 Dmg' },
+        calculation: 'Without Quelling Blade: Lethal window lasts 58 ÷ 115 = 0.50 seconds (504ms) before death. With Quelling Blade (+8 melee damage → 66 Dmg): Lethal window widens to 66 ÷ 115 = 0.57 seconds (574ms), giving an extra +70ms edge over enemy denies.',
+        result: '504ms base window → 574ms w/ Quelling Blade (+38g secured)',
+        takeaway: 'Higher base damage directly expands your lethal timing window in milliseconds and lowers early miss rate.'
+      },
+      {
+        title: 'Example 2: Ranged Support Projectile Lead Timing on Ranged Creep (140ms Flight)',
+        scenario: 'Landing a last hit on a 300 HP Ranged Creep draining at 95 HP/sec using a 48-damage ranged attack with a 140ms projectile travel delay.',
+        inputValues: { 'Creep': 'Ranged Creep (300 Max HP, ~48g)', 'Drain Speed': '95 HP/sec', 'Support Attack': '48 Dmg · 140ms flight delay' },
+        calculation: 'During 0.14s projectile flight, allied creeps deal 95 × 0.14 = 13.3 damage. Initiating your swing at ~55 HP lets the projectile land when the creep is at 55 − 13.3 = 41.7 HP (safely inside ≤48 Dmg lethal range), whereas waiting until 10 HP causes the projectile to miss after death.',
+        result: 'Initiate swing around 55 HP → Lands at ~42 HP (+48g secured)',
+        takeaway: 'Always account for projectile flight time on ranged heroes—fire just ahead of the lethal threshold when wave DPS is fast.'
+      }
+    ];
+  }
+
+  // 4q11. Dota 2 Observer & Sentry Ward Timer
+  if (id === 'dota2-ward-timer') {
+    return [
+      {
+        title: 'Example 1: Roshan Pit Vision Cycle Placed at 21:00 (Expiry & Re-Ward Alert)',
+        scenario: 'A Position 5 support places an Observer Ward and Sentry Ward outside the River Roshan cliff at 21:00 to cover the upcoming Roshan spawn window.',
+        inputValues: { 'Observer Lifespan': '6:00 (360s)', 'Sentry Lifespan': '7:00 (420s)', 'Placed Match Time': '21:00' },
+        calculation: 'Observer Expiry = 21:00 + 6:00 = 27:00 (30s warning triggers at 26:30). Sentry True Sight Expiry = 21:00 + 7:00 = 28:00 (30s warning triggers at 27:30). Enemy deward value at 22:00 = 100 + (2 × 22) = 144g.',
+        result: 'Obs expires 27:00 (warn 26:30) · Sentry expires 28:00 · 144g Deward Value',
+        takeaway: 'Knowing the 30-second expiry warning prevents your team from fighting blind around Roshan right as cliff vision drops.'
+      },
+      {
+        title: 'Example 2: Mid-Game Deward Profit Calculation at Minute 20:00',
+        scenario: 'Using a 50g Sentry Ward on Radiant Triangle Highground at 20:00 reveals and destroys 1 enemy Observer Ward and 1 enemy Sentry Ward.',
+        inputValues: { 'Match Minute': '20:00', 'Sentry Cost': '50g', 'Destroyed': '1 Enemy Observer + 1 Enemy Sentry' },
+        calculation: 'Observer Deward Gold = 100 + (2 × 20) = 140g. Observer Deward XP = 50 + (4 × 20) = 130 XP. Sentry Destroyed = 0g / 0 XP. Net Gold Profit = 140g − 50g = +90g net gold + 130 XP.',
+        result: '+140g Bounty (+90g Net Profit) · +130 XP to True Sight Owner',
+        takeaway: 'Dewarding a single Observer Ward past 15:00 always yields substantial net gold profit on top of denying enemy map vision.'
+      }
+    ];
+  }
+
+  // 4q12. Dota 2 Creep Stack & Pull Timer
+  if (id === 'dota2-creep-stack-timer') {
+    return [
+      {
+        title: 'Example 1: Triple-Stacking Radiant Triangle Ancients (Base :54 → 3× Stack :52)',
+        scenario: 'A Radiant support has already stacked the Triangle Ancient camp twice (2× creeps currently inside) and wants to execute a 3× stack at 4:52 before rotating to secure mid rune.',
+        inputValues: { 'Camp': 'Radiant Triangle Ancients (Base :54)', 'Existing Stacks': '2× Creeps Inside', 'Avg Payout': '174g · 310 XP per stack' },
+        calculation: 'Base Pull Second = :54. Multi-Stack Adjustment = −1s per prior stack (−2s for 2× existing) → Pull at 4:52 (:52). Walk straight North until :00 so all Granite Golems exit the spawn box. Cleared 3× payout = ~522g / ~930 XP + 104g Stacker Bonus (30%).',
+        result: 'Pull at 4:52 (:52) · ~522g Total Payout (+104g Stacker Bonus)',
+        takeaway: 'Subtracting 1 second per existing stack prevents crowded Ancient creeps from blocking their own spawn box at :00.'
+      },
+      {
+        title: 'Example 2: Stacked Small Camp Full Lane Pull at 2:47 vs Single Pull Double-Wave Trap',
+        scenario: 'On Safe Lane, your carry is trapped near the enemy tower at 1:45. You stack the Small Camp at 1:55, then pull the allied lane wave at 2:47.',
+        inputValues: { 'Small Camp Stack': '1:55 → 2× Stacked at 2:00', 'Lane Pull Second': '2:47 (:17 / :47 Window)', 'Goal': 'Deny 100% Allied Wave' },
+        calculation: 'A single unstacked Small Camp kills only ~2 melee creeps, sending the survivors forward to form a double wave. By stacking at 1:55 first and pulling the 2:30 lane wave at 2:47, the 2× neutral creeps kill all 4 allied creeps cleanly before 3:00.',
+        result: 'Pull at 2:47 into 2× Camp → 100% Wave Denied (~124g Neutral Farm)',
+        takeaway: 'Always stack or half-pull (:18–:19 / :48–:49) instead of blind single-pulling when resetting safe-lane equilibrium.'
+      }
+    ];
+  }
+
+  // 4q13. Dota 2 Comeback & Kill Streak Gold Calculator
+  if (id === 'dota2-comeback-gold-calculator') {
+    return [
+      {
+        title: 'Example 1: Shutting Down a 6-Kill Rank 1 Carry While Trailing −14,000g (2-Hero Gank)',
+        scenario: 'Your team is behind 38,000g to 52,000g (−14k deficit) and smokes as a duo to kill the Level 18 enemy carry (17,500g NW, Rank 1, Unstoppable 6-kill streak).',
+        inputValues: { 'Team NW': '38k vs 52k (−14k Behind)', 'Victim': 'Lv 18 · 17.5k NW · Rank 1 (1.2×)', 'Streak & Allies': '6 Kills · 2 Allied Heroes' },
+        calculation: 'Base Kill Gold = 125 + (18 × 8) = 269g. Unstoppable (6) Streak Bonus = +280g. AoE Base (2 allies) = +117g. Deficit Comeback Bonus (26.9% deficit × 17.5k NW scale × 1.2 Rank) ≈ +176g per hero. Killer earns ~842g; Assist earns ~293g; Victim loses 17,500 ÷ 40 = 438g.',
+        result: '842g to Killer · 1,135g Team Gain · +1,573g Total Net Worth Swing',
+        takeaway: 'A clean 2-hero smoke kill on the enemy Rank 1 carry swings over 1,500g net worth instantly when trailing.'
+      },
+      {
+        title: 'Example 2: Solo Kill While Leading +12,000g Ahead vs Trailing −22,000g Behind',
+        scenario: 'Comparing killing an enemy Level 15 Pos 3 (10,500g NW, 3-kill spree) when ahead by +12k vs killing a Level 24 Rank 1 core (26,000g NW, Beyond Godlike) when behind by −22k.',
+        inputValues: { 'Leading Team': '49k vs 37k (0% Comeback)', 'Trailing Team': '46k vs 68k (32.4% Deficit)' },
+        calculation: 'While leading (+12k), Comeback Factor = 0%, so killer collects Base (245g) + Spree (115g) + AoE (~103g) = ~463g total. While behind −22k against a Beyond Godlike carry, Comeback + Streak pushes total team bounty past 2,100g+ across 3 allies.',
+        result: '~463g Ahead vs 2,100g+ Team Bounty Behind (4.5× Impact)',
+        takeaway: 'Rubberband bounties punish careless dives by the leading carry far harder than mistakes from the trailing team.'
+      }
+    ];
+  }
+
+  // 4q14. Dota 2 Random Hero & Challenge Generator
+  if (id === 'dota2-random-hero-generator') {
+    return [
+      {
+        title: 'Example 1: Rolling a Random Universal Support with a Spicy Objective',
+        scenario: 'A Position 4 player wants to expand their hero puddle without sabotaging lane assignments, filtering strictly for Universal + Support heroes plus Spicy gameplay challenges.',
+        inputValues: { 'Attribute Filter': 'Universal', 'Role Filter': 'Support', 'Challenge Tier': 'Spicy' },
+        calculation: 'Pool filters down to Universal Support picks (such as Abaddon, Dark Willow, Snapfire, Techies, Vengeful Spirit, or Windranger). Rolling selects Vengeful Spirit and pairs a role-matched Spicy goal: "Wisdom Rune Thief — Steal at least one enemy Wisdom Rune at 7:00, 14:00, or 21:00."',
+        result: 'Rolled: Vengeful Spirit (Universal · Support) + "Wisdom Rune Thief"',
+        takeaway: 'Filtering by Role + Attribute lets you practice fresh heroes while fitting your team’s draft.'
+      },
+      {
+        title: 'Example 2: Generating a Balanced 5-Stack Unranked Party Draft',
+        scenario: 'Five friends want an All-Random Captain’s experience where every player receives a unique hero tailored cleanly to Positions 1 through 5.',
+        inputValues: { 'Mode': 'Roll Full 5-Stack (Pos 1–5)', 'Attribute': 'All Attributes', 'Duplicate Rule': 'Zero Repeats' },
+        calculation: 'Generator sequentially samples 1 unique Carry (e.g., Juggernaut), 1 Mid (e.g., Puck), 1 Offlaner (e.g., Mars), and 2 Supports (e.g., Lion & Phoenix) without repeating hero IDs.',
+        result: '5 Unique Picks Assigned Pos 1→5 Ready to Copy Into Team Chat',
+        takeaway: 'Using role-slotted 5-stack generation gives random nights real lane synergy instead of five melee carries.'
+      }
+    ];
+  }
+
+  // 4q15. Dota 2 Hero Stats & Role Comparison
+  if (id === 'dota2-hero-comparison') {
+    return [
+      {
+        title: 'Example 1: Level 1 Lane Trade Comparison — Juggernaut vs Phantom Assassin',
+        scenario: 'Evaluating Level 1 CS and right-click trade power between Juggernaut (1.4 BAT, 34 AGI) and Phantom Assassin (1.7 BAT, 23 AGI) before buying starting items.',
+        inputValues: { 'Hero A': 'Juggernaut (Lv 1)', 'Hero B': 'Phantom Assassin (Lv 1)', 'Base Stat Focus': 'BAT · Armor · DPS' },
+        calculation: 'Juggernaut starts with 560 HP, 6.2 Armor (27.1% phys reduction → 768 Phys EHP), 50 Attack Damage, and 0.96 attacks/sec (1.4 BAT → 48 DPS). PA starts with 538 HP, 4.8 Armor, 53 Attack Damage, and 0.72 attacks/sec (1.7 BAT → 38.2 DPS).',
+        result: 'Juggernaut +9.8 Base DPS Edge & +1.4 Armor Lead at Level 1',
+        takeaway: 'Lower Base Attack Time (1.4 BAT) and higher starting Agility give Juggernaut a sharp Level 1 trading edge despite slightly lower per-hit damage.'
+      },
+      {
+        title: 'Example 2: Level 18 Core Scaling — Anti-Mage vs Medusa EHP & Attributes',
+        scenario: 'Comparing Level 18 natural stat scaling between Anti-Mage (+2.8 AGI/lvl, 1.4 BAT) and Medusa (0 STR, +3.4 AGI/lvl, +3.7 INT/lvl).',
+        inputValues: { 'Comparison Level': 'Level 18 (17 Level-Ups)', 'Anti-Mage': '1.4 BAT · STR 19 + 1.6/lvl', 'Medusa': '0 STR · +3.7 INT/lvl Mana Shield' },
+        calculation: 'At Level 18, Anti-Mage hits 71.6 AGI (10.9 Armor) and 1.23 attacks/sec, whereas Medusa hits 79.8 AGI (12.3 Armor) and 89.9 INT (1,199 base Mana for Mana Shield absorption despite having only 120 raw HP).',
+        result: 'Medusa +1.4 Armor & 1,199 Mana Pool vs Anti-Mage 1.4 BAT Attack Speed',
+        takeaway: 'Scaling comparisons reveal why Medusa scales off massive Intelligence + Agility while Anti-Mage’s 1.4 BAT shreds mana shields fast once Manta Style completes.'
+      }
+    ];
+  }
+
   // 4r. Roblox Studs to Meters & Feet Converter
   if (id === 'roblox-studs-converter') {
     return [
@@ -7954,6 +8284,262 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'dota2-mmr-rank-calculator') {
+    return {
+      title: 'Dota 2 Ranked Medal Brackets, Glicko Rating Mechanics & Climb Forecasting',
+      summary: 'Explore Dota 2 medal thresholds from Herald through Immortal, star intervals, Glicko confidence scaling, and mathematical match pacing based on win rate.',
+      paragraphs: [
+        'Dota 2 features an eight-tier medal hierarchy spanning Herald, Guardian, Crusader, Archon, Legend, Ancient, Divine, and Immortal. Tiers from Herald through Ancient contain five sub-stars spaced at uniform intervals of approximately 154 MMR (~6 net wins at ±25 MMR per match). Divine tier stars expand to roughly 200 MMR each (~8 net wins), culminating at the 5,620 MMR barrier where players ascend to Immortal and earn a regional leaderboard position.',
+        'Under the modified Glicko-2 rating engine, match matchmaking confidence (Rank Confidence) dynamically governs rating shifts. Calibrated accounts with high rank confidence experience stable increments around ±25 MMR per solo match. Calculating expected rank advancement therefore follows standard binomial net rating drift: Net MMR per match = Base Delta × (2 × WinRate% - 1). At a 55% win rate, a player accumulates +2.5 net MMR per match, requiring exactly 200 games to bridge a full 500 MMR division.',
+        'Understanding rank percentiles helps calibrate competitive expectations. The global median player sits near Crusader 4 to Archon 1 (~2,250–2,350 MMR, 50th percentile). Achieving Legend 1 elevates a competitor into the top 23.2% of active ranked matchmaking, Ancient 1 reaches the top 8.9%, Divine 1 marks the top 2.3%, and Immortal tier comprises less than 0.3% of the worldwide playerbase.'
+      ],
+      keyPoints: [
+        'Uniform 154 MMR Stars: Herald through Ancient feature 5 stars spaced ~154 MMR apart (6–7 net wins per star at ±25 MMR).',
+        'Net Win Math: Net MMR/game = 25 × (2 × WinRate% - 1); a 55% win rate requires 200 matches per 500 MMR division.',
+        'Global Percentiles: Median sits at Crusader 4 / Archon 1; Legend represents top 23%, Ancient top 9%, and Immortal top 0.3%.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-hero-counter-picker') {
+    return {
+      title: 'Dota 2 Counter-Picking Principles, Mechanical Interactions & Draft Optimization',
+      summary: 'Understand how break mechanics, dispel tiers, spell damage scaling, and BKB-piercing crowd control dictate high-level Dota 2 drafting.',
+      paragraphs: [
+        'In competitive Dota 2 drafting, hero matchups are dictated by fundamental mechanical interactions rather than raw stat growth. The introduction of Break (via abilities like Viper Nethertoxin, Hoodwink Sharpshooter, and Silver Edge) completely turns off innate passive abilities that define heroes like Bristleback (damage reduction), Phantom Assassin (evasion and critical strikes), Spectre (Dispersion reflect), and Huskar (magic resistance and attack speed). Drafting a reliable source of Break can neutralize hundreds of thousands of effective health across a match.',
+        'Equally crucial is the interaction between crowd control and Debuff Immunity (Black King Bar). Soft disables and standard stuns are completely deflected during BKB duration, making abilities that pierce Debuff Immunity invaluable for initiating or shutting down enemy hard carries. Abilities such as Axe\'s Berserker\'s Call, Bane\'s Fiend\'s Grip, Legion Commander\'s Duel, Beastmaster\'s Primal Roar, and Enigma\'s Black Hole guarantee lockdown regardless of the target\'s item progression.',
+        'Dispel hierarchy represents the third pillar of drafting analysis. Basic dispels (Lotus Orb, Eul\'s Scepter, Manta Style) can only purge standard debuffs like silences and movement slows. In contrast, strong dispels (Abaddon\'s Aphotic Shield, Legion Commander\'s Press the Attack, Slark\'s Dark Pact) can cleanse hard stuns and sleep, converting a guaranteed gank into a failed overextension. This tool cross-references these interaction tiers across all 5 enemy hero slots to calculate aggregate advantage scores while flagging dangerous cross-matchup vulnerabilities.'
+      ],
+      keyPoints: [
+        'Break Mechanics: Disables passive traits (Bristleback, Blur, Berserker\'s Blood) to eliminate passive defensive scaling.',
+        'BKB-Piercing Disables: Locks down enemy cores through Debuff Immunity (Berserker\'s Call, Fiend\'s Grip, Primal Roar, Duel).',
+        'Strong vs Basic Dispels: Strong dispels purge hard stuns, Sleep, and Taunts; basic dispels only clear slows and silences.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-draft-simulator') {
+    return {
+      title: 'Dota 2 Captain\'s Mode Strategic Drafting, Phase Sequencing & Synergy Math',
+      summary: 'Explore the 24-turn tournament drafting structure, first-pick vs second-pick tradeoffs, and the multi-variable synergy metrics that govern professional Dota 2 drafts.',
+      paragraphs: [
+        'Dota 2 Captain\'s Mode represents the apex of competitive strategy in esports. Across 24 precisely sequenced turns divided into three distinct phases, captains balance bans against dangerous hero specialists while concealing their strategic win conditions. Phase 1 establishes the baseline by eliminating general meta powerhouses and claiming flex heroes. Phase 2 deepens the commitment with lane-dominant supports or offlaners, while Phase 3 delivers decisive core counter-picks.',
+        'The structural asymmetry between Radiant (First Pick) and Dire (Second Pick) dictates tournament draft theory. First pick grants uncontested access to the single strongest hero of the competitive patch, forcing the opponent to either respect-ban it or draft around it. Conversely, Second Pick receives the powerful Phase 1 \"double-pick\" (turns 9 and 10), allowing instant two-hero synergy combos, and holds the coveted 24th final pick of the draft—enabling an unpunished last-pick mid or carry that dictates the match.',
+        'Post-draft synergy evaluation requires balancing six fundamental operational pillars: Initiation (fight-opening range), Crowd Control (hard lockdown capacity), Physical Damage (tower push and objective DPS), Magic Burst (mid-game kill tempo), Sustain & Saves (dispel defense and heal buffers), and Waveclear (creep equilibrium and high-ground defense). An effective draft does not require maxing every stat, but must align its highest metrics with a coherent power spike timing.'
+      ],
+      keyPoints: [
+        '24-Turn 3-Phase Structure: 7 bans and 5 picks per side with alternating priority across early, mid, and late drafting phases.',
+        'First vs Second Pick Asymmetry: First pick secures premier meta anchors; second pick controls the Phase 1 double-pick and Phase 3 last pick.',
+        'Six-Pillar Synergy Metric: Evaluates Initiation, CC, Physical DPS, Magic Burst, Sustain, and Waveclear to predict teamfight advantages.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-item-build-planner') {
+    return {
+      title: 'Dota 2 Item Progression Economics, Slot Efficiency & Combat Stats Math',
+      summary: 'Learn how item gold timings, attribute scaling, armor effective HP, and multiplicative magic resistance determine optimal Dota 2 build orders.',
+      paragraphs: [
+        'Winning item timings in Dota 2 depend on sequencing farming accelerators, defensive checkpoints, and late-game scaling slots efficiently against your real Gold Per Minute (GPM). A core hero averaging 550–620 GPM accumulates roughly 5,500–6,200 gold every 10 minutes after accounting for passive trickle and creep waves. Securing a Battle Fury or Maelstrom before the 12-minute mark accelerates mid-game net worth exponentially, whereas delaying a critical Black King Bar past enemy Orchid or Blink timings often costs decisive teamfights.',
+        'Every purchased item interacts directly with your hero\'s base attribute growth across Strength (+22 HP, +0.1 HP regen/pt), Agility (+1 Attack Speed, +0.167 Armor/pt), and Intelligence (+12 Mana, +0.05 Mana regen/pt, +0.1% Magic Resistance/pt). Universal heroes convert +0.7 Attack Damage from every Strength, Agility, or Intelligence point gained, making all-stat items like Eye of Skadi, Linken\'s Sphere, and Manta Style unusually gold-efficient damage sources.',
+        'Evaluating survivability requires looking beyond raw health totals to Effective Health Points (EHP). Because physical damage reduction follows 1 − (0.06 × Armor) ÷ (1 + 0.06 × |Armor|), pairing raw HP items (such as Heart of Tarrasque or Black King Bar) with high armor items (such as Shiva\'s Guard or Assault Cuirass) multiplies your survival time against enemy physical carries while multiplicative magic resistance stacks dampen burst magic combos.'
+      ],
+      keyPoints: [
+        'Cumulative GPM Timing: Subtracts 600 starting gold and divides remaining build cost by your Target GPM to forecast minute checkpoints.',
+        'Early vs Final 6-Slot Tracking: Toggle consumed or sold lane items off from active stats while keeping their cost inside Total Gold Spent.',
+        'True Combat Totals: Combines Level 1–30 attribute growth with active item bonuses for accurate Armor EHP, Magic Resistance, and DPS.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-damage-calculator') {
+    return {
+      title: 'Dota 2 Armor Scaling, Negative Armor & Multiplicative Magic Resistance Math',
+      summary: 'Master how Dota 2 calculates physical damage reduction, why Effective Physical HP scales linearly at 6% per armor point, and how spell amplification collides with stacked magic resistance and barriers.',
+      paragraphs: [
+        'Unlike many games where armor loses value at higher tiers, Dota 2\'s armor formula 1 − (0.06 × Armor) ÷ (1 + 0.06 × |Armor|) is specifically engineered so that every single point of positive armor increases Effective Physical HP by exactly 6% of your maximum health. A 2,000 HP hero gains +120 Physical EHP per point of armor whether going from 0 to 1 or from 30 to 31, making armor items like Assault Cuirass, Shiva\'s Guard, and Blade Mail consistently reliable into the ultra-late game.',
+        'Negative armor works symmetrically through the absolute value in the denominator, amplifying physical damage above 100% up toward a 200% ceiling. Stacking minus-armor sources such as Desolator (-6 Armor) and Assault Cuirass (-5 Armor) against low-armor supports or agility cores can swing physical hits by 35% to 50% more damage per auto-attack, while flat physical damage block from Crimson Guard reduces each post-armor strike before it drains health.',
+        'Magic damage uses a separate defensive pipeline. Base 25% hero magic resistance (plus small Intelligence scaling) stacks multiplicatively with items like Cloak (+20%), Glimmer Cape (+25%), Eternal Shroud (+25%), Pipe of Insight (+20% passive + 10% aura), and Black King Bar (+60% avatar state). Comparing Without Items vs With Equipped Items side-by-side makes it obvious whether buying raw Health, Armor, Magic Resistance, or an offensive Kaya/Desolator shifts hits-to-kill in your favor.'
+      ],
+      keyPoints: [
+        'Linear 6% Physical EHP: Every +1 Armor yields +6% base HP in Physical EHP with zero diminishing returns.',
+        'Multiplicative Magic Resistance: Total Magic Resistance follows 1 − ∏(1 − R_i) across base resistance, aura, and personal items.',
+        'With vs Without Items Delta: Quantify exact damage change, Effective HP gain, and hits/casts to kill for any item combination.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-attribute-stats-calculator') {
+    return {
+      title: 'Dota 2 Attribute Mechanics: Strength, Agility, Intelligence & Universal Scaling',
+      summary: 'Explore the mathematical formulas converting Strength, Agility, and Intelligence attributes into health pools, mana reservoirs, armor, attack speed, and Universal damage.',
+      paragraphs: [
+        'Every hero in Dota 2 derives their baseline combat effectiveness from three foundational attributes: Strength, Agility, and Intelligence. Each point of Strength increases a hero\'s maximum health pool by 22 HP and bolsters natural health regeneration by 0.1 HP per second. For Strength-primary heroes, every Strength point also adds 1 point of base attack damage, compounding survivability with physical trading power.',
+        'Agility governs offensive tempo and physical resistance. Every point of Agility delivers 1 point of Attack Speed and 0.167 Armor (exactly 1 full armor point per 6 Agility). Because armor increases Effective Physical HP by a flat 6% of base health per point, gaining Agility simultaneously elevates damage output and physical durability for Agility carries and agile supports alike.',
+        'Intelligence fuels ability tempo and magic defense. Beyond adding 12 Max Mana and 0.05 Mana regeneration per second, each Intelligence point grants 0.1% base Magic Resistance, subtly shielding heroes against enemy nukes as the match progresses. Universal heroes bridge all three categories, converting every single attribute point across Strength, Agility, and Intelligence into 0.7 Attack Damage—rewarding diversified stat item builds like Eye of Skadi, Linken\'s Sphere, and Ultimate Orb.'
+      ],
+      keyPoints: [
+        'Strength: +22 Max HP and +0.1 HP regen/sec per point; +1 Attack Damage for Strength heroes.',
+        'Agility: +0.167 Armor (1 armor per 6 AGI) and +1 Attack Speed per point; +1 Attack Damage for Agility heroes.',
+        'Intelligence & Magic Res: +12 Mana, +0.05 MP regen/sec, and +0.1% Magic Resistance per point; +1 Attack Damage for INT heroes.',
+        'Universal Attribute Scaling: +0.7 Attack Damage per point of ANY attribute, transforming all-stat items into premier damage sources.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-roshan-timer') {
+    return {
+      title: 'Dota 2 Roshan Respawn Mechanics, Aegis Timing & High-Ground Objectives',
+      summary: 'Master Roshan\'s 8–11 minute random respawn window, 5:00 Aegis expiry timing, Day/Night corner pit rotation, and escalating Cheese, Banner, and Refresher Shard drops.',
+      paragraphs: [
+        'Controlling Roshan defines macro tempo in competitive Dota 2. The exact moment Roshan dies triggers two parallel clocks: a fixed 5:00 countdown on the Aegis of the Immortal and an uncertain 8:00 to 11:00 randomized respawn timer. Teams holding Aegis hold a five-minute window to siege Tier 2 towers, break high ground, or force unfavorable buybacks knowing their primary core will reincarnate cleanly after a 5-second delay.',
+        'As soon as the 5:00 Aegis clock expires, the game enters a critical 3-minute quiet window before Roshan can possibly return at 8:00. Smart supports track the exact match timestamp so they can smoke into the active pit around 7:30 post-death, clear enemy sentries, and set up defensive vision before the 8:00–11:00 respawn window opens. Because Dota 2 alternates Daytime and Nighttime every 5 minutes, Roshan also rotates between the Radiant bottom-right pit during Day and the Dire top-left pit during Night.',
+        'Each subsequent Roshan kill escalates the match-ending power of the pit rewards. While the first kill yields only Aegis of the Immortal, the second and subsequent kills introduce Cheese (an instant sharable 2,500 HP and 1,500 Mana restore) alongside Roshan\'s Banner to empower lane creeps. Third and later Roshan kills add Refresher Shard at night or Aghanim\'s Blessing during the day, enabling double Black King Bars and game-ending double-ultimate teamfights.'
+      ],
+      keyPoints: [
+        '5:00 Aegis Clock: Countdown from pickup until expiry; restores full HP and Mana if unused.',
+        '8:00–11:00 Random Respawn Window: Ward and smoke at ~7:45 post-death to control the active corner pit.',
+        'Escalating Drops: Cheese (2nd+), Roshan\'s Banner, Refresher Shard / Aghanim\'s Blessing (3rd+), plus 15:00 Aghanim\'s Shard timing notes.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-buyback-calculator') {
+    return {
+      title: 'Dota 2 Buyback Economics: Cost Formula, Cooldown & Reliable Gold Protection',
+      summary: 'Learn how Buyback scales with Net Worth, why its 8:00 cooldown and +25s respawn penalty govern late-game macro play, and how Reliable vs Unreliable gold determines safe item spending.',
+      paragraphs: [
+        'Late-game Dota 2 matches frequently hinge on buyback discipline. Using the formula 200 + (Net Worth ÷ 13), every 1,300 gold of total hero net worth increases your Buyback Cost by exactly 100 gold. While a 3,200 Net Worth support needs only ~446 gold to respawn immediately, a 42,000 Net Worth six-slotted core requires 3,431 gold just to activate Buyback—making premature luxury item purchases the fastest way to lose high ground on a single mistake.',
+        'Simply holding exact Buyback Cost is rarely enough when your gold is mostly Unreliable (gold earned from lane creeps, neutrals, and passive trickle). Upon death, Dota 2 automatically deducts up to (Net Worth ÷ 40) of your Unreliable Gold before giving you the option to buy back. Unless your Reliable Gold (from hero kills, towers, Roshan, and Hand of Midas) alone covers Buyback Cost, you must preserve a Safe Total Reserve equal to Buyback Cost + (Net Worth ÷ 40).',
+        'Equally vital are Buyback\'s strict non-gold constraints: an unchangeable 8-minute (480-second) cooldown unaffected by Octarine Core or neutral cooldown reduction, plus a +25-second penalty added directly to your next death\'s respawn timer. Because Hero Levels 25–30 already carry a 100-second base respawn duration, dying a second time after buying back forces a punishing 125-second wait—turning any forced enemy buyback into a decisive two-minute map advantage.'
+      ],
+      keyPoints: [
+        'Exact Gold Formula: Buyback Cost = 200 + (Net Worth ÷ 13); scales linearly with Net Worth.',
+        'Fixed 8:00 Cooldown & +25s Penalty: 480s lockouts cannot be reduced and push Level 25–30 second deaths to 125 seconds.',
+        'Safe Reserve Check: Account for Unreliable Death Loss (Net Worth ÷ 40) before buying expensive late-game components.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-xp-level-calculator') {
+    return {
+      title: 'Dota 2 Experience Math: Creep Waves, Deny Penalties & Tome / Wisdom Timing Scaling',
+      summary: 'Break down the exact XP curve from Level 1 to Level 30, why Ranged Creeps dictate early lane levels, and how Tome of Knowledge and 7-minute Wisdom Runes accelerate support ultimates.',
+      paragraphs: [
+        'Experience pacing in Dota 2 follows an accelerating curve from Level 1 through Level 30. Reaching Level 2 requires exactly 240 XP—meaning a solo hero hitting every creep in the opening wave (3 Melee creeps at 57 XP each plus 1 Ranged creep at 69 XP = 240 XP) hits Level 2 on the first wave. Meanwhile, dual-lane partners split that 240 XP wave 50/50 (120 XP each), making every denied creep (which slashes enemy XP gain by 50%) decisive in race-to-level-2 and level-6 skirmishes.',
+        'Understanding exact XP to next level lets midlaners and offlaners time surprise level-6 all-ins before enemies retreat. Moving from Level 5 (1,680 total XP) to Level 6 (2,400 total XP) requires 720 XP—precisely three uncontested standard creep waves, or slightly faster when capturing a Siege creep (88 XP) or pulling a Large neutral camp (~235 XP). Late-game talent milestones jump substantially, requiring 39,600 total XP for Level 25 and 67,100 total XP for Level 30.',
+        'Teamwide catch-up XP objects heavily influence support level progression. Classic Tome of Knowledge scaling starts at 700 XP and increases by +135 XP per prior tome consumed (reaching 1,240 XP by the fifth tome), whereas modern 7-minute Wisdom Runes award 280 × (Minute ÷ 7) XP simultaneously to both the capturer and the lowest-XP ally. Stealing an enemy\'s 14:00 or 21:00 Wisdom Rune generates an enormous 1,120 to 1,680 net team XP swing.'
+      ],
+      keyPoints: [
+        'Creep XP Values: Melee = 57 XP, Ranged = 69 XP, Flagbearer = 57 XP, Siege = 88 XP (50% XP when denied).',
+        '1,500-Radius Split: Allied heroes share wave XP equally (100% Solo, 50% Dual, 33.3% Trio).',
+        'Tome & Wisdom Timing Scaling: Tome scales 700 + 135×(n−1) XP; Wisdom scales 280 × (Minute ÷ 7) XP to 2 heroes.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-last-hit-trainer') {
+    return {
+      title: 'Dota 2 Last-Hitting Mechanics: Lethal Windows, Projectile Lead & Tower Prep',
+      summary: 'Build muscle memory for Melee, Ranged, and Siege creep HP bars, master ranged projectile travel lead time, and turn early wave CS into reliable first-item timings.',
+      paragraphs: [
+        'Consistent last-hitting in the first 10 minutes separates climbing cores from stalled lanes. Missing just two creeps per wave equals nearly 850 lost gold by minute 10—equivalent to delaying Power Treads or Battle Fury by almost two full minutes. Every creep type demands a slightly different rhythm: Melee creeps (550 HP) absorb steady damage, Ranged creeps (300 HP) vanish quickly under focus fire, and Siege Catapults (935 HP) resist most hero damage unless timed carefully.',
+        'Timing a last hit cleanly depends on knowing two numbers: your hero\'s exact Attack Damage and your attack\'s arrival delay. Melee heroes with Quelling Blade (+8 creep damage) enjoy an instant hit registration and wide lethal window, whereas ranged heroes like Crystal Maiden or Drow Ranger must initiate their attack slightly before the creep HP bar drops below their damage number so the projectile connects while the creep is still alive.',
+        'Practicing with both visual guides and Pro Mode (Hidden Kill Line) helps train both eye calibration and reaction speed under tower pressure (1.5× drain speed). Aiming for 85%+ accuracy across 20-creep drills directly carries over into ranked laning efficiency, giving you faster boots, wand charges, and safe lane equilibrium.'
+      ],
+      keyPoints: [
+        'Lethal HP Window: Swing only when Creep HP (after projectile travel) sits safely inside 1 to Hero Attack Damage.',
+        'Creep Priority: Ranged Creeps (~48g, 69 XP) and Siege Creeps (~66g, 88 XP) swing lane gold and XP fastest.',
+        'Pro Mode Calibration: Hide the lethal threshold overlay to build pure visual timing instincts for live matches.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-ward-timer') {
+    return {
+      title: 'Dota 2 Vision Control: Observer & Sentry Timers, Deward Economics & Camp Blocking',
+      summary: 'Master Observer (6:00) and Sentry (7:00) lifespans, True Sight deward bounty attribution, and neutral camp spawn-box vision discipline.',
+      paragraphs: [
+        'Map vision governs every smoke gank, Roshan contest, and split-push rotation in Dota 2. Observer Wards cost zero gold, restock every 135 seconds (capped at 4 in stock), and project 1,600 ground vision for exactly 6 minutes (360 seconds). Pairing them with Sentry Wards—which cost 50 gold, restock every 70 seconds, and emit 1,000 True Sight radius for 7 minutes (420 seconds)—creates secure pockets around river cliffs and triangle highgrounds.',
+        'Because wards expire silently if unchecked during chaotic mid-game skirmishes, tracking expiry warnings 30 seconds ahead allows supports to rotate safely under Smoke of Deceit to refresh cliff vision before darkness falls. Dewarding enemy Observer Wards is also one of a support\'s strongest economy accelerators: destroying an Observer grants 100 + (2 × match minute) Gold and 50 + (4 × match minute) XP strictly to the owner of the True Sight source that revealed it.',
+        'Smart ward placement also avoids accidental neutral camp blocking. Any Observer or Sentry Ward placed inside a neutral creep spawn box stops new creeps from spawning at every `:00` minute mark. When dewarding pull camps or hunting invisible initiators, always edge-place Sentries just outside the spawn rectangle unless deliberately blocking an enemy safe-lane or ancient stack.'
+      ],
+      keyPoints: [
+        '6:00 Observer / 7:00 Sentry Lifespans: Independent countdowns with 30-second expiry alerts prevent blind teamfights.',
+        'True Sight Bounty Attribution: 100 + 2×Min Gold and 50 + 4×Min XP goes to the Sentry/Gem owner.',
+        'Spawn-Box Awareness: Keep defensive Sentries outside neutral camp rectangles so farming stacks continue spawning at :00.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-creep-stack-timer') {
+    return {
+      title: 'Dota 2 Jungle Stacking & Lane Pull Timing: Spawn Boxes, Multi-Stack Offsets & Equilibrium',
+      summary: 'Learn exact neutral camp pull seconds (:53–:55), −1s multi-stack adjustments, double-stack routes, and Safe/Offlane wave pull timings.',
+      paragraphs: [
+        'Neutral creep stacking generates thousands of hidden team gold across an average Dota 2 match. Every neutral camp checks its spawn rectangle once per minute starting at 1:00: if zero units—creeps, heroes, illusions, wards, or couriers—remain inside the box at :00, a brand-new neutral camp spawns instantly. By attacking or body-aggroing creeps around :54 or :55 and pulling them straight away along the camp’s shortest exit path, both the existing creeps and newly spawned creeps occupy the camp at :00.',
+        'Stacking deeper camps (3×, 4×, or 5× Ancients) requires compensating for creep body-blocking. Because extra units collide as they chase you out of the spawn box, subtract 1 second earlier for every stack already inside the camp: pull an empty Triangle Ancient camp at :54, a 2× camp at :53, and a 3×+ camp at :52. Supporting teammates with stacks also pays directly via Dota 2’s +30% stacker bonus gold rule whenever an allied core farms the camp.',
+        'In the laning phase, pairing stacks with precise lane pulls protects wave equilibrium. Pulling your Safe-Lane Small Camp at :17–:18 or :47–:48 works best either as a Half-Pull (peeling only the back two creeps) or into a pre-stacked 2× Small Camp so the neutrals wipe out all four allied creeps cleanly. Whenever enemies block your Small Camp, use a Quelling Blade or Tango to open trees and execute a Hard Camp side-pull at :15 or :45.'
+      ],
+      keyPoints: [
+        'Base Stack Window (:54–:55): Pull empty camps at :54–:55; subtract −1s per prior stack already occupying the camp.',
+        'Lane Equilibrium Pulls: Small Camp at :17–:18 or :47–:48; Safe-Lane Hard Side-Pull at :15 or :45.',
+        '+30% Stacker Bonus: Stack creators automatically receive +30% bonus gold globally when allies clear stacked camps.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-comeback-gold-calculator') {
+    return {
+      title: 'Dota 2 Comeback Gold Mechanics: Team Net Worth Deficit, Streak Bounties & Rubberband Swings',
+      summary: 'Break down how Dota 2 converts net-worth deficits and enemy kill streaks into massive gold and XP comeback spikes.',
+      paragraphs: [
+        'Dota 2 matches regularly flip around a single smoke gank because hero kill bounties combine three independent payouts: Base Kill Gold (125 + 8 × Victim Level), Kill Streak Termination Gold, and AoE Comeback Gold. Even before considering team net worth, shutting down a hero on an Unstoppable (6) to Beyond Godlike (10+) streak awards hundreds of immediate unreliable gold strictly to the hero dealing the killing blow.',
+        'The largest rubberband driver is the Team Net Worth Differential. Whenever your team trails the enemy squad in combined gold, killing an enemy triggers an AoE Comeback Pool shared among every allied hero inside a 1,500-unit radius. That pool scales sharply with three multipliers: the percentage gap between Enemy and Allied Team Net Worth, the individual victim’s Net Worth, and their Net Worth Rank factor (1.2× for the richest Pos 1 core down to 0.8× for a Pos 5 support).',
+        'Combining killer bounty, assist payouts, and the victim’s unreliable death gold loss (Victim Net Worth ÷ 40) shows the true economy swing of every pickoff. Trailing by 15,000g and catching a Level 22 core holding a Godlike streak can easily swing 1,800g–2,400g total net worth—often completing a crucial Blink Dagger or Black King Bar before Roshan spawns.'
+      ],
+      keyPoints: [
+        'Zero Deficit, Zero Rubberband: Comeback AoE bonus only activates when your team trails in combined Net Worth.',
+        'Streak Bounties Stay Flat: Shutting down Killing Spree (3) through Beyond Godlike (10+) streaks always pays the killer regardless of net worth.',
+        'Rank 1 Targets Matter Most: Catching the richest enemy core multiplies comeback gold by 1.2× compared to 0.8× for killing a Pos 5 support.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-random-hero-generator') {
+    return {
+      title: 'Dota 2 Random Hero Selection: Filtered Roulette, 5-Stack Party Drafts & Macro Challenges',
+      summary: 'Generate fair role-filtered random Dota 2 picks across Strength, Agility, Intelligence, and Universal pools with optional macro side quests.',
+      paragraphs: [
+        'Hitting the plain in-game Random button in ranked or unranked Dota 2 often creates awkward role clashes—such as pulling a Pos 1 hard carry when your team already locked two farming cores. Filtering your randomizer by Primary Attribute (Strength, Agility, Intelligence, or Universal), Lane Role (Carry, Mid, Offlane, or Support), and Attack Type keeps match variety exciting while protecting lane structure.',
+        'For party queues and Discord 5-stacks, the dedicated Pos 1–5 Team Generator assigns five distinct heroes sequentially across Safe Carry, Mid, Offlane, Soft Support, and Hard Support with zero duplicates. One-click copy formats the full lineup cleanly for Steam party chat so everyone knows their lane and matchup priorities before the strategy countdown expires.',
+        'Pairing rolled heroes with Chill, Spicy, or Chaos challenges turns casual matches into targeted skill practice. Chill and Spicy challenges emphasize winning fundamentals—such as hitting 65+ last hits by 10:00, stacking 6+ neutral camps, stealing 7:00 Wisdom Runes, or sweeping 6+ enemy Observer Wards—while Chaos dares add classic Cavern Crawl variety for unranked party nights.'
+      ],
+      keyPoints: [
+        'Smart Pool Filters: Narrow heroes by Strength, Agility, Intelligence, Universal, Carry, Mid, Offlane, Support, and Melee/Ranged.',
+        'Zero-Duplicate 5-Stack Builder: Drafts complete Pos 1 through Pos 5 lineups in a single click.',
+        'Matchup Insights Included: Displays each rolled hero’s top counters and main weaknesses right alongside your challenge.'
+      ]
+    };
+  }
+
+  if (tool.id === 'dota2-hero-comparison') {
+    return {
+      title: 'Dota 2 Hero Stat Comparison: Level 1 Trades, Stat Gains & BAT Scaling Analysis',
+      summary: 'Compare base health, armor, attack speed, BAT, attribute scaling, and role coverage between any two Dota 2 heroes from Level 1 to 30.',
+      paragraphs: [
+        'Winning a lane in Dota 2 starts before creeps even clash—by knowing whether your hero wins Level 1 right-click trades, armor exchanges, and mana efficiency. Comparing two heroes at Level 1 exposes decisive subtle edges: Juggernaut’s 1.4 Base Attack Time and 34 starting Agility produce noticeably higher base DPS than 1.7-BAT Agility carries, while Strength tanks like Centaur Warrunner start with huge raw HP pools offset by negative base armor.',
+        'Scrubbing from Level 1 up through Levels 6, 12, 18, and 25 illustrates how attribute gains compound across a match. Heroes with +3.2 to +4.0 primary stat growth outscale flatter stat lines naturally, unlocking extra physical EHP through Agility armor (+1/6 armor per point) and higher Base Magic Resistance via Intelligence (+0.1% MR per point). Universal heroes convert every Strength, Agility, and Intelligence point simultaneously at +0.7 base damage each.',
+        'Side-by-side stat inspection also informs starting item and mid-game build decisions. Pairing numeric comparisons of Armor, Max Mana, and Physical EHP with each hero’s playable roles and key weaknesses makes drafting, lane swaps, and item counter-building far clearer in both ranked Solo Queue and Captain’s Mode.'
+      ],
+      keyPoints: [
+        'Base Attack Time (BAT) Advantage: 1.4–1.5 BAT heroes convert every bonus Attack Speed item into more attacks per second than 1.7–1.8 BAT heroes.',
+        'Level 1–30 Growth Curves: Compare early laning armor/HP edges against Level 18–25 attribute scaling.',
+        'Roles & Matchup Context: Shows Carry/Mid/Offlane/Support tags and core weaknesses directly beneath stat tables.'
+      ]
+    };
+  }
+
   if (tool.id === 'roblox-thumbnail-resizer') {
     return {
       title: 'Roblox Creator Hub Experience Icon & Thumbnail Guidelines',
@@ -11899,7 +12485,8 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'osrs-birdhouse-calculator' ||
     slug.startsWith('pubg-mobile-') ||
     slug.startsWith('free-fire-') ||
-    slug.startsWith('lol-')
+    slug.startsWith('lol-') ||
+    slug.startsWith('dota2-')
   ) {
     return existing.slice(0, 5);
   }

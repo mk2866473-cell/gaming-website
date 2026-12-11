@@ -12,6 +12,7 @@ import { VALORANT_GAME, VALORANT_TOOLS } from './valorantToolsData';
 import { CS2_GAME, CS2_TOOLS } from './cs2ToolsData';
 import { COD_GAME, COD_TOOLS } from './codToolsData';
 import { EAFC_GAME, EAFC_TOOLS } from './eafcToolsData';
+import { DOTA2_GAME, DOTA2_TOOLS } from './dota2ToolsData';
 import { ALL_PC_AND_DEVICE_TOOLS } from './pcAndDeviceToolsData';
 
 export const GAMES: GameInfo[] = [
@@ -434,7 +435,8 @@ export const GAMES: GameInfo[] = [
   VALORANT_GAME,
   CS2_GAME,
   COD_GAME,
-  EAFC_GAME
+  EAFC_GAME,
+  DOTA2_GAME
 ];
 
 export const PRIMARY_GAME_IDS = [
@@ -473,7 +475,8 @@ export const PRIMARY_GAME_IDS = [
   'valorant',
   'cs2',
   'cod',
-  'eafc'
+  'eafc',
+  'dota2'
 ] as const;
 
 export function getPrimaryGames(): GameInfo[] {
@@ -547,6 +550,8 @@ const LEGACY_GAME_ID_OR_ALIAS_TO_CANONICAL_SLUG: Record<string, string> = {
   'ea-fc': 'eafc',
   'ea-sports-fc': 'eafc',
   'eafc': 'eafc',
+  'dota2': 'dota-2',
+  'dota-2': 'dota-2',
 };
 
 export function resolveCanonicalGamePath(rawIdOrSlug: string): string | null {
@@ -6862,6 +6867,7 @@ export const TOOLS: ToolItem[] = [
   ...CS2_TOOLS,
   ...COD_TOOLS,
   ...EAFC_TOOLS,
+  ...DOTA2_TOOLS,
   ...ALL_PC_AND_DEVICE_TOOLS
 ];
 

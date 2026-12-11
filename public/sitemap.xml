@@ -256,6 +256,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://gamingtoolshub.com/games/dota-2</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://gamingtoolshub.com/tools/minecraft-circle-generator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -2512,6 +2517,81 @@
   </url>
   <url>
     <loc>https://gamingtoolshub.com/tools/eafc-playstyle-quiz</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-mmr-rank-calculator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-hero-counter-picker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-draft-simulator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-item-build-planner</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-damage-calculator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-attribute-stats-calculator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-roshan-timer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-buyback-calculator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-xp-level-calculator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-last-hit-trainer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-ward-timer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-creep-stack-timer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-comeback-gold-calculator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-random-hero-generator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gamingtoolshub.com/tools/dota2-hero-comparison</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

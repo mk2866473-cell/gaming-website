@@ -831,6 +831,20 @@ export function EafcIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
   );
 }
 
+/**
+ * Dota 2: Stylized Crimson River & Ancient Crest Vector Emblem
+ */
+export function Dota2Icon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#1a090c" stroke="#ef4444" strokeWidth="1.5" />
+      <path d="M6.5 7.5L16.5 17.5" stroke="#f87171" strokeWidth="2.4" strokeLinecap="round" />
+      <rect x="6" y="14.5" width="3.5" height="3.5" rx="0.8" fill="#ef4444" />
+      <rect x="14.5" y="6" width="3.5" height="3.5" rx="0.8" fill="#fca5a5" />
+    </svg>
+  );
+}
+
 
 /**
      * Helper function to get the appropriate custom vector logo for any game ID
@@ -947,6 +961,9 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
     case 'ea-fc':
     case 'ea-sports-fc':
       return <EafcIcon className={className} />;
+    case 'dota2':
+    case 'dota-2':
+      return <Dota2Icon className={className} />;
     case 'creator-tools':
       return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${className} text-violet-400`} aria-hidden="true">

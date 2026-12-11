@@ -436,6 +436,70 @@ function getTechnicalMetadata(tool: ToolItem): string {
     return '1024×1024 PNG · Vector Crest';
   }
 
+  if (tool.id === 'dota2-mmr-rank-calculator') {
+    return 'Herald–Immortal · 25 MMR/win';
+  }
+
+  if (tool.id === 'dota2-hero-counter-picker') {
+    return '124 Hero Matchups · 5v5 Draft';
+  }
+
+  if (tool.id === 'dota2-draft-simulator') {
+    return 'Captain\'s Mode · 24 Turns';
+  }
+
+  if (tool.id === 'dota2-item-build-planner') {
+    return 'Build Timeline · Gold & EHP';
+  }
+
+  if (tool.id === 'dota2-damage-calculator') {
+    return 'Armor EHP · Magic Res';
+  }
+
+  if (tool.id === 'dota2-attribute-stats-calculator') {
+    return 'STR · AGI · INT · DPS';
+  }
+
+  if (tool.id === 'dota2-roshan-timer') {
+    return 'Aegis 5:00 · 8–11m Rosh';
+  }
+
+  if (tool.id === 'dota2-buyback-calculator') {
+    return '200 + NW/13 · 8:00 CD';
+  }
+
+  if (tool.id === 'dota2-xp-level-calculator') {
+    return 'Creep XP · Tome · Lvl 1–30';
+  }
+
+  if (tool.id === 'dota2-last-hit-trainer') {
+    return 'Timing Drill · CS & Streak';
+  }
+
+  if (tool.id === 'dota2-ward-timer') {
+    return 'Obs 6:00 · Sent 7:00';
+  }
+
+  if (tool.id === 'dota2-creep-stack-timer') {
+    return 'Stack :53–:55 · Pull :17/:47';
+  }
+
+  if (tool.id === 'dota2-comeback-gold-calculator') {
+    return 'NW Deficit · Streak Bounty';
+  }
+
+  if (tool.id === 'dota2-random-hero-generator') {
+    return 'Role/Attr · 5-Stack · Goals';
+  }
+
+  if (tool.id === 'dota2-hero-comparison') {
+    return 'Side-by-Side · Lv 1–30';
+  }
+
+  if (tool.gameId === 'dota2') {
+    return '100% Client-Side';
+  }
+
   if (tool.gameId === 'general') {
     if (tool.id.includes('dice')) return 'Polyhedral PRNG';
     if (tool.id.includes('wheel')) return 'Deceleration Inertia';

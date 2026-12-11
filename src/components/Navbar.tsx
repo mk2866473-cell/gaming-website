@@ -43,7 +43,8 @@ import {
   PubgMobileIcon,
   FreeFireIcon,
   LolIcon,
-  ValorantIcon
+  ValorantIcon,
+  Dota2Icon
 } from './GameIcons';
 
 interface NavbarProps {
@@ -84,7 +85,8 @@ const GAME_NAV_ICONS: Record<string, React.ReactNode> = {
   'pubg-mobile': <PubgMobileIcon className="w-4 h-4" />,
   'free-fire': <FreeFireIcon className="w-4 h-4" />,
   'league-of-legends': <LolIcon className="w-4 h-4" />,
-  valorant: <ValorantIcon className="w-4 h-4" />
+  valorant: <ValorantIcon className="w-4 h-4" />,
+  dota2: <Dota2Icon className="w-4 h-4" />
 };
 
 export default function Navbar({ currentPath, onNavigate, onOpenSearch }: NavbarProps) {

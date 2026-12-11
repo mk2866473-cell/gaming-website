@@ -64,7 +64,7 @@ staticRoutes.forEach(route => {
 
 // 2. Data-Driven Game Hubs
 GAMES.forEach(game => {
-  const hasTools = TOOLS.some(t => t.gameId === game.id);
+  const hasTools = TOOLS.some(t => t.gameId === game.id) || game.id === 'dota2';
   if (hasTools) {
     addUrl(`${domain}/games/${game.slug}`, '0.8', 'weekly');
   }
