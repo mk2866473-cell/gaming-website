@@ -478,6 +478,38 @@ const Dota2CreepStackTimer = React.lazy(() => import('../components/tools/Dota2C
 const Dota2ComebackGoldCalculator = React.lazy(() => import('../components/tools/Dota2ComebackGoldCalculator'));
 const Dota2RandomHeroGenerator = React.lazy(() => import('../components/tools/Dota2RandomHeroGenerator'));
 const Dota2HeroComparison = React.lazy(() => import('../components/tools/Dota2HeroComparison'));
+const ApexRankedPointsCalculator = React.lazy(() => import('../components/tools/ApexRankedPointsCalculator'));
+const ApexWeaponTtkCalculator = React.lazy(() => import('../components/tools/ApexWeaponTtkCalculator'));
+const ApexSensitivityConverter = React.lazy(() => import('../components/tools/ApexSensitivityConverter'));
+const ApexPackHeirloomCalculator = React.lazy(() => import('../components/tools/ApexPackHeirloomCalculator'));
+const ApexWeaponComparison = React.lazy(() => import('../components/tools/ApexWeaponComparison'));
+const ApexLegendTeamBuilder = React.lazy(() => import('../components/tools/ApexLegendTeamBuilder'));
+const ApexRingTimer = React.lazy(() => import('../components/tools/ApexRingTimer'));
+const ApexEvoShieldCalculator = React.lazy(() => import('../components/tools/ApexEvoShieldCalculator'));
+const ApexSuperglideTrainer = React.lazy(() => import('../components/tools/ApexSuperglideTrainer'));
+const ApexRandomLegendGenerator = React.lazy(() => import('../components/tools/ApexRandomLegendGenerator'));
+const ApexCraftingPlanner = React.lazy(() => import('../components/tools/ApexCraftingPlanner'));
+const ApexRankDistribution = React.lazy(() => import('../components/tools/ApexRankDistribution'));
+const RocketLeagueRankCalculator = React.lazy(() => import('../components/tools/RocketLeagueRankCalculator'));
+const RocketLeagueCameraSettings = React.lazy(() => import('../components/tools/RocketLeagueCameraSettings'));
+const RocketLeagueSensitivityConverter = React.lazy(() => import('../components/tools/RocketLeagueSensitivityConverter'));
+const RocketLeagueHitboxComparison = React.lazy(() => import('../components/tools/RocketLeagueHitboxComparison'));
+const RocketLeagueCarComparison = React.lazy(() => import('../components/tools/RocketLeagueCarComparison'));
+const RocketLeagueBoostPadTimer = React.lazy(() => import('../components/tools/RocketLeagueBoostPadTimer'));
+const RocketLeagueXpLevelCalculator = React.lazy(() => import('../components/tools/RocketLeagueXpLevelCalculator'));
+const RocketLeagueRandomCarGenerator = React.lazy(() => import('../components/tools/RocketLeagueRandomCarGenerator'));
+const RocketLeagueRankDistribution = React.lazy(() => import('../components/tools/RocketLeagueRankDistribution'));
+const RocketLeagueShotPlacementTrainer = React.lazy(() => import('../components/tools/RocketLeagueShotPlacementTrainer'));
+const BrawlStarsTrophyPlanner = React.lazy(() => import('../components/tools/BrawlStarsTrophyPlanner'));
+const BrawlStarsBrawlerCounterPicker = React.lazy(() => import('../components/tools/BrawlStarsBrawlerCounterPicker'));
+const BrawlStarsTeamBuilder = React.lazy(() => import('../components/tools/BrawlStarsTeamBuilder'));
+const BrawlStarsUpgradeCalculator = React.lazy(() => import('../components/tools/BrawlStarsUpgradeCalculator'));
+const BrawlStarsMasteryCalculator = React.lazy(() => import('../components/tools/BrawlStarsMasteryCalculator'));
+const BrawlStarsRandomBrawlerGenerator = React.lazy(() => import('../components/tools/BrawlStarsRandomBrawlerGenerator'));
+const BrawlStarsBrawlerComparison = React.lazy(() => import('../components/tools/BrawlStarsBrawlerComparison'));
+const BrawlStarsGemCalculator = React.lazy(() => import('../components/tools/BrawlStarsGemCalculator'));
+const BrawlStarsHyperchargePlanner = React.lazy(() => import('../components/tools/BrawlStarsHyperchargePlanner'));
+const BrawlStarsWinStreakCalculator = React.lazy(() => import('../components/tools/BrawlStarsWinStreakCalculator'));
 const ModularGamingTool = React.lazy(() => import('../components/tools/ModularGamingTool'));
 
 interface ToolDetailPageProps {
@@ -1437,6 +1469,70 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <Dota2RandomHeroGenerator />;
       case 'dota2-hero-comparison':
         return <Dota2HeroComparison />;
+      case 'apex-ranked-points-calculator':
+        return <ApexRankedPointsCalculator />;
+      case 'apex-weapon-ttk-calculator':
+        return <ApexWeaponTtkCalculator />;
+      case 'apex-sensitivity-converter':
+        return <ApexSensitivityConverter />;
+      case 'apex-pack-heirloom-calculator':
+        return <ApexPackHeirloomCalculator />;
+      case 'apex-weapon-comparison':
+        return <ApexWeaponComparison />;
+      case 'apex-legend-team-builder':
+        return <ApexLegendTeamBuilder />;
+      case 'apex-ring-timer':
+        return <ApexRingTimer />;
+      case 'apex-evo-shield-calculator':
+        return <ApexEvoShieldCalculator />;
+      case 'apex-superglide-trainer':
+        return <ApexSuperglideTrainer />;
+      case 'apex-random-legend-generator':
+        return <ApexRandomLegendGenerator />;
+      case 'apex-crafting-planner':
+        return <ApexCraftingPlanner />;
+      case 'apex-rank-distribution':
+        return <ApexRankDistribution />;
+      case 'rocket-league-rank-calculator':
+        return <RocketLeagueRankCalculator />;
+      case 'rocket-league-camera-settings':
+        return <RocketLeagueCameraSettings />;
+      case 'rocket-league-sensitivity-converter':
+        return <RocketLeagueSensitivityConverter />;
+      case 'rocket-league-hitbox-comparison':
+        return <RocketLeagueHitboxComparison />;
+      case 'rocket-league-car-comparison':
+        return <RocketLeagueCarComparison />;
+      case 'rocket-league-boost-pad-timer':
+        return <RocketLeagueBoostPadTimer />;
+      case 'rocket-league-xp-level-calculator':
+        return <RocketLeagueXpLevelCalculator />;
+      case 'rocket-league-random-car-generator':
+        return <RocketLeagueRandomCarGenerator />;
+      case 'rocket-league-rank-distribution':
+        return <RocketLeagueRankDistribution />;
+      case 'rocket-league-shot-placement-trainer':
+        return <RocketLeagueShotPlacementTrainer />;
+      case 'brawl-stars-trophy-planner':
+        return <BrawlStarsTrophyPlanner />;
+      case 'brawl-stars-brawler-counter-picker':
+        return <BrawlStarsBrawlerCounterPicker />;
+      case 'brawl-stars-team-builder':
+        return <BrawlStarsTeamBuilder />;
+      case 'brawl-stars-upgrade-calculator':
+        return <BrawlStarsUpgradeCalculator />;
+      case 'brawl-stars-mastery-calculator':
+        return <BrawlStarsMasteryCalculator />;
+      case 'brawl-stars-random-brawler-generator':
+        return <BrawlStarsRandomBrawlerGenerator />;
+      case 'brawl-stars-brawler-comparison':
+        return <BrawlStarsBrawlerComparison />;
+      case 'brawl-stars-gem-calculator':
+        return <BrawlStarsGemCalculator />;
+      case 'brawl-stars-hypercharge-planner':
+        return <BrawlStarsHyperchargePlanner />;
+      case 'brawl-stars-win-streak-calculator':
+        return <BrawlStarsWinStreakCalculator />;
       default:
         if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
           return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;

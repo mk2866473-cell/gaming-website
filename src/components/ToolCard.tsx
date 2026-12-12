@@ -500,6 +500,146 @@ function getTechnicalMetadata(tool: ToolItem): string {
     return '100% Client-Side';
   }
 
+  if (tool.id === 'apex-ranked-points-calculator') {
+    return 'RP · Entry Cost · Climb';
+  }
+
+  if (tool.id === 'apex-weapon-ttk-calculator') {
+    return 'All Weapons · Evo 100–225';
+  }
+
+  if (tool.id === 'apex-sensitivity-converter') {
+    return 'CS2 · Val · CoD · cm/360';
+  }
+
+  if (tool.id === 'apex-pack-heirloom-calculator') {
+    return '500 Pity · Cost · Odds';
+  }
+
+  if (tool.id === 'apex-weapon-comparison') {
+    return 'Head-to-Head · 12 Stats';
+  }
+
+  if (tool.id === 'apex-legend-team-builder') {
+    return '3-Legend Trio · Synergy';
+  }
+
+  if (tool.id === 'apex-ring-timer') {
+    return 'Rounds 1–6 · Ring DPS';
+  }
+
+  if (tool.id === 'apex-evo-shield-calculator') {
+    return 'Damage · Evo Upgrades';
+  }
+
+  if (tool.id === 'apex-superglide-trainer') {
+    return '60–240 FPS · ms Timing';
+  }
+
+  if (tool.id === 'apex-random-legend-generator') {
+    return 'Randomizer · Challenges';
+  }
+
+  if (tool.id === 'apex-crafting-planner') {
+    return 'Replicators · Materials';
+  }
+
+  if (tool.id === 'apex-rank-distribution') {
+    return 'Percentile · RP Tier Chart';
+  }
+
+  if (tool.gameId === 'apex') {
+    return '100% Client-Side';
+  }
+
+  if (tool.id === 'rocket-league-rank-calculator') {
+    return 'MMR · All Playlists';
+  }
+
+  if (tool.id === 'rocket-league-camera-settings') {
+    return 'FOV · Pro Presets';
+  }
+
+  if (tool.id === 'rocket-league-sensitivity-converter') {
+    return 'Sens · Deadzones';
+  }
+
+  if (tool.id === 'rocket-league-hitbox-comparison') {
+    return '6 Hitboxes · Scaled SVG';
+  }
+
+  if (tool.id === 'rocket-league-car-comparison') {
+    return '20 Cars · Side-by-Side';
+  }
+
+  if (tool.id === 'rocket-league-boost-pad-timer') {
+    return '10s & 4s · Visual Alerts';
+  }
+
+  if (tool.id === 'rocket-league-xp-level-calculator') {
+    return 'Est. XP · Pass Planner';
+  }
+
+  if (tool.id === 'rocket-league-random-car-generator') {
+    return '20 Cars · Challenges';
+  }
+
+  if (tool.id === 'rocket-league-rank-distribution') {
+    return 'Percentiles · All Playlists';
+  }
+
+  if (tool.id === 'rocket-league-shot-placement-trainer') {
+    return '6 Goal Zones · Reaction';
+  }
+
+  if (tool.id === 'brawl-stars-trophy-planner') {
+    return 'Trophies · Win Rate';
+  }
+
+  if (tool.id === 'brawl-stars-brawler-counter-picker') {
+    return '36 Brawlers · Counters';
+  }
+
+  if (tool.id === 'brawl-stars-team-builder') {
+    return '3v3 Trio · Synergy';
+  }
+
+  if (tool.id === 'brawl-stars-upgrade-calculator') {
+    return 'Power 1–11 · Costs';
+  }
+
+  if (tool.id === 'brawl-stars-mastery-calculator') {
+    return 'Bronze I–Gold III';
+  }
+
+  if (tool.id === 'brawl-stars-random-brawler-generator') {
+    return '36 Brawlers · Challenges';
+  }
+
+  if (tool.id === 'brawl-stars-brawler-comparison') {
+    return '36 Brawlers · Side-by-Side';
+  }
+
+  if (tool.id === 'brawl-stars-gem-calculator') {
+    return 'Pass · Hypercharges · Value';
+  }
+
+  if (tool.id === 'brawl-stars-hypercharge-planner') {
+    return '5,000 Coins · Power 11';
+  }
+
+  if (tool.id === 'brawl-stars-win-streak-calculator') {
+    return '+5 Trophies · Streaks';
+  }
+
+  if (tool.gameId === 'brawl-stars') {
+    return '100% Client-Side';
+  }
+
+  if (tool.gameId === 'rocket-league') {
+    return '100% Client-Side';
+  }
+
   if (tool.gameId === 'general') {
     if (tool.id.includes('dice')) return 'Polyhedral PRNG';
     if (tool.id.includes('wheel')) return 'Deceleration Inertia';

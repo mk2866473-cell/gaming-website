@@ -1228,6 +1228,27 @@ const gameHubConfigs: {
     description: 'Dedicated Dota 2 hub for hero armor & physical effective HP math, passive gold & GPM/XPM economy pacing, buyback thresholds, and match timers.',
   },
   {
+    id: 'apex',
+    slug: 'apex-legends',
+    aliases: ['/apex-legends', '/apex', '/games/apex'],
+    title: 'Apex Legends Calculators & Tools – TTK, Sens, Evo EHP & Ranked RP | GamingToolsHub',
+    description: 'Dedicated Apex Legends hub for weapon TTK & Evo Shield EHP math, 0.022° sensitivity & FOV scaling, Ranked RP progression, and Heirloom pack pity trackers.',
+  },
+  {
+    id: 'rocket-league',
+    slug: 'rocket-league',
+    aliases: ['/rocket-league', '/rl', '/games/rl'],
+    title: 'Rocket League Calculators & Tools – MMR, Hitboxes & Mechanics | GamingToolsHub',
+    description: 'Dedicated Rocket League hub for competitive MMR & rank thresholds, standardized car hitbox presets, camera & sensitivity converters, and training utilities.',
+  },
+  {
+    id: 'brawl-stars',
+    slug: 'brawl-stars',
+    aliases: ['/brawl-stars', '/brawlstars', '/games/brawlstars'],
+    title: 'Brawl Stars Calculators & Tools – Upgrade Costs, Ranked & Builds | GamingToolsHub',
+    description: 'Dedicated Brawl Stars hub for Power Level 1–11 coin & Power Point budgets, trophy & Ranked progression planners, and brawler matchup calculators.',
+  },
+  {
     id: 'typesoul',
     slug: 'type-soul',
     aliases: ['/type-soul', '/typesoul', '/roblox-type-soul'],
@@ -1963,7 +1984,7 @@ function generateHomePageHtml(): string {
               Fast, browser-based gaming tools with instant client-side calculation. Pixel-perfect Minecraft circle builders, 8:1 nether portal linkers, 30% Robux tax models, Pokémon GO PvP rankings, and Palworld breeding calculators.
             </p>
             <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <a href="/tools" class="px-5 py-2.5 bg-violet-500 hover:bg-violet-400 text-black font-bold text-xs sm:text-sm rounded-xl transition-all shadow-lg shadow-violet-500/20">Explore All ${TOOLS.length} Tools →</a>
+              <a href="/tools" class="px-5 py-2.5 bg-violet-500 hover:bg-violet-400 text-black font-bold text-xs sm:text-sm rounded-xl transition-all shadow-lg shadow-violet-500/20">Explore All 500+ Tools →</a>
               <a href="/games" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs sm:text-sm rounded-xl transition-all border border-slate-700">Browse by Game</a>
             </div>
           </div>

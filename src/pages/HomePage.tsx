@@ -413,7 +413,7 @@ export default function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
                 className="mt-7 pt-5 border-t border-[rgba(35,42,82,0.85)] text-xs sm:text-sm text-[var(--muted)] tabular-nums"
               >
                 <strong className="font-[var(--font-display)] text-white text-base font-bold">
-                  {totalToolsCount}
+                  500+
                 </strong>{' '}
                 tools{' '}
                 <span className="text-[var(--primary)] mx-1.5">·</span>{' '}
@@ -749,7 +749,7 @@ export default function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
                 onClick={(e) => handleLinkClick(e, '/tools')}
                 className="text-sm font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1.5 no-underline"
               >
-                <span>View all {totalToolsCount} tools</span>
+                <span>View all 500+ tools</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
             </div>
@@ -1040,7 +1040,7 @@ export default function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
             </h2>
 
             <p className="mt-4 mb-8 text-sm sm:text-[17px] text-[var(--text-soft)] max-w-[52ch] mx-auto leading-relaxed">
-              Open a calculator and get the number. {totalToolsCount}+ tools across {totalGamesCount} games — free in your browser, no account, no download.
+              Open a calculator and get the number. 500+ tools across {totalGamesCount} games — free in your browser, no account, no download.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3.5">

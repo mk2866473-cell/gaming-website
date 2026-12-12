@@ -32,6 +32,9 @@ const Cs2HubPage = React.lazy(() => import('./pages/Cs2HubPage'));
 const CodHubPage = React.lazy(() => import('./pages/CodHubPage'));
 const EafcHubPage = React.lazy(() => import('./pages/EafcHubPage'));
 const Dota2HubPage = React.lazy(() => import('./pages/Dota2HubPage'));
+const ApexHubPage = React.lazy(() => import('./pages/ApexHubPage'));
+const RocketLeagueHubPage = React.lazy(() => import('./pages/RocketLeagueHubPage'));
+const BrawlStarsHubPage = React.lazy(() => import('./pages/BrawlStarsHubPage'));
 const TypeSoulHubPage = React.lazy(() => import('./pages/TypeSoulHubPage'));
 const Bg3HubPage = React.lazy(() => import('./pages/Bg3HubPage'));
 const LethalCompanyHubPage = React.lazy(() => import('./pages/LethalCompanyHubPage'));
@@ -319,6 +322,21 @@ export default function App() {
       return <Dota2HubPage onNavigate={navigate} />;
     }
 
+    // 5.11 Dedicated Apex Legends Hub
+    if (cleanRoute === '/apex' || cleanRoute === '/apex-legends' || cleanRoute === '/games/apex' || cleanRoute === '/games/apex-legends') {
+      return <ApexHubPage onNavigate={navigate} />;
+    }
+
+    // 5.12 Dedicated Rocket League Hub
+    if (cleanRoute === '/rl' || cleanRoute === '/rocket-league' || cleanRoute === '/games/rl' || cleanRoute === '/games/rocket-league') {
+      return <RocketLeagueHubPage onNavigate={navigate} />;
+    }
+
+    // 5.13 Dedicated Brawl Stars Hub
+    if (cleanRoute === '/brawl-stars' || cleanRoute === '/brawlstars' || cleanRoute === '/games/brawlstars' || cleanRoute === '/games/brawl-stars') {
+      return <BrawlStarsHubPage onNavigate={navigate} />;
+    }
+
     // 6. Dedicated Palworld Hub
     if (cleanRoute === '/games/palworld' || cleanRoute === '/palworld' || cleanRoute === '/games/palworld/') {
       return <PalworldHubPage onNavigate={navigate} />;
@@ -520,6 +538,15 @@ export default function App() {
       }
       if (gameSlug === 'dota2' || gameSlug === 'dota-2') {
         return <Dota2HubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'apex' || gameSlug === 'apex-legends') {
+        return <ApexHubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'rocket-league' || gameSlug === 'rocketleague' || gameSlug === 'rl') {
+        return <RocketLeagueHubPage onNavigate={navigate} />;
+      }
+      if (gameSlug === 'brawl-stars' || gameSlug === 'brawlstars') {
+        return <BrawlStarsHubPage onNavigate={navigate} />;
       }
       if (gameSlug === 'palworld') {
         return <PalworldHubPage onNavigate={navigate} />;

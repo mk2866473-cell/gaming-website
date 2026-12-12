@@ -13,6 +13,9 @@ import { CS2_GAME, CS2_TOOLS } from './cs2ToolsData';
 import { COD_GAME, COD_TOOLS } from './codToolsData';
 import { EAFC_GAME, EAFC_TOOLS } from './eafcToolsData';
 import { DOTA2_GAME, DOTA2_TOOLS } from './dota2ToolsData';
+import { APEX_GAME, APEX_TOOLS } from './apexToolsData';
+import { ROCKET_LEAGUE_GAME, ROCKET_LEAGUE_TOOLS } from './rocketLeagueToolsData';
+import { BRAWL_STARS_GAME, BRAWL_STARS_TOOLS } from './brawlStarsToolsData';
 import { ALL_PC_AND_DEVICE_TOOLS } from './pcAndDeviceToolsData';
 
 export const GAMES: GameInfo[] = [
@@ -436,7 +439,10 @@ export const GAMES: GameInfo[] = [
   CS2_GAME,
   COD_GAME,
   EAFC_GAME,
-  DOTA2_GAME
+  DOTA2_GAME,
+  APEX_GAME,
+  ROCKET_LEAGUE_GAME,
+  BRAWL_STARS_GAME
 ];
 
 export const PRIMARY_GAME_IDS = [
@@ -476,7 +482,10 @@ export const PRIMARY_GAME_IDS = [
   'cs2',
   'cod',
   'eafc',
-  'dota2'
+  'dota2',
+  'apex',
+  'rocket-league',
+  'brawl-stars'
 ] as const;
 
 export function getPrimaryGames(): GameInfo[] {
@@ -552,6 +561,13 @@ const LEGACY_GAME_ID_OR_ALIAS_TO_CANONICAL_SLUG: Record<string, string> = {
   'eafc': 'eafc',
   'dota2': 'dota-2',
   'dota-2': 'dota-2',
+  'apex': 'apex-legends',
+  'apex-legends': 'apex-legends',
+  'rl': 'rocket-league',
+  'rocketleague': 'rocket-league',
+  'rocket-league': 'rocket-league',
+  'brawlstars': 'brawl-stars',
+  'brawl-stars': 'brawl-stars',
 };
 
 export function resolveCanonicalGamePath(rawIdOrSlug: string): string | null {
@@ -6868,6 +6884,9 @@ export const TOOLS: ToolItem[] = [
   ...COD_TOOLS,
   ...EAFC_TOOLS,
   ...DOTA2_TOOLS,
+  ...APEX_TOOLS,
+  ...ROCKET_LEAGUE_TOOLS,
+  ...BRAWL_STARS_TOOLS,
   ...ALL_PC_AND_DEVICE_TOOLS
 ];
 

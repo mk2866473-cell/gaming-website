@@ -1644,6 +1644,710 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // 4q16. Apex Legends Ranked Points (RP) Calculator
+  if (id === 'apex-ranked-points-calculator') {
+    return [
+      {
+        title: 'Example 1: Platinum III Pod Finishing #3 with 4 Kills, 2 Assists & 1 Participation',
+        scenario: 'Climbing out of Platinum III (11,200 RP, −65 RP entry cost) after finishing #3 with 6 direct KP and 1 squadmate participation.',
+        inputValues: { 'Rank': 'Platinum III (11,200 RP, −65 Entry)', 'Placement': '#3 (+75 RP · 22 RP/KP)', 'KP': '4 Kills + 2 Assists + 1 Part.' },
+        calculation: 'Placement = +75 RP. Direct KP (6 × 22 RP) = +132 RP. Participation (1 × 11 RP) = +11 RP. Gross RP = 218 RP. Net RP = 218 − 65 = +153 RP. Remaining to Platinum II (12,000 RP) = 800 RP → 800 ÷ 153 = 6 games; Remaining to Diamond IV (14,000 RP) = 2,800 ÷ 153 = 19 games.',
+        result: '+153 Net RP · 6 Games to Plat II · 19 Games to Diamond IV',
+        takeaway: 'Consistent Top-3 finishes with solid team KP push through Platinum 1,000-RP divisions rapidly.'
+      },
+      {
+        title: 'Example 2: Why Early 16th-Place Hot-Drop Kills Still Lose RP in Diamond',
+        scenario: 'Wiping a contested POI off drop in Diamond IV (14,200 RP, −80 RP entry) with 3 kills, then getting third-partied at #16.',
+        inputValues: { 'Rank': 'Diamond IV (−80 Entry)', 'Placement': '#16 (0 Placement RP · 4 RP/KP)', 'Kills': '3 Direct Kills' },
+        calculation: 'Placement = 0 RP. Kills at #16 (3 × 4 RP) = +12 RP. Gross RP = 12 RP. Net RP = 12 − 80 = −68 Net RP lost.',
+        result: '−68 Net RP Lost Despite 3 Early Kills',
+        takeaway: 'Rotating into Top 10 and Top 5 multiplies every kill up to 3×–6× value while unlocking substantial placement RP.'
+      }
+    ];
+  }
+
+  // 4q17. Apex Legends Weapon TTK & DPS Calculator
+  if (id === 'apex-weapon-ttk-calculator') {
+    return [
+      {
+        title: 'Example 1: R-99 SMG vs Purple Evo Shield (200 HP) Body TTK',
+        scenario: 'Testing a close-range R-99 SMG spray (12 body dmg, 1,080 RPM / 18 shots per sec) against a Standard legend wearing Purple Armor (200 total HP).',
+        inputValues: { 'Weapon': 'R-99 SMG (12 dmg · 1,080 RPM)', 'Target Armor': 'Purple / Gold Evo (200 HP)', 'Target Perk': 'Standard (1.0×)' },
+        calculation: 'STK = ceil(200 ÷ 12) = 17 shots. Interval = 60 ÷ 1,080 = 0.0556s. Body TTK = (17 − 1) × 0.0556s = 0.889s (889 ms). Body DPS = 12 × (1,080 ÷ 60) = 216 DPS.',
+        result: '17 Shots · 889 ms Body TTK · 216 DPS',
+        takeaway: 'With 26 rounds in a purple mag, landing 17 body shots still secures a clean one-clip against 200 HP shields.'
+      },
+      {
+        title: 'Example 2: VK-47 Flatline vs Red Evo + Fortified Legend (225 HP)',
+        scenario: 'Calculating how Fortified (−15% damage) changes VK-47 Flatline (18 body dmg, 600 RPM) breakpoints on a Red-shielded Gibraltar or Caustic.',
+        inputValues: { 'Weapon': 'VK-47 Flatline (18 dmg · 600 RPM)', 'Target Armor': 'Red Evo (225 HP)', 'Target Perk': 'Fortified (−15%)' },
+        calculation: 'Effective body damage = 18 × 0.85 = 15.3 dmg. STK = ceil(225 ÷ 15.3) = 15 shots (vs 13 shots unmitigated). TTK = (15 − 1) × (60 ÷ 600) = 1.400s (1,400 ms).',
+        result: '15 Shots · 1,400 ms Body TTK · 153 Effective DPS',
+        takeaway: 'Fortified pushes Red Evo ttk back by two extra bullets (+200 ms), rewarding headshot mixing or shotgun finishes.'
+      }
+    ];
+  }
+
+  // 4q18. Apex Legends Sensitivity Converter
+  if (id === 'apex-sensitivity-converter') {
+    return [
+      {
+        title: 'Example 1: Converting 0.44 Valorant Sensitivity to Apex Legends (800 DPI)',
+        scenario: 'A Valorant player moving into Apex Legends wants identical 360° mouse travel at 800 DPI.',
+        inputValues: { 'Source Game': 'Valorant (0.44 · 800 DPI)', 'Yaw Ratio': '0.070° ÷ 0.022° = 3.1818×', 'Target DPI': '800 DPI' },
+        calculation: 'Apex Sens = 0.44 × (0.070 ÷ 0.022) = 1.400. Apex eDPI = 1.400 × 800 = 1,120. cm/360° = (360 × 2.54) ÷ (0.022 × 1,120) = 37.11 cm.',
+        result: '1.400 Apex Sens · 37.11 cm/360° · 1,120 eDPI',
+        takeaway: '1.40 at 800 DPI preserves your exact Valorant muscle memory while sitting comfortably inside the pro Apex tracking range.'
+      },
+      {
+        title: 'Example 2: Reverse Conversion from Apex 1.50 (800 DPI) to Fortnite & CoD (1600 DPI)',
+        scenario: 'Converting an Apex 1.50 sensitivity at 800 DPI outward for Warzone / MW3 or Fortnite while upgrading to 1600 DPI.',
+        inputValues: { 'Apex Sens': '1.50 @ 800 DPI (34.64 cm/360°)', 'Target DPI': '1,600 DPI (2× higher)', 'Targets': 'Call of Duty & Fortnite' },
+        calculation: 'Scaled Apex sens at 1600 DPI = 1.50 × (800 ÷ 1600) = 0.75. Call of Duty = 0.75 ÷ 0.30 = 2.50. Fortnite = 0.75 × 3.96 = 2.97%.',
+        result: 'CoD 2.50 · Fortnite 2.97% · Identical 34.64 cm/360°',
+        takeaway: 'Doubling DPI halves the numeric in-game slider needed to preserve your exact 34.64 cm physical swipe.'
+      }
+    ];
+  }
+
+  // 4q19. Apex Legends Pack & Heirloom Calculator
+  if (id === 'apex-pack-heirloom-calculator') {
+    return [
+      {
+        title: 'Example 1: Estimating Packs on a Level 500 + 8 Paid Battle Pass Account',
+        scenario: 'A longtime free-to-play/Battle Pass player at Base Level 500 with 8 completed Battle Passes, 6 free season quests, and 30 bought packs checks their pity progress.',
+        inputValues: { 'Level Packs': '199 packs (Base Lv 500)', 'Battle Passes': '8 × 14 + 6 × 7 = 154', 'Bought': '30 packs (0 prior Heirlooms)' },
+        calculation: 'Total opened = 199 + 154 + 30 = 383 packs. Remaining to 500-pack guarantee = 500 − 383 = 117 packs (11,700 Apex Coins ≈ $101.73 bulk or $117 standard).',
+        result: '383 / 500 Packs (76.6%) · 117 Remaining',
+        takeaway: 'Two more seasons plus a discounted Summer/Anniversary 100-pack bundle typically closes out the remaining 117 packs.'
+      },
+      {
+        title: 'Example 2: Checking Cumulative Early-Drop Odds at 250 Packs Opened',
+        scenario: 'A player exactly halfway to pity (250 / 500 packs) checks remaining coins and realistic chance to pull Shards before pack #500.',
+        inputValues: { 'Packs Opened': '250 / 500 (50.0%)', 'Remaining Packs': '250 packs', 'Model Rate': '0.05% vs 0.20% per pack' },
+        calculation: 'Apex Coins remaining = 250 × 100 = 25,000 AC (~$217 bulk). At p = 0.05%, cumulative chance already pulled = 1 − (0.9995)^250 = 11.75%; at p = 0.20%, cumulative chance = 1 − (0.998)^250 = 39.38%.',
+        result: '250 Left (25,000 AC) · 100% Guarantee at #500',
+        takeaway: 'Because non-pity Shard odds stay under 1%, treating pack #500 as your real milestone avoids overestimating early drops.'
+      }
+    ];
+  }
+
+  // 4q20. Apex Legends Weapon Comparison Tool
+  if (id === 'apex-weapon-comparison') {
+    return [
+      {
+        title: 'Example 1: R-301 Carbine vs VK-47 Flatline vs Purple Evo (200 HP)',
+        scenario: 'Comparing Apex Legends’ two flagship Assault Rifles head-to-head on purple attachments against a 200 HP Purple Shield target.',
+        inputValues: { 'Weapon A': 'R-301 (13 dmg · 810 RPM · 28 mag)', 'Weapon B': 'Flatline (18 dmg · 600 RPM · 30 mag)', 'Armor': 'Purple Evo (200 HP)' },
+        calculation: 'R-301: 175.5 DPS, 16 STK → 1,111 ms TTK, 364 Purple Mag Dmg. Flatline: 180.0 DPS, 12 STK → 1,100 ms TTK, 540 Purple Mag Dmg.',
+        result: 'Flatline Wins Mag Damage (+176) & DPS; R-301 Wins Recoil Ease',
+        takeaway: 'Both beam within 11 ms of each other, but the Flatline packs 48% more damage per magazine for multi-target sprays.'
+      },
+      {
+        title: 'Example 2: R-99 SMG vs C.A.R. SMG Side-by-Side (DPS vs Handling)',
+        scenario: 'Evaluating close-range secondary SMGs on Blue/Purple armor and reload turnaround.',
+        inputValues: { 'Weapon A': 'R-99 (12 dmg · 1,080 RPM · 26 mag)', 'Weapon B': 'C.A.R. (13 dmg · 930 RPM · 27 mag)', 'Armor': 'Purple Evo (200 HP)' },
+        calculation: 'R-99: 216 DPS, 889 ms TTK, 312 max mag dmg, 1.80s tac reload. C.A.R.: 201.5 DPS, 968 ms TTK, 351 max mag dmg, 1.70s tac reload.',
+        result: 'R-99 Wins Raw Speed (889 ms); C.A.R. Wins Mag Forgiveness & Dual Ammo',
+        takeaway: 'R-99 melts 79 ms faster on clean beams, whereas the C.A.R. carries +39 extra damage per mag and swaps Light/Heavy freely.'
+      }
+    ];
+  }
+
+  // 4q21. Apex Legends Team Comp & Synergy Builder
+  if (id === 'apex-legend-team-builder') {
+    return [
+      {
+        title: 'Example 1: Ranked Meta Trio — Bangalore + Newcastle + Catalyst',
+        scenario: 'Evaluating a tournament-style trio balancing Assault entry smoke, Support banner crafting/reset, and Controller Ring Console info.',
+        inputValues: { 'Slot 1': 'Bangalore (Assault)', 'Slot 2': 'Newcastle (Support)', 'Slot 3': 'Catalyst (Controller)' },
+        calculation: 'Covers 3 distinct classes (+6 diversity bonus): Entry Mobility 75, Rotation 75, Reset Sustain 95, Zone Control 96, Intel 35 → Total Synergy 81/100 (Tier A/S Reset & Zone Fortress).',
+        result: 'Unlocked Banner Craft + Ring Scan + Red Bins · Strongest Endgame Reset',
+        takeaway: 'High-survivability trio that creates playable cover in open rings while holding buildings cleanly.'
+      },
+      {
+        title: 'Example 2: Spotting Gaps in an All-Skirmisher Pub Squad (Octane + Wraith + Horizon)',
+        scenario: 'Checking what Ranked utilities get lost when three teammates all lock aggressive Skirmisher movement legends.',
+        inputValues: { 'Slot 1': 'Octane (Skirmisher)', 'Slot 2': 'Wraith (Skirmisher)', 'Slot 3': 'Horizon (Skirmisher)' },
+        calculation: 'Entry Mobility scores 95 and Rotation hits 90, but Sustain sits at 47, Control at 55, Recon Intel at 38, with 0/4 Ranked Map Perks unlocked (−8 monoclass penalty).',
+        result: 'No Banner Craft · No Ring Scan · High Vulnerability to Third-Party Attrition',
+        takeaway: 'Swapping even one Skirmisher for Newcastle, Conduit, or Catalyst instantly raises Top-5 consistency.'
+      }
+    ];
+  }
+
+  // 4q22. Apex Legends Ring Timer & Zone Damage Guide
+  if (id === 'apex-ring-timer') {
+    return [
+      {
+        title: 'Example 1: Out-Healing Round 2 Ring While Crafting Teammate Banners',
+        scenario: 'A Support legend stays outside the Round 2 Ring (6 HP per 1.5s tick = 4.0 DPS) for 25 seconds to craft and revive squadmates.',
+        inputValues: { 'Ring Round': 'Round 2 (90s wait · 180s close)', 'Tick Damage': '6 HP / 1.5s (4.0 DPS)', 'Heal Item': 'Syringe (5.0s → +25 HP)' },
+        calculation: 'During a 5.0-second Syringe cast, you take 4.0 × 5.0 = 20 HP damage while healing +25 HP (+5 net HP). Total 25s exposure costs 100 HP (5 Syringes or 1 Medkit + Heat Shield covers it cleanly).',
+        result: 'Net +5 HP per Syringe · Safe Edge Craft Window',
+        takeaway: 'Rounds 1 and 2 allow patient outer-ring resets so long as you carry 4–8 Syringes.'
+      },
+      {
+        title: 'Example 2: Round 3 Medkit Breakpoint During Late Zone Rotate',
+        scenario: 'A squad gets caught behind Round 3 closing ring (15 HP per 1.5s = 10.0 DPS) at 72 HP and tries to stick an 8.0-second Medkit without a Heat Shield.',
+        inputValues: { 'Starting HP': '72 HP', 'Round 3 Damage': '10.0 DPS (15 HP / 1.5s)', 'Medkit Cast': '8.0 seconds' },
+        calculation: '8.0s × 10.0 DPS = 80 HP damage taken (actually 6 ticks = 90 HP) before the Medkit completes at t = 8.0s. Starting at 72 HP knocks the player at 7.5s.',
+        result: 'Knocked at 7.5s (Before 8.0s Medkit Finishes)',
+        takeaway: 'Round 3 requires ≥91 HP buffer to stick a naked Medkit—drop a Heat Shield first to cut cast time in half.'
+      }
+    ];
+  }
+
+  // 4q23. Apex Legends Evo Shield & Armor Upgrade Calculator
+  if (id === 'apex-evo-shield-calculator') {
+    return [
+      {
+        title: 'Example 1: Racing from Blue (500 pts) to Purple Evo (1,500 pts)',
+        scenario: 'A squad has Blue armor (75 shield HP / 175 EHP) and targets Purple armor (+25 shield HP, 200 EHP, and Level 3 perk unlock).',
+        inputValues: { 'Current Tier': 'Blue Evo (500 pts)', 'Target Tier': 'Purple Evo (1,500 pts)', 'Actions': '400 combat damage + 1 Evo Harvester (+350) + 1 Survey scan (+200)' },
+        calculation: 'Points needed from Blue to Purple = 1,500 − 500 = 1,000 pts. Earned = 400 + 350 + 200 = 950 pts. Remaining = 1,000 − 950 = 50 pts (just 50 more combat damage or 1 knock).',
+        result: '950 / 1,000 Points · 50 Points Remaining to Purple & Perk 3',
+        takeaway: 'Stacking one Harvester and one console scan cuts the combat damage needed for Purple in half.'
+      },
+      {
+        title: 'Example 2: Calculating Remaining Gap to Max Red Evo (3,000 pts)',
+        scenario: 'An endgame player at 1,850 cumulative points inspects how much damage is needed to gain max 125 Shield HP (225 total EHP).',
+        inputValues: { 'Current Points': '1,850 pts (Purple Tier)', 'Target Tier': 'Red Evo (3,000 pts)', 'Remaining': '3,000 − 1,850' },
+        calculation: 'Points to Red = 3,000 − 1,850 = 1,150 pts. In pure gunfights with ~180 damage per knock, 1,150 pts equals ~6 knocks or ~3 squad wipes.',
+        result: '1,150 Points Remaining to Red Evo (125 Shield / 225 EHP)',
+        takeaway: 'Red Evo provides an extra 25 Shield HP over Purple, tipping close 1v1 trades in late-circle finishes.'
+      }
+    ];
+  }
+
+  // 4q24. Apex Legends Superglide Trainer & Timing Tester
+  if (id === 'apex-superglide-trainer') {
+    return [
+      {
+        title: 'Example 1: Testing Jump + Crouch Timing at 144 FPS (6.94 ms Window)',
+        scenario: 'A player playing at a locked 144 FPS attempts a superglide off a standard mantle edge.',
+        inputValues: { 'Framerate': '144 FPS', 'Frame Time Window': '6.94 ms', 'Input Recorded': 'Jump at 100.0 ms, Crouch at 104.2 ms' },
+        calculation: 'Delta = 104.2 − 100.0 = +4.2 ms. Because 0 < 4.2 ms ≤ 6.94 ms, the input registers on the exact next engine frame.',
+        result: 'PERFECT SUPERGLIDE! (+4.2 ms · Within 1-Frame Window)',
+        takeaway: 'Tilting the thumb from Spacebar into the C key produces consistent 3–5 ms gaps that land inside 144 Hz frames.'
+      },
+      {
+        title: 'Example 2: Diagnosing a "Crouched Too Early" Error',
+        scenario: 'An athlete testing their timing presses both keys almost simultaneously, but the mechanical switch on Crouch actuates 2.1 ms before Jump.',
+        inputValues: { 'Framerate': '144 FPS', 'Frame Window': '6.94 ms', 'Input Recorded': 'Crouch at 50.0 ms, Jump at 52.1 ms' },
+        calculation: 'Delta = 50.0 − 52.1 = −2.1 ms (negative gap). Crouch registered before Jump, triggering a standard slide cancel rather than a climb boost.',
+        result: 'Failed: Crouched 2.1 ms Before Jump',
+        takeaway: 'The Source engine strictly requires Jump to initiate the mantle climb state before Crouch triggers the slide momentum multiplier.'
+      }
+    ];
+  }
+
+  // 4q25. Apex Legends Random Legend Picker & Challenge Generator
+  if (id === 'apex-random-legend-generator') {
+    return [
+      {
+        title: 'Example 1: Class-Filtered Support Pick for Ranked Solo-Queue',
+        scenario: 'A solo-queue grinder locks the Support class filter to practice crucial Banner Crafting characters.',
+        inputValues: { 'Class Filter': 'Support Class (6 Legends)', 'Random Result': 'Newcastle', 'Challenge Option': 'Active' },
+        calculation: 'Eligible pool = 6 Support legends (Newcastle, Lifeline, Conduit, Loba, Gibraltar, Mirage). PRNG selects Newcastle (16.7% probability) alongside Challenge: "Shield Cells Only + Top 3 with 5+ Kills".',
+        result: 'Selected: Newcastle · Loadout: Shotguns & Pistols · Constraint: Cells Only',
+        takeaway: 'Class filtering ensures team utility while forcing players to adapt to unfamiliar anchor kits.'
+      },
+      {
+        title: 'Example 2: Full Random Squad Challenge Run for Streamers & Trios',
+        scenario: 'A three-stack rolls completely unrestricted random legends and a chaotic handicap for Pub matchmaking.',
+        inputValues: { 'Filter': 'All 26 Legends', 'Random Pick': 'Mad Maggie (Assault)', 'Generated Challenge': 'Single-Fire Only + Push Nearest Gunshots' },
+        calculation: 'Maggie (1/26 = 3.85% odds). Weapon Rule: Single-Fire Only (Wingman, G7, 30-30). Constraint: Push all audible gunshot audio. Goal: Win without losing any teammate permanently.',
+        result: 'High-Tempo Maggie Run · Aggressive Wrecking Ball Rotations',
+        takeaway: 'Pairing aggressive mobility legends with unconventional weapon limits produces fast, entertaining matches.'
+      }
+    ];
+  }
+
+  // 4q26. Apex Legends Replicator Crafting Planner
+  if (id === 'apex-crafting-planner') {
+    return [
+      {
+        title: 'Example 1: Emergency Full Squad Reset (Banner + Mobile Respawn Beacon)',
+        scenario: 'A Support legend escapes a wipe with 35 materials and needs to craft both squadmate banners and a mobile respawn beacon at a nearby Replicator.',
+        inputValues: { 'Materials on Hand': '35 Mats', 'Target Items': 'Teammate Banners (30 mats) + Mobile Beacon (50 mats)', 'Total Needed': '80 Mats' },
+        calculation: 'Total Cost = 30 + 50 = 80 materials. Deficit = 80 − 35 = 45 materials short. Canisters needed = ceil(45 ÷ 25) = 2 canisters (50 mats gained). With 2 canisters, balance reaches 85 mats (5 mats surplus).',
+        result: '80 Mats Total · 45 Short · 2 Canisters (+50 Mats) Needed',
+        takeaway: 'Grabbing just two orange canisters around the POI covers the full squad revive package.'
+      },
+      {
+        title: 'Example 2: Stocking 4 Batteries and a Purple Magazine for Final Rings',
+        scenario: 'A duo at 90 materials plans endgame combat supplies: 4 Shield Batteries (20 mats each) plus an Extended Heavy Mag Tier 3 (45 mats).',
+        inputValues: { 'Current Mats': '90 Mats', 'Cart': '4x Batteries (80 mats) + 1x Purple Mag (45 mats)', 'Total Cost': '125 Mats' },
+        calculation: 'Total Cost = (4 × 20) + 45 = 125 materials. Shortfall = 125 − 90 = 35 materials. Canisters needed = ceil(35 ÷ 25) = 2 canisters. Total craft duration = (4 × 5s) + 6s = 26 seconds.',
+        result: '125 Mats Total · 35 Shortfall · 2 Canisters · 26s Craft Time',
+        takeaway: 'Splitting crafts across two Replicator terminals cuts queue time in half while finishing battery stocks.'
+      }
+    ];
+  }
+
+  // Apex Rank Distribution & Percentile Calculator
+  if (id === 'apex-rank-distribution') {
+    return [
+      {
+        title: 'Example 1: Gold II to Platinum IV Percentile and RP Threshold',
+        scenario: 'A player in Gold II with 8,750 RP wants to know their worldwide percentile and the exact RP gap to reach the Platinum IV threshold.',
+        inputValues: { 'Current RP': '8,750 RP', 'Rank': 'Gold II', 'Tier Ceiling': '10,000 RP (Plat IV)' },
+        calculation: 'Cumulative player base below Gold II base = 63.7%. Progress in Gold II (8,500–9,250 RP) = 250 ÷ 750 = 33.3%. Division share = 5.2% × 0.333 = 1.73%. Total below = 65.43%. Top percentile = 100% − 65.43% = Top 34.6%. RP to Plat IV = 10,000 − 8,750 = 1,250 RP. At +65 net RP/match, estimated games = ceil(1,250 ÷ 65) = 20 matches.',
+        result: 'Top 34.6% Worldwide · 1,250 RP to Plat IV · ~20 Matches Needed',
+        takeaway: 'Crossing the 10,000 RP boundary from Gold into Platinum propels you into the upper quarter (top 26%) of the competitive player base.'
+      },
+      {
+        title: 'Example 2: Diamond IV to Master (18,000 RP) Climb Analysis',
+        scenario: 'A solo-queue grinder reaches Diamond IV at 14,200 RP and benchmarks the RP gap and match count required to achieve Master rank.',
+        inputValues: { 'Current RP': '14,200 RP', 'Rank': 'Diamond IV', 'Target': 'Master (18,000 RP)' },
+        calculation: 'Diamond IV places player in the Top 7.2% globally. RP needed to Master = 18,000 − 14,200 = 3,800 RP. Factoring the -80 RP Diamond entry fee with an assumed +75 net RP average per match, required matches = ceil(3,800 ÷ 75) = 51 matches.',
+        result: 'Top 7.2% Globally · 3,800 RP Needed · ~51 Matches at +75 Net RP',
+        takeaway: 'Master requires surviving the steep -80 RP entry tax; consistent top-5 placements with 3+ KP are mandatory across 50+ games.'
+      }
+    ];
+  }
+
+  // Rocket League Rank & MMR Calculator
+  if (id === 'rocket-league-rank-calculator') {
+    return [
+      {
+        title: 'Example 1: Pushing from Diamond III Division II into Champion I (2v2 Doubles)',
+        scenario: 'A 2v2 Doubles player sits at 1,032 MMR and wants to calculate how many net wins are needed to cross the ~1,075 MMR Champion I promotion line.',
+        inputValues: { 'Playlist': '2v2 Doubles', 'Current MMR': '1,032 MMR', 'Champion I Floor': '1,075 MMR' },
+        calculation: 'Diamond III spans ~995–1,075 MMR (80 MMR span = 20 MMR per division). At 1,032 MMR: Division II (1,015–1,035 MMR), just 3 MMR shy of Division III. Distance to Champion I = 1,075 − 1,032 = 43 MMR. At +9 MMR per net win, games needed = ceil(43 ÷ 9) = 5 net wins.',
+        result: 'Diamond III Div II · +3 MMR to Div III · +43 MMR (~5 Net Wins) to Champ I',
+        takeaway: 'Once you hit 1,075+ MMR for Champion I, winning one additional match (~1,084 MMR) clears the ~12 MMR anti-demotion overlap zone.'
+      },
+      {
+        title: 'Example 2: Comparing 1,190 MMR Across 2v2 Doubles vs 1v1 Duel',
+        scenario: 'A competitive player holds 1,190 MMR in both playlists and checks how playlist compression changes their displayed rank tier.',
+        inputValues: { 'Current MMR': '1,190 MMR', '2v2 Doubles': 'Champion I Div IV (~1,195 C2)', '1v1 Solo Duel': 'Grand Champion I Div I (~1,175 GC1)' },
+        calculation: 'In 2v2 Doubles, Champion I ends at ~1,195 MMR, putting 1,190 MMR at Champion I Division IV (5 MMR short of Champion II). In 1v1 Solo Duel, Grand Champion I begins near ~1,175 MMR, making 1,190 MMR safely Grand Champion I Division I (+15 MMR above floor).',
+        result: '2v2: Champion I Div IV | 1v1: Grand Champion I Div I (+15 MMR Buffer)',
+        takeaway: 'Playlist MMR thresholds differ dramatically; 1v1 and Extra Modes compress high-rank cutoffs by 250–350 MMR compared to 2v2 Doubles.'
+      }
+    ];
+  }
+
+  // Rocket League Camera Settings Builder & Pro Presets
+  if (id === 'rocket-league-camera-settings') {
+    return [
+      {
+        title: 'Example 1: Transitioning from Default Camera to Zen / Modern RLCS Standard',
+        scenario: 'A Gold/Platinum player switches from default Rocket League settings (FOV 90°, Distance 240, Height 100, Angle -3°, Stiffness 0.50) to a standard pro layout.',
+        inputValues: { 'Starting FOV': '90°', 'Pro Target': 'FOV 110°, Dist 270, Height 100, Angle -4°, Stiff 0.45' },
+        calculation: 'Widening FOV by +20° (90° → 110°) adds significant lateral field awareness for rotations and demos. Pushing Distance from 240 to 270 (+30 uu) exposes more space beneath the car, while lowering Stiffness slightly (0.50 → 0.45) smooths supersonic transitions.',
+        result: 'FOV 110 | Dist 270 | Height 100 | Angle -4.0 | Stiffness 0.45',
+        takeaway: 'Moving to 110° FOV and turning Camera Shake off immediately eliminates blind-spot surprises in 2v2 and 3v3.'
+      },
+      {
+        title: 'Example 2: Optimizing Camera Height & Angle for Ground Flicks vs Aerial Challenges',
+        scenario: 'A 1v1 player compares a low-angle dribble setup (Height 90, Angle -4°, Stiffness 0.45) against a steeper 3v3 challenge setup (Height 110, Angle -5°, Stiffness 0.55).',
+        inputValues: { 'Setup A (Dribble)': 'Height 90, Angle -4°, Stiff 0.45', 'Setup B (Aerial/3s)': 'Height 110, Angle -5°, Stiff 0.55' },
+        calculation: 'Height 90 with Angle -4° levels the horizon behind the Octane roof so you read opponent approach angles under the ball. Raising Height +20 uu to 110 and pitching Angle -1° steeper to -5° reveals defenders positioned behind the ball.',
+        result: 'Dribble Focus: 90 / -4° | 3v3 Field Read Focus: 110 / -5°',
+        takeaway: 'Small 10-unit Height and 1° Angle tweaks tailor the exact same 110° FOV / 270 Distance foundation to either 1v1 ball control or 3v3 midfield reads.'
+      }
+    ];
+  }
+
+  // Rocket League Sensitivity & Deadzone Calculator
+  if (id === 'rocket-league-sensitivity-converter') {
+    return [
+      {
+        title: 'Example 1: Converting Sensitivity After Upgrading to a Hall-Effect Controller (0.10 → 0.04 Deadzone)',
+        scenario: 'A player who ran Steering 1.40 and Controller Deadzone 0.10 on a worn controller upgrades to a low-drift Hall-Effect pad at 0.04 deadzone and wants matching max-turn stick travel.',
+        inputValues: { 'Old Setup': 'Sens 1.40, Deadzone 0.10', 'New Deadzone': '0.04', 'Old Saturation Point': '74% stick deflection' },
+        calculation: 'Old saturation point r_sat = 0.10 + (1 − 0.10) ÷ 1.40 = 0.7429 (74.3% stick tilt). At new deadzone 0.04: S_eq = (1 − 0.04) ÷ (0.7429 − 0.04) = 0.96 ÷ 0.7029 = 1.37 Steering/Aerial sensitivity.',
+        result: 'Equivalent Sens: 1.37 at 0.04 Deadzone (74% Max-Turn Point)',
+        takeaway: 'Lowering deadzone expands active inner-stick space; nudging sensitivity from 1.40 down to ~1.37 preserves the exact physical tilt angle for full lock.'
+      },
+      {
+        title: 'Example 2: Fixing Heavy Car Feel & Accidental Backflips with Deadzone Tuning',
+        scenario: 'A Diamond player struggles with sluggish ground turns and frequent accidental backflips on aerials while using Controller Deadzone 0.22 and Dodge Deadzone 0.35.',
+        inputValues: { 'Controller Deadzone': '0.22 (Too High)', 'Dodge Deadzone': '0.35 (Too Low)', 'Steering / Aerial': '1.35 / 1.35' },
+        calculation: 'At 0.22 deadzone, 22% of stick travel does nothing, delaying sharp cuts. Meanwhile a 0.35 dodge deadzone flips at slight tilt during double-jumps. Shifting to 0.07 Controller Deadzone (+15% active range) and 0.70 Dodge Deadzone restores crisp responsiveness.',
+        result: 'Recommended Fix: Controller DZ 0.06–0.08 | Dodge DZ 0.65–0.75',
+        takeaway: 'Controller Deadzone governs turning lag and stick drift, while Dodge Deadzone strictly separates fast aerials from unintended flips.'
+      }
+    ];
+  }
+
+  // Rocket League Hitbox Comparison
+  if (id === 'rocket-league-hitbox-comparison') {
+    return [
+      {
+        title: 'Example 1: Octane vs Dominus — Length & Vertical 50/50 Comparison',
+        scenario: 'A player weighing Fennec/Octane against Dominus compares exact collision box length, vertical height, and top-roof clearance in Unreal Units (uu).',
+        inputValues: { 'Octane': '118.01L × 84.20W × 36.16H (Clr 20.75)', 'Dominus': '127.93L × 83.28W × 31.30H (Clr 15.75)' },
+        calculation: 'Length Δ = 127.93 − 118.01 = +9.92 uu longer on Dominus (stronger flick leverage). Top Roof Δ = (20.75 + 36.16) − (15.75 + 31.30) = 56.91 − 47.05 = +9.86 uu taller on Octane.',
+        result: 'Dominus: +9.92 uu Longer | Octane: +9.86 uu Taller Roof',
+        takeaway: 'Octane dominates elevated 50/50 challenges and bounce dribbles, while Dominus gains near-10 uu of extra nose reach for flicks and redirects.'
+      },
+      {
+        title: 'Example 2: Checking Hybrid (Skyline / Jäger) Between Octane and Dominus',
+        scenario: 'A Skyline GT-R main compares Hybrid dimensions against Octane to see how closely it preserves ground clearance and 50/50 height.',
+        inputValues: { 'Hybrid': '127.02L × 82.19W × 34.16H (Clr 20.75)', 'Octane': '118.01L × 84.20W × 36.16H (Clr 20.75)' },
+        calculation: 'Clearance Δ = 20.75 − 20.75 = 0.00 uu (identical ground clearance). Length Δ = 127.02 − 118.01 = +9.01 uu longer nose. Height Δ = 34.16 − 36.16 = −2.00 uu slightly lower roof.',
+        result: 'Same 20.75 uu Clearance | +9.01 uu Length | −2.00 uu Height vs Octane',
+        takeaway: 'Hybrid keeps Octane’s exact 20.75 uu elevation while adding Dominus-style length, making it the closest bridge between both meta classes.'
+      }
+    ];
+  }
+
+  // Rocket League Car Comparison
+  if (id === 'rocket-league-car-comparison') {
+    return [
+      {
+        title: 'Example 1: Octane vs Fennec — Same Hitbox, Different Visual Alignment',
+        scenario: 'A ranked 2v2 player evaluates switching from Octane to Fennec and checks whether physical hitbox dimensions or visual cues change.',
+        inputValues: { 'Car A': 'Octane (Octane Hitbox)', 'Car B': 'Fennec (Octane Hitbox)', 'Dimensions': '118.01L × 84.20W × 36.16H uu' },
+        calculation: 'Length Δ = 0.00 uu, Width Δ = 0.00 uu, Height Δ = 0.00 uu. Visual Fit Score increases from 86/100 (sloped Octane nose) to 96/100 (boxy Fennec hood and flat bumper corners).',
+        result: '0.00 uu Physics Difference · Fennec +10 Visual Hitbox Alignment',
+        takeaway: 'Fennec and Octane drive identically; swapping purely changes visual framing so powershot corners and soft catches feel easier to read.'
+      },
+      {
+        title: 'Example 2: Fennec (Octane Hitbox) vs Dominus — Cross-Hitbox Role Trade-Off',
+        scenario: 'A striker compares Fennec against Dominus to decide which body fits aggressive flicks and redirects vs midfield 50/50 challenges.',
+        inputValues: { 'Fennec': '118.01L × 56.91 Top Height', 'Dominus': '127.93L × 47.05 Top Height' },
+        calculation: 'Dominus gains +9.92 uu nose length for higher flick lever-arm speed (Flick 95 vs 84), while Fennec retains +9.86 uu extra roof height for winning head-on 50/50s (92 vs 78).',
+        result: 'Dominus: +9.92 uu Longer Flick Lever | Fennec: +9.86 uu 50/50 Height',
+        takeaway: 'Choose Dominus for long boomer flicks and flat-roof redirects; choose Fennec for dribble consistency and vertical 50/50 dominance.'
+      }
+    ];
+  }
+
+  // Rocket League Boost Pad Timer
+  if (id === 'rocket-league-boost-pad-timer') {
+    return [
+      {
+        title: 'Example 1: Enemy Corner Boost Starve Window (10.0s Large Orb)',
+        scenario: 'On offense, you steal the opponent’s left corner orb (+100 boost) at t = 0.0s and tap Enemy Corner Left to track when they can refill.',
+        inputValues: { 'Pad Type': 'Large Boost Orb (+100)', 'Respawn Time': '10.0 seconds (10,000 ms)', 'Action': 'Tapped at pick-up (0.0s)' },
+        calculation: 'Respawn countdown runs 10.0s → 0.0s. At 5.0s elapsed, 5.0s remain before the corner orb returns; at 0.0s, the slot flashes emerald silently to signal the defender’s orb is back.',
+        result: 'Full 10.0s Starve Window | Visual Respawn Alert at 10.0s',
+        takeaway: 'Knowing the exact 10.0s corner lockout tells your team how long defenders are forced onto 12-boost small pads.'
+      },
+      {
+        title: 'Example 2: Small-Pad Backpost Rotation vs Corner Detour (4.0s Small Pads)',
+        scenario: 'Starting at 0 boost on midfield transition, a player compares driving straight through 3 central small pads vs detouring to a 100-boost corner orb.',
+        inputValues: { 'Path Chosen': '3 Small Pads along center spine', 'Pad Value': '12 boost × 3 pads', 'Pad Respawn': '4.0 seconds' },
+        calculation: 'Total gained = 3 × 12 = 36 boost (1.08 seconds of continuous supersonic burn at 33.3 boost/s). Even if a teammate took one pad 2.5s earlier, it respawns in just 1.5s.',
+        result: '+36 Boost Gained Goal-Side | 4.0s Fast Pad Recovery',
+        takeaway: 'Three small pads supply enough boost for an aerial save or backpost clear without pulling you out of defensive coverage.'
+      }
+    ];
+  }
+
+  // Rocket League XP & Level Calculator
+  if (id === 'rocket-league-xp-level-calculator') {
+    return [
+      {
+        title: 'Example 1: Grinding from Rocket Pass Tier 32 to Tier 110 (Full Credit Recovery)',
+        scenario: 'A ranked player at Tier 32 (8,500 est. XP into current tier) plays 6 matches/day at ~1,650 est. XP/match with 2 Daily Win bonuses (+4,000 est. XP/day), 4 Weekly Challenges/wk (+60,000 est. XP/wk), and 12 Season Challenges (+180,000 est. XP).',
+        inputValues: { 'Remaining Tiers': '110 − 32 = 78 tiers', 'Weekly Rate': '157,300 est. XP/wk (~7.9 tiers/wk)', 'Season Challenges': '12 × 15,000 = 180,000 est. XP' },
+        calculation: 'Raw XP remaining = (20,000 − 8,500) + (77 × 20,000) = 1,551,500 est. XP. Net XP after Season Challenges = 1,551,500 − 180,000 = 1,371,500 est. XP ÷ 22,471 est. XP/day = ~62 days.',
+        result: '~7.9 Tiers / Week | Est. 62 Days to Tier 110',
+        takeaway: 'Stacking Daily Win bonuses and weekly challenges cuts weeks off a Rocket Pass grind compared to raw match XP alone.'
+      },
+      {
+        title: 'Example 2: Finishing Base Pass Tier 70 on a Casual 3-Match Daily Schedule',
+        scenario: 'A casual player at Tier 50 (0 XP progress) averages 3 matches/day (~1,250 est. XP/match), 1 Daily Win (+2,000 est. XP), and 3 Weekly Challenges/wk (+45,000 est. XP/wk) with 4 Season Challenges remaining (+60,000 est. XP).',
+        inputValues: { 'Remaining Tiers': '70 − 50 = 20 tiers (400,000 est. XP)', 'Weekly Pace': '85,250 est. XP/wk (~4.3 tiers/wk)', 'Season Pool': '60,000 est. XP' },
+        calculation: 'Net XP = 400,000 − 60,000 = 340,000 est. XP. At 12,179 est. XP/day effective rate, 340,000 ÷ 12,179 = ~28 days.',
+        result: '~4.3 Tiers / Week | Est. 28 Days to Tier 70',
+        takeaway: 'Even at just 3 matches a day, weekly and season challenges carry more than half of the total XP needed to clear Tier 70.'
+      }
+    ];
+  }
+
+  // Rocket League Random Car & Challenge Generator
+  if (id === 'rocket-league-random-car-generator') {
+    return [
+      {
+        title: 'Example 1: Party Roulette Match with Locked Hitbox & Medium Challenge',
+        scenario: 'A 2v2 friend lobby sets Hitbox Filter to "Any Hitbox" and Difficulty to "Medium" to generate a playable competitive twist.',
+        inputValues: { 'Car Rolled': 'Merc (Merc Hitbox — 120.72L × 84.20W × 41.66H)', 'Combo': 'Crimson & Gold Anodized | Mainframe | Cristianos | Black Standard', 'Challenge': 'Win a Match with the Merc (Medium)' },
+        calculation: 'All 6 slots roll independently while outputting exact hitbox specs and garage aesthetic suggestions, ready to copy into Discord via Copy Loadout.',
+        result: 'Merc (Merc Hitbox) + Full Cosmetic Combo + Medium Challenge',
+        takeaway: 'Sharing the formatted loadout block lets an entire party track the exact car and match rule cleanly.'
+      },
+      {
+        title: 'Example 2: Locking Car Body (Fennec) While Rerolling Garage Presets',
+        scenario: 'A Fennec main locks the Car Body slot after rolling Fennec (Octane Hitbox) and spins again to browse fresh decal, wheel, and boost pairings.',
+        inputValues: { 'Locked Slot': 'Car Body = Fennec (Octane Hitbox)', 'Rerolled Slots': 'Decal, Paint, Wheels, Boost, Trail & Challenge', 'Difficulty': 'Easy' },
+        calculation: 'Slot lock preserves Fennec across spins while the remaining unlocked slots sample new combinations and push prior presets to Recent Rolls History.',
+        result: 'Preserved Fennec + New Preset Combo + 1-Click History Restore',
+        takeaway: 'Slot locking turns the randomizer into a fast garage inspiration builder without losing your preferred hitbox.'
+      }
+    ];
+  }
+
+  // Rocket League Rank Distribution & Percentile Calculator
+  if (id === 'rocket-league-rank-distribution') {
+    return [
+      {
+        title: 'Example 1: Checking Diamond I Div II Standing in 2v2 Doubles (Community Estimate)',
+        scenario: 'A 2v2 player at Diamond I Division II (~865 est. MMR) checks what estimated Top X% percentile they sit in compared to the full 2v2 playerbase.',
+        inputValues: { 'Playlist': '2v2 Doubles', 'Rank Selected': 'Diamond I Div II', 'Estimated Share Below Diamond I': '68.9% (Bronze–Plat III)' },
+        calculation: 'Cumulative share below Diamond I (68.90%) + midpoint Division II interpolation across Diamond I’s 8.60% bracket (3/8 × 8.60% = 3.23%) = ~72.1% outperformed.',
+        result: 'Est. Top 27.9% of 2v2 Players (Better than ~72.1%)',
+        takeaway: 'Even though Diamond sits near the upper-middle visually, reaching Diamond I puts you inside the top ~30% of ranked 2v2 competitors.'
+      },
+      {
+        title: 'Example 2: Comparing Champion I in 2v2 Doubles vs 1v1 Duel',
+        scenario: 'A player holding Champion I Div I in both playlists compares how rare that badge is in 2v2 vs 1v1.',
+        inputValues: { '2v2 Champion I': '8.6% Champion total | GC+ ~1.5%', '1v1 Champion I': '2.55% Champion total | GC+ ~0.45%' },
+        calculation: 'In 2v2, Champion I starts near the top ~10.1% of players; in 1v1 Duel’s compressed curve, Champion I starts inside the top ~3.0% of ranked players.',
+        result: '2v2 Champ I (~Top 9.6%) vs 1v1 Champ I (~Top 2.8%)',
+        takeaway: 'Playlist population and MMR compression make 1v1 Duel ranks significantly rarer per badge than 2v2 Doubles.'
+      }
+    ];
+  }
+
+  // Rocket League Shot Placement Trainer
+  if (id === 'rocket-league-shot-placement-trainer') {
+    return [
+      {
+        title: 'Example 1: Scoring a Top-Bin Bullseye on Medium Difficulty (1,750 ms Window)',
+        scenario: 'On Round 5 (current streak: 3), "Top-Left Bin" is called and the player clicks directly inside the target ring in 525 ms.',
+        inputValues: { 'Difficulty': 'Medium (1,750 ms window)', 'Reaction Time': '525 ms', 'Click Precision': 'Direct Ball Bullseye (150 base)' },
+        calculation: 'Speed Bonus = ((1,750 − 525) / 1,750) × 100 = 70 pts. Streak Bonus (4th consecutive hit) = 3 × 15 = 45 pts. Total = 150 + 70 + 45 = 265 pts.',
+        result: '265 Points Scored | 4-Hit Streak | 525 ms Reaction',
+        takeaway: 'Direct bullseyes combined with sub-600 ms reactions compound quickly through the streak multiplier.'
+      },
+      {
+        title: 'Example 2: Evaluating a Completed 15-Round Hard SSL Drill',
+        scenario: 'A striker completes all 15 Hard rounds (1,150 ms window) hitting 14/15 shots with an average reaction time of 590 ms.',
+        inputValues: { 'Rounds Hit': '14 / 15 (93% Accuracy)', 'Avg Reaction': '590 ms', 'Difficulty': 'Hard (SSL Drills)' },
+        calculation: 'Because Accuracy (93%) >= 92% and Average Reaction (590 ms) <= 620 ms, the drill awards the top Supersonic Legend placement grade.',
+        result: '93% Accuracy · 590 ms Avg · Supersonic Legend Grade',
+        takeaway: 'Reaching SSL drill grade requires locking onto open corners in under ~0.6 seconds without misclicking adjacent zones.'
+      }
+    ];
+  }
+
+  // Brawl Stars Trophy Planner
+  if (id === 'brawl-stars-trophy-planner') {
+    return [
+      {
+        title: 'Example 1: Pushing a Brawler from 620 (Tier 32) to 1,000 Tier Max in 3v3',
+        scenario: 'A player starts at 620 trophies (Tier 32) aiming for 1,000 Tier Max with an estimated +8 per win, -6 per loss, +0.8 streak bonus, 58% win rate, and 12 matches/day.',
+        inputValues: { 'Trophy Gap': '1,000 − 620 = +380 trophies', 'Win Rate': '58% (+8 win / -6 loss / +0.8 streak)', 'Daily Pace': '12 matches / day' },
+        calculation: 'Net/Match = (0.58 × 8) − (0.42 × 6) + (0.58 × 0.8) = 4.64 − 2.52 + 0.46 = +2.58 trophies/match. Matches = 380 ÷ 2.58 = ~148 matches (~86 wins), or ~13 days at 12 matches/day.',
+        result: '+2.58 Net/Match | ~148 Matches (~86 Wins) | ~13 Days',
+        takeaway: 'Maintaining a 58% win rate with modest streaks turns a 380-trophy Tier Max climb into a predictable ~2-week schedule.'
+      },
+      {
+        title: 'Example 2: Planning a 30,000 Total Account Trophy Milestone',
+        scenario: 'An account at 24,500 total trophies targets 30,000 (+5,500 trophies) playing Solo Showdown (~+7 avg positive / -5 avg loss, 55% positive placement, +0.5 streak) at 15 matches/day.',
+        inputValues: { 'Total Gap': '30,000 − 24,500 = +5,500 trophies', 'Net/Match Est.': '+1.88 trophies/match', 'Daily Volume': '15 matches/day' },
+        calculation: '5,500 ÷ 1.88 = ~2,926 total matches across your Brawler roster; at 15 matches/day that equals ~195 days (faster when pushing newly unlocked low-trophy Brawlers with lower loss penalties).',
+        result: '+1.88 Net/Match | ~195 Days at Steady Pace',
+        takeaway: 'Spreading matches onto newer low-trophy Brawlers (0–400) where loss penalties are tiny dramatically accelerates total account trophy goals.'
+      }
+    ];
+  }
+
+  // Brawl Stars Brawler Counter Picker
+  if (id === 'brawl-stars-brawler-counter-picker') {
+    return [
+      {
+        title: 'Example 1: Countering Double Tank + Poco (Frank, Rosa, Poco) in Brawl Ball',
+        scenario: 'The enemy locks Frank, Rosa, and Poco in Brawl Ball on a wall/bush-heavy map.',
+        inputValues: { 'Enemy Picks': 'Frank, Rosa, Poco', 'Mode & Map': 'Brawl Ball · Wall / Bush Heavy', 'Top Pick': 'Gale / Colette / Griff' },
+        calculation: 'Gale, Colette, and Griff earn +18 each vs Frank and Rosa (anti-tank/knockback/wall-break) plus +9 Brawl Ball meta bonus, pushing Gale and Griff into the 90+ matchup tier while low-burst Marksmen drop below 40.',
+        result: 'Top Counters: Gale, Griff, Colette (90+/100) | Avoid: Piper, Mandy',
+        takeaway: 'Pairing anti-tank % damage with knockback CC and wall-breaking strips away Poco-Tank sustain and bush cover.'
+      },
+      {
+        title: 'Example 2: Countering Open-Map Snipers + Thrower (Piper, Angelo, Tick) in Knockout',
+        scenario: 'On an Open Knockout map, the enemy drafts Piper, Angelo, and Tick.',
+        inputValues: { 'Enemy Picks': 'Piper, Angelo, Tick', 'Mode & Map': 'Knockout / Bounty · Open', 'Top Picks': 'Leon, Fang, Mr. P, Nani' },
+        calculation: 'Mr. P porters waste Piper and Angelo shots (+anti-snipe spawner), while Leon and Fang earn dive bonuses against Tick and both snipers—whereas short-range Tanks (Bull, Rosa) lose -14 for open-map range mismatch.',
+        result: 'Top Counters: Leon, Fang, Mr. P | Avoid: Bull, Rosa, El Primo',
+        takeaway: 'On open sniper drafts, spawners and stealth/Super gap-closers beat immobile tanks that feed sniper Super.'
+      }
+    ];
+  }
+
+  // Brawl Stars Team Builder
+  if (id === 'brawl-stars-team-builder') {
+    return [
+      {
+        title: 'Example 1: Brawl Ball Balanced Trio (Frank + Gale + Poco)',
+        scenario: 'Building a Brawl Ball comp on a Balanced Mid map with frontline pressure, sustain, and anti-dive peel.',
+        inputValues: { 'Lineup': 'Frank, Gale, Poco', 'Mode & Map': 'Brawl Ball · Balanced Mid', 'Roles': 'Tank + Control + Support' },
+        calculation: 'Three distinct classes (+8), 3/3 Brawl Ball meta fits (+21), Tank + Support sustain combo (+7), anti-tank + anti-dive coverage (+10), and all 4 roles covered push Synergy into the S Tier (90+/100).',
+        result: 'Synergy Score: 90+/100 (S Tier) | All 4 Roles Covered',
+        takeaway: 'Combining Tank frontline with Support healing and anti-dive crowd control covers every Brawl Ball win condition.'
+      },
+      {
+        title: 'Example 2: Fixing Triple Short-Range Comp on an Open Map via Suggested Swaps',
+        scenario: 'A squad queues Bull, El Primo, and Edgar on an Open Knockout / Bounty lane.',
+        inputValues: { 'Initial Trio': 'Bull, El Primo, Edgar', 'Mode & Map': 'Knockout / Bounty · Open', 'Swap': 'El Primo → Piper or Mr. P' },
+        calculation: 'Three Short-range picks on an Open map trigger a -14 range mismatch penalty plus missing Support/Control (-). Swapping a redundant melee slot for Piper or Mr. P restores long-range poke and lifts synergy significantly.',
+        result: 'Range Mismatch Flagged | Suggested Swap Raises Score +18–25',
+        takeaway: 'Spread your trio across complementary ranges so open-lane marksmen cannot kite all three teammates.'
+      }
+    ];
+  }
+
+  // Brawl Stars Upgrade Calculator
+  if (id === 'brawl-stars-upgrade-calculator') {
+    return [
+      {
+        title: 'Example 1: Full Power 1 to Power 11 Competitive Build',
+        scenario: 'Maxing a newly unlocked Brawler from Power 1 to Power 11 with 1 Gadget, 1 Star Power, 2 Super Rare Gears, and Hypercharge.',
+        inputValues: { 'Levels 1→11': '3,740 PP + 7,765 Coins', 'Add-Ons': '1 Gadget (1,000) + 1 SP (2,000) + 2 SR Gears (2,000) + HC (5,000)', 'Total Add-Ons': '10,000 Coins' },
+        calculation: 'Power 1–11 levels cost 3,740 Power Points & 7,765 Coins. Add-ons total 1,000 + 2,000 + 2,000 + 5,000 = 10,000 Coins. Combined total = 3,740 Power Points and 17,765 Coins.',
+        result: '3,740 Power Points & 17,765 Coins Total',
+        takeaway: 'With 4,000 PP and 20,000 Coins saved, you finish with +260 PP and +2,235 Coins left over.'
+      },
+      {
+        title: 'Example 2: Power 7 to Power 11 Ranked Finish (With 1 Star Power + 2 Super Rare Gears + Hypercharge)',
+        scenario: 'Finishing an existing Power 7 Brawler (who already has a Gadget) up to Power 11 for Ranked play.',
+        inputValues: { 'Levels 7→11': '340 + 550 + 890 + 1,440 = 3,220 PP', 'Level Coins': '800 + 1,250 + 1,875 + 2,800 = 6,725 Coins', 'Add-Ons': '1 SP + 2 SR Gears + HC = 9,000 Coins' },
+        calculation: 'Remaining level steps 7→11 take 3,220 Power Points and 6,725 Coins; adding Star Power (2,000), 2 Super Rare Gears (2,000), and Hypercharge (5,000) totals 15,725 Coins.',
+        result: '3,220 Power Points & 15,725 Coins',
+        takeaway: 'Levels 9→11 alone account for over 62% of a Brawler’s total Power Point cost and 60% of level Coin cost.'
+      }
+    ];
+  }
+
+  // Brawl Stars Mastery Calculator
+  if (id === 'brawl-stars-mastery-calculator') {
+    return [
+      {
+        title: 'Example 1: Bronze III (1,500 pts) to Gold III (24,800 pts) at 750+ Trophies',
+        scenario: 'Pushing a Brawler from Bronze III to Gold III Mastery Title at ~60 est. points per win, 20% Star Player rate, 55% win rate, and 15 matches/day.',
+        inputValues: { 'Points Gap': '24,800 − 1,500 = 23,300 pts', 'Est. Gain': '62.4 pts/win · 34.3 pts/match', 'Daily Pace': '15 matches/day (~515 pts/day)' },
+        calculation: '23,300 ÷ 62.4 = ~374 estimated wins; at a 55% win rate that equals ~679 matches total (46 days at 15 matches/day). Unlocks remaining Silver I–III resources plus Gold Pin, Icon, and Title.',
+        result: '23,300 pts | ~374 Wins (~679 Matches) | ~46 Days',
+        takeaway: 'Higher trophy/Ranked lobbies and consistent Star Player bonuses save dozens of matches on the Silver III → Gold III stretch.'
+      },
+      {
+        title: 'Example 2: Finishing Gold I (10,300) to Gold III (24,800) During 2× Mastery Madness',
+        scenario: 'Using a 2× Mastery Madness event at 1,000+ / Ranked (~85 base pts/win, 25% Star Player, 60% win rate, 25 matches/day).',
+        inputValues: { 'Points Gap': '24,800 − 10,300 = 14,500 pts', 'Event Gain': '178.5 pts/win · 107.1 pts/match', 'Daily Pace': '25 matches/day (~2,678 pts/day)' },
+        calculation: '14,500 ÷ 178.5 = ~82 estimated wins (~136 matches at 60% win rate). At 25 matches/day (~2,678 pts/day, below the ~6,000 daily cap), the final climb takes ~6 days.',
+        result: '14,500 pts | ~82 Wins (~136 Matches) | ~6 Days',
+        takeaway: 'Mastery Madness multipliers dramatically compress the final 14,500-point Gold I → Gold III grind.'
+      }
+    ];
+  }
+
+  // Brawl Stars Random Brawler & Challenge Generator
+  if (id === 'brawl-stars-random-brawler-generator') {
+    return [
+      {
+        title: 'Example 1: Competitive Assassin Roulette With Random Gadget, Star Power & Gears',
+        scenario: 'Setting Class Filter to Assassin and Challenge Difficulty to Competitive for a solo queue challenge run.',
+        inputValues: { 'Filters': 'Class: Assassin · Rarity: All', 'Difficulty': 'Competitive', 'Locks': 'None (Full Spin)' },
+        calculation: 'Samples from all Assassins (Edgar, Mortis, Fang, Leon, Kenji, Melodie), assigns 1 Gadget, 1 Star Power, 2 unique Gears (e.g. Damage + Shield), and picks a Competitive rule such as Star Player Win.',
+        result: 'Edgar (Fresh Kit) + Competitive Star Player Challenge',
+        takeaway: 'Lock the Brawler and reroll just the kit or challenge if you want multiple challenge attempts on the same pick.'
+      },
+      {
+        title: 'Example 2: Locking a Marksman & Rerolling Hardcore Rules for Custom Lobbies',
+        scenario: 'Locking Piper on Shooting Star while rolling Hardcore challenges and non-standard Gear combinations for a friendly lobby.',
+        inputValues: { 'Locked Slot': 'Piper (Epic · Marksman)', 'Difficulty': 'Hardcore', 'Action': 'Reroll Kit & Challenge Only' },
+        calculation: 'With Brawler locked, Piper stays selected while her Gadget (Auto Aimer / Homemade Recipe), Star Power (Ambush / Snappy Sniping), 2 distinct Gears, and Hardcore challenge spin fresh into your 10-slot Roll History.',
+        result: 'Piper + Randomized Kit + Hardcore Challenge Logged in History',
+        takeaway: 'Use Copy Loadout & Challenge to paste exact rules into group chat and Restore from history anytime.'
+      }
+    ];
+  }
+
+  // Brawl Stars Brawler Comparison
+  if (id === 'brawl-stars-brawler-comparison') {
+    return [
+      {
+        title: 'Example 1: Frank vs Colette (HP Pool vs Tank-Shredding Reach)',
+        scenario: 'Comparing Frank (Tank) against Colette (Damage Dealer) on a Balanced Mid Brawl Ball lane.',
+        inputValues: { 'Brawler A': 'Frank (14,000 HP · 6.0 tiles)', 'Brawler B': 'Colette (6,800 HP · 8.7 tiles)', 'Verdict': 'Colette Draft Advantage' },
+        calculation: 'Frank holds +7,200 more Power 11 HP, but Colette gains +2.7 tiles reach and anti-tank % max-HP scaling against Frank’s high-HP weakness, winning the head-to-head verdict.',
+        result: 'Colette Advantage | 8.7 vs 6.0 Tiles & Anti-Tank Trait',
+        takeaway: 'Raw Power 11 HP does not guarantee lane wins when the opponent brings % damage and longer reach.'
+      },
+      {
+        title: 'Example 2: Piper vs Angelo (Open-Lane Marksman Showdown)',
+        scenario: 'Choosing between Piper and Angelo for an Open Knockout / Bounty map.',
+        inputValues: { 'Piper': '4,800 HP · 10.0 tiles · Very Slow Reload · Normal Speed', 'Angelo': '6,000 HP · 10.0 tiles · Very Fast Speed', 'Peak Burst': '3,400 vs 4,400' },
+        calculation: 'Both share 10.0-tile range, but Angelo carries +1,200 HP and Very Fast movement speed for dodging, while Piper brings a wall-break jump Super and instant non-charged shots.',
+        result: 'Even Skill Matchup | Angelo Speed/HP vs Piper Instant Snap-Shot',
+        takeaway: 'Pick Angelo on water/wall-corner lanes for dodge mobility, or Piper when instant burst and wall-break matter more.'
+      }
+    ];
+  }
+
+  // Brawl Stars Gem Calculator
+  if (id === 'brawl-stars-gem-calculator') {
+    return [
+      {
+        title: 'Example 1: 170 Gems Allocation (Hypercharges vs Direct Shop Coins)',
+        scenario: 'A player saves 170 gems and decides between buying shop coin offers vs saving for Hypercharges.',
+        inputValues: { 'Gems Available': '170 Gems', 'Hypercharge 79g Route': '2 Hypercharges (158g) + 12g left', 'Direct Coin Route': '1,200 Coins (140g) + 30g left' },
+        calculation: 'Two Hypercharges unlock 10,000 Coins worth of maxed abilities at 63.3 coins/gem. Buying 1,200 shop coins at ~8.57 coins/gem yields a net loss of 8,800 Coins worth of progression leverage.',
+        result: 'Hypercharge Route Wins | 10,000 vs 1,200 Coin Value (+738% Efficiency)',
+        takeaway: 'Never dump gems on direct shop coins; waiting for 79-gem Hypercharges unlocks over 7x more coin-equivalent power.'
+      },
+      {
+        title: 'Example 2: In-App Store vs Supercell Store Gem Bonus',
+        scenario: 'A player decides where to purchase the $9.99 USD gem bundle.',
+        inputValues: { 'Retail Price': '$9.99 USD', 'In-App Purchase': '170 Gems ($0.0588/gem)', 'Supercell Store': '187 Gems ($0.0534/gem)' },
+        calculation: 'The Supercell Store awards an automatic +10% bonus (+17 gems) on the exact same $9.99 cost, dropping the cost-per-gem by ~9.2%.',
+        result: 'Supercell Store: 187 Gems (+17 Bonus Gems at $0.0534/gem)',
+        takeaway: 'Always purchase gem packs through the official Supercell Store to claim free bonus gems on every tier.'
+      }
+    ];
+  }
+
+  // Brawl Stars Hypercharge Planner
+  if (id === 'brawl-stars-hypercharge-planner') {
+    return [
+      {
+        title: 'Example 1: Upgrading Fang from Power 9 to Hypercharged Power 11',
+        scenario: 'A player has Fang at Power Level 9 with 2,000 coins and plans the full upgrade plus Dragon Kick Hypercharge.',
+        inputValues: { 'Starting Level': 'Power 9', 'Upgrades to P11': '4,675 Coins + 2,330 PP', 'Hypercharge Cost': '5,000 Coins', 'Current Coins': '2,000 Coins', 'Daily Coins': '400/day' },
+        calculation: 'Total coins needed = 4,675 + 5,000 = 9,675 Coins. Remaining to save = 9,675 - 2,000 = 7,675 Coins. Days needed = 7,675 ÷ 400 ≈ 20 days.',
+        result: '9,675 Total Coins (7,675 to save) | ~20 Days at 400 Coins/day',
+        takeaway: 'Reaching Power 11 with Hypercharge from Level 9 requires less than 3 weeks of consistent daily farming.'
+      },
+      {
+        title: 'Example 2: 79-Gem Release Window vs 5,000 Coin Grind',
+        scenario: 'A player has Lou at Power 11 and evaluates purchasing the Slushie Storm Hypercharge with 79 gems versus 5,000 coins.',
+        inputValues: { 'Hypercharge': 'Lou (Slushie Storm)', 'Coin Option': '5,000 Coins (12.5 days at 400/day)', 'Gem Option': '79 Gems (~$4.99 USD)' },
+        calculation: '79 gems yields 5,000 coins of value (63.29 coins/gem), freeing up 5,000 coins for gears and star powers on other brawlers.',
+        result: 'Saves 5,000 Coins instantly | 63.3 Coins/Gem Efficiency',
+        takeaway: 'Using gems on high-tier S-Rank Hypercharges during release windows is the fastest progression accelerator in Brawl Stars.'
+      }
+    ];
+  }
+
+  // Brawl Stars Win Streak Calculator
+  if (id === 'brawl-stars-win-streak-calculator') {
+    return [
+      {
+        title: 'Example 1: 10-Win Consecutive Push (Streak vs Flat Base Comparison)',
+        scenario: 'A player at 650 trophies with a 2-game active streak wins 10 consecutive 3v3 ladder matches.',
+        inputValues: { 'Starting Trophies': '650 Trophies', 'Starting Streak': 'Streak 2', 'Wins Planned': '10 Matches', 'Mode': '3v3 (+8 Base)' },
+        calculation: 'Base gains = 10 × 8 = 80 trophies. Streak bonuses award +2, +3, +4, and seven matches at the +5 cap (+44 bonus trophies). Total gain = 124 trophies vs 80 trophies without streak.',
+        result: '+124 Trophies with Streak vs +80 Base (+55% Progression Boost)',
+        takeaway: 'Maintaining a 6+ win streak caps bonus gains at +5 per match, accelerating trophy progress by more than 50%.'
+      },
+      {
+        title: 'Example 2: Pushing from 650 to 800 Trophies (Matches Saved)',
+        scenario: 'A player calculates how many wins they need to push from 650 to 800 trophies with a maintained win streak.',
+        inputValues: { 'Current Trophies': '650', 'Target Trophies': '800 (+150 needed)', 'Base Win': '+8 trophies/win' },
+        calculation: 'Without streak: 150 ÷ 8 = 19 wins required. With streak starting at 0: the player reaches 800 in only 13 consecutive victories due to accumulated streak bonuses.',
+        result: '13 Wins with Streak vs 19 Wins without Streak (Saves 6 Matches)',
+        takeaway: 'Consecutive streaks save 30% of ladder grind time when pushing towards Rank 25 or 1,000 trophies.'
+      }
+    ];
+  }
+
   // 4r. Roblox Studs to Meters & Feet Converter
   if (id === 'roblox-studs-converter') {
     return [
@@ -8540,6 +9244,571 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'apex-ranked-points-calculator') {
+    return {
+      title: 'Apex Legends Ranked RP Mechanics: Entry Costs, Placement Multipliers & Top-5 Streaks',
+      summary: 'Master how squad placement multiplies kill value, why early wipes still bleed RP in Platinum/Diamond, and how fast Top-5 streaks accelerate climbs.',
+      paragraphs: [
+        'Apex Legends Ranked revolves around survival-weighted eliminations. Every tier raises your buy-in fee from 0 RP in Rookie and −20 RP in Bronze up to −65 RP in Platinum, −80 RP in Diamond, and −100 RP in Master/Predator. Because placement awards zero points until 13th place and early kills pay only 4 RP apiece before Top 13, reckless drop-ship brawls almost always leave higher-ranked squads deeply negative even after winning their initial POI fight.',
+        'Breaking into the Top 10, Top 5, and Podium finishes transforms match economy dramatically. Once a squad survives to Top 3 (+75 RP), each Kill or Assist jumps to 22 RP—more than five times its early-game value—while squadmate Participation guarantees passive 50% credit whenever teammates secure knocks while you hold angles or anchor rotates. Winning a #1 Champion game with 6 KP and a Top-5 streak easily yields +240 to +300 Net RP in Platinum.',
+        'Divisions scale differently as you climb: Rookie steps in 250-RP blocks (0–999 RP), Bronze through Gold use 750-RP divisions (1,000–9,999 RP), and Platinum through Diamond require 1,000 RP per division (10,000–17,999 RP) before reaching Master at 18,000 RP. Tracking your exact Net RP per match lets you forecast realistic session targets and identify your break-even placement threshold before queuing.'
+      ],
+      keyPoints: [
+        'Placement Multiplies KP: Kills scale from 4 RP at #14–#20 up to 18 RP at Top 5 and 26 RP at #1.',
+        'Soft Diminishing KP Cap: First 6 Kills/Assists award full 100% KP value; extra eliminations pay 50% plus 50% squad Participation.',
+        'Top-5 Momentum: Consecutive Top-5 finishes stack +10 to +40 extra RP per game on top of placement payouts.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-weapon-ttk-calculator') {
+    return {
+      title: 'Apex Legends Weapon TTK, Evo Shield Breakpoints & Helmet Headshot Math',
+      summary: 'Compare real Shots to Kill, milliseconds to down, sustained DPS, and one-clip margins across every gun and armor tier in Apex Legends.',
+      paragraphs: [
+        'Because Apex Legends battles combine high movement speed with 100 base health plus 50 to 125 Evo Shield HP, raw damage-per-second (DPS) alone often misleads players. What actually decides close-quarters duels is exact Shots to Kill (STK) multiplied by the weapon’s cyclic interval between shots—subtracting one interval because your opening bullet lands immediately at t = 0 seconds.',
+        'Comparing guns across Purple (200 HP) and Red Evo (225 HP) exposes huge practical breakpoints. Fast-firing SMGs like the R-99 (1,080 RPM) and C.A.R. SMG (930 RPM) win raw body-shot races inside 15 meters, yet miss two bullets against a Red-shielded Fortified legend (Gibraltar, Caustic, or Newcastle taking −15% damage) and a light-mag SMG suddenly runs dry before the knock. Meanwhile, heavy hitters like the VK-47 Flatline or Spitfire carry generous one-clip damage margins.',
+        'Headshot multipliers and Helmet tiers shift mid-range TTK dramatically. Helmets only shave off the bonus multiplier above 1.0×—meaning a Purple Helmet cuts 65% of the extra headshot bonus rather than reducing base damage—while shotguns carry conservative 1.25× headshot scaling compared to Marksman and Sniper rifles at 1.75×–2.15×.'
+      ],
+      keyPoints: [
+        'True TTK Formula: Counts (STK − 1) firing intervals because bullet #1 hits at 0.00 seconds.',
+        'Armor Breakpoints: Tests No Shield (100), White (150), Blue (175), Purple/Gold (200), and Red Evo (225 HP).',
+        'Fortified & Helmets: Toggle −15% damage reduction and helmet tiers to verify real endgame duel thresholds.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-sensitivity-converter') {
+    return {
+      title: 'Apex Legends Sensitivity Math: 0.022° Source Yaw, cm/360° & Multi-Game Conversion',
+      summary: 'Translate mouse sensitivity accurately between CS2, Valorant, Fortnite, Call of Duty, and Apex Legends without losing 360° muscle memory.',
+      paragraphs: [
+        'Every first-person shooter rotates your camera by a fixed degree angle per mouse count multiplied by your in-game sensitivity slider. Apex Legends uses the classic Source Engine yaw of 0.022° per count—meaning its scale is numerically 1:1 with Counter-Strike 2. Valorant rotates faster per numeric unit (0.070° yaw, requiring a ×3.1818 multiplier into Apex), Call of Duty scales at 0.0066° (×0.30 into Apex), and Fortnite uses a percentage slider equal to 0.005555° per 1% (×0.2525 into Apex).',
+        'Measuring cm/360°—how many centimeters your mouse physically slides across your pad to complete one full 360-degree turn—eliminates DPI guesswork. Whether you play at 400, 800, or 1,600 DPI, multiplying Source Sensitivity by (Source DPI ÷ Target DPI) guarantees your hand travels the exact same distance across every shooter.',
+        'While CS2 and Valorant primarily reward micro-adjustments around corners at 40–55 cm/360°, Apex Legends features high-speed tap strafes, octane pads, and continuous SMG tracking where 28–42 cm/360° (1,000–1,500 eDPI) dominates top lobbies. Starting from your exact cm/360° baseline and nudging hipfire sensitivity slightly faster if needed keeps both long-range tracking and close-range tracking intuitive.'
+      ],
+      keyPoints: [
+        'Exact Engine Ratios: CS2 (1:1), Valorant (×3.1818), Call of Duty (×0.30), Fortnite% (×0.2525).',
+        'Bidirectional + DPI Scaling: Convert both ways and adjust effortlessly when switching 400 / 800 / 1600 DPI.',
+        'Physical cm/360° Readout: Verifies true pad distance alongside Apex eDPI and 1× ADS match notes.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-pack-heirloom-calculator') {
+    return {
+      title: 'Apex Legends 500-Pack Heirloom Pity Counter, Free Level Packs & Coin Cost Math',
+      summary: 'Estimate every free pack from Prestige levels and Battle Passes, track your 500-pack Heirloom Shard pity timer, and budget remaining Apex Coins.',
+      paragraphs: [
+        'Apex Legends guarantees 150 Heirloom Shards—enough to craft any Mythic Heirloom weapon or Prestige skin—no later than your 500th opened Apex Pack. Although any non-pity pack carries a sub-1% chance to drop Shards early, most players reach their first Heirloom between 350 and 500 packs, making accurate pack counting essential before buying store bundles.',
+        'Because the in-game client does not display a lifetime pack counter, reconstructing your count starts with account progression. Base levels 1 through 500 award exactly 199 free Apex Packs (19 from levels 2–20, 140 from levels 22–300, and 40 from levels 305–500). Prestige Tiers 1, 2, and 3 unlock up to 145 additional packs each, totaling 544 free level packs by Prestige 3 Level 500—alongside ~14 packs per paid Battle Pass and ~7 packs per free seasonal quest track.',
+        'Whenever standard Apex Packs grant 150 Heirloom Shards, the hidden 500-pack counter resets cleanly to zero. Collection Event guaranteed milestone Heirlooms do not reset your pity timer, letting patient grinders stack store discount bundles alongside seasonal packs for maximum value per dollar.'
+      ],
+      keyPoints: [
+        'Base Level 500 = 199 Packs: Plus 145 more packs for each Prestige Tier (up to 544 free level packs).',
+        'Exact Pity Budget: Converts remaining packs directly into Apex Coins (100 AC/pack) and USD bulk vs standard pricing.',
+        'Probability Transparency: Separates deterministic 500-pack pity tracking from conservative pre-pity odds.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-weapon-comparison') {
+    return {
+      title: 'Apex Legends Weapon Comparison: Loadout Synergy, Strafe Speed & Mag Economy',
+      summary: 'Evaluate two Apex Legends guns across damage, RPM, TTK breakpoints, reload cadence, ADS strafe speed, and magazine damage ceiling.',
+      paragraphs: [
+        'Choosing the strongest two-gun loadout in Apex Legends goes beyond checking a single DPS number. Side-by-side stat analysis highlights critical hidden edges: for example, Assault Rifles move at only 50% speed while aiming down sights, whereas SMGs and Shotguns move at 85% and Wingman/Pistols maintain 100% full strafe mobility—directly deciding who dodges more close-range sprays inside buildings.',
+        'Comparing Base vs Purple Magazine total damage is equally decisive early and late game. Even when an R-99 (312 purple mag damage) beats a C.A.R. (351) or Volt (390) on pure TTK by 50–80 milliseconds, tight magazine thresholds mean missing six shots on a 225 HP Red Evo target forces a lethal mid-duel reload. High-damage-per-mag rifles like the VK-47 Flatline (540 purple mag) cleanly down multiple opponents on a single mag.',
+        'Tactical vs Empty reload times also reveal practical fight tempo. Reloading with one bullet remaining saves 0.4s to 0.8s on almost every SMG and Assault Rifle—letting disciplined players stay firing faster during chaotic third-party wipes.'
+      ],
+      keyPoints: [
+        '12 Side-by-Side Metrics: Damage, Headshot Mult, RPM, DPS, TTK, Mag Damage, Reloads, and ADS Speed.',
+        'Dynamic Armor Context: Switch between 100–225 HP Evo tiers to see exact STK/TTK flips.',
+        'Instant Popular Matchups: Test R-301 vs Flatline, R-99 vs C.A.R., or Peacekeeper vs Mastiff in one click.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-legend-team-builder') {
+    return {
+      title: 'Apex Legends Trio Squad Synergy, Class Perks & Ranked Composition Strategy',
+      summary: 'Balance Assault entry pressure, Skirmisher rotation, Recon intel, Support banner resets, and Controller zone lockdowns across your 3-legend squad.',
+      paragraphs: [
+        'Modern Apex Legends rewards thoughtful class diversity far more than three solo fragger picks. Every legend class grants unique map economy perks: Support unlocks Replicator Banner Crafting and Blue Supply Bins, Controller reveals upcoming zones via Ring Consoles with bonus Evo armor, Recon scans enemy positions at Survey Beacons, Assault pops Red Weapon Supply Bins, and Skirmishers gain Care Package drop intelligence.',
+        'Great Ranked and tournament trios check five pillars simultaneously—Entry Mobility, Team Rotation, Fight Reset/Sustain, Building/Area Control, and Recon Intel. Classic pairings like Bangalore + Bloodhound turn defensive smoke into one-sided wallhack fights, while Horizon + Fuse or Caustic combine displacement ultimates with inescapable AoE damage.',
+        'When your comp scores high in mobility yet low in sustain or zone control, rotating late into crowded Round 4 rings becomes punishing. Swapping a duplicate Skirmisher for Newcastle, Conduit, Wattson, or Catalyst immediately stabilizes mid-game resets and protects your squad against third parties.'
+      ],
+      keyPoints: [
+        'Full 26-Legend Roster: Covers Assault, Skirmisher, Recon, Support, and Controller perks.',
+        '5-Pillar Coverage Meters: Highlights Mobility, Rotation, Sustain, Control, and Recon balance.',
+        'Automatic Combo & Gap Alerts: Flags smoke-scan synergies, EMP pushes, and missing Support/Ring tools.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-ring-timer') {
+    return {
+      title: 'Apex Legends Ring Timings, Zone Damage Scaling & Storm Healing Breakpoints',
+      summary: 'Master every Wait and Close timer across Rounds 1 through 6 and know exact Ring DPS thresholds for Syringes, Medkits, and Heat Shields.',
+      paragraphs: [
+        'Zone pressure in Apex Legends escalates sharply once Round 2 transitions into Round 3. Early rings—Round 1 (90s wait, 200s close at 2.0 DPS) and Round 2 (90s wait, 180s close at 4.0 DPS)—are intentionally forgiving enough for edge fights, Replicator crafting, and Syringe chains. Even a basic 5-second Syringe heals 25 HP while taking 20 HP in Round 2, netting positive health.',
+        'Round 3 marks the hard storm cutoff at 15 HP per 1.5-second tick (10.0 DPS). Because an unassisted Medkit requires 8.0 seconds and a Syringe takes 5.0 seconds, attempting to raw-heal at low HP fails cleanly unless you throw a Heat Shield (which blocks ring ticks and speeds heals by 50%).',
+        'By Rounds 4, 5, and 6 (20.0 to 25.0 DPS), leaving playable cover inside the ring is lethal in four to six seconds. Tracking remaining phase seconds alongside total match elapsed time helps IGLs call early Valkyrie ultimates, Evac Towers, and Wraith portals before choke points seal.'
+      ],
+      keyPoints: [
+        'Live Phase Countdown: Steps automatically through Wait → Close across Rounds 1–6.',
+        'Instant Syringe & Medkit Check: Calculates real HP damage taken during 5s and 8s heal casts.',
+        'Match Elapsed Clock: Helps time Ranked rotations before lethal Round 3–6 shrinks.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-evo-shield-calculator') {
+    return {
+      title: 'Apex Legends Evo Armor Progression: Point Thresholds, Harvesters & Legend Perks',
+      summary: 'Track every Evo tier from White to Red (150–225 EHP) and learn how combat damage, Harvesters, and console scans accelerate Level 2 and Level 3 perks.',
+      paragraphs: [
+        'Apex Legends’ modern armor system ties body shields directly to Legend Upgrades. Instead of looting RNG purple armor from floor loot or death boxes, every player begins with Level 1 White Evo (50 shield HP / 150 total EHP) and advances deterministically: 500 points for Blue (75 shield HP + Level 2 Perk), 1,500 points for Purple (100 shield HP + Level 3 Perk), and 3,000 points for Red Evo (125 shield HP / 225 EHP).',
+        'While dealing 1 damage awards 1 Evo point, team objectives provide massive passive leaps. Capturing an Evo Harvester gives 350 points to all three teammates simultaneously (+1,050 squad value), scanning a Ring Console or Survey Beacon grants +200 points, opening class bins awards +100 points, and securing squad wipes contributes +150 points.',
+        'Understanding your exact point gap changes mid-game decision making. Needing only 100 points to unlock Purple Evo means a single poke with a 30-30 or Scout unlocks your Level 3 perk and an extra shield bar before initiating a contested building fight.'
+      ],
+      keyPoints: [
+        'Tier Thresholds: White (0), Blue (500), Purple (1,500), and Red Evo (3,000 cumulative pts).',
+        'Team Event Synergy: One-click calculators for Harvesters (+350), Knocks (+100), and Consoles (+200).',
+        'Effective HP Tracking: Monitors 150 to 225 EHP breakpoints across all four armor tiers.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-superglide-trainer') {
+    return {
+      title: 'Apex Legends Superglide Mechanics: 1-Frame Physics, FPS Caps & Thumb Rolling',
+      summary: 'Master the exact millisecond input gap required to superglide at 60, 120, 144, and 240 FPS and diagnose early vs late crouch errors.',
+      paragraphs: [
+        'A superglide is one of the most powerful movement mechanics in Apex Legends. When your legend reaches the very peak of a mantle or wall climb, the game transitions from a climbing animation back into standing ground physics for a single frame. Pressing Jump and Crouch during that exact transition applies slide momentum on top of jump physics, boosting your horizontal velocity to approximately 800 units per second.',
+        'Because the physics check lasts only one frame, your target framerate dictates your execution window. At 60 FPS (consoles and lower-end PCs), one frame equals 16.67 milliseconds—a relatively generous window. At 144 FPS, that window compresses to 6.94 ms, and at 240 FPS it narrows to a razor-thin 4.17 ms.',
+        'Rather than attempting to press two independent keys with separate fingers, high-level movement specialists rest their thumb across both the Spacebar and an adjacent key (such as C or V). By angling the thumb so the bottom joint clicks Space just as the tip rolls onto C, players naturally produce 2 to 6 millisecond gaps with high consistency.'
+      ],
+      keyPoints: [
+        '1-Frame Requirement: Jump must come first, followed by Crouch on the immediate next frame.',
+        'Refresh Rate Windows: 60 FPS (16.7 ms), 120 FPS (8.3 ms), 144 FPS (6.9 ms), 240 FPS (4.2 ms).',
+        'Physical Delta Tester: Instant millisecond gap measurement and error diagnosis in your browser.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-random-legend-generator') {
+    return {
+      title: 'Apex Legends Randomizer Strategy: Class Filtering, Kit Mastery & Challenge Modes',
+      summary: 'Break out of character ruts, master all 26 legends across five classes, and test squad coordination with custom handicap constraints.',
+      paragraphs: [
+        'With 26 distinct legends spanning Assault, Skirmisher, Recon, Support, and Controller roles, sticking to a single main character leaves massive competitive blind spots. Rolling random legends accelerates map awareness by forcing players to master different ability tempos—learning how to anchor buildings on Catalyst, reset knocks with Newcastle, or initiate entry frags on Mad Maggie.',
+        'Filtering by specific class lets players practice critical team functions without losing role identity. For instance, filtering by Support guarantees essential Replicator Banner Crafting and Blue Supply Bin utility, while filtering by Controller guarantees Ring Console macro knowledge for zone-holding scrims.',
+        'Adding match constraints transforms routine public matches into high-stakes training. Rules like "Shield Cells Only" force players to take zero free damage during trades, while "Shotguns & Pistols Only" rewards aggressive slide-jumping and close-range tracking under fire.'
+      ],
+      keyPoints: [
+        'All 26 Legends Included: Filter by Assault, Skirmisher, Recon, Support, or Controller.',
+        'Combinatorial Match Challenges: Over 9,900 unique combinations of loadouts, rules, and goals.',
+        'Instant Team Sharing: One-click formatted challenge copy button for Discord or live stream chats.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-crafting-planner') {
+    return {
+      title: 'Apex Legends Replicator Economy: Material Costs, Canister Nodes & Reset Strategy',
+      summary: 'Calculate exact crafting material costs, plan Shield Battery and Banner resets, and track how many 25-mat canisters your squad needs.',
+      paragraphs: [
+        'Replicators serve as the reliable backbone of match economy in Apex Legends. When floor loot starves your squad of Shield Batteries or teammate banners expire in storm, gathering crafting materials guarantees high-tier utility without taking dangerous contested POI fights.',
+        'Materials are gained primarily through dedicated canisters found around Replicator stations and major building compounds. Each canister awards +25 materials to every squad member simultaneously, while interacting with a full POI harvester node yields 75 total materials. Understanding exact pricing—Shield Batteries at 20 mats, Support Teammate Banners at 30 mats, Mobile Respawn Beacons at 50 mats, and Purple Magazines at 45 mats—prevents squads from running to a station empty-handed.',
+        'Disciplined squads calculate their combined material deficit before rotating. If a team needs 80 materials for a complete Banner + Mobile Beacon reset, calling out the need for two canisters along the rotation route ensures you spend less than 15 seconds at the station before the next ring collapse.'
+      ],
+      keyPoints: [
+        'Itemized Cost Calculator: Batteries (20), Banners (30), Beacons (50), Purple Mags (45), and Backpacks (75).',
+        'Canister & Station Math: Converts material deficits into exact canisters (+25) and station nodes (+75).',
+        'One-Click Presets: Instant budgeting for Emergency Respawn, Batt Stacks, and Endgame Gear.'
+      ]
+    };
+  }
+
+  if (tool.id === 'apex-rank-distribution') {
+    return {
+      title: 'Apex Legends Ranked RP Distribution, Percentile Brackets, and Tier Climb Mechanics',
+      summary:
+        'Global player population percentages across Rookie, Bronze, Silver, Gold, Platinum, Diamond, Master, and Apex Predator with division math and RP entry cost analysis.',
+      paragraphs: [
+        'Apex Legends ranked leagues feature an asymmetric bell curve centered on upper Silver and Gold. Approximately 24.4% of competitive players reside in Gold and 18.4% in Platinum, making Gold IV to Platinum IV the defining threshold between average and above-average competitive performance. Reaching Platinum IV places a player in the top 26% of all active ranked participants, while climbing out of Platinum into Diamond IV elevates you into the top 7.8% worldwide.',
+        'The primary driver behind rank stratification is escalating match entry costs—ranging from -20 RP in Bronze to -65 RP in Platinum and -100 RP in Master/Predator. Because placement points are zero until reaching top 13 (and meaningful positive multipliers only begin at top 5), players who rely purely on early skirmishes without late-game survival face negative net RP accumulation. This produces the well-known population bulge at the IV division of every major rank tier.',
+        'Master rank starts at 18,000 RP and represents the top 1.4% of the global leaderboard. Apex Predator is not a static RP cutoff, but rather an exclusive title reserved for the top 750 players per platform. As the split progresses, the Predator threshold continuously climbs as professional players and dedicated streamers amass 25,000 to 45,000+ RP, requiring continuous daily play to maintain status.'
+      ],
+      keyPoints: [
+        'Precise Percentile & Share: Real-time calculation of your Top X% bracket and cumulative percentage of player base below your current RP.',
+        'Division & Tier Gap Tracking: Explicit RP distance to both your next division and the next major competitive tier.',
+        'Match Estimate Forecasting: Calculates estimated games required based on realistic average net RP per match (+65 to +100 net RP).'
+      ]
+    };
+  }
+
+  if (tool.id === 'rocket-league-rank-calculator') {
+    return {
+      title: 'Rocket League MMR Brackets, Division Buffers & Playlist Cutoffs Explained',
+      summary:
+        'How Rocket League translates Matchmaking Rating (MMR) into 22 competitive ranks from Bronze I to Supersonic Legend across 2v2, 3v3, 1v1, Extra Modes, and Tournaments.',
+      paragraphs: [
+        'Rocket League hides your raw Matchmaking Rating (MMR) inside the default client until you reach Grand Champion I, displaying Bronze through Champion solely as rank icons and Divisions I through IV. Every rank occupies a continuous MMR bracket—typically 60 MMR wide from Bronze through Platinum, expanding to 80–140 MMR per tier across Diamond, Champion, and Grand Champion.',
+        'To prevent frustrating instant rank-down swings right after a promotion, Psyonix enforces an overlap buffer at every rank boundary. While promoting into a rank requires clearing its upper MMR cutoff (such as ~1,075 MMR for Champion I or ~1,435 MMR for Grand Champion I in 2v2 Doubles), demotion generally does not trigger until your rating dips roughly 10 to 15 MMR below that promotion line.',
+        'Playlist population strongly shifts these cutoffs. Core 2v2 Doubles and 3v3 Standard sustain higher MMR ceilings (~1,860 MMR for Supersonic Legend), whereas 1v1 Duel, Rumble, Hoops, Dropshot, and Snowday compress the ladder so Grand Champion I begins between ~1,075 and ~1,175 MMR.'
+      ],
+      keyPoints: [
+        '8 Supported Playlists: Switch instantly between 2v2, 3v3, 1v1, Rumble, Hoops, Dropshot, Snowday, and Tournaments.',
+        'Promotion & Demotion Buffer Math: Displays exact MMR distance to the next division/rank plus cushion above the previous tier.',
+        'Full 22-Tier Threshold Table: Interactive Bronze I through Supersonic Legend ladder with clickable MMR presets.'
+      ]
+    };
+  }
+
+  if (tool.id === 'rocket-league-camera-settings') {
+    return {
+      title: 'Rocket League Camera Settings Explained: FOV, Distance, Height, Angle & Stiffness',
+      summary:
+        'How Rocket League camera geometry shapes mechanical precision, dribbling visibility, and boost-speed depth perception, plus community-reported RLCS presets.',
+      paragraphs: [
+        'Camera configuration in Rocket League directly controls how cleanly you judge ball-to-car hitbox contact on touches, flips, and aerials. Default in-game camera presets restrict Field of View (FOV) to 90° and enable Camera Shake, hiding side challengers and mid-boost lanes. Expanding FOV to 110° is virtually universal across Champion through Supersonic Legend lobbies.',
+        'Camera Distance (recommended 260–280), Height (90–110), and Angle (-3° to -5°) form an interconnected triangle around your car. Shorter Distance (250–260) enlarges the car on screen for intricate air-dribble touches and flip resets, whereas 270–280 expands defensive midfield awareness. Similarly, flatter angles (-3° to -4°) flatten aerial sightlines, while -5° gives a better overhead view around ground dribbles.',
+        'Stiffness (recommended 0.35–0.65) governs dynamic camera lag: lower values allow the camera to slide backward slightly when boosting past 2,200 uu/s supersonic speed, whereas higher values lock your hitbox distance consistently across every velocity.'
+      ],
+      keyPoints: [
+        'Full Interactive Controls: Sliders for FOV, Distance, Height, Angle, Stiffness, Swivel Speed, Transition Speed, Ball Cam mode, and Invert Swivel.',
+        'Pro Preset Loader: Load approximate community-reported setups from top EU, NA, and MENA pros in one click.',
+        'Copyable Summary & Framing SVG: Live side-profile schematic and one-click formatted settings string.'
+      ]
+    };
+  }
+
+  if (tool.id === 'rocket-league-sensitivity-converter') {
+    return {
+      title: 'Rocket League Sensitivity, Controller Deadzone & Dodge Deadzone Mechanics',
+      summary:
+        'How steering sensitivity, aerial sensitivity, inner deadzones, and dodge thresholds interact to shape mechanical precision without stick drift or backflips.',
+      paragraphs: [
+        'Unlike first-person shooters, Rocket League caps maximum car rotation angular velocity regardless of how high you raise sensitivity. Raising Steering or Aerial Sensitivity above 1.00 acts as a multiplier on your analog stick signal, compressing the physical thumb tilt required to reach 100% turn or air-roll speed. At 1.40 sensitivity and a 0.07 deadzone, full 100% turn saturation arrives around 73% stick deflection, leaving the outer rim as a constant maximum-turn zone.',
+        'Controller Deadzone (ideal pro range 0.05–0.10) defines the inner radius ignored around stick center. Setting it too low (< 0.04) allows micro-drift on worn potentiometers to nudge kickoffs off-line; setting it too high (> 0.18) creates sluggish heavy car feel because large thumb movements register zero steering until clearing the deadzone edge.',
+        'Dodge Deadzone (ideal pro range 0.50–0.85) operates independently on your second jump press. Higher dodge deadzones prevent accidental backflips during rapid double-jump aerials, whereas overly extreme values (> 0.90) can cause diagonal speedflips to fail if your stick is slightly off the rim.'
+      ],
+      keyPoints: [
+        'Stick Saturation & Mid-Tilt Math: Shows exact stick deflection % where 100% steering and air-roll output lock in.',
+        'Automated Drift & Backflip Diagnostics: Flags deadzones that risk stick drift, heavy turning, or accidental backflips.',
+        'Deadzone Equivalent Converter: Calculates matching Steering and Aerial sensitivity when switching controllers or deadzones.'
+      ]
+    };
+  }
+
+  if (tool.id === 'rocket-league-hitbox-comparison') {
+    return {
+      title: 'Rocket League Standardized Hitbox Classes: Geometry, Elevation & Car Meta',
+      summary:
+        'Full breakdown of Rocket League’s 6 standardized hitbox presets (Octane, Dominus, Plank, Breakout, Hybrid, and Merc), Unreal Unit dimensions, and visual car alignment.',
+      paragraphs: [
+        'Every Rocket League vehicle—over 90 battle-cars across base bodies and licensed crossovers—maps onto one of six standardized collision prisms: Octane, Dominus, Plank, Breakout, Hybrid, or Merc. Understanding these hidden rectangles explains why visually distinct cars like Octane, Fennec, and Dingo deliver identical physics while Octane and Dominus feel dramatically different on kickoffs and flicks.',
+        'Two dimensions dictate how a hitbox plays: Length (118.01 uu on Octane up to 131.49 uu on Breakout) and Top Roof Height (ground elevation plus box height, spanning 41.48 uu on Plank up to 63.16 uu on Merc). Longer, lower-elevation boxes like Dominus, Plank, and Breakout maximize lever-arm power for flicks and air dribbles, whereas taller boxes like Octane and Merc win vertical 50/50 challenges and protect goal crossbars.',
+        'Even within a single hitbox preset, visual fidelity affects muscle memory. Cars such as Fennec (Octane hitbox), Dominus (Dominus hitbox), and Breakout (Breakout hitbox) closely hug their rectangular collision edges, letting players judge soft first touches and flip-reset underside contacts with greater accuracy.'
+      ],
+      keyPoints: [
+        'All 6 Classes Side by Side: Exact Length, Width, Height, Ground Clearance, and Top Roof dimensions in Unreal Units.',
+        'Pick-Two Scaled SVG Overlays: Interactive top-down footprint and side-profile clearance comparison with exact deltas.',
+        'Car-to-Hitbox Search: Instantly find which standardized preset powers Fennec, Skyline, Batmobile, Battle Bus, and 50+ cars.'
+      ]
+    };
+  }
+
+  if (tool.id === 'rocket-league-car-comparison') {
+    return {
+      title: 'Rocket League Car Comparison: Why Body Choice Matters Beyond Raw Hitboxes',
+      summary:
+        'Compare individual Rocket League battle-cars across standardized hitbox classes, 3D visual alignment, turning feel, flick power, and RLCS meta adoption.',
+      paragraphs: [
+        'Even though Rocket League groups every vehicle into six standardized hitbox classes, individual car selection still plays a major role in player consistency. The clearest illustration is Octane versus Fennec: both use the exact 118.01 × 84.20 × 36.16 uu Octane preset, yet Fennec dominates alongside Octane in RLCS because its squared-off hatchback hood maps tightly to the front bumper edge and side corners.',
+        'Across different hitbox families, trade-offs revolve around nose length versus vertical roof elevation. Dominus (127.93 uu), \'16 Batmobile (Plank, 128.82 uu), and Breakout (131.49 uu) reward precision flicks, side-wall pinches, and aerial double-taps, while Octane, Fennec, and Merc (63.16 uu top height) win close-quarters bounce dribbles and fifty-fifty challenges.',
+        'Hybrid cars such as the \'99 Nissan Skyline GT-R, Jäger 619, and Tygris bridge the gap by pairing Dominus-class length (127.02 uu) with Octane-class ground clearance (20.75 uu), giving ranked players an adaptable compromise for both 2v2 and 3v3.'
+      ],
+      keyPoints: [
+        '20 Popular Cars Indexed: Compare Octane, Fennec, Dominus, \'16 Batmobile, Skyline, Breakout, Merc, Dingo, and more.',
+        'Visual Alignment & Stat Bars: Side-by-side ratings for visual box fit, 50/50 height, flicks, aerial reach, and dribbling.',
+        'Instant Verdict Engine: Highlights identical-hitbox pairs vs physical dimension trade-offs automatically.'
+      ]
+    };
+  }
+
+  if (tool.id === 'rocket-league-boost-pad-timer') {
+    return {
+      title: 'Rocket League Boost Pad Economy: 10s Big Orbs, 4s Small Pads & Rotation Lanes',
+      summary:
+        'Master exact Rocket League boost respawn timings (10.0s for 100-boost orbs, 4.0s for 12-boost pads), boost burn math, and small-pad lane rotation discipline.',
+      paragraphs: [
+        'Every standard Rocket League Soccar arena contains 34 boost pickups: 6 large corner and midfield orbs worth 100 boost that respawn every 10.0 seconds, and 28 small floor pads worth 12 boost that respawn every 4.0 seconds. Because continuous boosting consumes roughly 33.3 boost per second, managing pad respawn windows is just as important as mechanical speed.',
+        'Lower-ranked players often leave defensive rotation to hunt a depleted 100-boost corner orb, removing themselves from the play for several seconds. Higher-ranked players memorize the 4.0-second small-pad lines through midfield and across the backpost—collecting 36 to 48 boost in three to four quick pads while keeping full defensive angle coverage.',
+        'On offense, stealing a defender’s corner orb triggers a strict 10.0-second lockout. Tracking that countdown visually helps players recognize when defenders are boost-starved and when that corner orb is about to come back online.'
+      ],
+      keyPoints: [
+        'Exact Respawn Timers: 10.0s for Large Orbs (+100 boost) and 4.0s for Small Pads (+12 boost) with live SVG countdown rings.',
+        'Sound-Free Visual Alerts: Silent respawn pulse animations and an alert log highlight the moment a tracked pad returns.',
+        'Multi-Slot Pause & Custom Pads: Pause individual slots or all timers simultaneously and add custom lane slots as needed.'
+      ]
+    };
+  }
+
+  if (tool.id === 'rocket-league-xp-level-calculator') {
+    return {
+      title: 'Rocket League XP System & Rocket Pass Tier Progression Guide (Estimates)',
+      summary:
+        'Understand estimated XP per level (20,000 XP/tier from Level 20+), Daily Win bonuses, Weekly & Season challenge weights, and Rocket Pass milestones.',
+      paragraphs: [
+        'Once your Rocket League account passes the introductory ramp (Levels 1–19), every subsequent Account Level and every Rocket Pass Tier requires a flat estimated 20,000 XP. Because one Rocket Pass tier maps 1:1 with 20,000 XP, planning your season grind comes down to adding your daily match XP, Daily Win bonuses, and challenge payouts.',
+        'Base match XP depends on match duration, score, wins, consecutive match bonuses, party multipliers, and Rocket Pass Premium XP boosts (which scale from +50% up to +80% as you climb tiers). On top of match XP, your first three Daily Wins award a significant flat boost (~2,000 est. XP each), making short daily sessions far more XP-efficient per hour than single weekend marathons.',
+        'All numbers in this calculator are explicitly marked as community estimates because Psyonix occasionally updates Weekly/Season Challenge values and runs Double XP (2XP) events late in a season.'
+      ],
+      keyPoints: [
+        'Flat 20,000 Est. XP Per Tier: Predictable progression cadence across Level 20+ and all Rocket Pass tiers.',
+        'Daily Wins + Challenge Pacing: Incorporates up to 3 Daily Wins, Weekly Challenges, and remaining Season Challenges.',
+        'Milestone Tier Planner Table: Projects estimated days and dates for Tier 70 (Base Complete), Tier 110 (Full Credits), and Painted Pro Tiers.'
+      ]
+    };
+  }
+
+  if (tool.id === 'rocket-league-random-car-generator') {
+    return {
+      title: 'Rocket League Random Car Roulette & Custom Garage Challenge Ideas',
+      summary:
+        'Break Ranked tilt and spice up private lobbies with randomized car bodies, hitbox tags, clean cosmetic presets, and difficulty-tiered gameplay challenges.',
+      paragraphs: [
+        'Playing the exact same Octane or Fennec preset for hundreds of hours can lock players into autopilot habits. Rolling a random car body—especially across unfamiliar hitboxes like Dominus, Plank, Breakout, Hybrid, or Merc—forces you to adapt challenge height, kickoff timing, and flick angles in real time.',
+        'Every generated card pairs a battle-car and its Unreal Unit hitbox specs with a cohesive cosmetic idea (color theme, decal, paint finish, wheels, boost, and trail) plus a rule-based challenge scaled across Easy fundamentals, Medium ranked objectives, and Hard chaos modes.',
+        'Built-in slot locks let you freeze any element—such as locking Fennec while rerolling decals and wheels, or locking a Hard challenge like Zero Boost for an entire friend lobby—while Recent Rolls History guarantees you can always restore a favorite setup.'
+      ],
+      keyPoints: [
+        '20 Battle-Cars & 6 Hitboxes: Filter by Octane, Dominus, Plank, Breakout, Hybrid, Merc, or spin across the entire garage.',
+        'Difficulty-Filtered Challenges: Switch seamlessly between Easy warmup habits, Medium ranked twists, and Hard roulette rules.',
+        'Lock Slots, Copy & Restore History: Lock individual slots across spins, copy formatted text for Discord, and restore from roll history.'
+      ]
+    };
+  }
+
+  if (tool.id === 'rocket-league-rank-distribution') {
+    return {
+      title: 'Rocket League Rank Distribution & Percentile Curves Across Playlists (Estimates)',
+      summary:
+        'Explore community-estimated player percentages from Bronze I through Supersonic Legend across 2v2 Doubles, 3v3 Standard, 1v1 Duel, Extra Modes, and Tournaments.',
+      paragraphs: [
+        'Because Rocket League uses separate MMR curves and soft-reset baselines per playlist, the same visible badge can represent dramatically different skill percentiles. In populated 2v2 Doubles and 3v3 Standard queues, the bulk of the ranked population clusters in Gold III through Platinum III, while Champion I+ sits in the top ~7%–10% and Grand Champion / Supersonic Legend occupy roughly the top ~1.2%–1.5%.',
+        'By contrast, 1v1 Duel and lower-population Extra Modes like Dropshot and Snowday exhibit steeper compression: Champion I in 1v1 Duel (~1,055 MMR) places you inside roughly the top 3% of ranked Duelists.',
+        'Remember that all rank distribution figures are community estimates informed by Psyonix/Epic seasonal distribution snapshots; exact percentages drift over the course of each season as players calibrate and MMR inflates.'
+      ],
+      keyPoints: [
+        'Dual Input Mode: Pick any Rank + Division or enter exact MMR across all 8 playlists.',
+        'Interactive Bell Curve: Switch between All 22 Ranks and 8 Tier Groups with your position highlighted.',
+        'Complete % Per Rank Table: View estimated tier share, cumulative Top X% standing, and MMR needed for the next rank.'
+      ]
+    };
+  }
+
+  if (tool.id === 'rocket-league-shot-placement-trainer') {
+    return {
+      title: 'Rocket League Shot Placement Zones: Top Bins, Bar-Downs & Low Corners',
+      summary:
+        'Train split-second goal zone reading and target precision across all 6 Rocket League goal slots with reaction benchmarks and tactical shooting guidance.',
+      paragraphs: [
+        'In competitive Rocket League, shooting straight at the center of the net makes saves easy even for average defenders. Consistent scorers read the keeper’s momentum in under half a second and slot shots into the exact unguarded pocket—typically high Top-Left / Top-Right bins or fast Bottom-Left / Bottom-Right driven corners.',
+        'Each of the six net zones counters a different defensive posture. Top bins defeat flat-footed backpost defenders by forcing awkward backwards aerials, Bar-Down chips punish charging goalies, and low bottom corners slide cleanly underneath defenders who pre-jump early.',
+        'This interactive click-accuracy drill sharpens visual target recognition across three difficulty tiers (Easy 2.60s, Medium 1.75s, Hard 1.15s), tracking reaction time in milliseconds, bullseye precision, hot streaks, and zone-specific mechanical execution tips.'
+      ],
+      keyPoints: [
+        '6 Tactical Goal Zones: Practice snapping onto Top-Left Bin, Bar-Down, Top-Right Bin, Bottom-Left, 5-Hole, and Bottom-Right.',
+        '3 Speed Tiers & Bullseyes: Earn extra points for direct ball hits, fast ms reaction times, and multi-round streaks.',
+        'Built-In Zone Mechanics Guide: Click any zone to review car flip angles, timing cues, and defender reads.'
+      ]
+    };
+  }
+
+  if (tool.id === 'brawl-stars-trophy-planner') {
+    return {
+      title: 'Brawl Stars Trophy Math: Tier Max (1,000), Win Rates & Expected Value Per Match',
+      summary:
+        'Plan Brawler Tier Max climbs and Total Account Trophy goals using estimated 3v3 and Solo Showdown win/loss trophy swings, win-rate break-even points, and daily match volume.',
+      paragraphs: [
+        'Whether you are pushing a single Brawler from Tier 32 (620 trophies) to Tier Max (1,000 trophies) or grinding a Trophy Road account milestone, your climb speed is governed by Expected Trophies per Match rather than win rate alone. Because trophy loss penalties grow steeper as you climb from 200 to 900+ trophies, a 52% win rate that sprints through Tier 15 stalls sharply above 850 unless paired with win streaks or better team comps.',
+        'Under Brawl Stars’ 50-tier progression system, each Brawler Tier spans 20 trophies up to Tier Max at 1,000 trophies, with trophies above 1,000 contributing toward seasonal Trophy Boxes. In Solo Showdown, placing Top 4 secures positive trophies while early eliminations drop sharply, whereas 3v3 modes deliver symmetric +8/-6 to -8 swings plus Underdog and streak bonuses.',
+        'Because actual trophy payouts shift across trophy brackets, mode placements, and occasional Supercell progression updates, all per-match gains and thresholds here are clearly marked as estimates.'
+      ],
+      keyPoints: [
+        'Brawler & Total Trophy Scopes: Track either a single Brawler’s Tier climb or an account-wide Trophy Road target.',
+        '3v3 & Solo Showdown Presets: Preloads realistic estimated trophy gains, loss penalties, and streak weights.',
+        'Break-Even & Threshold Table: Reveals minimum win rate needed to stay positive alongside Tier 1–Max bracket swings.'
+      ]
+    };
+  }
+
+  if (tool.id === 'brawl-stars-brawler-counter-picker') {
+    return {
+      title: 'Brawl Stars Ranked Draft Logic: Class Triangles, Terrain & Hard Counters',
+      summary:
+        'Select up to 3 enemy brawlers across any mode and map archetype to evaluate 0–100 counter scores, tactical matchup reasons, and picks to avoid.',
+      paragraphs: [
+        'In Brawl Stars Ranked drafting, raw tier-list strength matters far less than rock-paper-scissors role counters and map geometry. Tank and Assassin comps dominate uncoordinated drafts unless answered with dedicated anti-dive crowd control (Gale, Lou, Surge) or percentage-HP tank shredders (Colette, Spike, Griff).',
+        'Equally important is matching range to terrain: long-range Marksmen like Piper, Angelo, and Belle rule open Knockout and Bounty lanes until pressured by Mr. P spawners, Buster shields, or stealth flanks like Leon, while Artillery throwers thrive behind walls until broken open by Colt, Piper, or rushed by Edgar and Mortis.',
+        'This counter picker scores 36 core brawlers across all seven classes against up to three selected enemy picks, surfacing both the top counter recommendations with specific reasons and the riskiest picks to leave on the bench.'
+      ],
+      keyPoints: [
+        '36 Brawlers Across 7 Classes: Searchable roster covering Tanks, Assassins, Marksmen, Damage Dealers, Controllers, Artillery, and Supports.',
+        'Mode & Map Terrain Weighting: Adjusts scores dynamically for Brawl Ball, Gem Grab, Knockout/Bounty, Heist, and Hot Zone plus open vs bushy maps.',
+        'Counters + Avoid List: Explains why each top recommendation wins the draft and warns against vulnerable picks.'
+      ]
+    };
+  }
+
+  if (tool.id === 'brawl-stars-team-builder') {
+    return {
+      title: 'Brawl Stars 3v3 Trio Composition: Role Coverage, Range Balance & Synergy',
+      summary:
+        'Evaluate 3-brawler Brawl Stars comps across Tank, Damage, Support, and Control roles plus range distribution, mode meta fit, and swap upgrades.',
+      paragraphs: [
+        'Winning consistently in Brawl Stars Ranked and 3v3 ladder requires more than picking three high-tier brawlers independently. Strong trios cover four complementary functions: frontline space (Tank), consistent elimination or objective pressure (Damage), healing/speed/shield utility (Support), and lane denial or crowd control (Control).',
+        'Range balance is equally critical: stacking three Short-range tanks leaves your squad powerless on open Knockout or Bounty maps, while stacking three low-HP Very Long snipers invites sudden wipes from jump Assassins on wall-heavy maps. Mixing a long-range lane carry with anti-dive CC or frontline sustain prevents one-sided counter drafts.',
+        'When your trio has an overlapping class or missing defensive tool, the Suggested Swaps engine scans every remaining brawler to highlight single-slot changes with the biggest synergy score upgrade, and formats a one-click copyable comp summary for squad prep.'
+      ],
+      keyPoints: [
+        'Role Coverage Matrix: Scores Tank/Frontline, Damage/DPS, Support/Utility, and Control/Zoning out of 100%.',
+        'Range & Terrain Balance: Flags short-range stacks on open maps or exposed sniper trios on bushy terrain.',
+        'One-Click Suggested Swaps & Copy Summary: Tests replacement picks automatically and exports squad notes.'
+      ]
+    };
+  }
+
+  if (tool.id === 'brawl-stars-upgrade-calculator') {
+    return {
+      title: 'Brawl Stars Power 1–11 Economy: Coins vs Power Points & Kit Milestones',
+      summary:
+        'Break down exact Power Point and Coin requirements from Power 1 to 11, add-on kit pricing, +10%/level stat scaling, and remaining resource balances.',
+      paragraphs: [
+        'Brawl Stars Brawler upgrades follow a steep progression curve where Power Levels 9→10 (890 PP / 1,875 Coins) and 10→11 (1,440 PP / 2,800 Coins) consume more than half of the 3,740 Power Points and 7,765 Coins required for a full 1→11 climb. Meanwhile, base health and attack damage increase linearly by +10% of Power 1 stats per level, reaching 2.00× at Power 11.',
+        'Because Gadgets (1,000 Coins at Power 7), Super Rare/Epic/Mythic Gears (1,000 / 1,500 / 2,000 Coins at Powers 8 & 10), Star Powers (2,000 Coins at Power 9), and Hypercharge (5,000 Coins at Power 11) all cost Coins with zero Power Points, Coins quickly become the primary bottleneck—totaling 17,765 Coins for a standard 1-Gadget, 1-Star-Power, 2-Gear, Hypercharge build.',
+        'Use the remaining-resources tracker to compare your current Power Points and Coins against your chosen level range and kit add-ons before committing resources to a Ranked push.'
+      ],
+      keyPoints: [
+        'Exact Level Table (1→11): 3,740 Power Points and 7,765 Coins across all 10 upgrade steps.',
+        'Transparent Kit Pricing: Gadgets (1,000), Star Powers (2,000), Gears (1,000–2,000), Hypercharge (5,000 Coins).',
+        'Surplus / Shortfall Balance Check: Instantly shows remaining Power Points and Coins after upgrading.'
+      ]
+    };
+  }
+
+  if (tool.id === 'brawl-stars-mastery-calculator') {
+    return {
+      title: 'Brawl Stars Mastery Grind Math: Tiers, Star Player Bonus & Daily Cap Pacing',
+      summary:
+        'Estimate exact Mastery points remaining from Bronze I to Gold III, matches/days needed at your win rate, and unclaimed Coins, Power Points, Credits, and Cosmetics.',
+      paragraphs: [
+        'Brawler Mastery rewards players on a nine-milestone track running from Bronze I (300 pts) through Silver III (5,800 pts) for Coins, Power Points, and Credits, before climbing steeply across Gold I (10,300 pts Pin), Gold II (16,800 pts Player Icon), and Gold III (24,800 pts Mastery Title). Over 76% of total Mastery points sit inside the Gold tiers alone.',
+        'Because Mastery points are earned on wins (plus a ~20% Star Player bonus and optional 1.5×/2× Mastery Madness event multipliers) and scale with your trophy or Ranked bracket, raising a Brawler’s trophy tier first before pushing Gold I–III significantly speeds up progression. Daily Mastery progress is also bounded by an estimated ~6,000-point daily cap.',
+        'All thresholds, per-win point gains, and resource rewards are practical community estimates so you can plan your daily match volume and remaining resource unlocks realistically.'
+      ],
+      keyPoints: [
+        'Full 9-Tier Breakdown: Tracks Bronze I (300) through Gold III (24,800) thresholds and unlock status.',
+        'Rewards Planner: Sums remaining Coins, Power Points, Credits, and Gold cosmetics left to claim.',
+        'Daily Cap & Event Modifiers: Models Star Player frequency, Mastery Madness multipliers, and the ~6,000/day cap.'
+      ]
+    };
+  }
+
+  if (tool.id === 'brawl-stars-random-brawler-generator') {
+    return {
+      title: 'Brawl Stars Random Brawler Roulette: Filtered Kits, Gears & Challenge Modes',
+      summary:
+        'Generate randomized Brawl Stars Brawler picks filtered by class and rarity, complete with randomized Gadget, Star Power, 2-Gear combos, challenge rules, locks, and roll history.',
+      paragraphs: [
+        'Whether you are breaking trophy-push monotony, hosting custom 3v3 friend lobbies, or running viewer challenges on stream, spinning a full randomized loadout removes habit bias toward the same three comfort picks. Filtering by Class (Tank, Assassin, Marksman, Damage Dealer, Controller, Artillery, Support) or Rarity lets you keep rolls aligned with the brawlers you own.',
+        'Every roll pairs your selected Brawler with one Gadget, one Star Power, two distinct Gears (sampled without duplicates from Damage, Shield, Speed, Health, Vision, and Gadget Cooldown), plus a match constraint scaled to Casual, Competitive, or Hardcore difficulty.',
+        'Independent Lock and Reroll controls on the Brawler, Kit, and Challenge panels let you keep any piece fixed while spinning the rest, copy the entire ruleset cleanly, and revisit your last 10 rolls from session history.'
+      ],
+      keyPoints: [
+        'Class & Rarity Filters: Narrow spins to specific roles or rarities across 36 popular brawlers.',
+        'Independent Slot Locks: Lock your Brawler, Kit, or Challenge and reroll the remaining cards.',
+        '10-Roll History & One-Click Copy: Restore earlier combos or paste formatted rules to your squad.'
+      ]
+    };
+  }
+
+  if (tool.id === 'brawl-stars-brawler-comparison') {
+    return {
+      title: 'Comparing Brawl Stars Brawlers: Power 11 Stats, Range Tiles & Draft Verdicts',
+      summary:
+        'Inspect two Brawl Stars Brawlers side-by-side across estimated Power 11 Health, attack damage, range tiles, reload cadence, movement speed, Super mechanics, and counter vulnerabilities.',
+      paragraphs: [
+        'Evaluating two Brawlers requires looking past single-number damage or HP totals. A Tank like Frank boasts 14,000 Power 11 HP yet loses cleanly into Colette or Gale because range gaps and % max-HP or knockback tools outweigh raw health pools.',
+        'Similarly, comparing two Marksmen (Piper vs Angelo) or two Assassins (Edgar vs Mortis) highlights subtle trade-offs in reload speed, movement tier, Super utility, and wall-break capability—helping you pick the exact Brawler that fits your lane and map geometry.',
+        'All Power 11 HP, burst damage, and range figures are practical reference estimates paired with live trait-vs-weakness matchup verdicts across 36 popular brawlers.'
+      ],
+      keyPoints: [
+        '5-Metric Visual Stat Bars: Compares Power 11 Health, Attack Burst, Range Tiles, Reload, and Movement Speed.',
+        'Super, Strengths & Weaknesses: Breaks down Super role, strong modes, and direct counter tags.',
+        'Searchable Dual Pickers & Verdict: Quickly test any pair or load popular Ranked matchups.'
+      ]
+    };
+  }
+
+  if (tool.id === 'brawl-stars-gem-calculator') {
+    return {
+      title: 'Maximizing Brawl Stars Gem Economy: Hypercharges, Shop Traps & Store Bonuses',
+      summary:
+        'A comprehensive guide to spending Brawl Stars gems with peak progression efficiency, comparing 79-gem Hypercharges against direct coin shops and leveraging the official Supercell Store +10% bonus.',
+      paragraphs: [
+        'Gems are the most scarce currency in Brawl Stars. Following the January 2024 Brawl Pass transition to direct in-app purchases, gem utility shifted heavily toward Hypercharge release offers and premium cosmetics. Spending 79 gems on a newly released Hypercharge delivers 5,000 Coins of ability progression, clocking in at 63.29 coins per gem.',
+        'In stark contrast, buying coins directly from the daily shop returns only 7.5 to 9.3 coins per gem. Dumping gems into shop coins forfeits more than 85% of your purchasing leverage compared to saving for Hypercharges.',
+        'For cosmetics, skins that cost Bling (Rare, Super Rare, and Epic) can be earned steadily through Ranked progression and Starr Drops. Players should reserve gems for Gem-Exclusive Mythic (199g) and Legendary (299g) skins, or deep 50% flash sales, while always using the official Supercell Store to claim +10% extra gems per purchase.'
+      ],
+      keyPoints: [
+        '63.3 vs 8.5 Coins/Gem: 79-gem Hypercharges yield over 7x more coin-equivalent progression than direct coin shop packs.',
+        'Supercell Store +10% Bonus: Official web store bundles bypass platform fees and grant +10% more gems on every pack.',
+        'Cosmetic Strategy: Save gems for Bling-ineligible Mythic (199g) and Legendary (299g) skins.'
+      ]
+    };
+  }
+
+  if (tool.id === 'brawl-stars-hypercharge-planner') {
+    return {
+      title: 'Brawl Stars Hypercharge Guide: Power 11 Costs, Meta Priorities & Timeline Planning',
+      summary:
+        'A comprehensive guide to unlocking and budgeting Brawl Stars Hypercharges, detailing Power 11 upgrade costs, 5,000-coin purchase mechanics, stat boost mechanics, and game-changing tier rankings.',
+      paragraphs: [
+        'Hypercharges represent the single most impactful late-game power spike in Brawl Stars. Unlocking an ability requires reaching Power Level 11 and expending 5,000 Coins (or 79 Gems during release periods). When activated in battle, a Hypercharge grants significant speed (+20% to +24%), damage (+25%), and damage shield (+15%) boosts for ~5 seconds alongside a dramatically upgraded Super.',
+        'Because progressing a brawler from Level 1 to 11 demands 7,765 Coins and 3,740 Power Points, unlocking a Hypercharge from scratch requires a total investment of 12,765 Coins. Players starting from Power 9 face a more manageable 9,675 Coin requirement (4,675 for levels 10–11 plus 5,000 for the Hypercharge).',
+        'Not all Hypercharges carry equal competitive weight. Prioritize S-Tier game changers like Lou (instant freeze in Hot Zone), Colette (25%+ safe burst in Heist), Fang (terrain-piercing team wipes), and Frank (360-degree stun lockdown) to maximize Ranked win rates before investing in situational picks.'
+      ],
+      keyPoints: [
+        '12,765 Total Coins from Level 1: Combines 7,765 upgrade coins with the 5,000 coin Hypercharge fee.',
+        'Stat Multipliers: +20% to +24% Speed, +25% Damage, and +15% Shield during the 5-second activation window.',
+        'S-Tier Priority Picks: Lou, Colette, Fang, Frank, Edgar, Colt, and Cordelius provide the highest competitive leverage.'
+      ]
+    };
+  }
+
+  if (tool.id === 'brawl-stars-win-streak-calculator') {
+    return {
+      title: 'Brawl Stars Win Streak System: Bonus Tier Caps, Acceleration Math & Defeat Risks',
+      summary:
+        'A comprehensive guide to leveraging Brawl Stars win streaks, explaining the +1 to +5 trophy bonus scaling, match count savings, Showdown victory rules, and loss penalty mitigation.',
+      paragraphs: [
+        'Win streaks in Brawl Stars award progressive bonus trophies starting on your 2nd consecutive win (+1 trophy), scaling each match up to a maximum cap of +5 bonus trophies at Streak 6 and beyond. In standard 3v3 ladder modes where base victories award +8 trophies, reaching the +5 streak cap transforms each victory into a +13 trophy gain—accelerating progression by over 60%.',
+        'Maintaining a streak significantly reduces the total matches required to reach milestones like Rank 25 (750 trophies) or Tier Max (1,000 trophies). For example, climbing 150 trophies at a flat +8 rate demands 19 victories; under a maintained win streak, the same 150 trophies are secured in just 13 consecutive matches, saving roughly 30% of ladder playtime.',
+        'However, defeat risks escalate with higher streaks. Losing a match deducts standard bracket penalties (-6 to -10 trophies) and resets your active streak back to zero, representing a steep opportunity cost. To protect high streaks, queue in coordinated 3v3 teams or play conservative top-4 positioning in Solo Showdown.'
+      ],
+      keyPoints: [
+        '+5 Max Bonus Cap: Bonus trophies scale +1 (Streak 2) up to +5 (Streak 6+), capping at +5 extra trophies per win.',
+        '30% Faster Trophy Grinds: Consecutively maintained streaks shave off nearly a third of required matches.',
+        'Defeat Opportunity Cost: Losing erases streak bonuses and drops standard bracket penalties (-6 to -10 trophies).'
+      ]
+    };
+  }
+
   if (tool.id === 'roblox-thumbnail-resizer') {
     return {
       title: 'Roblox Creator Hub Experience Icon & Thumbnail Guidelines',
@@ -12486,7 +13755,8 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug.startsWith('pubg-mobile-') ||
     slug.startsWith('free-fire-') ||
     slug.startsWith('lol-') ||
-    slug.startsWith('dota2-')
+    slug.startsWith('dota2-') ||
+    slug.startsWith('apex-')
   ) {
     return existing.slice(0, 5);
   }

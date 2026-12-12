@@ -845,6 +845,50 @@ export function Dota2Icon({ className = 'w-5 h-5', size = 20 }: IconProps) {
   );
 }
 
+/**
+ * Apex Legends: Stylized Crimson Chevron Vector Emblem
+ */
+export function ApexIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#180a0f" stroke="#f43f5e" strokeWidth="1.5" />
+      <path d="M12 5.5L18.5 18.5H15L12 12L9 18.5H5.5L12 5.5Z" fill="#fb7185" />
+      <path d="M9.5 18.5L12 14L14.5 18.5H9.5Z" fill="#f43f5e" />
+    </svg>
+  );
+}
+
+/**
+ * Rocket League: Stylized Supersonic Shield & Boost Crest Vector Emblem
+ */
+export function RocketLeagueIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#081526" stroke="#38bdf8" strokeWidth="1.5" />
+      <path d="M12 5.5L17.5 8.2V12.6C17.5 15.8 14.9 18.1 12 19C9.1 18.1 6.5 15.8 6.5 12.6V8.2L12 5.5Z" fill="#0284c7" stroke="#7dd3fc" strokeWidth="1.2" />
+      <circle cx="12" cy="12" r="2.6" fill="#f97316" stroke="#fed7aa" strokeWidth="1" />
+    </svg>
+  );
+}
+
+/**
+ * Brawl Stars: Stylized Golden Star & Arena Crest Vector Emblem
+ */
+export function BrawlStarsIcon({ className = 'w-5 h-5', size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#1a1205" stroke="#f59e0b" strokeWidth="1.5" />
+      <path
+        d="M12 5.5L14 9.7L18.5 10.3L15.2 13.4L16 17.9L12 15.7L8 17.9L8.8 13.4L5.5 10.3L10 9.7L12 5.5Z"
+        fill="#fbbf24"
+        stroke="#fef3c7"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 
 /**
      * Helper function to get the appropriate custom vector logo for any game ID
@@ -964,6 +1008,16 @@ export function getGameIcon(gameId: string, className = 'w-5 h-5'): React.ReactN
     case 'dota2':
     case 'dota-2':
       return <Dota2Icon className={className} />;
+    case 'apex':
+    case 'apex-legends':
+      return <ApexIcon className={className} />;
+    case 'rocket-league':
+    case 'rocketleague':
+    case 'rl':
+      return <RocketLeagueIcon className={className} />;
+    case 'brawl-stars':
+    case 'brawlstars':
+      return <BrawlStarsIcon className={className} />;
     case 'creator-tools':
       return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${className} text-violet-400`} aria-hidden="true">
