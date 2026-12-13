@@ -30,7 +30,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-emerald-500/30',
     accentColor: 'text-emerald-400',
     icon: 'Box',
-    badge: '28 Tools Available'
+    badge: '42 Tools Available'
   },
   {
     id: 'roblox',
@@ -43,7 +43,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-rose-500/30',
     accentColor: 'text-rose-400',
     icon: 'Gamepad2',
-    badge: '27 Tools Available'
+    badge: '31 Tools Available'
   },
   {
     id: 'fortnite',
@@ -69,7 +69,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-rose-500/30',
     accentColor: 'text-rose-400',
     icon: 'Pokeball',
-    badge: '15 Tools Available'
+    badge: '16 Tools Available'
   },
   {
     id: 'palworld',
@@ -82,7 +82,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-cyan-500/30',
     accentColor: 'text-cyan-400',
     icon: 'PalSphere',
-    badge: '16 Tools Available'
+    badge: '18 Tools Available'
   },
   {
     id: 'genshin',
@@ -146,7 +146,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-indigo-500/30',
     accentColor: 'text-indigo-400',
     icon: 'Crosshair',
-    badge: '2 Tools Available'
+    badge: '3 Tools Available'
   },
   {
     id: 'tfd',
@@ -185,7 +185,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-cyan-500/30',
     accentColor: 'text-cyan-400',
     icon: 'Zap',
-    badge: '6 Tools Available'
+    badge: '9 Tools Available'
   },
   {
     id: 'zzz',
@@ -198,7 +198,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-purple-500/30',
     accentColor: 'text-purple-400',
     icon: 'Flame',
-    badge: '6 Tools Available'
+    badge: '8 Tools Available'
   },
   {
     id: 'hsr',
@@ -261,7 +261,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-amber-500/30',
     accentColor: 'text-amber-400',
     icon: 'Dices',
-    badge: '7 Tools Available'
+    badge: '8 Tools Available'
   },
   {
     id: 'lethalcompany',
@@ -274,7 +274,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-amber-500/30',
     accentColor: 'text-amber-400',
     icon: 'Boxes',
-    badge: '5 Tools Available'
+    badge: '7 Tools Available'
   },
   {
     id: 'starfield',
@@ -287,7 +287,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-cyan-500/30',
     accentColor: 'text-cyan-400',
     icon: 'Compass',
-    badge: '6 Tools Available'
+    badge: '7 Tools Available'
   },
   {
     id: 'enshrouded',
@@ -300,7 +300,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-amber-500/30',
     accentColor: 'text-amber-400',
     icon: 'Flame',
-    badge: '6 Tools Available'
+    badge: '8 Tools Available'
   },
   {
     id: 'nightingale',
@@ -352,7 +352,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-red-500/30',
     accentColor: 'text-red-400',
     icon: 'Sparkles',
-    badge: '6 Tools Available'
+    badge: '7 Tools Available'
   },
   {
     id: 'sk',
@@ -391,7 +391,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-emerald-500/30',
     accentColor: 'text-emerald-400',
     icon: 'Sprout',
-    badge: '5 Tools Available'
+    badge: '6 Tools Available'
   },
   {
     id: 'gtaonline',
@@ -404,7 +404,7 @@ export const GAMES: GameInfo[] = [
     borderColor: 'border-emerald-500/30',
     accentColor: 'text-emerald-400',
     icon: 'Coins',
-    badge: '6 Tools Available'
+    badge: '11 Tools Available'
   },
   {
     id: 'gta6',

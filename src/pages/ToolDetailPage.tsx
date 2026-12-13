@@ -7,7 +7,7 @@ import React, { useState, useMemo } from 'react';
 import { 
   Star, Users, Clock, ArrowRight, ArrowLeft, BookOpen, Lightbulb, 
   HelpCircle, ChevronDown, ChevronUp, Share2, Check, Cpu, Binary,
-  Calculator, CheckCircle2, Compass, Layers, ExternalLink, Zap, ShieldCheck
+  Calculator, CheckCircle2, Compass, Layers, ExternalLink, Zap
 } from 'lucide-react';
 import { ToolItem, getGameById, getCategoryById, TOOLS, getGamePath } from '../data/gamesAndTools';
 import { CODES_PAGES } from '../data/codesData';
@@ -320,7 +320,6 @@ const OsrsFarmingPlanner = React.lazy(() => import('../components/tools/OsrsFarm
 const OsrsFarmingTickTimer = React.lazy(() => import('../components/tools/OsrsFarmingTickTimer'));
 const OsrsBirdhouseCalculator = React.lazy(() => import('../components/tools/OsrsBirdhouseCalculator'));
 const OsrsQuestRequirementsChecker = React.lazy(() => import('../components/tools/OsrsQuestRequirementsChecker'));
-const OsrsPendingToolNotice = React.lazy(() => import('../components/tools/OsrsPendingToolNotice'));
 const PubgMobileSensitivityGenerator = React.lazy(() => import('../components/tools/PubgMobileSensitivityGenerator'));
 const PubgMobileSensitivityConverter = React.lazy(() => import('../components/tools/PubgMobileSensitivityConverter'));
 const PubgMobileEmulatorSensitivityConverter = React.lazy(() => import('../components/tools/PubgMobileEmulatorSensitivityConverter'));
@@ -348,7 +347,6 @@ const FreeFireWeaponComparison = React.lazy(() => import('../components/tools/Fr
 const FreeFireKdStatsCalculator = React.lazy(() => import('../components/tools/FreeFireKdStatsCalculator'));
 const FreeFireEvoVaultSpinSimulator = React.lazy(() => import('../components/tools/FreeFireEvoVaultSpinSimulator'));
 const FreeFireRankPushPlanner = React.lazy(() => import('../components/tools/FreeFireRankPushPlanner'));
-const FreeFirePendingToolNotice = React.lazy(() => import('../components/tools/FreeFirePendingToolNotice'));
 const LolRpToUsdConverter = React.lazy(() => import('../components/tools/LolRpToUsdConverter'));
 const LolLpCalculator = React.lazy(() => import('../components/tools/LolLpCalculator'));
 const LolRankDecayCalculator = React.lazy(() => import('../components/tools/LolRankDecayCalculator'));
@@ -371,7 +369,6 @@ const LolDodgePenaltyChecker = React.lazy(() => import('../components/tools/LolD
 const LolRandomChampionGenerator = React.lazy(() => import('../components/tools/LolRandomChampionGenerator'));
 const LolChampionQuiz = React.lazy(() => import('../components/tools/LolChampionQuiz'));
 const LolNameGenerator = React.lazy(() => import('../components/tools/LolNameGenerator'));
-const LolPendingToolNotice = React.lazy(() => import('../components/tools/LolPendingToolNotice'));
 const ValorantVpConverter = React.lazy(() => import('../components/tools/ValorantVpConverter'));
 const ValorantRrCalculator = React.lazy(() => import('../components/tools/ValorantRrCalculator'));
 const ValorantAccountLevelCalculator = React.lazy(() => import('../components/tools/ValorantAccountLevelCalculator'));
@@ -389,7 +386,6 @@ const ValorantWinRateCalculator = React.lazy(() => import('../components/tools/V
 const ValorantRandomAgentGenerator = React.lazy(() => import('../components/tools/ValorantRandomAgentGenerator'));
 const ValorantAgentQuiz = React.lazy(() => import('../components/tools/ValorantAgentQuiz'));
 const ValorantNameGenerator = React.lazy(() => import('../components/tools/ValorantNameGenerator'));
-const ValorantPendingToolNotice = React.lazy(() => import('../components/tools/ValorantPendingToolNotice'));
 const Cs2CrosshairBuilder = React.lazy(() => import('../components/tools/Cs2CrosshairBuilder'));
 const Cs2SensitivityConverter = React.lazy(() => import('../components/tools/Cs2SensitivityConverter'));
 const Cs2EdpiCalculator = React.lazy(() => import('../components/tools/Cs2EdpiCalculator'));
@@ -407,7 +403,6 @@ const Cs2RandomMapGenerator = React.lazy(() => import('../components/tools/Cs2Ra
 const Cs2RoleQuiz = React.lazy(() => import('../components/tools/Cs2RoleQuiz'));
 const Cs2NameGenerator = React.lazy(() => import('../components/tools/Cs2NameGenerator'));
 const Cs2TradeUpCalculator = React.lazy(() => import('../components/tools/Cs2TradeUpCalculator'));
-const Cs2PendingToolNotice = React.lazy(() => import('../components/tools/Cs2PendingToolNotice'));
 const CodSensitivityConverter = React.lazy(() => import('../components/tools/CodSensitivityConverter'));
 const CodEdpiCalculator = React.lazy(() => import('../components/tools/CodEdpiCalculator'));
 const CodAdsSensitivityCalculator = React.lazy(() => import('../components/tools/CodAdsSensitivityCalculator'));
@@ -423,7 +418,6 @@ const CodRandomLoadoutGenerator = React.lazy(() => import('../components/tools/C
 const CodWinRateKdCalculator = React.lazy(() => import('../components/tools/CodWinRateKdCalculator'));
 const CodNameGenerator = React.lazy(() => import('../components/tools/CodNameGenerator'));
 const CodPlaystyleQuiz = React.lazy(() => import('../components/tools/CodPlaystyleQuiz'));
-const CodPendingToolNotice = React.lazy(() => import('../components/tools/CodPendingToolNotice'));
 const EafcChemistryCalculator = React.lazy(() => import('../components/tools/EafcChemistryCalculator'));
 const EafcChemistryStylePicker = React.lazy(() => import('../components/tools/EafcChemistryStylePicker'));
 const EafcSbcSquadRatingCalculator = React.lazy(() => import('../components/tools/EafcSbcSquadRatingCalculator'));
@@ -437,7 +431,6 @@ const EafcRandomSquadBuilder = React.lazy(() => import('../components/tools/Eafc
 const EafcEvolutionTracker = React.lazy(() => import('../components/tools/EafcEvolutionTracker'));
 const EafcNameGenerator = React.lazy(() => import('../components/tools/EafcNameGenerator'));
 const EafcPlaystyleQuiz = React.lazy(() => import('../components/tools/EafcPlaystyleQuiz'));
-const EafcPendingToolNotice = React.lazy(() => import('../components/tools/EafcPendingToolNotice'));
 const MouseDpiAnalyzer = React.lazy(() => import('../components/tools/MouseDpiAnalyzer'));
 const CpsTest = React.lazy(() => import('../components/tools/CpsTest'));
 const DoubleClickTest = React.lazy(() => import('../components/tools/DoubleClickTest'));
@@ -459,7 +452,6 @@ const GamepadTester = React.lazy(() => import('../components/tools/GamepadTester
 const StickDriftTest = React.lazy(() => import('../components/tools/StickDriftTest'));
 const ControllerVibrationTest = React.lazy(() => import('../components/tools/ControllerVibrationTest'));
 const AimTrainer = React.lazy(() => import('../components/tools/AimTrainer'));
-const PcDevicePendingToolNotice = React.lazy(() => import('../components/tools/PcDevicePendingToolNotice'));
 const PerlerBeadPatternMaker = React.lazy(() => import('../components/tools/PerlerBeadPatternMaker'));
 const CrossStitchPatternMaker = React.lazy(() => import('../components/tools/CrossStitchPatternMaker'));
 const GamingClanLogoMaker = React.lazy(() => import('../components/tools/GamingClanLogoMaker'));
@@ -1534,27 +1526,6 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
       case 'brawl-stars-win-streak-calculator':
         return <BrawlStarsWinStreakCalculator />;
       default:
-        if (tool.gameId === 'free-fire' && tool.badge === 'Scheduled') {
-          return <FreeFirePendingToolNotice tool={tool} onNavigate={onNavigate} />;
-        }
-        if (tool.gameId === 'league-of-legends' && tool.badge === 'Scheduled') {
-          return <LolPendingToolNotice tool={tool} onNavigate={onNavigate} />;
-        }
-        if (tool.gameId === 'valorant' && tool.badge === 'Scheduled') {
-          return <ValorantPendingToolNotice tool={tool} onNavigate={onNavigate} />;
-        }
-        if (tool.gameId === 'cs2' && tool.badge === 'Scheduled') {
-          return <Cs2PendingToolNotice tool={tool} onNavigate={onNavigate} />;
-        }
-        if (tool.gameId === 'cod' && tool.badge === 'Scheduled') {
-          return <CodPendingToolNotice tool={tool} onNavigate={onNavigate} />;
-        }
-        if (tool.gameId === 'eafc' && tool.badge === 'Scheduled') {
-          return <EafcPendingToolNotice tool={tool} onNavigate={onNavigate} />;
-        }
-        if ((tool.gameId === 'pc-tools' || tool.gameId === 'device-testers') && tool.badge === 'Scheduled') {
-          return <PcDevicePendingToolNotice tool={tool} onNavigate={onNavigate} />;
-        }
         return <ModularGamingTool tool={tool} />;
     }
   };
@@ -1721,14 +1692,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
               </p>
             </div>
 
-            {/* Right Meta & Share button */}
-            <div className="flex flex-row sm:flex-col items-start sm:items-end justify-between gap-2 flex-shrink-0">
-              <div className="flex items-center gap-2 text-xs font-mono text-[var(--muted)]">
-                <span className="flex items-center gap-1.5 text-[var(--primary-light)] font-semibold">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <strong>{tool.rating}</strong>
-                </span>
-              </div>
+            {/* Right Share button */}
+            <div className="flex flex-row sm:flex-col items-start sm:items-end justify-end gap-2 flex-shrink-0">
               <button
                 onClick={handleShare}
                 className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] text-[var(--text-soft)] flex items-center gap-1.5 transition-colors"

@@ -17,7 +17,7 @@ export const EXTRA_GAMES: GameInfo[] = [
     borderColor: 'border-cyan-500/30',
     accentColor: 'text-cyan-400',
     icon: 'Compass',
-    badge: '10 Tools Available'
+    badge: '12 Tools Available'
   },
   {
     id: 'fps',
@@ -30,7 +30,7 @@ export const EXTRA_GAMES: GameInfo[] = [
     borderColor: 'border-violet-500/30',
     accentColor: 'text-violet-400',
     icon: 'Crosshair',
-    badge: '10 Tools Available'
+    badge: '15 Tools Available'
   }
 ];
 

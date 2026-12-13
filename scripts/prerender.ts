@@ -1487,9 +1487,8 @@ NON_GAME_HUBS.forEach(hub => {
               ${hubTools.map(tool => `
                 <a href="/tools/${tool.slug}" class="group bg-[#0e1422] border border-slate-800 hover:border-emerald-500/50 rounded-xl p-5 transition-all flex flex-col justify-between">
                   <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 mb-2">
                       <span class="text-xs font-mono font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">${escapeHtml(tool.badge || 'Tool')}</span>
-                      <span class="text-xs text-amber-400 font-bold flex items-center gap-1">★ ${tool.rating}</span>
                     </div>
                     <h3 class="text-base font-bold text-white group-hover:text-emerald-400 transition-colors mb-1.5">${escapeHtml(tool.name)}</h3>
                     <p class="text-xs text-slate-400 leading-relaxed mb-4">${escapeHtml(tool.shortDescription)}</p>

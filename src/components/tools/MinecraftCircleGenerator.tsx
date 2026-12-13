@@ -45,64 +45,69 @@ export default function MinecraftCircleGenerator() {
   };
 
   // Compute 2D grid matrix of blocks (width x height)
-  const { grid, blockCount, symmetryPoints } = useMemo(() => {
+  const { grid, blockCount } = useMemo(() => {
     const w = width;
     const h = height;
-    const matrix: boolean[][] = Array.from({ length: h }, () => Array(w).fill(false));
-    let count = 0;
+    const rx = w / 2;
+    const rz = h / 2;
+    const cx = (w - 1) / 2;
+    const cz = (h - 1) / 2;
 
-    const rx = (w - 1) / 2;
-    const rz = (h - 1) / 2;
-    const cx = rx;
-    const cz = rz;
-
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        // Normalized ellipse distance
-        const dx = (x - cx) / (rx > 0 ? rx : 1);
-        const dz = (y - cz) / (rz > 0 ? rz : 1);
-        const distSq = dx * dx + dz * dz;
-
-        let isBlock = false;
-
-        if (fillMode === 'filled') {
-          isBlock = distSq <= 1.05;
-        } else {
-          // Outline calculation
-          const innerMargin = thickness === 'thick' ? 0.75 : 0.88;
-          const outerMargin = 1.06;
-          isBlock = distSq <= outerMargin && distSq >= (innerMargin * innerMargin);
+    const filled: boolean[][] = Array.from({ length: h }, (_, y) =>
+      Array.from({ length: w }, (_, x) => {
+        const dx = x - cx;
+        const dy = y - cz;
+        if (w === h) {
+          return dx * dx + dy * dy <= rx * rx;
         }
+        const nx = dx * rz;
+        const ny = dy * rx;
+        const limit = rx * rz;
+        return nx * nx + ny * ny <= limit * limit;
+      })
+    );
 
-        if (isBlock) {
-          matrix[y][x] = true;
-          count++;
-        }
+    let matrix: boolean[][];
+
+    if (fillMode === 'filled') {
+      matrix = filled;
+    } else {
+      const thinOutline: boolean[][] = Array.from({ length: h }, (_, y) =>
+        Array.from({ length: w }, (_, x) => {
+          if (!filled[y][x]) return false;
+          const up = y > 0 ? filled[y - 1][x] : false;
+          const down = y < h - 1 ? filled[y + 1][x] : false;
+          const left = x > 0 ? filled[y][x - 1] : false;
+          const right = x < w - 1 ? filled[y][x + 1] : false;
+          return !up || !down || !left || !right;
+        })
+      );
+
+      if (thickness === 'thin') {
+        matrix = thinOutline;
+      } else {
+        matrix = Array.from({ length: h }, (_, y) =>
+          Array.from({ length: w }, (_, x) => {
+            if (!filled[y][x]) return false;
+            if (thinOutline[y][x]) return true;
+            const up = y > 0 ? thinOutline[y - 1][x] : false;
+            const down = y < h - 1 ? thinOutline[y + 1][x] : false;
+            const left = x > 0 ? thinOutline[y][x - 1] : false;
+            const right = x < w - 1 ? thinOutline[y][x + 1] : false;
+            return up || down || left || right;
+          })
+        );
       }
     }
 
-    // Ensure 4 cardinal extremes are marked for clean outlines
-    if (fillMode === 'outline') {
-      const midX = Math.floor(cx);
-      const midZ = Math.floor(cz);
-      const ceilX = Math.ceil(cx);
-      const ceilZ = Math.ceil(cz);
-
-      [midX, ceilX].forEach(x => {
-        if (x >= 0 && x < w) {
-          if (!matrix[0][x]) { matrix[0][x] = true; count++; }
-          if (!matrix[h - 1][x]) { matrix[h - 1][x] = true; count++; }
-        }
-      });
-      [midZ, ceilZ].forEach(y => {
-        if (y >= 0 && y < h) {
-          if (!matrix[y][0]) { matrix[y][0] = true; count++; }
-          if (!matrix[y][w - 1]) { matrix[y][w - 1] = true; count++; }
-        }
-      });
+    let count = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (matrix[y][x]) count++;
+      }
     }
 
-    return { grid: matrix, blockCount: count, symmetryPoints: { cx, cz } };
+    return { grid: matrix, blockCount: count };
   }, [width, height, fillMode, thickness]);
 
   // Render on canvas
@@ -317,7 +322,7 @@ export default function MinecraftCircleGenerator() {
             <input
               type="range"
               min="3"
-              max="99"
+              max="101"
               step="1"
               value={width}
               onChange={(e) => handleWidthChange(parseInt(e.target.value, 10))}
@@ -353,7 +358,7 @@ export default function MinecraftCircleGenerator() {
             <input
               type="range"
               min="3"
-              max="99"
+              max="101"
               step="1"
               disabled={lockAspect}
               value={height}

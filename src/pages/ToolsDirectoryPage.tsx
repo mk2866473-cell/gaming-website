@@ -35,7 +35,7 @@ export default function ToolsDirectoryPage({ onNavigate }: ToolsDirectoryPagePro
   const initial = parseParams();
   const [selectedGame, setSelectedGame] = useState<string>(initial.game);
   const [selectedCategory, setSelectedCategory] = useState<string>(initial.category);
-  const [sortBy, setSortBy] = useState<'popularity' | 'rating' | 'name'>('popularity');
+  const [sortBy, setSortBy] = useState<'name' | 'game'>('name');
 
   useEffect(() => {
     const handleLocation = () => {
@@ -73,9 +73,11 @@ export default function ToolsDirectoryPage({ onNavigate }: ToolsDirectoryPagePro
 
       return matchSearch && matchGame && matchCategory;
     }).sort((a, b) => {
-      if (sortBy === 'rating') return b.rating - a.rating;
-      if (sortBy === 'name') return a.name.localeCompare(b.name);
-      return b.reviewsCount - a.reviewsCount; // default popularity
+      if (sortBy === 'game') {
+        const gameCompare = a.gameId.localeCompare(b.gameId);
+        if (gameCompare !== 0) return gameCompare;
+      }
+      return a.name.localeCompare(b.name);
     });
   }, [searchQuery, selectedGame, selectedCategory, sortBy]);
 
@@ -137,9 +139,8 @@ export default function ToolsDirectoryPage({ onNavigate }: ToolsDirectoryPagePro
                 onChange={(e) => setSortBy(e.target.value as any)}
                 className="bg-[var(--bg)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--primary)] cursor-pointer"
               >
-                <option value="popularity">Most Popular</option>
-                <option value="rating">Highest Rated</option>
-                <option value="name">Alphabetical</option>
+                <option value="name">Alphabetical (A–Z)</option>
+                <option value="game">By Game</option>
               </select>
             </div>
           </div>
