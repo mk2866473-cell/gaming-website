@@ -112,6 +112,7 @@ const PokemonGoPowerUpCostCalculator = React.lazy(() => import('../components/to
 const PokemonGoRaidDamageCalculator = React.lazy(() => import('../components/tools/PokemonGoRaidDamageCalculator'));
 const PokemonGoPvpCalculator = React.lazy(() => import('../components/tools/PokemonGoPvpCalculator'));
 const PokemonGoCatchCpCalculator = React.lazy(() => import('../components/tools/PokemonGoCatchCpCalculator'));
+const PokemonGoCatchRateCalculator = React.lazy(() => import('../components/tools/PokemonGoCatchRateCalculator'));
 const PokemonGoEvolutionXpPlanner = React.lazy(() => import('../components/tools/PokemonGoEvolutionXpPlanner'));
 // Palworld tools
 const PalworldBreedingCalculator = React.lazy(() => import('../components/tools/PalworldBreedingCalculator'));
@@ -134,6 +135,7 @@ const GamingDecisionWheel = React.lazy(() => import('../components/tools/GamingD
 const MousePollingRateTest = React.lazy(() => import('../components/tools/MousePollingRateTest'));
 const TrueDpiAnalyzer = React.lazy(() => import('../components/tools/TrueDpiAnalyzer'));
 const AdsSensitivityCalculator = React.lazy(() => import('../components/tools/AdsSensitivityCalculator'));
+const GenshinDamageCalculator = React.lazy(() => import('../components/tools/GenshinDamageCalculator'));
 const GenshinPrimogemWishIncomePlanner = React.lazy(() => import('../components/tools/GenshinPrimogemWishIncomePlanner'));
 const GenshinWishSimulator = React.lazy(() => import('../components/tools/GenshinWishSimulator'));
 const HelldiversBreakpointCalculator = React.lazy(() => import('../components/tools/HelldiversBreakpointCalculator'));
@@ -433,9 +435,11 @@ const EafcNameGenerator = React.lazy(() => import('../components/tools/EafcNameG
 const EafcPlaystyleQuiz = React.lazy(() => import('../components/tools/EafcPlaystyleQuiz'));
 const MouseDpiAnalyzer = React.lazy(() => import('../components/tools/MouseDpiAnalyzer'));
 const CpsTest = React.lazy(() => import('../components/tools/CpsTest'));
+const CpsClickSpeedTest = React.lazy(() => import('../components/tools/CpsClickSpeedTest'));
 const DoubleClickTest = React.lazy(() => import('../components/tools/DoubleClickTest'));
 const PollingRateTest = React.lazy(() => import('../components/tools/PollingRateTest'));
 const ReactionTimeTest = React.lazy(() => import('../components/tools/ReactionTimeTest'));
+const ReactionTimeBenchmark = React.lazy(() => import('../components/tools/ReactionTimeBenchmark'));
 const KeyboardGhostingTest = React.lazy(() => import('../components/tools/KeyboardGhostingTest'));
 const KeyboardTester = React.lazy(() => import('../components/tools/KeyboardTester'));
 const MonitorHzTest = React.lazy(() => import('../components/tools/MonitorHzTest'));
@@ -685,6 +689,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <PokemonGoPvpCalculator />;
       case 'pokemon-go-catch-cp-calculator':
         return <PokemonGoCatchCpCalculator />;
+      case 'pokemon-go-catch-rate-calculator':
+        return <PokemonGoCatchRateCalculator />;
       case 'pokemon-go-evolution-xp-planner':
         return <PokemonGoEvolutionXpPlanner />;
       case 'palworld-breeding-calculator':
@@ -727,6 +733,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <TrueDpiAnalyzer />;
       case 'ads-sensitivity-calculator':
         return <AdsSensitivityCalculator />;
+      case 'genshin-damage-calculator':
+        return <GenshinDamageCalculator />;
       case 'genshin-primogem-wish-income-planner':
         return <GenshinPrimogemWishIncomePlanner />;
       case 'genshin-wish-simulator':
@@ -1387,12 +1395,16 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <MouseDpiAnalyzer />;
       case 'cps-test':
         return <CpsTest />;
+      case 'cps-click-speed-test':
+        return <CpsClickSpeedTest />;
       case 'double-click-test':
         return <DoubleClickTest />;
       case 'polling-rate-test':
         return <PollingRateTest />;
       case 'reaction-time-test':
         return <ReactionTimeTest />;
+      case 'reaction-time-benchmark':
+        return <ReactionTimeBenchmark />;
       case 'keyboard-ghosting-test':
         return <KeyboardGhostingTest />;
       case 'keyboard-tester':
