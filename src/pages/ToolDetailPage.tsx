@@ -61,6 +61,7 @@ const MinecraftImageToSkinConverter = React.lazy(() => import('../components/too
 const MinecraftCapeElytraDesigner = React.lazy(() => import('../components/tools/MinecraftCapeElytraDesigner'));
 const MinecraftTexturePackMaker = React.lazy(() => import('../components/tools/MinecraftTexturePackMaker'));
 const MinecraftPaintingCreator = React.lazy(() => import('../components/tools/MinecraftPaintingCreator'));
+const MinecraftCropGrowthTimer = React.lazy(() => import('../components/tools/MinecraftCropGrowthTimer'));
 // Roblox tools
 const RobuxTaxCalculator = React.lazy(() => import('../components/tools/RobuxTaxCalculator'));
 const RobuxCalculator = React.lazy(() => import('../components/tools/RobuxCalculator'));
@@ -118,6 +119,7 @@ const PokemonGoPvpCalculator = React.lazy(() => import('../components/tools/Poke
 const PokemonGoCatchCpCalculator = React.lazy(() => import('../components/tools/PokemonGoCatchCpCalculator'));
 const PokemonGoCatchRateCalculator = React.lazy(() => import('../components/tools/PokemonGoCatchRateCalculator'));
 const PokemonGoEvolutionXpPlanner = React.lazy(() => import('../components/tools/PokemonGoEvolutionXpPlanner'));
+const PokemonGoMegaEnergyCalculator = React.lazy(() => import('../components/tools/PokemonGoMegaEnergyCalculator'));
 // Palworld tools
 const PalworldBreedingCalculator = React.lazy(() => import('../components/tools/PalworldBreedingCalculator'));
 const PalworldReverseBreedingCalculator = React.lazy(() => import('../components/tools/PalworldReverseBreedingCalculator'));
@@ -146,6 +148,8 @@ const GenshinDamageCalculator = React.lazy(() => import('../components/tools/Gen
 const GenshinReactionCalculator = React.lazy(() => import('../components/tools/GenshinReactionCalculator'));
 const GenshinAscensionCalculator = React.lazy(() => import('../components/tools/GenshinAscensionCalculator'));
 const GenshinTalentCalculator = React.lazy(() => import('../components/tools/GenshinTalentCalculator'));
+const GenshinEnergyRechargeCalculator = React.lazy(() => import('../components/tools/GenshinEnergyRechargeCalculator'));
+const GenshinWeaponEnhancementCalculator = React.lazy(() => import('../components/tools/GenshinWeaponEnhancementCalculator'));
 const GenshinPrimogemWishIncomePlanner = React.lazy(() => import('../components/tools/GenshinPrimogemWishIncomePlanner'));
 const GenshinWishSimulator = React.lazy(() => import('../components/tools/GenshinWishSimulator'));
 const HelldiversBreakpointCalculator = React.lazy(() => import('../components/tools/HelldiversBreakpointCalculator'));
@@ -605,6 +609,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <MinecraftTexturePackMaker onNavigate={onNavigate} />;
       case 'minecraft-painting-creator':
         return <MinecraftPaintingCreator onNavigate={onNavigate} />;
+      case 'minecraft-crop-growth-timer':
+        return <MinecraftCropGrowthTimer />;
       case 'robux-tax-calculator':
         return <RobuxTaxCalculator />;
       case 'roblox-limited-resale-split-calculator':
@@ -713,6 +719,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <PokemonGoCatchRateCalculator />;
       case 'pokemon-go-evolution-xp-planner':
         return <PokemonGoEvolutionXpPlanner />;
+      case 'pokemon-go-mega-energy-calculator':
+        return <PokemonGoMegaEnergyCalculator />;
       case 'palworld-breeding-calculator':
         return <PalworldBreedingCalculator />;
       case 'palworld-reverse-breeding-calculator':
@@ -767,6 +775,10 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <GenshinAscensionCalculator />;
       case 'genshin-talent-calculator':
         return <GenshinTalentCalculator />;
+      case 'genshin-energy-recharge-calculator':
+        return <GenshinEnergyRechargeCalculator />;
+      case 'genshin-weapon-enhancement-calculator':
+        return <GenshinWeaponEnhancementCalculator />;
       case 'genshin-primogem-wish-income-planner':
         return <GenshinPrimogemWishIncomePlanner />;
       case 'genshin-wish-simulator':
