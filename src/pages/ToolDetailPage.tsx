@@ -38,6 +38,7 @@ const MinecraftAnvilCostCalculator = React.lazy(() => import('../components/tool
 const MinecraftStackCalculator = React.lazy(() => import('../components/tools/MinecraftStackCalculator'));
 const MinecraftBeaconCalculator = React.lazy(() => import('../components/tools/MinecraftBeaconCalculator'));
 const MinecraftDamageCalculator = React.lazy(() => import('../components/tools/MinecraftDamageCalculator'));
+const MinecraftArmorCalculator = React.lazy(() => import('../components/tools/MinecraftArmorCalculator'));
 const MinecraftRedstoneTickCalculator = React.lazy(() => import('../components/tools/MinecraftRedstoneTickCalculator'));
 const MinecraftFurnaceFuelCalculator = React.lazy(() => import('../components/tools/MinecraftFurnaceFuelCalculator'));
 const MinecraftOvalGenerator = React.lazy(() => import('../components/tools/MinecraftOvalGenerator'));
@@ -101,6 +102,7 @@ const FortniteDamageCalculator = React.lazy(() => import('../components/tools/Fo
 const FortniteFallDamageCalculator = React.lazy(() => import('../components/tools/FortniteFallDamageCalculator'));
 const FortniteDistanceCalculator = React.lazy(() => import('../components/tools/FortniteDistanceCalculator'));
 const FortniteSessionTimer = React.lazy(() => import('../components/tools/FortniteSessionTimer'));
+const FortniteWeaponDpsCalculator = React.lazy(() => import('../components/tools/FortniteWeaponDpsCalculator'));
 // Pokémon GO tools
 const PokemonGoCpCalculator = React.lazy(() => import('../components/tools/PokemonGoCpCalculator'));
 const PokemonGoIvCalculator = React.lazy(() => import('../components/tools/PokemonGoIvCalculator'));
@@ -378,6 +380,7 @@ const ValorantSensitivityConverter = React.lazy(() => import('../components/tool
 const ValorantEdpiCalculator = React.lazy(() => import('../components/tools/ValorantEdpiCalculator'));
 const ValorantCrosshairBuilder = React.lazy(() => import('../components/tools/ValorantCrosshairBuilder'));
 const ValorantEconomyPlanner = React.lazy(() => import('../components/tools/ValorantEconomyPlanner'));
+const ValorantEconomyCalculator = React.lazy(() => import('../components/tools/ValorantEconomyCalculator'));
 const ValorantSpikeTimer = React.lazy(() => import('../components/tools/ValorantSpikeTimer'));
 const ValorantUltimatePointTracker = React.lazy(() => import('../components/tools/ValorantUltimatePointTracker'));
 const ValorantBattlePassPlanner = React.lazy(() => import('../components/tools/ValorantBattlePassPlanner'));
@@ -456,6 +459,7 @@ const GamepadTester = React.lazy(() => import('../components/tools/GamepadTester
 const StickDriftTest = React.lazy(() => import('../components/tools/StickDriftTest'));
 const ControllerVibrationTest = React.lazy(() => import('../components/tools/ControllerVibrationTest'));
 const AimTrainer = React.lazy(() => import('../components/tools/AimTrainer'));
+const CrosshairGenerator = React.lazy(() => import('../components/tools/CrosshairGenerator'));
 const PerlerBeadPatternMaker = React.lazy(() => import('../components/tools/PerlerBeadPatternMaker'));
 const CrossStitchPatternMaker = React.lazy(() => import('../components/tools/CrossStitchPatternMaker'));
 const GamingClanLogoMaker = React.lazy(() => import('../components/tools/GamingClanLogoMaker'));
@@ -547,6 +551,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <MinecraftBeaconCalculator />;
       case 'minecraft-damage-calculator':
         return <MinecraftDamageCalculator />;
+      case 'minecraft-armor-damage-reduction-calculator':
+        return <MinecraftArmorCalculator />;
       case 'minecraft-redstone-tick-calculator':
         return <MinecraftRedstoneTickCalculator />;
       case 'minecraft-furnace-fuel-calculator':
@@ -669,6 +675,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <FortniteDistanceCalculator />;
       case 'fortnite-session-timer':
         return <FortniteSessionTimer />;
+      case 'fortnite-weapon-dps-calculator':
+        return <FortniteWeaponDpsCalculator />;
       case 'pokemon-go-cp-calculator':
         return <PokemonGoCpCalculator />;
       case 'pokemon-go-iv-calculator':
@@ -1281,6 +1289,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <ValorantCrosshairBuilder />;
       case 'valorant-economy-planner':
         return <ValorantEconomyPlanner />;
+      case 'valorant-economy-calculator':
+        return <ValorantEconomyCalculator />;
       case 'valorant-spike-timer':
         return <ValorantSpikeTimer />;
       case 'valorant-ultimate-point-tracker':
@@ -1437,6 +1447,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <ControllerVibrationTest />;
       case 'aim-trainer':
         return <AimTrainer />;
+      case 'crosshair-generator':
+        return <CrosshairGenerator />;
       case 'perler-bead-pattern-maker':
         return <PerlerBeadPatternMaker />;
       case 'cross-stitch-pattern-maker':
