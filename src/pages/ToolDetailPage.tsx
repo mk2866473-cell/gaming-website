@@ -136,8 +136,12 @@ const EsportsPrizePoolSplitCalculator = React.lazy(() => import('../components/t
 const GamingDecisionWheel = React.lazy(() => import('../components/tools/GamingDecisionWheel'));
 const MousePollingRateTest = React.lazy(() => import('../components/tools/MousePollingRateTest'));
 const TrueDpiAnalyzer = React.lazy(() => import('../components/tools/TrueDpiAnalyzer'));
+const DpiCm360Calculator = React.lazy(() => import('../components/tools/DpiCm360Calculator'));
+const TtkCalculator = React.lazy(() => import('../components/tools/TtkCalculator'));
+const HeadshotPercentageCalculator = React.lazy(() => import('../components/tools/HeadshotPercentageCalculator'));
 const AdsSensitivityCalculator = React.lazy(() => import('../components/tools/AdsSensitivityCalculator'));
 const GenshinDamageCalculator = React.lazy(() => import('../components/tools/GenshinDamageCalculator'));
+const GenshinAscensionCalculator = React.lazy(() => import('../components/tools/GenshinAscensionCalculator'));
 const GenshinPrimogemWishIncomePlanner = React.lazy(() => import('../components/tools/GenshinPrimogemWishIncomePlanner'));
 const GenshinWishSimulator = React.lazy(() => import('../components/tools/GenshinWishSimulator'));
 const HelldiversBreakpointCalculator = React.lazy(() => import('../components/tools/HelldiversBreakpointCalculator'));
@@ -739,10 +743,18 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <MousePollingRateTest />;
       case 'true-dpi-analyzer':
         return <TrueDpiAnalyzer />;
+      case 'dpi-cm-360-calculator':
+        return <DpiCm360Calculator />;
+      case 'ttk-time-to-kill-calculator':
+        return <TtkCalculator />;
+      case 'headshot-percentage-calculator':
+        return <HeadshotPercentageCalculator />;
       case 'ads-sensitivity-calculator':
         return <AdsSensitivityCalculator />;
       case 'genshin-damage-calculator':
         return <GenshinDamageCalculator />;
+      case 'genshin-ascension-calculator':
+        return <GenshinAscensionCalculator />;
       case 'genshin-primogem-wish-income-planner':
         return <GenshinPrimogemWishIncomePlanner />;
       case 'genshin-wish-simulator':
