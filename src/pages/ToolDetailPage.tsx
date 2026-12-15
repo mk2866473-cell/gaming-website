@@ -152,6 +152,7 @@ const GenshinEnergyRechargeCalculator = React.lazy(() => import('../components/t
 const GenshinWeaponEnhancementCalculator = React.lazy(() => import('../components/tools/GenshinWeaponEnhancementCalculator'));
 const GenshinPrimogemWishIncomePlanner = React.lazy(() => import('../components/tools/GenshinPrimogemWishIncomePlanner'));
 const GenshinWishSimulator = React.lazy(() => import('../components/tools/GenshinWishSimulator'));
+const GenshinSereniteaPotCalculator = React.lazy(() => import('../components/tools/GenshinSereniteaPotCalculator'));
 const HelldiversBreakpointCalculator = React.lazy(() => import('../components/tools/HelldiversBreakpointCalculator'));
 const HelldiversArmorCalculator = React.lazy(() => import('../components/tools/HelldiversArmorCalculator'));
 const HelldiversStratagemSyncCalculator = React.lazy(() => import('../components/tools/HelldiversStratagemSyncCalculator'));
@@ -783,6 +784,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <GenshinPrimogemWishIncomePlanner />;
       case 'genshin-wish-simulator':
         return <GenshinWishSimulator />;
+      case 'genshin-serenitea-pot-calculator':
+        return <GenshinSereniteaPotCalculator />;
       case 'helldivers-2-damage-calculator':
         return <HelldiversBreakpointCalculator />;
       case 'helldivers-2-armor-calculator':
