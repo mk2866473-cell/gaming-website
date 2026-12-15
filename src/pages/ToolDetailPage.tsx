@@ -102,6 +102,7 @@ const FortniteDamageCalculator = React.lazy(() => import('../components/tools/Fo
 const FortniteFallDamageCalculator = React.lazy(() => import('../components/tools/FortniteFallDamageCalculator'));
 const FortniteDistanceCalculator = React.lazy(() => import('../components/tools/FortniteDistanceCalculator'));
 const FortniteSessionTimer = React.lazy(() => import('../components/tools/FortniteSessionTimer'));
+const FortniteStormTimer = React.lazy(() => import('../components/tools/FortniteStormTimer'));
 const FortniteWeaponDpsCalculator = React.lazy(() => import('../components/tools/FortniteWeaponDpsCalculator'));
 // Pokémon GO tools
 const PokemonGoCpCalculator = React.lazy(() => import('../components/tools/PokemonGoCpCalculator'));
@@ -109,6 +110,7 @@ const PokemonGoIvCalculator = React.lazy(() => import('../components/tools/Pokem
 const PokemonGoEvolutionCpCalculator = React.lazy(() => import('../components/tools/PokemonGoEvolutionCpCalculator'));
 const PokemonGoLevelCalculator = React.lazy(() => import('../components/tools/PokemonGoLevelCalculator'));
 const PokemonGoStardustCalculator = React.lazy(() => import('../components/tools/PokemonGoStardustCalculator'));
+const PokemonGoTradeStardustCalculator = React.lazy(() => import('../components/tools/PokemonGoTradeStardustCalculator'));
 const PokemonGoCandyCalculator = React.lazy(() => import('../components/tools/PokemonGoCandyCalculator'));
 const PokemonGoPowerUpCostCalculator = React.lazy(() => import('../components/tools/PokemonGoPowerUpCostCalculator'));
 const PokemonGoRaidDamageCalculator = React.lazy(() => import('../components/tools/PokemonGoRaidDamageCalculator'));
@@ -141,7 +143,9 @@ const TtkCalculator = React.lazy(() => import('../components/tools/TtkCalculator
 const HeadshotPercentageCalculator = React.lazy(() => import('../components/tools/HeadshotPercentageCalculator'));
 const AdsSensitivityCalculator = React.lazy(() => import('../components/tools/AdsSensitivityCalculator'));
 const GenshinDamageCalculator = React.lazy(() => import('../components/tools/GenshinDamageCalculator'));
+const GenshinReactionCalculator = React.lazy(() => import('../components/tools/GenshinReactionCalculator'));
 const GenshinAscensionCalculator = React.lazy(() => import('../components/tools/GenshinAscensionCalculator'));
+const GenshinTalentCalculator = React.lazy(() => import('../components/tools/GenshinTalentCalculator'));
 const GenshinPrimogemWishIncomePlanner = React.lazy(() => import('../components/tools/GenshinPrimogemWishIncomePlanner'));
 const GenshinWishSimulator = React.lazy(() => import('../components/tools/GenshinWishSimulator'));
 const HelldiversBreakpointCalculator = React.lazy(() => import('../components/tools/HelldiversBreakpointCalculator'));
@@ -679,6 +683,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <FortniteDistanceCalculator />;
       case 'fortnite-session-timer':
         return <FortniteSessionTimer />;
+      case 'fortnite-storm-survival-timer':
+        return <FortniteStormTimer />;
       case 'fortnite-weapon-dps-calculator':
         return <FortniteWeaponDpsCalculator />;
       case 'pokemon-go-cp-calculator':
@@ -691,6 +697,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <PokemonGoLevelCalculator />;
       case 'pokemon-go-stardust-calculator':
         return <PokemonGoStardustCalculator />;
+      case 'pokemon-go-trade-stardust-calculator':
+        return <PokemonGoTradeStardustCalculator />;
       case 'pokemon-go-candy-calculator':
         return <PokemonGoCandyCalculator />;
       case 'pokemon-go-power-up-cost-calculator':
@@ -753,8 +761,12 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <AdsSensitivityCalculator />;
       case 'genshin-damage-calculator':
         return <GenshinDamageCalculator />;
+      case 'genshin-elemental-reaction-calculator':
+        return <GenshinReactionCalculator />;
       case 'genshin-ascension-calculator':
         return <GenshinAscensionCalculator />;
+      case 'genshin-talent-calculator':
+        return <GenshinTalentCalculator />;
       case 'genshin-primogem-wish-income-planner':
         return <GenshinPrimogemWishIncomePlanner />;
       case 'genshin-wish-simulator':
