@@ -105,6 +105,7 @@ const FortniteDistanceCalculator = React.lazy(() => import('../components/tools/
 const FortniteSessionTimer = React.lazy(() => import('../components/tools/FortniteSessionTimer'));
 const FortniteStormTimer = React.lazy(() => import('../components/tools/FortniteStormTimer'));
 const FortniteWeaponDpsCalculator = React.lazy(() => import('../components/tools/FortniteWeaponDpsCalculator'));
+const FortniteBuildMaterialsCalculator = React.lazy(() => import('../components/tools/FortniteBuildMaterialsCalculator'));
 // Pokémon GO tools
 const PokemonGoCpCalculator = React.lazy(() => import('../components/tools/PokemonGoCpCalculator'));
 const PokemonGoIvCalculator = React.lazy(() => import('../components/tools/PokemonGoIvCalculator'));
@@ -120,6 +121,8 @@ const PokemonGoCatchCpCalculator = React.lazy(() => import('../components/tools/
 const PokemonGoCatchRateCalculator = React.lazy(() => import('../components/tools/PokemonGoCatchRateCalculator'));
 const PokemonGoEvolutionXpPlanner = React.lazy(() => import('../components/tools/PokemonGoEvolutionXpPlanner'));
 const PokemonGoMegaEnergyCalculator = React.lazy(() => import('../components/tools/PokemonGoMegaEnergyCalculator'));
+const PokemonGoBuddyDistanceCalculator = React.lazy(() => import('../components/tools/PokemonGoBuddyDistanceCalculator'));
+const PokemonGoMaxCpCalculator = React.lazy(() => import('../components/tools/PokemonGoMaxCpCalculator'));
 // Palworld tools
 const PalworldBreedingCalculator = React.lazy(() => import('../components/tools/PalworldBreedingCalculator'));
 const PalworldReverseBreedingCalculator = React.lazy(() => import('../components/tools/PalworldReverseBreedingCalculator'));
@@ -694,6 +697,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <FortniteStormTimer />;
       case 'fortnite-weapon-dps-calculator':
         return <FortniteWeaponDpsCalculator />;
+      case 'fortnite-build-materials-calculator':
+        return <FortniteBuildMaterialsCalculator />;
       case 'pokemon-go-cp-calculator':
         return <PokemonGoCpCalculator />;
       case 'pokemon-go-iv-calculator':
@@ -722,6 +727,10 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <PokemonGoEvolutionXpPlanner />;
       case 'pokemon-go-mega-energy-calculator':
         return <PokemonGoMegaEnergyCalculator />;
+      case 'pokemon-go-buddy-distance-calculator':
+        return <PokemonGoBuddyDistanceCalculator />;
+      case 'pokemon-go-level-50-max-cp-calculator':
+        return <PokemonGoMaxCpCalculator />;
       case 'palworld-breeding-calculator':
         return <PalworldBreedingCalculator />;
       case 'palworld-reverse-breeding-calculator':
