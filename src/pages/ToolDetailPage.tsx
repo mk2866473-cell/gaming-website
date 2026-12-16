@@ -62,6 +62,8 @@ const MinecraftCapeElytraDesigner = React.lazy(() => import('../components/tools
 const MinecraftTexturePackMaker = React.lazy(() => import('../components/tools/MinecraftTexturePackMaker'));
 const MinecraftPaintingCreator = React.lazy(() => import('../components/tools/MinecraftPaintingCreator'));
 const MinecraftCropGrowthTimer = React.lazy(() => import('../components/tools/MinecraftCropGrowthTimer'));
+const MinecraftBeaconPlanner = React.lazy(() => import('../components/tools/MinecraftBeaconPlanner'));
+const MinecraftVillageRaidCalculator = React.lazy(() => import('../components/tools/MinecraftVillageRaidCalculator'));
 // Roblox tools
 const RobuxTaxCalculator = React.lazy(() => import('../components/tools/RobuxTaxCalculator'));
 const RobuxCalculator = React.lazy(() => import('../components/tools/RobuxCalculator'));
@@ -106,6 +108,7 @@ const FortniteSessionTimer = React.lazy(() => import('../components/tools/Fortni
 const FortniteStormTimer = React.lazy(() => import('../components/tools/FortniteStormTimer'));
 const FortniteWeaponDpsCalculator = React.lazy(() => import('../components/tools/FortniteWeaponDpsCalculator'));
 const FortniteBuildMaterialsCalculator = React.lazy(() => import('../components/tools/FortniteBuildMaterialsCalculator'));
+const FortniteBloomCalculator = React.lazy(() => import('../components/tools/FortniteBloomCalculator'));
 // Pokémon GO tools
 const PokemonGoCpCalculator = React.lazy(() => import('../components/tools/PokemonGoCpCalculator'));
 const PokemonGoIvCalculator = React.lazy(() => import('../components/tools/PokemonGoIvCalculator'));
@@ -147,6 +150,7 @@ const DpiCm360Calculator = React.lazy(() => import('../components/tools/DpiCm360
 const TtkCalculator = React.lazy(() => import('../components/tools/TtkCalculator'));
 const HeadshotPercentageCalculator = React.lazy(() => import('../components/tools/HeadshotPercentageCalculator'));
 const AdsSensitivityCalculator = React.lazy(() => import('../components/tools/AdsSensitivityCalculator'));
+const FovAspectRatioCalculator = React.lazy(() => import('../components/tools/FovAspectRatioCalculator'));
 const GenshinDamageCalculator = React.lazy(() => import('../components/tools/GenshinDamageCalculator'));
 const GenshinReactionCalculator = React.lazy(() => import('../components/tools/GenshinReactionCalculator'));
 const GenshinAscensionCalculator = React.lazy(() => import('../components/tools/GenshinAscensionCalculator'));
@@ -615,6 +619,10 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <MinecraftPaintingCreator onNavigate={onNavigate} />;
       case 'minecraft-crop-growth-timer':
         return <MinecraftCropGrowthTimer />;
+      case 'minecraft-pyramid-beacon-planner':
+        return <MinecraftBeaconPlanner />;
+      case 'minecraft-village-raid-calculator':
+        return <MinecraftVillageRaidCalculator />;
       case 'robux-tax-calculator':
         return <RobuxTaxCalculator />;
       case 'roblox-limited-resale-split-calculator':
@@ -699,6 +707,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <FortniteWeaponDpsCalculator />;
       case 'fortnite-build-materials-calculator':
         return <FortniteBuildMaterialsCalculator />;
+      case 'fortnite-first-shot-bloom-calculator':
+        return <FortniteBloomCalculator />;
       case 'pokemon-go-cp-calculator':
         return <PokemonGoCpCalculator />;
       case 'pokemon-go-iv-calculator':
@@ -777,6 +787,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <HeadshotPercentageCalculator />;
       case 'ads-sensitivity-calculator':
         return <AdsSensitivityCalculator />;
+      case 'fov-aspect-ratio-calculator':
+        return <FovAspectRatioCalculator />;
       case 'genshin-damage-calculator':
         return <GenshinDamageCalculator />;
       case 'genshin-elemental-reaction-calculator':
