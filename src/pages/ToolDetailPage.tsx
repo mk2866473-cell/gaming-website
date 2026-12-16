@@ -64,6 +64,8 @@ const MinecraftPaintingCreator = React.lazy(() => import('../components/tools/Mi
 const MinecraftCropGrowthTimer = React.lazy(() => import('../components/tools/MinecraftCropGrowthTimer'));
 const MinecraftBeaconPlanner = React.lazy(() => import('../components/tools/MinecraftBeaconPlanner'));
 const MinecraftVillageRaidCalculator = React.lazy(() => import('../components/tools/MinecraftVillageRaidCalculator'));
+const MinecraftPortalLinker = React.lazy(() => import('../components/tools/MinecraftPortalLinker'));
+const MinecraftFireworkCreator = React.lazy(() => import('../components/tools/MinecraftFireworkCreator'));
 // Roblox tools
 const RobuxTaxCalculator = React.lazy(() => import('../components/tools/RobuxTaxCalculator'));
 const RobuxCalculator = React.lazy(() => import('../components/tools/RobuxCalculator'));
@@ -141,6 +143,8 @@ const PalworldCondensationCalculator = React.lazy(() => import('../components/to
 const PalworldTechPointCalculator = React.lazy(() => import('../components/tools/PalworldTechPointCalculator'));
 const PalworldPassiveInheritanceCalculator = React.lazy(() => import('../components/tools/PalworldPassiveInheritanceCalculator'));
 const PalworldEggIncubationCalculator = React.lazy(() => import('../components/tools/PalworldEggIncubationCalculator'));
+const PalworldSanityCalculator = React.lazy(() => import('../components/tools/PalworldSanityCalculator'));
+const PalworldRanchCalculator = React.lazy(() => import('../components/tools/PalworldRanchCalculator'));
 const TeamGenerator = React.lazy(() => import('../components/tools/TeamGenerator'));
 const EsportsPrizePoolSplitCalculator = React.lazy(() => import('../components/tools/EsportsPrizePoolSplitCalculator'));
 const GamingDecisionWheel = React.lazy(() => import('../components/tools/GamingDecisionWheel'));
@@ -623,6 +627,10 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <MinecraftBeaconPlanner />;
       case 'minecraft-village-raid-calculator':
         return <MinecraftVillageRaidCalculator />;
+      case 'minecraft-3d-portal-linker':
+        return <MinecraftPortalLinker />;
+      case 'minecraft-firework-star-creator':
+        return <MinecraftFireworkCreator />;
       case 'robux-tax-calculator':
         return <RobuxTaxCalculator />;
       case 'roblox-limited-resale-split-calculator':
@@ -769,6 +777,10 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <PalworldPassiveInheritanceCalculator />;
       case 'palworld-egg-incubation-calculator':
         return <PalworldEggIncubationCalculator />;
+      case 'palworld-sanity-food-calculator':
+        return <PalworldSanityCalculator />;
+      case 'palworld-ranch-drop-calculator':
+        return <PalworldRanchCalculator />;
       case 'team-generator':
         return <TeamGenerator />;
       case 'esports-prize-pool-split-calculator':
