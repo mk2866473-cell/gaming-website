@@ -145,6 +145,8 @@ const PalworldPassiveInheritanceCalculator = React.lazy(() => import('../compone
 const PalworldEggIncubationCalculator = React.lazy(() => import('../components/tools/PalworldEggIncubationCalculator'));
 const PalworldSanityCalculator = React.lazy(() => import('../components/tools/PalworldSanityCalculator'));
 const PalworldRanchCalculator = React.lazy(() => import('../components/tools/PalworldRanchCalculator'));
+const PalworldSoulStatueCalculator = React.lazy(() => import('../components/tools/PalworldSoulStatueCalculator'));
+const PalworldPassiveStacker = React.lazy(() => import('../components/tools/PalworldPassiveStacker'));
 const TeamGenerator = React.lazy(() => import('../components/tools/TeamGenerator'));
 const EsportsPrizePoolSplitCalculator = React.lazy(() => import('../components/tools/EsportsPrizePoolSplitCalculator'));
 const GamingDecisionWheel = React.lazy(() => import('../components/tools/GamingDecisionWheel'));
@@ -155,6 +157,7 @@ const TtkCalculator = React.lazy(() => import('../components/tools/TtkCalculator
 const HeadshotPercentageCalculator = React.lazy(() => import('../components/tools/HeadshotPercentageCalculator'));
 const AdsSensitivityCalculator = React.lazy(() => import('../components/tools/AdsSensitivityCalculator'));
 const FovAspectRatioCalculator = React.lazy(() => import('../components/tools/FovAspectRatioCalculator'));
+const PingLatencyEstimator = React.lazy(() => import('../components/tools/PingLatencyEstimator'));
 const GenshinDamageCalculator = React.lazy(() => import('../components/tools/GenshinDamageCalculator'));
 const GenshinReactionCalculator = React.lazy(() => import('../components/tools/GenshinReactionCalculator'));
 const GenshinAscensionCalculator = React.lazy(() => import('../components/tools/GenshinAscensionCalculator'));
@@ -189,6 +192,7 @@ const Ps99GoldenRainbowCalculator = React.lazy(() => import('../components/tools
 const Ps99RapTracker = React.lazy(() => import('../components/tools/Ps99RapTracker'));
 const Ps99ClanBattleCalculator = React.lazy(() => import('../components/tools/Ps99ClanBattleCalculator'));
 const Ps99DiamondGrindOptimizer = React.lazy(() => import('../components/tools/Ps99DiamondGrindOptimizer'));
+const PetSimFusionCalculator = React.lazy(() => import('../components/tools/PetSimFusionCalculator'));
 const FirstDescendantDpsCalculator = React.lazy(() => import('../components/tools/FirstDescendantDpsCalculator'));
 const TfdSkillDamageSimulator = React.lazy(() => import('../components/tools/TfdSkillDamageSimulator'));
 const TfdReactorChecker = React.lazy(() => import('../components/tools/TfdReactorChecker'));
@@ -781,6 +785,10 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <PalworldSanityCalculator />;
       case 'palworld-ranch-drop-calculator':
         return <PalworldRanchCalculator />;
+      case 'palworld-pal-soul-statue-calculator':
+        return <PalworldSoulStatueCalculator />;
+      case 'palworld-passive-skills-stacker':
+        return <PalworldPassiveStacker />;
       case 'team-generator':
         return <TeamGenerator />;
       case 'esports-prize-pool-split-calculator':
@@ -801,6 +809,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <AdsSensitivityCalculator />;
       case 'fov-aspect-ratio-calculator':
         return <FovAspectRatioCalculator />;
+      case 'ping-latency-estimator':
+        return <PingLatencyEstimator />;
       case 'genshin-damage-calculator':
         return <GenshinDamageCalculator />;
       case 'genshin-elemental-reaction-calculator':
@@ -870,6 +880,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <Ps99ClanBattleCalculator />;
       case 'ps99-diamond-grind-optimizer':
         return <Ps99DiamondGrindOptimizer />;
+      case 'pet-sim-fusion-calculator':
+        return <PetSimFusionCalculator />;
       case 'tfd-weapon-dps-calculator':
       case 'descendant-module-capacity-weapon-dps-calculator':
       case 'tfd-dps-calculator':
