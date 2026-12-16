@@ -68,6 +68,7 @@ const MinecraftPortalLinker = React.lazy(() => import('../components/tools/Minec
 const MinecraftFireworkCreator = React.lazy(() => import('../components/tools/MinecraftFireworkCreator'));
 // Roblox tools
 const RobuxTaxCalculator = React.lazy(() => import('../components/tools/RobuxTaxCalculator'));
+const RobloxSoundIdTester = React.lazy(() => import('../components/tools/RobloxSoundIdTester'));
 const RobuxCalculator = React.lazy(() => import('../components/tools/RobuxCalculator'));
 const RobloxDevExCalculator = React.lazy(() => import('../components/tools/RobloxDevExCalculator'));
 const BloxFruitsCalculator = React.lazy(() => import('../components/tools/BloxFruitsCalculator'));
@@ -150,6 +151,9 @@ const PalworldPassiveStacker = React.lazy(() => import('../components/tools/Palw
 const TeamGenerator = React.lazy(() => import('../components/tools/TeamGenerator'));
 const EsportsPrizePoolSplitCalculator = React.lazy(() => import('../components/tools/EsportsPrizePoolSplitCalculator'));
 const GamingDecisionWheel = React.lazy(() => import('../components/tools/GamingDecisionWheel'));
+const CoinFlipDiceRoller = React.lazy(() => import('../components/tools/CoinFlipDiceRoller'));
+const DropSpotRandomizer = React.lazy(() => import('../components/tools/DropSpotRandomizer'));
+const TournamentBracketGenerator = React.lazy(() => import('../components/tools/TournamentBracketGenerator'));
 const MousePollingRateTest = React.lazy(() => import('../components/tools/MousePollingRateTest'));
 const TrueDpiAnalyzer = React.lazy(() => import('../components/tools/TrueDpiAnalyzer'));
 const DpiCm360Calculator = React.lazy(() => import('../components/tools/DpiCm360Calculator'));
@@ -157,6 +161,7 @@ const TtkCalculator = React.lazy(() => import('../components/tools/TtkCalculator
 const HeadshotPercentageCalculator = React.lazy(() => import('../components/tools/HeadshotPercentageCalculator'));
 const AdsSensitivityCalculator = React.lazy(() => import('../components/tools/AdsSensitivityCalculator'));
 const FovAspectRatioCalculator = React.lazy(() => import('../components/tools/FovAspectRatioCalculator'));
+const GamerAspectRatioCalculator = React.lazy(() => import('../components/tools/GamerAspectRatioCalculator'));
 const PingLatencyEstimator = React.lazy(() => import('../components/tools/PingLatencyEstimator'));
 const GenshinDamageCalculator = React.lazy(() => import('../components/tools/GenshinDamageCalculator'));
 const GenshinReactionCalculator = React.lazy(() => import('../components/tools/GenshinReactionCalculator'));
@@ -637,6 +642,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <MinecraftFireworkCreator />;
       case 'robux-tax-calculator':
         return <RobuxTaxCalculator />;
+      case 'roblox-sound-id-tester':
+        return <RobloxSoundIdTester />;
       case 'roblox-limited-resale-split-calculator':
         return <RobloxLimitedResaleSplitCalculator />;
       case 'robux-to-usd-calculator':
@@ -795,6 +802,12 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <EsportsPrizePoolSplitCalculator />;
       case 'gaming-decision-wheel':
         return <GamingDecisionWheel />;
+      case 'gaming-coin-flip-dice-roller':
+        return <CoinFlipDiceRoller />;
+      case 'gaming-drop-spot-randomizer':
+        return <DropSpotRandomizer />;
+      case 'tournament-bracket-generator':
+        return <TournamentBracketGenerator />;
       case 'mouse-polling-rate-test':
         return <MousePollingRateTest />;
       case 'true-dpi-analyzer':
@@ -809,6 +822,8 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <AdsSensitivityCalculator />;
       case 'fov-aspect-ratio-calculator':
         return <FovAspectRatioCalculator />;
+      case 'gamer-aspect-ratio-calculator':
+        return <GamerAspectRatioCalculator />;
       case 'ping-latency-estimator':
         return <PingLatencyEstimator />;
       case 'genshin-damage-calculator':
