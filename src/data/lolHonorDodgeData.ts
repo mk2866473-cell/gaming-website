@@ -204,7 +204,7 @@ export const LOL_DODGE_CONSTANTS = {
   tierDecayRule:
     'Penalty tier drops by 1 tier for every 24 hours elapsed without a dodge.',
   masterPlusRule:
-    'In Master, Grandmaster, and Challenger, dodging costs −20 LP and affects your matchmaking rating (MMR) since Patch 26.1.',
+    'In Master, Grandmaster, and Challenger, 1st dodge costs −20 LP and affects MMR (since Patch 26.1); 2nd and 3rd dodge LP penalties are unstated by Riot (−20 LP baseline).',
   aramBlessedCardNote:
     'ARAM dodging also loses the Blessed Card (bonus champion option).',
 } as const;
@@ -272,7 +272,10 @@ export function getLolDodgePenalty(input: LolDodgeInput): LolDodgeResult {
 
     const lockoutDisplay =
       lockoutMin >= 60 ? `${lockoutMin / 60} hours (720 min)` : `${lockoutMin} minutes`;
-    const lpPenaltyDisplay = lpLoss === 0 ? 'No LP loss (0 LP)' : `${lpLoss} LP`;
+    let lpPenaltyDisplay = lpLoss === 0 ? 'No LP loss (0 LP)' : `${lpLoss} LP`;
+    if (queue === 'ranked' && isMasterPlus && (tier === 2 || tier === 3)) {
+      lpPenaltyDisplay = '−20 LP (Unstated)';
+    }
 
     return {
       tierNumber: tier as 1 | 2 | 3,

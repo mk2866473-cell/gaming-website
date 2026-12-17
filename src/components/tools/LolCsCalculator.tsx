@@ -38,6 +38,7 @@ export default function LolCsCalculator() {
 
   const [outerPlatesInput, setOuterPlatesInput] = useState<string>('3');
   const [innerInhibPlatesInput, setInnerInhibPlatesInput] = useState<string>('0');
+  const [plateAlliesInput, setPlateAlliesInput] = useState<string>('1');
   const [firstTurret, setFirstTurret] = useState<boolean>(false);
   const [firstTurretAlliesInput, setFirstTurretAlliesInput] = useState<string>('1');
 
@@ -61,6 +62,7 @@ export default function LolCsCalculator() {
         firstBlood,
         outerPlatesBroken: parseInt(outerPlatesInput, 10) || 0,
         innerInhibPlatesBroken: parseInt(innerInhibPlatesInput, 10) || 0,
+        plateNearbyAllies: parseInt(plateAlliesInput, 10) || 1,
         firstTurret,
         firstTurretNearbyAllies: parseInt(firstTurretAlliesInput, 10) || 1,
         includeAmbientGold,
@@ -80,6 +82,7 @@ export default function LolCsCalculator() {
       firstBlood,
       outerPlatesInput,
       innerInhibPlatesInput,
+      plateAlliesInput,
       firstTurret,
       firstTurretAlliesInput,
       includeAmbientGold,
@@ -101,6 +104,7 @@ export default function LolCsCalculator() {
     setFirstBlood(false);
     setOuterPlatesInput('3');
     setInnerInhibPlatesInput('0');
+    setPlateAlliesInput('1');
     setFirstTurret(false);
     setFirstTurretAlliesInput('1');
     setIncludeAmbientGold(false);
@@ -164,12 +168,12 @@ export default function LolCsCalculator() {
     },
     {
       source: `Outer Turret Plates (${result.outerPlateGoldEach}g)`,
-      detail: `${parseInt(outerPlatesInput, 10) || 0} × ${result.outerPlateGoldEach}g at ${result.waveSummary.gameMinutes}m`,
+      detail: `${parseInt(outerPlatesInput, 10) || 0} × ${result.outerPlateGoldEach}g (${result.plateNearbyAllies} nearby) at ${result.waveSummary.gameMinutes}m`,
       gold: result.outerPlatesGold,
     },
     {
-      source: 'Inner / Inhibitor Plates (120g)',
-      detail: `${parseInt(innerInhibPlatesInput, 10) || 0} × 120g`,
+      source: `Inner / Inhibitor Plates (${result.innerInhibPlateGoldEach}g)`,
+      detail: `${parseInt(innerInhibPlatesInput, 10) || 0} × ${result.innerInhibPlateGoldEach}g (${result.plateNearbyAllies} nearby)`,
       gold: result.innerInhibPlatesGold,
     },
     {
@@ -501,10 +505,10 @@ export default function LolCsCalculator() {
 
             {/* Plates, First Turret & Optional Ambient Gold */}
             <div className="space-y-3 pt-3 border-t border-[var(--border)]/60">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label htmlFor="lol-gold-outerplates" className="block text-[11px] text-[var(--muted)] mb-1">
-                    Outer Turret Plates Broken ({result.outerPlateGoldEach}g each)
+                    Outer Turret Plates ({result.outerPlateGoldEach}g share)
                   </label>
                   <input
                     id="lol-gold-outerplates"
@@ -518,7 +522,7 @@ export default function LolCsCalculator() {
                 </div>
                 <div>
                   <label htmlFor="lol-gold-innerplates" className="block text-[11px] text-[var(--muted)] mb-1">
-                    Inner / Inhib Plates Broken (120g each)
+                    Inner/Inhib Plates ({result.innerInhibPlateGoldEach}g share)
                   </label>
                   <input
                     id="lol-gold-innerplates"
@@ -527,6 +531,20 @@ export default function LolCsCalculator() {
                     max={30}
                     value={innerInhibPlatesInput}
                     onChange={(e) => setInnerInhibPlatesInput(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-sm font-mono font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--primary)]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lol-gold-plateallies" className="block text-[11px] text-[var(--muted)] mb-1">
+                    Plate Gold Split (Nearby Allies 1–5)
+                  </label>
+                  <input
+                    id="lol-gold-plateallies"
+                    type="number"
+                    min={1}
+                    max={5}
+                    value={plateAlliesInput}
+                    onChange={(e) => setPlateAlliesInput(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-sm font-mono font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--primary)]"
                   />
                 </div>

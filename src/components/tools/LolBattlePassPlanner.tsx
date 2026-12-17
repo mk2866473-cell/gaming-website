@@ -356,12 +356,10 @@ export default function LolBattlePassPlanner() {
             Free-Track BE ({result.actVariant.id === 'worlds_2026' ? 'Worlds 2026' : 'Standard'})
           </div>
           <div className="text-2xl font-bold font-mono text-emerald-400 tabular-nums">
-            {result.actVariant.id === 'worlds_2026'
-              ? '20,250 BE'
-              : `${result.actVariant.freeTrackBeMain.toLocaleString()} BE+`}
+            {result.actVariant.freeTrackBeWithRepeatables.toLocaleString()} BE
           </div>
           <div className="text-xs text-[var(--muted)]">
-            +{result.actVariant.bePerRepeatable} BE/repeatable (8 repeatables)
+            {result.actVariant.freeTrackBeMain.toLocaleString()} main + {result.actVariant.beRepeatableCount} × {result.actVariant.bePerRepeatable} BE repeatables
           </div>
         </div>
       </div>

@@ -55,6 +55,8 @@ export const MASTER_BASE_ABSOLUTE_LP = IRON_TO_DIAMOND_TIERS.length * LOL_DIVISI
 export interface LolApexFloorInfo {
   tier: 'Master' | 'Grandmaster' | 'Challenger';
   floorLp: number;
+  resetRegionFloorLp: number;
+  otherRegionFloorLp: number;
   seasonLabel: string;
   requirementNote: string;
 }
@@ -63,6 +65,8 @@ export const LOL_APEX_FLOORS_S3_2026: ReadonlyArray<LolApexFloorInfo> = [
   {
     tier: 'Master',
     floorLp: 0,
+    resetRegionFloorLp: 0,
+    otherRegionFloorLp: 0,
     seasonLabel: 'Season 3 2026',
     requirementNote:
       'Enter at 100 LP in Diamond I; first 3 games demotion-protected; falling below 0 LP drops to Diamond I at 25 / 50 / 75 LP (based on games played / MMR).',
@@ -70,29 +74,81 @@ export const LOL_APEX_FLOORS_S3_2026: ReadonlyArray<LolApexFloorInfo> = [
   {
     tier: 'Grandmaster',
     floorLp: 400,
+    resetRegionFloorLp: 400,
+    otherRegionFloorLp: 200,
     seasonLabel: 'Season 3 2026',
     requirementNote:
-      '400 LP floor (raised from 200 in Season 2 2026) AND more LP than the region’s lowest Grandmaster.',
+      'Reset regions (NA/EUW/KR/SEA/VN): 400 LP floor; Other regions (BR/EUNE/TR/LATAM/TW/JP/RU/OCE/ME): 200 LP floor AND more LP than the region’s lowest Grandmaster.',
   },
   {
     tier: 'Challenger',
     floorLp: 800,
+    resetRegionFloorLp: 800,
+    otherRegionFloorLp: 500,
     seasonLabel: 'Season 3 2026',
     requirementNote:
-      '800 LP floor (raised from 500) AND more LP than the region’s lowest Challenger.',
+      'Reset regions (NA/EUW/KR/SEA/VN): 800 LP floor; Other regions (BR/EUNE/TR/LATAM/TW/JP/RU/OCE/ME): 500 LP floor AND more LP than the region’s lowest Challenger.',
   },
 ];
 
 export interface LolApexRegionSeats {
   regionGroup: string;
+  regionType: 'Reset Region' | 'Other Region';
   grandmasterSeats: number;
   challengerSeats: number;
+  gmFloorLp: number;
+  challengerFloorLp: number;
 }
 
 export const LOL_APEX_REGIONAL_SEATS: ReadonlyArray<LolApexRegionSeats> = [
-  { regionGroup: 'NA / EUW / KR / SEA', grandmasterSeats: 700, challengerSeats: 300 },
-  { regionGroup: 'BR / EUNE / TR / LATAM', grandmasterSeats: 500, challengerSeats: 200 },
-  { regionGroup: 'JP / RU / OCE', grandmasterSeats: 100, challengerSeats: 50 },
+  {
+    regionGroup: 'NA / EUW / KR / SEA',
+    regionType: 'Reset Region',
+    grandmasterSeats: 700,
+    challengerSeats: 300,
+    gmFloorLp: 400,
+    challengerFloorLp: 800,
+  },
+  {
+    regionGroup: 'VN (Vietnam)',
+    regionType: 'Reset Region',
+    grandmasterSeats: 700,
+    challengerSeats: 300,
+    gmFloorLp: 400,
+    challengerFloorLp: 800,
+  },
+  {
+    regionGroup: 'BR / EUNE / TR / LATAM',
+    regionType: 'Other Region',
+    grandmasterSeats: 500,
+    challengerSeats: 200,
+    gmFloorLp: 200,
+    challengerFloorLp: 500,
+  },
+  {
+    regionGroup: 'TW (Taiwan)',
+    regionType: 'Other Region',
+    grandmasterSeats: 500,
+    challengerSeats: 200,
+    gmFloorLp: 200,
+    challengerFloorLp: 500,
+  },
+  {
+    regionGroup: 'JP / RU / OCE',
+    regionType: 'Other Region',
+    grandmasterSeats: 100,
+    challengerSeats: 50,
+    gmFloorLp: 200,
+    challengerFloorLp: 500,
+  },
+  {
+    regionGroup: 'ME (Middle East)',
+    regionType: 'Other Region',
+    grandmasterSeats: 100,
+    challengerSeats: 50,
+    gmFloorLp: 200,
+    challengerFloorLp: 500,
+  },
 ];
 
 export const LOL_RANKED_SYSTEM_FACTS = {

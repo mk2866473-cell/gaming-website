@@ -324,13 +324,13 @@ export default function LolAccountLevelCalculator() {
 
         <div className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--border)] space-y-1">
           <div className="text-xs font-semibold text-[var(--text-soft)]">
-            Level {result.currentLevel} Earn Rate Band
+            Level {result.currentLevel} Earn Rate (Co-op vs AI)
           </div>
           <div className="text-2xl font-bold font-mono text-emerald-400 tabular-nums">
             {result.earnRateBand.earnRatePct}% XP Rate
           </div>
           <div className="text-xs text-[var(--muted)]">
-            {result.earnRateBand.levels}
+            {result.earnRateBand.levels} (Co-op vs AI only)
           </div>
         </div>
       </div>
@@ -413,17 +413,17 @@ export default function LolAccountLevelCalculator() {
         <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] overflow-hidden">
           <div className="px-4 py-3 border-b border-[var(--border)] space-y-0.5">
             <h3 className="text-sm font-bold text-[var(--text)]">
-              XP Earn-Rate Bands &amp; Match Eligibility (§9)
+              Co-op vs AI XP Earn-Rate Bands &amp; Match Eligibility (§9)
             </h3>
             <p className="text-xs text-[var(--muted)]">
-              {LOL_ACCOUNT_UNLOCK_RULES.halfwayAnchorNote}
+              100% / 90% / 80% earn-rate bands apply to Co-op vs AI only (PvP is 100% across all levels). {LOL_ACCOUNT_UNLOCK_RULES.halfwayAnchorNote}
             </p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]">
-                  <th className="py-2 px-4 font-semibold">Account Level Band</th>
+                  <th className="py-2 px-4 font-semibold">Account Level Band (Co-op vs AI only)</th>
                   <th className="py-2 px-4 font-semibold text-right">Earn Rate</th>
                   <th className="py-2 px-4 font-semibold">Notes</th>
                 </tr>

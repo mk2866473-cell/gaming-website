@@ -261,37 +261,48 @@ export const OSRS_MELEE_POTIONS: ReadonlyArray<OsrsMeleePotionOption> = [
 export interface OsrsMeleePrayerOption {
   id: OsrsMeleePrayerId;
   label: string;
-  multiplier: number;
-  percent: number;
+  multiplier: number; // strength multiplier
+  percent: number; // strength percent
+  attackPercent: number; // attack multiplier percent
 }
 
 export const OSRS_MELEE_PRAYERS: ReadonlyArray<OsrsMeleePrayerOption> = [
-  { id: 'none', label: 'None (×1.00)', multiplier: 1.0, percent: 100 },
+  { id: 'none', label: 'None (×1.00)', multiplier: 1.0, percent: 100, attackPercent: 100 },
   {
     id: 'burst_of_strength',
-    label: 'Burst of Strength (×1.05)',
+    label: 'Burst of Strength (×1.05 Str / ×1.00 Atk)',
     multiplier: 1.05,
-    percent: 105
+    percent: 105,
+    attackPercent: 100
   },
   {
     id: 'superhuman_strength',
-    label: 'Superhuman Strength (×1.10)',
+    label: 'Superhuman Strength (×1.10 Str / ×1.00 Atk)',
     multiplier: 1.1,
-    percent: 110
+    percent: 110,
+    attackPercent: 100
   },
   {
     id: 'ultimate_strength',
-    label: 'Ultimate Strength (×1.15)',
+    label: 'Ultimate Strength (×1.15 Str / ×1.00 Atk)',
     multiplier: 1.15,
-    percent: 115
+    percent: 115,
+    attackPercent: 100
   },
   {
     id: 'chivalry',
-    label: 'Chivalry (×1.18)',
+    label: 'Chivalry (×1.18 Str / ×1.15 Atk)',
     multiplier: 1.18,
-    percent: 118
+    percent: 118,
+    attackPercent: 115
   },
-  { id: 'piety', label: 'Piety (×1.23)', multiplier: 1.23, percent: 123 }
+  {
+    id: 'piety',
+    label: 'Piety (×1.23 Str / ×1.20 Atk)',
+    multiplier: 1.23,
+    percent: 123,
+    attackPercent: 120
+  }
 ];
 
 export interface OsrsMeleeStanceOption {
@@ -565,13 +576,13 @@ export function calculateOsrsMeleeDps(
   const attackPotionBoost = attackBoostOption.computeBoost(baseAttackLevel);
   const boostedAttackLevel = baseAttackLevel + attackPotionBoost;
   const afterAttackPrayer = Math.floor(
-    (boostedAttackLevel * prayerOption.percent) / 100
+    (boostedAttackLevel * prayerOption.attackPercent) / 100
   );
   const attackStanceBonus = stanceOption.attackBonus;
   const effectiveAttack = computeEffectiveMeleeLevel(
     baseAttackLevel,
     attackPotionBoost,
-    prayerOption.percent,
+    prayerOption.attackPercent,
     attackStanceBonus
   );
 

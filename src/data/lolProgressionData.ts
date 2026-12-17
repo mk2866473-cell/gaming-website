@@ -189,9 +189,9 @@ export interface LolXpEarnRateBand {
 }
 
 export const LOL_XP_EARN_RATE_BANDS: ReadonlyArray<LolXpEarnRateBand> = [
-  { levels: 'Levels 1–9', earnRatePct: 100, note: 'Full base XP rate' },
-  { levels: 'Levels 10–19', earnRatePct: 90, note: '90% XP earn rate' },
-  { levels: 'Levels 20–29', earnRatePct: 80, note: '80% XP earn rate (roughly half total XP comes after Lv 22)' },
+  { levels: 'Levels 1–9', earnRatePct: 100, note: 'Co-op vs AI only: 100% earn rate (PvP is 100% across all levels)' },
+  { levels: 'Levels 10–19', earnRatePct: 90, note: 'Co-op vs AI only: 90% earn rate (PvP is 100% across all levels)' },
+  { levels: 'Levels 20–29', earnRatePct: 80, note: 'Co-op vs AI only: 80% earn rate (PvP is 100% across all levels; roughly half total XP comes after Lv 22)' },
 ];
 
 export interface LolAccountXpPreset {

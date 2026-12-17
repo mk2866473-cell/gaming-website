@@ -316,7 +316,11 @@ export default function LolDodgePenaltyChecker() {
                       {row.blessedCardLost ? (
                         <span className="text-rose-300">Blessed Card (bonus champion) lost</span>
                       ) : isMasterPlus ? (
-                        <span className="text-amber-300">MMR decreased</span>
+                        <span className="text-amber-300">
+                          {row.tierNumber === 1
+                            ? 'MMR decreased (−20 LP)'
+                            : 'MMR decreased · 2nd/3rd LP unstated by Riot'}
+                        </span>
                       ) : (
                         <span className="text-[var(--muted)]">Standard lockout</span>
                       )}

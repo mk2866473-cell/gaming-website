@@ -100,6 +100,8 @@ export function calculateSpawnedWaves(gameMinutesInput: number): LolWaveSpawnSum
 
   let wavesSpawned = 0;
   let cannonsSpawned = 0;
+  let meleeSpawned = 0;
+  let casterSpawned = 0;
 
   if (gameSeconds > LOL_CS_WAVE_CONSTANTS.firstWaveSec) {
     let t = LOL_CS_WAVE_CONSTANTS.firstWaveSec;
@@ -108,21 +110,36 @@ export function calculateSpawnedWaves(gameMinutesInput: number): LolWaveSpawnSum
     // Simulate wave timestamps strictly before T (e.g. by 10:00 -> 0:30 to 9:30 = 19 waves)
     while (t < gameSeconds && wavesSpawned < 1000) {
       wavesSpawned += 1;
+      let isCannonWave = false;
 
       if (t >= LOL_CS_WAVE_CONSTANTS.cannonEveryWaveStartSec) {
         cannonsSpawned += 1;
+        isCannonWave = true;
       } else if (t >= LOL_CS_WAVE_CONSTANTS.midIntervalStartSec) {
         midPhaseWaveIdx += 1;
         // Wave 27 at 13:30 was a cannon wave; from 14:00 cannons spawn every 2nd wave
         if (midPhaseWaveIdx % 2 === 0) {
           cannonsSpawned += 1;
+          isCannonWave = true;
         }
       } else {
         // Early phase: cannon every 3rd wave starting on wave 3 (3, 6, 9, 12, 15, 18...)
         if (wavesSpawned % 3 === 0) {
           cannonsSpawned += 1;
+          isCannonWave = true;
         }
       }
+
+      // Wave composition:
+      // From 14:00 (midIntervalStartSec), cannon waves have 2 melee minions instead of 3.
+      // From 30:00 (lateIntervalStartSec), cannon waves have 2 caster minions instead of 3.
+      const meleeInThisWave =
+        isCannonWave && t >= LOL_CS_WAVE_CONSTANTS.midIntervalStartSec ? 2 : 3;
+      const casterInThisWave =
+        isCannonWave && t >= LOL_CS_WAVE_CONSTANTS.lateIntervalStartSec ? 2 : 3;
+
+      meleeSpawned += meleeInThisWave;
+      casterSpawned += casterInThisWave;
 
       if (t < LOL_CS_WAVE_CONSTANTS.midIntervalStartSec) {
         t += LOL_CS_WAVE_CONSTANTS.earlyIntervalSec;
@@ -134,19 +151,17 @@ export function calculateSpawnedWaves(gameMinutesInput: number): LolWaveSpawnSum
     }
   }
 
-  const meleeSpawned = wavesSpawned * LOL_CS_WAVE_CONSTANTS.meleePerWave;
-  const casterSpawned = wavesSpawned * LOL_CS_WAVE_CONSTANTS.casterPerWave;
   const totalMinionsSpawned = meleeSpawned + casterSpawned + cannonsSpawned;
 
   let currentCadenceLabel = 'Pre-spawn (first wave 0:30)';
   if (gameSeconds >= LOL_CS_WAVE_CONSTANTS.lateIntervalStartSec) {
-    currentCadenceLabel = '20s waves · Cannon every wave';
+    currentCadenceLabel = '20s waves · Cannon every wave (2 melee / 2 casters)';
   } else if (gameSeconds >= LOL_CS_WAVE_CONSTANTS.cannonEveryWaveStartSec) {
-    currentCadenceLabel = '25s waves · Cannon every wave (25:00+)';
+    currentCadenceLabel = '25s waves · Cannon every wave (25:00+ · 2 melee on cannons)';
   } else if (gameSeconds >= LOL_CS_WAVE_CONSTANTS.midIntervalStartSec) {
-    currentCadenceLabel = '25s waves · Cannon every 2nd wave (14:00+)';
+    currentCadenceLabel = '25s waves · Cannon every 2nd wave (14:00+ · 2 melee on cannons)';
   } else if (gameSeconds >= LOL_CS_WAVE_CONSTANTS.firstWaveSec) {
-    currentCadenceLabel = '30s waves · Cannon every 3rd wave';
+    currentCadenceLabel = '30s waves · Cannon every 3rd wave (3 melee / 3 casters)';
   }
 
   const currentCannonGoldAtTime =
@@ -205,6 +220,7 @@ export interface LolCsGoldInput {
   firstBlood: boolean;
   outerPlatesBroken: number;
   innerInhibPlatesBroken: number;
+  plateNearbyAllies?: number; // 1 = solo, 2-5 = split
   firstTurret: boolean;
   firstTurretNearbyAllies: number;
   includeAmbientGold: boolean;
@@ -226,8 +242,10 @@ export interface LolCsGoldResult {
   firstBloodGold: number;
   assistGoldEach: number;
   assistsGold: number;
+  plateNearbyAllies: number;
   outerPlateGoldEach: number;
   outerPlatesGold: number;
+  innerInhibPlateGoldEach: number;
   innerInhibPlatesGold: number;
   firstTurretGold: number;
   ambientGold: number;
@@ -273,11 +291,16 @@ export function calculateLolCsAndGold(input: LolCsGoldInput): LolCsGoldResult {
   );
   const assistsGold = Math.round(assists * assistGoldEach);
 
+  const plateNearbyAllies = Math.max(
+    1,
+    Math.min(5, Math.round(Number(input.plateNearbyAllies) || 1))
+  );
   const outerPlatesBroken = Math.max(0, Math.round(Number(input.outerPlatesBroken) || 0));
   const innerInhibPlatesBroken = Math.max(0, Math.round(Number(input.innerInhibPlatesBroken) || 0));
-  const outerPlateGoldEach = waveSummary.outerPlateGoldAtTime;
+  const outerPlateGoldEach = Math.round(waveSummary.outerPlateGoldAtTime / plateNearbyAllies);
   const outerPlatesGold = outerPlatesBroken * outerPlateGoldEach;
-  const innerInhibPlatesGold = innerInhibPlatesBroken * LOL_COMBAT_GOLD_CONSTANTS.plateBaseGold;
+  const innerInhibPlateGoldEach = Math.round(LOL_COMBAT_GOLD_CONSTANTS.plateBaseGold / plateNearbyAllies);
+  const innerInhibPlatesGold = innerInhibPlatesBroken * innerInhibPlateGoldEach;
 
   const firstTurretAllies = Math.max(
     1,
@@ -316,8 +339,10 @@ export function calculateLolCsAndGold(input: LolCsGoldInput): LolCsGoldResult {
     firstBloodGold,
     assistGoldEach,
     assistsGold,
+    plateNearbyAllies,
     outerPlateGoldEach,
     outerPlatesGold,
+    innerInhibPlateGoldEach,
     innerInhibPlatesGold,
     firstTurretGold,
     ambientGold,
@@ -511,6 +536,7 @@ export interface Season16RoleQuestConfig {
     top: number;
     mid: number;
     bot: number;
+    support: number;
     junglePetStacks: number;
   };
   pointSources: {
@@ -521,8 +547,15 @@ export interface Season16RoleQuestConfig {
     turretBase: number;
     epicMonsterTakedown: number;
     championTakedown: number;
+    midChampionTakedown: number;
     midDamageRateRanged: number;
     midDamageRateMelee: number;
+    passiveOwnLanePerSec: number;
+    passiveOutsideLanePerSec: number;
+    passiveStartSeconds: number;
+    otherLaneMinScale: number;
+    otherLaneMaxScale: number;
+    supportAtlasGoldPerPoint: number;
   };
 }
 
@@ -538,6 +571,7 @@ export const SEASON_16_ROLE_QUEST_CONFIG: Season16RoleQuestConfig = {
     top: 1200,
     mid: 1350,
     bot: 1350,
+    support: 800,
     junglePetStacks: 35, // was 40 pre-26.1
   },
   pointSources: {
@@ -548,15 +582,22 @@ export const SEASON_16_ROLE_QUEST_CONFIG: Season16RoleQuestConfig = {
     turretBase: 25, // x2 in own lane = 50
     epicMonsterTakedown: 30,
     championTakedown: 15,
+    midChampionTakedown: 25,
     midDamageRateRanged: 0.015, // 1.5%
     midDamageRateMelee: 0.03, // 3%
+    passiveOwnLanePerSec: 1.5, // 1.5 pts/sec in own lane starting from 1:05
+    passiveOutsideLanePerSec: 1 / 3, // 1 pt / 3 sec outside own lane starting from 1:05
+    passiveStartSeconds: 65, // 1:05 game time
+    otherLaneMinScale: 0.25, // 25% of own-lane value at 0% quest progress
+    otherLaneMaxScale: 1.0, // 100% of own-lane value at 100% quest completion
+    supportAtlasGoldPerPoint: 1, // 1 pt per World Atlas quest gold
   },
 };
 
 export interface LolRoleQuestMeta {
   id: LolQuestRoleId;
   label: string;
-  modelType: 'points' | 'pet_stacks' | 'charge_based';
+  modelType: 'points' | 'pet_stacks';
   rewardHeadline: string;
   rewardDetails: string[];
 }
@@ -566,43 +607,42 @@ export const LOL_ROLE_QUEST_ROLES: ReadonlyArray<LolRoleQuestMeta> = [
     id: 'top',
     label: 'Top Lane',
     modelType: 'points',
-    rewardHeadline: 'Level Cap 20 + Bonus XP + Unleashed Teleport / Shield',
+    rewardHeadline: 'Level Cap 20 + Bonus XP (+11% & +80 XP/Takedown) + Unleashed TP / 35% Shield',
     rewardDetails: [
       'Level cap raised to 20.',
       '+600 XP granted immediately on completion.',
-      '+12.5% XP from all sources afterwards.',
-      'Free Unleashed Teleport if Teleport not taken — or a 30% max-HP shield on Teleport arrival if taken.',
+      '+11% XP from all sources afterwards and +80 XP per champion takedown.',
+      'Free Unleashed Teleport if Teleport not taken — or a 35% max-HP shield on Teleport arrival if taken.',
     ],
   },
   {
     id: 'mid',
     label: 'Mid Lane',
     modelType: 'points',
-    rewardHeadline: 'Free Tier-3 Boots Upgrade + Empowered Recall',
+    rewardHeadline: '+8% AD/AP + Free Tier-3 Boots Upgrade',
     rewardDetails: [
+      '+8% Attack Damage (AD) and Ability Power (AP) on completion.',
       'Tier-2 boots auto-upgrade to Tier-3 for free.',
-      'Empowered Recall (4s channel instead of 8s) with 5-min cooldown.',
-      'Champion takedowns reduce Empowered Recall cooldown by 1 minute.',
     ],
   },
   {
     id: 'bot',
     label: 'Bot / ADC',
     modelType: 'points',
-    rewardHeadline: '+300g + Scaling Farm/Kill Gold + 7th Item Slot',
+    rewardHeadline: '+300g + Scaling Farm/Kill Gold (+40g/Takedown) + 7th Item Slot',
     rewardDetails: [
       '+300g lump-sum bonus on completion.',
-      '+2g per minion kill and +50g per takedown for the rest of the game.',
+      '+2g per minion kill and +40g per champion takedown for the rest of the game.',
       'Boots move into the quest slot (opening a 7th item slot).',
     ],
   },
   {
     id: 'support',
     label: 'Support',
-    modelType: 'charge_based',
-    rewardHeadline: 'World Atlas Stacking (Charge-Based) — 40g Control Wards',
+    modelType: 'points',
+    rewardHeadline: '800 Quest Points — Bounty of Worlds + 40g Control Wards',
     rewardDetails: [
-      'Support quests stack via World Atlas charges rather than lane points.',
+      'Support Role Quest completes at 800 points (passive lane presence, World Atlas gold, takedowns, and objectives).',
       'Completion reduces Control Ward cost to 40g.',
       'Up to 2 Control Wards stored directly inside the quest slot.',
     ],
@@ -630,8 +670,11 @@ export interface LolRoleQuestInput {
   otherLaneTurrets: number;
   epicMonsterTakedowns: number;
   championTakedowns: number;
+  passiveOwnLaneSeconds: number;
+  passiveOutsideLaneSeconds: number;
   midRangeType: LolMidRangeType;
   championDamageDealt: number;
+  supportAtlasGold?: number;
   petStacks: number;
 }
 
@@ -645,13 +688,14 @@ export interface LolRoleQuestSourceRow {
 
 export interface LolRoleQuestResult {
   roleMeta: LolRoleQuestMeta;
-  modelType: 'points' | 'pet_stacks' | 'charge_based';
+  modelType: 'points' | 'pet_stacks';
   breakdown: LolRoleQuestSourceRow[];
   totalEarned: number; // points or pet stacks
   threshold: number;
   progressPct: number;
   remaining: number;
   isComplete: boolean;
+  otherLaneScalePct: number;
 }
 
 export function calculateLolRoleQuest(
@@ -660,19 +704,6 @@ export function calculateLolRoleQuest(
 ): LolRoleQuestResult {
   const roleMeta =
     LOL_ROLE_QUEST_ROLES.find((r) => r.id === input.role) ?? LOL_ROLE_QUEST_ROLES[0];
-
-  if (roleMeta.id === 'support') {
-    return {
-      roleMeta,
-      modelType: 'charge_based',
-      breakdown: [],
-      totalEarned: 0,
-      threshold: 0,
-      progressPct: 0,
-      remaining: 0,
-      isComplete: false,
-    };
-  }
 
   if (roleMeta.id === 'jungle') {
     const petStacks = Math.max(0, Math.round(Number(input.petStacks) || 0));
@@ -696,12 +727,24 @@ export function calculateLolRoleQuest(
       progressPct,
       remaining,
       isComplete: petStacks >= threshold,
+      otherLaneScalePct: 100,
     };
   }
 
   const ps = config.pointSources;
   const mult = ps.ownLaneMultiplier;
   const minionBase = roleMeta.id === 'bot' ? ps.botMinionBase : ps.laneMinionBase;
+
+  const threshold = Math.max(
+    1,
+    roleMeta.id === 'top'
+      ? config.thresholds.top
+      : roleMeta.id === 'mid'
+      ? config.thresholds.mid
+      : roleMeta.id === 'support'
+      ? config.thresholds.support
+      : config.thresholds.bot
+  );
 
   const ownMinions = Math.max(0, Math.round(Number(input.ownLaneMinions) || 0));
   const otherMinions = Math.max(0, Math.round(Number(input.otherLaneMinions) || 0));
@@ -711,17 +754,71 @@ export function calculateLolRoleQuest(
   const otherTurrets = Math.max(0, Math.round(Number(input.otherLaneTurrets) || 0));
   const epicTakedowns = Math.max(0, Math.round(Number(input.epicMonsterTakedowns) || 0));
   const champTakedowns = Math.max(0, Math.round(Number(input.championTakedowns) || 0));
+  const passiveOwnSec = Math.max(0, Math.round(Number(input.passiveOwnLaneSeconds) || 0));
+  const passiveOutsideSec = Math.max(0, Math.round(Number(input.passiveOutsideLaneSeconds) || 0));
 
   const ownMinionPts = ownMinions * minionBase * mult;
-  const otherMinionPts = otherMinions * minionBase;
   const ownPlatePts = ownPlates * ps.turretPlateBase * mult;
-  const otherPlatePts = otherPlates * ps.turretPlateBase;
   const ownTurretPts = ownTurrets * ps.turretBase * mult;
-  const otherTurretPts = otherTurrets * ps.turretBase;
   const epicPts = epicTakedowns * ps.epicMonsterTakedown;
-  const champPts = champTakedowns * ps.championTakedown;
+  const champRate = roleMeta.id === 'mid' ? ps.midChampionTakedown : ps.championTakedown;
+  const champPts = champTakedowns * champRate;
+  const passiveOwnPts = Number((passiveOwnSec * ps.passiveOwnLanePerSec).toFixed(1));
+  const passiveOutsidePts = Number((passiveOutsideSec * ps.passiveOutsideLanePerSec).toFixed(1));
+
+  let damagePts = 0;
+  const dmg = Math.max(0, Math.round(Number(input.championDamageDealt) || 0));
+  const midRate =
+    input.midRangeType === 'melee' ? ps.midDamageRateMelee : ps.midDamageRateRanged;
+  if (roleMeta.id === 'mid') {
+    damagePts = Number((dmg * midRate).toFixed(1));
+  }
+
+  let supportAtlasPts = 0;
+  const supportAtlasGold = Math.max(0, Math.round(Number(input.supportAtlasGold) || 0));
+  if (roleMeta.id === 'support') {
+    supportAtlasPts = Number((supportAtlasGold * ps.supportAtlasGoldPerPoint).toFixed(1));
+  }
+
+  const nonOtherLanePoints =
+    ownMinionPts +
+    ownPlatePts +
+    ownTurretPts +
+    epicPts +
+    champPts +
+    passiveOwnPts +
+    passiveOutsidePts +
+    damagePts +
+    supportAtlasPts;
+
+  const fillFraction = Math.min(1, Math.max(0, nonOtherLanePoints / threshold));
+  const otherLaneScale =
+    ps.otherLaneMinScale + (ps.otherLaneMaxScale - ps.otherLaneMinScale) * fillFraction;
+  const otherLaneScalePct = Number((otherLaneScale * 100).toFixed(1));
+
+  const otherMinionRate = Number((minionBase * mult * otherLaneScale).toFixed(2));
+  const otherPlateRate = Number((ps.turretPlateBase * mult * otherLaneScale).toFixed(1));
+  const otherTurretRate = Number((ps.turretBase * mult * otherLaneScale).toFixed(1));
+
+  const otherMinionPts = Number((otherMinions * minionBase * mult * otherLaneScale).toFixed(1));
+  const otherPlatePts = Number((otherPlates * ps.turretPlateBase * mult * otherLaneScale).toFixed(1));
+  const otherTurretPts = Number((otherTurrets * ps.turretBase * mult * otherLaneScale).toFixed(1));
 
   const breakdown: LolRoleQuestSourceRow[] = [
+    {
+      id: 'passive_own_lane',
+      label: 'Passive Points in Own Lane (from 1:05)',
+      countDisplay: `${passiveOwnSec}s`,
+      rateDisplay: `+${ps.passiveOwnLanePerSec} pts/sec`,
+      points: passiveOwnPts,
+    },
+    {
+      id: 'passive_outside_lane',
+      label: 'Passive Points Outside Own Lane (from 1:05)',
+      countDisplay: `${passiveOutsideSec}s`,
+      rateDisplay: '+1 pt / 3 sec (0.33/s)',
+      points: passiveOutsidePts,
+    },
     {
       id: 'own_minions',
       label: 'Own-Lane Minion Kills',
@@ -733,7 +830,7 @@ export function calculateLolRoleQuest(
       id: 'other_minions',
       label: 'Other-Lane Minion Kills',
       countDisplay: String(otherMinions),
-      rateDisplay: `+${minionBase} pts`,
+      rateDisplay: `+${otherMinionRate} pts (${otherLaneScalePct}% of own lane)`,
       points: otherMinionPts,
     },
     {
@@ -747,7 +844,7 @@ export function calculateLolRoleQuest(
       id: 'other_plates',
       label: 'Other-Lane Turret Plates',
       countDisplay: String(otherPlates),
-      rateDisplay: `+${ps.turretPlateBase} pts`,
+      rateDisplay: `+${otherPlateRate} pts (${otherLaneScalePct}% of own lane)`,
       points: otherPlatePts,
     },
     {
@@ -761,7 +858,7 @@ export function calculateLolRoleQuest(
       id: 'other_turrets',
       label: 'Other-Lane Turrets',
       countDisplay: String(otherTurrets),
-      rateDisplay: `+${ps.turretBase} pts`,
+      rateDisplay: `+${otherTurretRate} pts (${otherLaneScalePct}% of own lane)`,
       points: otherTurretPts,
     },
     {
@@ -775,35 +872,32 @@ export function calculateLolRoleQuest(
       id: 'champion_takedowns',
       label: 'Champion Takedowns',
       countDisplay: String(champTakedowns),
-      rateDisplay: `+${ps.championTakedown} pts`,
+      rateDisplay: `+${champRate} pts${roleMeta.id === 'mid' ? ' (Mid bonus)' : ''}`,
       points: champPts,
     },
   ];
 
-  let damagePts = 0;
   if (roleMeta.id === 'mid') {
-    const dmg = Math.max(0, Math.round(Number(input.championDamageDealt) || 0));
-    const rate =
-      input.midRangeType === 'melee' ? ps.midDamageRateMelee : ps.midDamageRateRanged;
-    damagePts = Number((dmg * rate).toFixed(1));
     breakdown.push({
       id: 'mid_damage',
       label: `Champion Damage (${input.midRangeType === 'melee' ? 'Melee' : 'Ranged'})`,
       countDisplay: dmg.toLocaleString(),
-      rateDisplay: `${(rate * 100).toFixed(1)}% of damage`,
+      rateDisplay: `${(midRate * 100).toFixed(1)}% of damage`,
       points: damagePts,
     });
   }
 
+  if (roleMeta.id === 'support') {
+    breakdown.push({
+      id: 'support_atlas_gold',
+      label: 'World Atlas Quest Gold',
+      countDisplay: `${supportAtlasGold.toLocaleString()}g`,
+      rateDisplay: `+${ps.supportAtlasGoldPerPoint} pt per 1g`,
+      points: supportAtlasPts,
+    });
+  }
+
   const totalEarned = Number(breakdown.reduce((s, r) => s + r.points, 0).toFixed(1));
-  const threshold = Math.max(
-    1,
-    roleMeta.id === 'top'
-      ? config.thresholds.top
-      : roleMeta.id === 'mid'
-      ? config.thresholds.mid
-      : config.thresholds.bot
-  );
   const remaining = Number(Math.max(0, threshold - totalEarned).toFixed(1));
   const progressPct = Number(((totalEarned / threshold) * 100).toFixed(1));
 
@@ -816,5 +910,6 @@ export function calculateLolRoleQuest(
     progressPct,
     remaining,
     isComplete: totalEarned >= threshold,
+    otherLaneScalePct,
   };
 }

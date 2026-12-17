@@ -31,8 +31,11 @@ export default function LolRoleQuestCalculator() {
   const [otherLaneTurrets, setOtherLaneTurrets] = useState<string>('0');
   const [epicMonsters, setEpicMonsters] = useState<string>('0');
   const [championTakedowns, setChampionTakedowns] = useState<string>('10');
+  const [passiveOwnLaneSeconds, setPassiveOwnLaneSeconds] = useState<string>('360');
+  const [passiveOutsideLaneSeconds, setPassiveOutsideLaneSeconds] = useState<string>('60');
   const [midRangeType, setMidRangeType] = useState<LolMidRangeType>('ranged');
   const [championDamageDealt, setChampionDamageDealt] = useState<string>('10000');
+  const [supportAtlasGold, setSupportAtlasGold] = useState<string>('400');
   const [petStacks, setPetStacks] = useState<string>('35');
 
   // Single editable Season 16 config state (§12 highest season-change risk)
@@ -55,8 +58,11 @@ export default function LolRoleQuestCalculator() {
           otherLaneTurrets: parseInt(otherLaneTurrets, 10) || 0,
           epicMonsterTakedowns: parseInt(epicMonsters, 10) || 0,
           championTakedowns: parseInt(championTakedowns, 10) || 0,
+          passiveOwnLaneSeconds: parseInt(passiveOwnLaneSeconds, 10) || 0,
+          passiveOutsideLaneSeconds: parseInt(passiveOutsideLaneSeconds, 10) || 0,
           midRangeType,
           championDamageDealt: parseInt(championDamageDealt, 10) || 0,
+          supportAtlasGold: parseInt(supportAtlasGold, 10) || 0,
           petStacks: parseInt(petStacks, 10) || 0,
         },
         config
@@ -71,8 +77,11 @@ export default function LolRoleQuestCalculator() {
       otherLaneTurrets,
       epicMonsters,
       championTakedowns,
+      passiveOwnLaneSeconds,
+      passiveOutsideLaneSeconds,
       midRangeType,
       championDamageDealt,
+      supportAtlasGold,
       petStacks,
       config,
     ]
@@ -88,8 +97,11 @@ export default function LolRoleQuestCalculator() {
     setOtherLaneTurrets('0');
     setEpicMonsters('0');
     setChampionTakedowns('10');
+    setPassiveOwnLaneSeconds('360');
+    setPassiveOutsideLaneSeconds('60');
     setMidRangeType('ranged');
     setChampionDamageDealt('10000');
+    setSupportAtlasGold('400');
     setPetStacks('35');
   };
 
@@ -99,9 +111,7 @@ export default function LolRoleQuestCalculator() {
 
   const handleCopy = async () => {
     const statusLine =
-      result.modelType === 'charge_based'
-        ? `${result.roleMeta.label}: World Atlas charge-based quest (${result.roleMeta.rewardHeadline})`
-        : result.modelType === 'pet_stacks'
+      result.modelType === 'pet_stacks'
         ? `${result.roleMeta.label}: ${result.totalEarned} / ${result.threshold} pet stacks (${result.progressPct}% — ${result.isComplete ? 'COMPLETE' : `${result.remaining} remaining`})`
         : `${result.roleMeta.label}: ${result.totalEarned.toLocaleString()} / ${result.threshold.toLocaleString()} pts (${result.progressPct}% — ${result.isComplete ? 'COMPLETE' : `${result.remaining.toLocaleString()} remaining`})`;
     const text = `${config.seasonLabel} Role Quest Tracker\n${statusLine}\nReward: ${result.roleMeta.rewardHeadline}`;
@@ -180,16 +190,6 @@ export default function LolRoleQuestCalculator() {
         </div>
 
         {/* Role-Specific Inputs */}
-        {result.modelType === 'charge_based' && (
-          <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-2">
-            <div className="text-sm font-bold text-[var(--text)]">
-              Support Quest: World Atlas Stacking (Charge-Based)
-            </div>
-            <p className="text-xs text-[var(--text-soft)] leading-relaxed">
-              Per §12 Season 16 rules, Support does not use the lane-point system—its quest progresses via World Atlas charges rather than minion/plate points. See the verified Support completion reward below.
-            </p>
-          </div>
-        )}
 
         {result.modelType === 'pet_stacks' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -235,7 +235,7 @@ export default function LolRoleQuestCalculator() {
 
               <div>
                 <label htmlFor="lol-q-other-cs" className="block text-[11px] text-[var(--muted)] mb-1">
-                  Other-Lane Minion Kills
+                  Other-Lane Minion Kills ({result.otherLaneScalePct}% scale)
                 </label>
                 <input
                   id="lol-q-other-cs"
@@ -265,7 +265,7 @@ export default function LolRoleQuestCalculator() {
 
               <div>
                 <label htmlFor="lol-q-other-plates" className="block text-[11px] text-[var(--muted)] mb-1">
-                  Other-Lane Plates (+{config.pointSources.turretPlateBase})
+                  Other-Lane Plates ({result.otherLaneScalePct}% scale)
                 </label>
                 <input
                   id="lol-q-other-plates"
@@ -295,7 +295,7 @@ export default function LolRoleQuestCalculator() {
 
               <div>
                 <label htmlFor="lol-q-other-turrets" className="block text-[11px] text-[var(--muted)] mb-1">
-                  Other-Lane Turrets (+{config.pointSources.turretBase})
+                  Other-Lane Turrets ({result.otherLaneScalePct}% scale)
                 </label>
                 <input
                   id="lol-q-other-turrets"
@@ -325,7 +325,11 @@ export default function LolRoleQuestCalculator() {
 
               <div>
                 <label htmlFor="lol-q-takedowns" className="block text-[11px] text-[var(--muted)] mb-1">
-                  Champion Takedowns (+{config.pointSources.championTakedown})
+                  Champion Takedowns (+
+                  {role === 'mid'
+                    ? config.pointSources.midChampionTakedown
+                    : config.pointSources.championTakedown}
+                  )
                 </label>
                 <input
                   id="lol-q-takedowns"
@@ -337,6 +341,47 @@ export default function LolRoleQuestCalculator() {
                   className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-sm font-mono font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--primary)]"
                 />
               </div>
+            </div>
+
+            {/* Passive Time Accumulation (Starts at 1:05) */}
+            <div className="p-3.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="lol-q-passive-own" className="block text-[11px] text-[var(--muted)] mb-1">
+                  Seconds in Own Lane from 1:05 ({config.pointSources.passiveOwnLanePerSec} pts/sec)
+                </label>
+                <input
+                  id="lol-q-passive-own"
+                  type="number"
+                  min={0}
+                  max={3600}
+                  step={15}
+                  value={passiveOwnLaneSeconds}
+                  onChange={(e) => setPassiveOwnLaneSeconds(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-sm font-mono font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--primary)]"
+                />
+              </div>
+              <div>
+                <label htmlFor="lol-q-passive-out" className="block text-[11px] text-[var(--muted)] mb-1">
+                  Seconds Outside Own Lane from 1:05 (1 pt / 3 sec)
+                </label>
+                <input
+                  id="lol-q-passive-out"
+                  type="number"
+                  min={0}
+                  max={3600}
+                  step={15}
+                  value={passiveOutsideLaneSeconds}
+                  onChange={(e) => setPassiveOutsideLaneSeconds(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-sm font-mono font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--primary)]"
+                />
+              </div>
+              <p className="sm:col-span-2 text-[11px] text-[var(--muted)]">
+                Other-lane CS, plates, and turrets scale from 25% (at 0% quest progress) up to 100% (at 100% fill) of own-lane values — currently{' '}
+                <span className="font-mono font-semibold text-[var(--text-soft)]">
+                  {result.otherLaneScalePct}%
+                </span>
+                .
+              </p>
             </div>
 
             {/* Mid-Specific Champion Damage Dealt Input */}
@@ -383,6 +428,25 @@ export default function LolRoleQuestCalculator() {
                 </div>
               </div>
             )}
+
+            {/* Support-Specific World Atlas Quest Gold Input */}
+            {role === 'support' && (
+              <div className="p-3.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]">
+                <label htmlFor="lol-q-sup-atlas" className="block text-[11px] text-[var(--muted)] mb-1">
+                  World Atlas Quest Gold Earned ({config.pointSources.supportAtlasGoldPerPoint} pt per 1g — Target: {config.thresholds.support} pts)
+                </label>
+                <input
+                  id="lol-q-sup-atlas"
+                  type="number"
+                  min={0}
+                  max={2000}
+                  step={20}
+                  value={supportAtlasGold}
+                  onChange={(e) => setSupportAtlasGold(e.target.value)}
+                  className="w-full sm:w-64 px-3 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-sm font-mono font-bold text-[var(--accent)] tabular-nums focus:outline-none focus:border-[var(--primary)]"
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -406,7 +470,7 @@ export default function LolRoleQuestCalculator() {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div>
               <label className="block text-[11px] text-[var(--muted)] mb-1">Top Threshold</label>
               <input
@@ -450,6 +514,23 @@ export default function LolRoleQuestCalculator() {
               />
             </div>
             <div>
+              <label className="block text-[11px] text-[var(--muted)] mb-1">Support Threshold</label>
+              <input
+                type="number"
+                value={config.thresholds.support}
+                onChange={(e) =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    thresholds: {
+                      ...prev.thresholds,
+                      support: Math.max(1, Number(e.target.value) || 800),
+                    },
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-bold text-[var(--text)] tabular-nums"
+              />
+            </div>
+            <div>
               <label className="block text-[11px] text-[var(--muted)] mb-1">Jungle Stacks</label>
               <input
                 type="number"
@@ -471,8 +552,7 @@ export default function LolRoleQuestCalculator() {
       )}
 
       {/* Primary KPI Grid (Points / Pet Stacks) */}
-      {result.modelType !== 'charge_based' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="p-4 rounded-xl bg-[var(--surface-raised)] border border-[var(--primary)]/40 space-y-1">
             <div className="text-xs font-semibold text-[var(--primary-light)]">
               {result.modelType === 'pet_stacks' ? 'Pet Stacks Earned' : 'Total Quest Points'}
@@ -522,7 +602,6 @@ export default function LolRoleQuestCalculator() {
             </div>
           </div>
         </div>
-      )}
 
       {/* Breakdown Table (Lane / Jungle Roles) */}
       {result.breakdown.length > 0 && (

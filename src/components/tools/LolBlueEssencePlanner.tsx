@@ -12,7 +12,9 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import {
+  LOL_BE_DEFAULT_NEW_RELEASE_COUNT,
   LOL_BE_FIXED_ROSTER_COST,
+  LOL_BE_FULL_ROSTER_COST,
   LOL_BE_NOTES,
   LOL_BE_RANKED_20_FROM_ZERO,
   LOL_BE_TIERS,
@@ -31,19 +33,27 @@ const ZERO_MAP: LolBePlanMap = {
   new_release: 0,
 };
 
+const DEFAULT_FULL_TARGET_MAP: LolBePlanMap = {
+  beginner: 23,
+  early: 32,
+  mid: 47,
+  majority: 64,
+  new_release: LOL_BE_DEFAULT_NEW_RELEASE_COUNT,
+};
+
 export default function LolBlueEssencePlanner() {
   const [planMode, setPlanMode] = useState<PlanMode>('full_roster');
-  const [newReleaseAvailInput, setNewReleaseAvailInput] = useState<string>('0');
+  const [newReleaseAvailInput, setNewReleaseAvailInput] = useState<string>(
+    String(LOL_BE_DEFAULT_NEW_RELEASE_COUNT)
+  );
   const [currentBeInput, setCurrentBeInput] = useState<string>('0');
   const [ownedMap, setOwnedMap] = useState<LolBePlanMap>({ ...ZERO_MAP });
   const [customTargetMap, setCustomTargetMap] = useState<LolBePlanMap>({
-    beginner: 17,
-    early: 62,
-    mid: 16,
-    majority: 70,
-    new_release: 0,
+    ...DEFAULT_FULL_TARGET_MAP,
   });
   const [shardsMap, setShardsMap] = useState<LolBePlanMap>({ ...ZERO_MAP });
+  const [includeJhinDiscount, setIncludeJhinDiscount] = useState<boolean>(true);
+  const [includeVelKozDiscount, setIncludeVelKozDiscount] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
 
   const parsedNewReleaseAvail = useMemo(() => {
@@ -59,10 +69,10 @@ export default function LolBlueEssencePlanner() {
   const effectiveTargetMap: LolBePlanMap = useMemo(() => {
     if (planMode === 'full_roster') {
       return {
-        beginner: 17,
-        early: 62,
-        mid: 16,
-        majority: 70,
+        beginner: 23,
+        early: 32,
+        mid: 47,
+        majority: 64,
         new_release: parsedNewReleaseAvail,
       };
     }
@@ -100,8 +110,18 @@ export default function LolBlueEssencePlanner() {
         shardsPerTier: shardsMap,
         currentBeBalance: parsedCurrentBe,
         newReleaseAvailableCount: parsedNewReleaseAvail,
+        includeJhinDiscount,
+        includeVelKozDiscount,
       }),
-    [effectiveTargetMap, ownedMap, shardsMap, parsedCurrentBe, parsedNewReleaseAvail]
+    [
+      effectiveTargetMap,
+      ownedMap,
+      shardsMap,
+      parsedCurrentBe,
+      parsedNewReleaseAvail,
+      includeJhinDiscount,
+      includeVelKozDiscount,
+    ]
   );
 
   const updateMap = (
@@ -117,17 +137,13 @@ export default function LolBlueEssencePlanner() {
 
   const handleReset = () => {
     setPlanMode('full_roster');
-    setNewReleaseAvailInput('0');
+    setNewReleaseAvailInput(String(LOL_BE_DEFAULT_NEW_RELEASE_COUNT));
     setCurrentBeInput('0');
     setOwnedMap({ ...ZERO_MAP });
-    setCustomTargetMap({
-      beginner: 17,
-      early: 62,
-      mid: 16,
-      majority: 70,
-      new_release: 0,
-    });
+    setCustomTargetMap({ ...DEFAULT_FULL_TARGET_MAP });
     setShardsMap({ ...ZERO_MAP });
+    setIncludeJhinDiscount(true);
+    setIncludeVelKozDiscount(true);
   };
 
   const handleCopy = async () => {
@@ -203,7 +219,7 @@ export default function LolBlueEssencePlanner() {
                   : 'text-[var(--text-soft)] hover:text-[var(--text)]'
               }`}
             >
-              Fixed Tiers + New Releases (238,875 BE Base)
+              Full Roster ({LOL_BE_FULL_ROSTER_COST.toLocaleString()} BE w/ 5 New Releases)
             </button>
             <button
               type="button"
@@ -249,7 +265,7 @@ export default function LolBlueEssencePlanner() {
 
           <div>
             <label htmlFor="lol-be-newrel" className="block text-[11px] text-[var(--muted)] mb-1">
-              Current 3,150 BE New-Release Champions (User-Entered Count)
+              Current 3,150 BE New-Release Champions (Default: {LOL_BE_DEFAULT_NEW_RELEASE_COUNT})
             </label>
             <input
               id="lol-be-newrel"
@@ -261,6 +277,27 @@ export default function LolBlueEssencePlanner() {
               className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-sm font-mono font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--primary)]"
             />
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[var(--text-soft)]">
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeJhinDiscount}
+              onChange={(e) => setIncludeJhinDiscount(e.target.checked)}
+              className="rounded border-[var(--border)] accent-[var(--primary)]"
+            />
+            <span>Still need Jhin (2,222 BE instead of 2,400 BE)</span>
+          </label>
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeVelKozDiscount}
+              onChange={(e) => setIncludeVelKozDiscount(e.target.checked)}
+              className="rounded border-[var(--border)] accent-[var(--primary)]"
+            />
+            <span>Still need Vel’Koz (1,570 BE instead of 2,400 BE)</span>
+          </label>
         </div>
       </div>
 
@@ -420,12 +457,16 @@ export default function LolBlueEssencePlanner() {
           <span>§8 Blue Essence Tier Reference &amp; Store Exceptions</span>
         </div>
         <p>
-          <strong className="text-[var(--text)]">Fixed-Tier Base Cost:</strong>{' '}
-          17 × 225 + 62 × 675 + 16 × 1,575 + 70 × 2,400 ={' '}
+          <strong className="text-[var(--text)]">Fixed-Tier &amp; Full Roster Cost:</strong>{' '}
+          23 × 225 + 32 × 675 + 47 × 1,575 + 62 × 2,400 + 2,222 (Jhin) + 1,570 (Vel’Koz) ={' '}
           <span className="font-mono font-bold text-[var(--accent)]">
             {LOL_BE_FIXED_ROSTER_COST.toLocaleString()} BE
           </span>{' '}
-          (+ 3,150 BE per current new-release champion). Cheapest 20-champion Ranked minimum from 0 owned = 17 × 225 + 3 × 675 ={' '}
+          for all 166 fixed-tier champions, or{' '}
+          <span className="font-mono font-bold text-[var(--accent)]">
+            {LOL_BE_FULL_ROSTER_COST.toLocaleString()} BE
+          </span>{' '}
+          across 171 champions with 5 × 3,150 BE new releases. Cheapest 20-champion Ranked minimum from 0 owned = 20 × 225 ={' '}
           <span className="font-mono font-bold text-[var(--accent)]">
             {LOL_BE_RANKED_20_FROM_ZERO.toLocaleString()} BE
           </span>.

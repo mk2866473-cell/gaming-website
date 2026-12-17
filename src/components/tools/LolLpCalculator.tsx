@@ -32,6 +32,7 @@ export default function LolLpCalculator() {
   const [targetTier, setTargetTier] = useState<LolTierId>('platinum');
   const [targetDivision, setTargetDivision] = useState<LolDivisionId>('IV');
   const [targetApexLpInput, setTargetApexLpInput] = useState<string>('0');
+  const [apexRegionType, setApexRegionType] = useState<'reset' | 'other'>('reset');
 
   const [avgGainInput, setAvgGainInput] = useState<string>('20');
   const [avgLossInput, setAvgLossInput] = useState<string>('20');
@@ -47,9 +48,18 @@ export default function LolLpCalculator() {
     if (nextTier === 'master') {
       setTargetApexLpInput('0');
     } else if (nextTier === 'grandmaster') {
-      setTargetApexLpInput('400');
+      setTargetApexLpInput(apexRegionType === 'reset' ? '400' : '200');
     } else if (nextTier === 'challenger') {
-      setTargetApexLpInput('800');
+      setTargetApexLpInput(apexRegionType === 'reset' ? '800' : '500');
+    }
+  };
+
+  const handleRegionTypeToggle = (type: 'reset' | 'other') => {
+    setApexRegionType(type);
+    if (targetTier === 'grandmaster') {
+      setTargetApexLpInput(type === 'reset' ? '400' : '200');
+    } else if (targetTier === 'challenger') {
+      setTargetApexLpInput(type === 'reset' ? '800' : '500');
     }
   };
 
@@ -60,6 +70,7 @@ export default function LolLpCalculator() {
     setTargetTier('platinum');
     setTargetDivision('IV');
     setTargetApexLpInput('0');
+    setApexRegionType('reset');
     setAvgGainInput('20');
     setAvgLossInput('20');
     setWinRateInput('55');
@@ -76,12 +87,12 @@ export default function LolLpCalculator() {
     if (targetMeta.hasDivisions) return 0;
     const val = parseInt(targetApexLpInput, 10);
     if (!Number.isFinite(val) || val < 0) {
-      if (targetTier === 'grandmaster') return 400;
-      if (targetTier === 'challenger') return 800;
+      if (targetTier === 'grandmaster') return apexRegionType === 'reset' ? 400 : 200;
+      if (targetTier === 'challenger') return apexRegionType === 'reset' ? 800 : 500;
       return 0;
     }
     return Math.min(3000, val);
-  }, [targetApexLpInput, targetMeta.hasDivisions, targetTier]);
+  }, [targetApexLpInput, targetMeta.hasDivisions, targetTier, apexRegionType]);
 
   const parsedGain = useMemo(() => {
     const val = parseFloat(avgGainInput);
@@ -312,21 +323,48 @@ export default function LolLpCalculator() {
                   <input
                     id="lol-tgt-lp"
                     type="number"
-                    min={targetTier === 'grandmaster' ? 400 : targetTier === 'challenger' ? 800 : 0}
+                    min={0}
                     max={3000}
                     value={targetApexLpInput}
                     onChange={(e) => setTargetApexLpInput(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--primary)]"
                   />
+                  {(targetTier === 'grandmaster' || targetTier === 'challenger') && (
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                      <span className="text-[10px] text-[var(--muted)]">Region Floor:</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRegionTypeToggle('reset')}
+                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold transition-colors cursor-pointer ${
+                          apexRegionType === 'reset'
+                            ? 'bg-[var(--primary)] text-white'
+                            : 'bg-[var(--surface)] text-[var(--text-soft)] border border-[var(--border)]'
+                        }`}
+                      >
+                        Reset Regions ({targetTier === 'grandmaster' ? '400' : '800'} LP)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRegionTypeToggle('other')}
+                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold transition-colors cursor-pointer ${
+                          apexRegionType === 'other'
+                            ? 'bg-[var(--primary)] text-white'
+                            : 'bg-[var(--surface)] text-[var(--text-soft)] border border-[var(--border)]'
+                        }`}
+                      >
+                        Other Regions ({targetTier === 'grandmaster' ? '200' : '500'} LP)
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
             {targetMeta.isApex && (
               <p className="text-[11px] text-[var(--muted)]">
                 {targetTier === 'grandmaster'
-                  ? 'Grandmaster floor: 400 LP (Season 3 2026) AND more LP than the region’s lowest Grandmaster.'
+                  ? 'Grandmaster floor: 400 LP in reset regions (NA/EUW/KR/SEA/VN) or 200 LP in other regions (BR/EUNE/TR/LATAM/TW/JP/RU/OCE/ME) AND above the region’s lowest GM.'
                   : targetTier === 'challenger'
-                  ? 'Challenger floor: 800 LP (Season 3 2026) AND more LP than the region’s lowest Challenger.'
+                  ? 'Challenger floor: 800 LP in reset regions (NA/EUW/KR/SEA/VN) or 500 LP in other regions (BR/EUNE/TR/LATAM/TW/JP/RU/OCE/ME) AND above the region’s lowest Challenger.'
                   : 'Master starts at 0 LP upon reaching 100 LP in Diamond I.'}
               </p>
             )}
@@ -571,21 +609,25 @@ export default function LolLpCalculator() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]">
-                  <th className="py-2 px-4 font-semibold">Apex Tier</th>
-                  <th className="py-2 px-4 font-semibold text-right">LP Floor (Season 3 2026)</th>
+                  <th className="py-2 px-3 font-semibold">Apex Tier</th>
+                  <th className="py-2 px-3 font-semibold text-right">Reset Regions Floor</th>
+                  <th className="py-2 px-3 font-semibold text-right">Other Regions Floor</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]/60">
                 {LOL_APEX_FLOORS_S3_2026.map((row) => (
                   <tr key={row.tier} className="text-[var(--text)]">
-                    <td className="py-2.5 px-4">
+                    <td className="py-2.5 px-3">
                       <div className="font-bold">{row.tier}</div>
                       <div className="text-[11px] text-[var(--muted)] mt-0.5">
                         {row.requirementNote}
                       </div>
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono font-bold text-[var(--accent)] tabular-nums align-top whitespace-nowrap">
-                      {row.floorLp} LP
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-[var(--accent)] tabular-nums align-top whitespace-nowrap">
+                      {row.resetRegionFloorLp} LP
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-400 tabular-nums align-top whitespace-nowrap">
+                      {row.otherRegionFloorLp} LP
                     </td>
                   </tr>
                 ))}
@@ -608,20 +650,26 @@ export default function LolLpCalculator() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]">
-                  <th className="py-2 px-3 font-semibold">Region Group</th>
-                  <th className="py-2 px-3 font-semibold text-right">GM Seats</th>
-                  <th className="py-2 px-3 font-semibold text-right">Challenger Seats</th>
+                  <th className="py-2 px-2.5 font-semibold">Region Group</th>
+                  <th className="py-2 px-2 font-semibold">Type</th>
+                  <th className="py-2 px-2 font-semibold text-right">GM Seats</th>
+                  <th className="py-2 px-2 font-semibold text-right">Challenger</th>
+                  <th className="py-2 px-2.5 font-semibold text-right">Floor (GM/Chall)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]/60">
                 {LOL_APEX_REGIONAL_SEATS.map((reg) => (
                   <tr key={reg.regionGroup} className="text-[var(--text)]">
-                    <td className="py-2 px-3 font-medium">{reg.regionGroup}</td>
-                    <td className="py-2 px-3 text-right font-mono font-bold tabular-nums">
+                    <td className="py-2 px-2.5 font-medium">{reg.regionGroup}</td>
+                    <td className="py-2 px-2 text-[10px] text-[var(--muted)] whitespace-nowrap">{reg.regionType}</td>
+                    <td className="py-2 px-2 text-right font-mono font-bold tabular-nums">
                       {reg.grandmasterSeats}
                     </td>
-                    <td className="py-2 px-3 text-right font-mono font-bold text-[var(--accent)] tabular-nums">
+                    <td className="py-2 px-2 text-right font-mono font-bold text-[var(--accent)] tabular-nums">
                       {reg.challengerSeats}
+                    </td>
+                    <td className="py-2 px-2.5 text-right font-mono text-[11px] text-emerald-400 tabular-nums whitespace-nowrap">
+                      {reg.gmFloorLp} / {reg.challengerFloorLp} LP
                     </td>
                   </tr>
                 ))}

@@ -19,6 +19,7 @@ import {
   LOL_TIMER_SUMMONER_SPELLS,
   calculateSummonerTimerCooldown,
   formatLolClock,
+  getUnleashedTeleportBaseCooldown,
   parseLolClockInput,
 } from '../../data/lolTimerData';
 import { useLolGameClock } from '../../utils/useLolGameClock';
@@ -29,7 +30,10 @@ interface EnemySlotState {
   spellId: string;
   hasCosmicInsight: boolean;
   hasLucidityBoots: boolean;
-  customUnleashedTpInput: string; // Optional user-editable field (never prefilled!)
+  hasCrimsonLucidity: boolean;
+  isUnleashedTp: boolean;
+  unleashedLevel: number;
+  customUnleashedTpInput: string;
   castClockSec: number | null;
   manualCastInput: string;
 }
@@ -41,6 +45,9 @@ const createInitialSlots = (): EnemySlotState[] =>
     spellId: s.defaultSpellId,
     hasCosmicInsight: false,
     hasLucidityBoots: false,
+    hasCrimsonLucidity: false,
+    isUnleashedTp: false,
+    unleashedLevel: 10,
     customUnleashedTpInput: '',
     castClockSec: null,
     manualCastInput: '',
@@ -62,8 +69,11 @@ export default function LolSummonerSpellTimer() {
           baseCooldownSec: spellDef.baseCooldownSec,
           hasCosmicInsight: slot.hasCosmicInsight,
           hasLucidityBoots: slot.hasLucidityBoots,
+          hasCrimsonLucidity: slot.hasCrimsonLucidity,
           customUnleashedTeleportSec: Number.isFinite(parsedCustomTp) ? parsedCustomTp : null,
           isTeleport: Boolean(spellDef.isTeleport),
+          isUnleashedTp: slot.isUnleashedTp,
+          unleashedLevel: slot.unleashedLevel,
         });
 
         const upAtClockSec =
@@ -119,7 +129,7 @@ export default function LolSummonerSpellTimer() {
     setSlots(createInitialSlots());
   };
 
-  const loadFlashPreset = (preset: 'no_haste' | 'cosmic' | 'both') => {
+  const loadFlashPreset = (preset: 'no_haste' | 'cosmic' | 'both' | 'crimson' | 'crimson_cosmic') => {
     clock.jumpToSeconds(600); // 10:00
     setSlots((prev) =>
       prev.map((s) =>
@@ -127,8 +137,9 @@ export default function LolSummonerSpellTimer() {
           ? {
               ...s,
               spellId: 'flash',
-              hasCosmicInsight: preset === 'cosmic' || preset === 'both',
+              hasCosmicInsight: preset === 'cosmic' || preset === 'both' || preset === 'crimson_cosmic',
               hasLucidityBoots: preset === 'both',
+              hasCrimsonLucidity: preset === 'crimson' || preset === 'crimson_cosmic',
               castClockSec: 600,
               manualCastInput: '10:00',
             }
@@ -283,6 +294,20 @@ export default function LolSummonerSpellTimer() {
           >
             +Cosmic &amp; Lucidity (234s → 13:54)
           </button>
+          <button
+            type="button"
+            onClick={() => loadFlashPreset('crimson')}
+            className="px-2.5 py-1 rounded-md font-mono border bg-[var(--surface)] border-[var(--border)] text-[var(--text-soft)] hover:text-[var(--text)] cursor-pointer transition-colors whitespace-nowrap shrink-0 tabular-nums"
+          >
+            +Crimson Lucidity (+20 SH → 250s · 14:10)
+          </button>
+          <button
+            type="button"
+            onClick={() => loadFlashPreset('crimson_cosmic')}
+            className="px-2.5 py-1 rounded-md font-mono border bg-[var(--surface)] border-[var(--border)] text-[var(--text-soft)] hover:text-[var(--text)] cursor-pointer transition-colors whitespace-nowrap shrink-0 tabular-nums"
+          >
+            +Cosmic &amp; Crimson (+38 SH → 217s · 13:37)
+          </button>
         </div>
       </div>
 
@@ -329,15 +354,33 @@ export default function LolSummonerSpellTimer() {
                     type="checkbox"
                     checked={slot.hasLucidityBoots}
                     onChange={(e) =>
-                      updateSlot(slot.id, { hasLucidityBoots: e.target.checked })
+                      updateSlot(slot.id, {
+                        hasLucidityBoots: e.target.checked,
+                        hasCrimsonLucidity: e.target.checked ? false : slot.hasCrimsonLucidity,
+                      })
                     }
                     className="accent-[var(--primary)]"
                   />
                   <span>Lucidity (+10)</span>
                 </label>
 
+                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text-soft)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={slot.hasCrimsonLucidity}
+                    onChange={(e) =>
+                      updateSlot(slot.id, {
+                        hasCrimsonLucidity: e.target.checked,
+                        hasLucidityBoots: e.target.checked ? false : slot.hasLucidityBoots,
+                      })
+                    }
+                    className="accent-[var(--primary)]"
+                  />
+                  <span>Crimson Lucidity (+20)</span>
+                </label>
+
                 <span className="text-xs font-mono font-bold text-[var(--accent)] tabular-nums">
-                  CD: {calc.adjustedCooldownSec}s
+                  CD: {calc.adjustedCooldownSec}s (Base {calc.effectiveBaseSec}s · {calc.totalHaste} SH)
                 </span>
               </div>
 
@@ -393,25 +436,61 @@ export default function LolSummonerSpellTimer() {
             </div>
 
             {spellDef.isTeleport && (
-              <div className="pt-2 border-t border-[var(--border)]/60 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-                <label
-                  htmlFor={`lol-tp-custom-${slot.id}`}
-                  className="text-[var(--muted)] shrink-0"
-                >
-                  Unleashed Teleport CD — your value, sources conflict:
+              <div className="pt-2 border-t border-[var(--border)]/60 flex flex-wrap items-center gap-3 text-xs">
+                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text-soft)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={slot.isUnleashedTp}
+                    onChange={(e) =>
+                      updateSlot(slot.id, { isUnleashedTp: e.target.checked })
+                    }
+                    className="accent-[var(--primary)]"
+                  />
+                  <span className="font-semibold text-[var(--accent)]">
+                    Unleashed Teleport (330–240s by level)
+                  </span>
                 </label>
-                <input
-                  id={`lol-tp-custom-${slot.id}`}
-                  type="number"
-                  min={1}
-                  max={600}
-                  value={slot.customUnleashedTpInput}
-                  onChange={(e) =>
-                    updateSlot(slot.id, { customUnleashedTpInput: e.target.value })
-                  }
-                  placeholder="Optional custom seconds (default 300s base)"
-                  className="w-full sm:w-72 px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-mono text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--primary)]"
-                />
+
+                {slot.isUnleashedTp && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[var(--muted)]">Level:</span>
+                    <select
+                      value={slot.unleashedLevel}
+                      onChange={(e) =>
+                        updateSlot(slot.id, { unleashedLevel: parseInt(e.target.value, 10) || 10 })
+                      }
+                      aria-label="Unleashed Teleport level"
+                      className="px-2 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-bold text-[var(--text)] focus:outline-none focus:border-[var(--primary)]"
+                    >
+                      {Array.from({ length: 18 }, (_, i) => i + 1).map((lvl) => (
+                        <option key={lvl} value={lvl}>
+                          Lv {lvl} ({getUnleashedTeleportBaseCooldown(lvl)}s)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-1.5">
+                  <label
+                    htmlFor={`lol-tp-custom-${slot.id}`}
+                    className="text-[var(--muted)] shrink-0"
+                  >
+                    Custom Base CD:
+                  </label>
+                  <input
+                    id={`lol-tp-custom-${slot.id}`}
+                    type="number"
+                    min={1}
+                    max={600}
+                    value={slot.customUnleashedTpInput}
+                    onChange={(e) =>
+                      updateSlot(slot.id, { customUnleashedTpInput: e.target.value })
+                    }
+                    placeholder="Override (s)"
+                    className="w-28 px-2 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-mono text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--primary)]"
+                  />
+                </div>
               </div>
             )}
           </div>
@@ -446,7 +525,7 @@ export default function LolSummonerSpellTimer() {
         <div className="pt-2 border-t border-[var(--border)] flex items-start gap-2 text-[11px] text-[var(--muted)]">
           <Info className="w-3.5 h-3.5 text-[var(--accent)] shrink-0 mt-0.5" />
           <span>
-            Exhaust, Ghost, Cleanse, and Heal are all 240s in Data Dragon 26.23. Teleport uses its verified 300s base cooldown; Unleashed Teleport uses only an optional value you enter manually.
+            Exhaust, Ghost, Cleanse, and Heal are all 240s in Data Dragon 26.23. Teleport starts at 300s base cooldown, transforming into Unleashed Teleport scaling from 330s at Lv 1 down to 240s at Lv 18. Boots include Ionian (+10 SH) and Crimson Lucidity (+20 SH preset).
           </span>
         </div>
       </div>

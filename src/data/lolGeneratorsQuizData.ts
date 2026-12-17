@@ -1339,6 +1339,94 @@ export const LOL_CHAMPIONS: readonly LolChampionItem[] = [
     difficulty: 'easy',
     archetypes: ['catcher', 'burst-mage'],
     archetypeReason: 'Rise of the thorns trapping foes in root vines and sprouting deadly spitfire plants across team choke points.'
+  },
+  {
+    id: 'ambessa',
+    name: 'Ambessa',
+    roles: ['top', 'jungle'],
+    difficulty: 'hard',
+    archetypes: ['diver', 'skirmisher'],
+    archetypeReason: 'Relentless Noxian warrior who dashes on every ability cast, balancing energy and high mobility to dive and dismantle priority targets.'
+  },
+  {
+    id: 'aurora',
+    name: 'Aurora',
+    roles: ['mid', 'top'],
+    difficulty: 'medium',
+    archetypes: ['battle-mage', 'assassin'],
+    archetypeReason: 'Vastayan spirit-witch who hops between realms to reposition evasively, trap enemies in spirit arenas, and unleash sustained magic bursts.'
+  },
+  {
+    id: 'gragas',
+    name: 'Gragas',
+    roles: ['top', 'jungle', 'mid'],
+    difficulty: 'medium',
+    archetypes: ['vanguard', 'burst-mage'],
+    archetypeReason: 'Versatile brawler who disrupts teamfights with explosive cask displacement, sustain, and high-impact area-of-effect crowd control.'
+  },
+  {
+    id: 'heimerdinger',
+    name: 'Heimerdinger',
+    roles: ['mid', 'top', 'support'],
+    difficulty: 'medium',
+    archetypes: ['battle-mage', 'artillery-mage'],
+    archetypeReason: 'Yordle inventor who controls territory through strategic turret placement, long-range micro-rockets, and upgraded utility inventions.'
+  },
+  {
+    id: 'maokai',
+    name: 'Maokai',
+    roles: ['support', 'top', 'jungle'],
+    difficulty: 'easy',
+    archetypes: ['vanguard', 'warden'],
+    archetypeReason: 'Enduring treant tank providing massive teamfight initiation with creeping root waves, point-and-click lockdown, and passive healing.'
+  },
+  {
+    id: 'mel',
+    name: 'Mel',
+    roles: ['mid', 'support'],
+    difficulty: 'medium',
+    archetypes: ['battle-mage', 'enchanter'],
+    archetypeReason: 'Strategic Noxian councilor harnessing golden radiant magic to empower allies, protect zones, and punish overextended foes with tactical control.'
+  },
+  {
+    id: 'tryndamere',
+    name: 'Tryndamere',
+    roles: ['top'],
+    difficulty: 'easy',
+    archetypes: ['skirmisher'],
+    archetypeReason: 'Furious barbarian duelist fueled by critical strike fury and temporary undying rage to relentlessly split-push and dive turrets.'
+  },
+  {
+    id: 'yunara',
+    name: 'Yunara',
+    roles: ['bot', 'mid'],
+    difficulty: 'hard',
+    archetypes: ['marksman', 'assassin'],
+    archetypeReason: 'Swift Ionian marksman combining fluid positioning with lethal kinetic burst to outmaneuver threats and execute targets from the shadows.'
+  },
+  {
+    id: 'zaahen',
+    name: 'Zaahen',
+    roles: ['jungle', 'top'],
+    difficulty: 'hard',
+    archetypes: ['diver', 'juggernaut'],
+    archetypeReason: 'Shuriman sand-forged bruiser who commands crushing gravitational leaps to isolate backlines and survive prolonged frontline combat.'
+  },
+  {
+    id: 'zeri',
+    name: 'Zeri',
+    roles: ['bot'],
+    difficulty: 'hard',
+    archetypes: ['marksman'],
+    archetypeReason: 'High-octane Zaunite marksman firing skillshot basic attacks, vaulting over terrain, and ramping explosive electric movement speed.'
+  },
+  {
+    id: 'locke',
+    name: 'Locke',
+    roles: ['mid', 'bot'],
+    difficulty: 'medium',
+    archetypes: ['burst-mage', 'artillery-mage'],
+    archetypeReason: 'Piltover hextech gunslinger deploying long-range prismatic munitions to snipe targets and control sightlines with technical precision.'
   }
 ];
 
@@ -1834,6 +1922,11 @@ export function generateLolNames(options: GenerateLolNameOptions): GeneratedLolN
     }
 
     if (!candidate) continue;
+
+    // Cap generated names at 16 characters maximum (Riot ID name limit)
+    if (candidate.length > 16) {
+      candidate = candidate.slice(0, 16);
+    }
 
     // Filter length feel if requested (user stylistic preference only, not a game rule)
     if (lengthFeel === 'short' && candidate.length > 10) continue;

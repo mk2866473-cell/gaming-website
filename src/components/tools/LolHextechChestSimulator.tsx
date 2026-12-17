@@ -54,10 +54,11 @@ export default function LolHextechChestSimulator() {
     const lines = [
       `LoL Hextech Chest Simulator (${simResult.requestedChests} base → ${simResult.totalChestsOpened} opened incl. ${simResult.bonusChestsTriggered} bonus chests)`,
       ...LOL_HEXTECH_CONTENT_ODDS.map(
-        (row) => `${row.label}: ${simResult.counts[row.id]} (expected ${(expected.n * row.probability).toFixed(2)})`
+        (row) =>
+          `${row.label}: ${simResult.counts[row.id]} (expected ${expected.perContent.find((c) => c.id === row.id)?.expectedCount ?? row.probability * expected.n})`
       ),
       `Bonus Orange Essence: ${simResult.bonusOrangeEssence} OE · Mythic Essence: ${simResult.mythicEssence} ME`,
-      `Odds source: Riot's published odds (Hextech Crafting FAQ, Mar 2026)`,
+      `Protections: at least 1 skin shard in 3 chests · 50-chest Mythic Essence pity · 10% recursive bonus chests`,
     ];
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
@@ -185,7 +186,7 @@ export default function LolHextechChestSimulator() {
             {simResult.counts.skin_shard}
           </div>
           <div className="text-xs text-[var(--muted)] tabular-nums">
-            Expected (N × 50%): {expected.perContent[0].expectedCount}
+            Expected (w/ recursion): {expected.perContent[0].expectedCount}
           </div>
         </div>
 
@@ -232,7 +233,7 @@ export default function LolHextechChestSimulator() {
                 <th className="py-2.5 px-4 font-semibold">Content Drop</th>
                 <th className="py-2.5 px-4 font-semibold text-right">Published Odds</th>
                 <th className="py-2.5 px-4 font-semibold text-right">Simulated Count</th>
-                <th className="py-2.5 px-4 font-semibold text-right">Expected (N × %)</th>
+                <th className="py-2.5 px-4 font-semibold text-right">Expected (w/ recursion)</th>
                 <th className="py-2.5 px-4 font-semibold">Notes</th>
               </tr>
             </thead>
@@ -279,7 +280,7 @@ export default function LolHextechChestSimulator() {
                   {expected.expectedMythicEssenceDirect} ME
                 </td>
                 <td className="py-2.5 px-4 text-[var(--muted)]">
-                  Hextech-exclusive content rare roll: 1 in 2,500 ({simResult.hextechExclusiveRolls} hit)
+                  Hextech-exclusive 1 in 2,500 ({simResult.hextechExclusiveRolls} hit) · Pity: 10 ME max 50 chests
                 </td>
               </tr>
             </tbody>
@@ -303,9 +304,8 @@ export default function LolHextechChestSimulator() {
           </span>
         </p>
         <p>
-          <strong className="text-[var(--text)]">Free Supply Per Act (10 Total):</strong>{' '}
-          {LOL_HEXTECH_PRICING.freeBattlePassChests} chests on the Battle Pass track +{' '}
-          {LOL_HEXTECH_PRICING.freeHonorChests} from Honor Objectives. Chests no longer drop from S-grade games (removed Jan 2025).
+          <strong className="text-[var(--text)]">Protection Mechanics:</strong>{' '}
+          Bad-luck protection guarantees at least 1 skin shard in every 3 chests, Mythic Essence pity guarantees 10 ME at 50 chests max, and all expected values factor in 10% bonus-chest cascading recursion (×1.11 multiplier).
         </p>
       </div>
     </div>

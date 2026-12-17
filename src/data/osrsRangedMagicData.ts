@@ -614,9 +614,12 @@ export function calculateOsrsMagicCombat(
     prayerOpt.damagePctBonus +
     (smokeApplies ? 10 : 0);
 
-  const finalMaxHit = Math.floor(
+  const finalMaxHitBeforeSlayer = Math.floor(
     (baseMaxHitAfterTome * (100 + totalMagicDamagePct)) / 100
   );
+  const finalMaxHit = input.slayerHelmOnTask
+    ? Math.floor((finalMaxHitBeforeSlayer * 115) / 100)
+    : finalMaxHitBeforeSlayer;
 
   // Accuracy roll (§9f):
   // Effective Magic = floor( (Magic Lvl + Boost) × Prayer ) [×1.45 if Void Mage] + Stance + 8

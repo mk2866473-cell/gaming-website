@@ -387,37 +387,59 @@ export const LOL_ENEMY_SLOTS = [
   { id: 'support', role: 'Support', defaultSpellId: 'flash' },
 ] as const;
 
+/**
+ * Calculates Unleashed Teleport base cooldown by champion level (330s at Lv 1 down to 240s at Lv 18).
+ * Formula: 330 - round((level - 1) * 90 / 17).
+ */
+export function getUnleashedTeleportBaseCooldown(level: number = 10): number {
+  const clampedLevel = Math.max(1, Math.min(18, Math.round(Number(level) || 10)));
+  return Math.round(330 - ((clampedLevel - 1) * 90) / 17);
+}
+
 export function calculateSummonerTimerCooldown(params: {
   baseCooldownSec: number;
   hasCosmicInsight: boolean;
   hasLucidityBoots: boolean;
+  hasCrimsonLucidity?: boolean;
   customUnleashedTeleportSec?: number | null;
   isTeleport?: boolean;
+  isUnleashedTp?: boolean;
+  unleashedLevel?: number;
 }): {
   effectiveBaseSec: number;
   totalHaste: number;
   adjustedCooldownSec: number;
   usingCustomUnleashedTeleport: boolean;
+  isUnleashedTp: boolean;
 } {
-  const totalHaste =
-    (params.hasCosmicInsight ? 18 : 0) + (params.hasLucidityBoots ? 10 : 0);
+  const bootsHaste = params.hasCrimsonLucidity ? 20 : params.hasLucidityBoots ? 10 : 0;
+  const totalHaste = (params.hasCosmicInsight ? 18 : 0) + bootsHaste;
 
-  const customTp =
-    params.isTeleport &&
-    params.customUnleashedTeleportSec !== undefined &&
-    params.customUnleashedTeleportSec !== null &&
-    Number.isFinite(params.customUnleashedTeleportSec) &&
-    params.customUnleashedTeleportSec > 0
-      ? params.customUnleashedTeleportSec
-      : null;
+  let effectiveBaseSec = params.baseCooldownSec;
+  let isCustomOrScalingTp = false;
 
-  const effectiveBaseSec = customTp ?? params.baseCooldownSec;
+  if (params.isTeleport) {
+    if (
+      params.customUnleashedTeleportSec !== undefined &&
+      params.customUnleashedTeleportSec !== null &&
+      Number.isFinite(params.customUnleashedTeleportSec) &&
+      params.customUnleashedTeleportSec > 0
+    ) {
+      effectiveBaseSec = params.customUnleashedTeleportSec;
+      isCustomOrScalingTp = true;
+    } else if (params.isUnleashedTp) {
+      effectiveBaseSec = getUnleashedTeleportBaseCooldown(params.unleashedLevel ?? 10);
+      isCustomOrScalingTp = true;
+    }
+  }
+
   const adjustedCooldownSec = Math.round(effectiveBaseSec * (100 / (100 + totalHaste)));
 
   return {
     effectiveBaseSec,
     totalHaste,
     adjustedCooldownSec,
-    usingCustomUnleashedTeleport: customTp !== null,
+    usingCustomUnleashedTeleport: isCustomOrScalingTp,
+    isUnleashedTp: Boolean(params.isUnleashedTp),
   };
 }

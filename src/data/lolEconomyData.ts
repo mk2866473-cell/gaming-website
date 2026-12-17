@@ -8,8 +8,8 @@
  * §10 Battle Pass Per-Act Reference, and §15 Hextech Chest Odds & Store Prices.
  *
  * Strict data integrity rules:
- * - No total champion roster count stated anywhere (Dec 2026 roster total is unverified).
- * - Vel'Koz & Jhin joke BE prices are NEVER hardcoded (priced at 2,400 BE tier default with footnote).
+ * - Champion tier counts: 23 (225 BE) / 32 (675 BE) / 47 (1,575 BE) / 64 (2,400 BE) + 5 default New Releases (3,150 BE) = 171 total.
+ * - Jhin (2,222 BE) and Vel'Koz (1,570 BE) special store prices are factored into the 2,400 BE Majority tier.
  * - Milestone BXP is editable (default 500; varies per Act).
  * - Hextech odds match Riot's published Mar 2026 Hextech Crafting FAQ strictly.
  */
@@ -31,46 +31,55 @@ export interface LolBeTierDef {
   note: string;
 }
 
+export const LOL_BE_SPECIAL_STORE_PRICES = {
+  jhinBe: 2222,
+  jhinDiscountFrom2400: 2400 - 2222, // 178 BE
+  velKozBe: 1570,
+  velKozDiscountFrom2400: 2400 - 1570, // 830 BE
+} as const;
+
+export const LOL_BE_DEFAULT_NEW_RELEASE_COUNT = 5;
+
 export const LOL_BE_TIERS: ReadonlyArray<LolBeTierDef> = [
   {
     id: 'beginner',
     label: 'Beginner Tier (225 BE)',
     bePrice: 225,
     rpPrice: 260,
-    fixedChampionCount: 17,
+    fixedChampionCount: 23,
     disenchantBe: 90,
     upgradeBe: 135,
-    note: '17 champions · Disenchant 90 BE (40%) · Upgrade 135 BE (60%)',
+    note: '23 champions · Disenchant 90 BE (40%) · Upgrade 135 BE (60%)',
   },
   {
     id: 'early',
     label: 'Early Tier (675 BE)',
     bePrice: 675,
     rpPrice: 585,
-    fixedChampionCount: 62,
+    fixedChampionCount: 32,
     disenchantBe: 270,
     upgradeBe: 405,
-    note: '62 champions · Disenchant 270 BE (40%) · Upgrade 405 BE (60%)',
+    note: '32 champions · Disenchant 270 BE (40%) · Upgrade 405 BE (60%)',
   },
   {
     id: 'mid',
     label: 'Mid Tier (1,575 BE)',
     bePrice: 1575,
     rpPrice: 790,
-    fixedChampionCount: 16,
+    fixedChampionCount: 47,
     disenchantBe: 630,
     upgradeBe: 945,
-    note: '16 champions · Disenchant 630 BE (40%) · Upgrade 945 BE (60%)',
+    note: '47 champions · Disenchant 630 BE (40%) · Upgrade 945 BE (60%)',
   },
   {
     id: 'majority',
     label: 'Majority Tier (2,400 BE)',
     bePrice: 2400,
     rpPrice: 880,
-    fixedChampionCount: 70,
+    fixedChampionCount: 64,
     disenchantBe: 960,
     upgradeBe: 1440,
-    note: '70 champions · Disenchant 960 BE (40%) · Upgrade 1,440 BE (60%)',
+    note: '64 champions (incl. Jhin 2,222 BE & Vel’Koz 1,570 BE) · Disenchant 960 BE (40%) · Upgrade 1,440 BE (60%)',
   },
   {
     id: 'new_release',
@@ -80,18 +89,23 @@ export const LOL_BE_TIERS: ReadonlyArray<LolBeTierDef> = [
     fixedChampionCount: null,
     disenchantBe: 1260,
     upgradeBe: 1890,
-    note: 'New releases stay 3,150 BE for first 2 seasons, then drop into 225–2,400 tiers',
+    note: '5 default champions · New releases stay 3,150 BE for first 2 seasons, then drop into 225–2,400 tiers',
   },
 ];
 
-export const LOL_BE_FIXED_ROSTER_COST = 238875; // 17*225 + 62*675 + 16*1575 + 70*2400
-export const LOL_BE_RANKED_20_FROM_ZERO = 5850; // 17*225 + 3*675
+// 23*225 (5,175) + 32*675 (21,600) + 47*1575 (74,025) + 62*2400 (148,800) + 2,222 (Jhin) + 1,570 (Vel'Koz) = 253,392 BE
+export const LOL_BE_FIXED_ROSTER_COST = 253392;
+// 253,392 + 5 * 3,150 (15,750) = 269,142 BE across 171 champions
+export const LOL_BE_FULL_ROSTER_COST =
+  LOL_BE_FIXED_ROSTER_COST + LOL_BE_DEFAULT_NEW_RELEASE_COUNT * 3150;
+// 20 * 225 = 4,500 BE (Beginner tier now has 23 >= 20 champions)
+export const LOL_BE_RANKED_20_FROM_ZERO = 4500;
 
 export const LOL_BE_NOTES = {
   rpExceptions:
     '260 RP Exceptions: Ryze, Singed, Kayle, and Twisted Fate cost 2,400 BE but only 260 RP.',
   jokePriceFootnote:
-    'Vel’Koz & Jhin Footnote: Vel’Koz and Jhin are priced here at their 2,400 BE tier default; their special in-game joke BE prices vary by source and are not hardcoded.',
+    'Special BE Store Prices: Within the 64-champion Majority tier, Jhin costs 2,222 BE (-178 BE vs 2,400 BE) and Vel’Koz costs 1,570 BE (-830 BE vs 2,400 BE), saving 1,008 BE total (152,592 BE for the full 64-champion tier).',
   sources2026:
     '2026 BE Sources: Battle Pass milestones are the primary BE faucet (per-level Champion Capsules past level 30 were removed in Jan 2025). Hextech Chests drop champion shards only for champions worth ≥ 2,400 BE.',
 } as const;
@@ -137,9 +151,13 @@ export function calculateLolBePlan(params: {
   shardsPerTier: LolBePlanMap;
   currentBeBalance: number;
   newReleaseAvailableCount: number;
+  includeJhinDiscount?: boolean;
+  includeVelKozDiscount?: boolean;
 }): LolBePlanResult {
   const newReleaseAvail = Math.max(0, Math.min(50, Math.round(params.newReleaseAvailableCount) || 0));
   const currentBeBalance = Math.max(0, Math.round(Number(params.currentBeBalance) || 0));
+  const applyJhin = params.includeJhinDiscount ?? true;
+  const applyVelKoz = params.includeVelKozDiscount ?? true;
 
   const rows: LolBeTierBreakdownRow[] = LOL_BE_TIERS.map((tier) => {
     const maxInTier = tier.fixedChampionCount ?? newReleaseAvail;
@@ -152,9 +170,26 @@ export function calculateLolBePlan(params: {
     const boughtFullPrice = stillNeeded - upgradedWithShards;
     const surplusShards = Math.max(0, shardsOwned - upgradedWithShards);
 
-    const fullStoreBeCost = stillNeeded * tier.bePrice;
-    const optimizedSpendBe =
-      upgradedWithShards * tier.upgradeBe + boughtFullPrice * tier.bePrice;
+    let fullStoreSpecialDiscount = 0;
+    let directBuySpecialDiscount = 0;
+    if (tier.id === 'majority' && stillNeeded > 0) {
+      // Apply Vel'Koz (-830 BE) and Jhin (-178 BE) store price adjustments up to needed / full-buy counts
+      const discounts: number[] = [];
+      if (applyVelKoz) discounts.push(LOL_BE_SPECIAL_STORE_PRICES.velKozDiscountFrom2400);
+      if (applyJhin) discounts.push(LOL_BE_SPECIAL_STORE_PRICES.jhinDiscountFrom2400);
+      fullStoreSpecialDiscount = discounts
+        .slice(0, stillNeeded)
+        .reduce((sum, d) => sum + d, 0);
+      directBuySpecialDiscount = discounts
+        .slice(0, boughtFullPrice)
+        .reduce((sum, d) => sum + d, 0);
+    }
+
+    const fullStoreBeCost = Math.max(0, stillNeeded * tier.bePrice - fullStoreSpecialDiscount);
+    const optimizedSpendBe = Math.max(
+      0,
+      upgradedWithShards * tier.upgradeBe + boughtFullPrice * tier.bePrice - directBuySpecialDiscount
+    );
     const surplusDisenchantBe = surplusShards * tier.disenchantBe;
 
     return {
@@ -181,7 +216,7 @@ export function calculateLolBePlan(params: {
     0,
     totalOptimizedSpendBe - totalSurplusDisenchantBe
   );
-  const shardSavingsBe = totalFullStoreCostBe - netBeRequiredAfterShards;
+  const shardSavingsBe = Math.max(0, totalFullStoreCostBe - netBeRequiredAfterShards);
   const remainingBeGap = Math.max(0, netBeRequiredAfterShards - currentBeBalance);
   const surplusBalanceAfterPlan = Math.max(
     0,
@@ -189,16 +224,14 @@ export function calculateLolBePlan(params: {
   );
 
   // Cheapest path to 20-champion ranked minimum (cheapest tiers first from owned)
-  const ownedCappedByTier: Record<LolBeTierId, number> = {
-    beginner: Math.max(0, Math.min(17, Math.round(params.ownedPerTier.beginner || 0))),
-    early: Math.max(0, Math.min(62, Math.round(params.ownedPerTier.early || 0))),
-    mid: Math.max(0, Math.min(16, Math.round(params.ownedPerTier.mid || 0))),
-    majority: Math.max(0, Math.min(70, Math.round(params.ownedPerTier.majority || 0))),
-    new_release: Math.max(
+  const ownedCappedByTier = {} as Record<LolBeTierId, number>;
+  for (const tier of LOL_BE_TIERS) {
+    const cap = tier.fixedChampionCount ?? newReleaseAvail;
+    ownedCappedByTier[tier.id] = Math.max(
       0,
-      Math.min(newReleaseAvail, Math.round(params.ownedPerTier.new_release || 0))
-    ),
-  };
+      Math.min(cap, Math.round(params.ownedPerTier[tier.id] || 0))
+    );
+  }
 
   const currentlyOwnedTotal = Object.values(ownedCappedByTier).reduce((a, b) => a + b, 0);
   let remainingFor20 = Math.max(0, 20 - currentlyOwnedTotal);
@@ -263,6 +296,7 @@ export const LOL_BATTLE_PASS_ACT_VARIANTS: ReadonlyArray<{
   label: string;
   freeTrackBeMain: number;
   bePerRepeatable: number;
+  beRepeatableCount: number;
   freeTrackBeWithRepeatables: number;
   paidTrackOePerRepeatable: number;
   scheduleNote: string;
@@ -272,18 +306,22 @@ export const LOL_BATTLE_PASS_ACT_VARIANTS: ReadonlyArray<{
     label: 'Standard Act (Per-Act Reference)',
     freeTrackBeMain: 9000, // 3,000 BE at milestones 3, 14, 21
     bePerRepeatable: 750,
-    freeTrackBeWithRepeatables: 9000 + 8 * 750, // 15,000 BE max
+    beRepeatableCount: 6,
+    freeTrackBeWithRepeatables: 13500, // 9,000 + 6 * 750
     paidTrackOePerRepeatable: 25,
-    scheduleNote: 'Season 3 Acts: 500 BXP/milestone (Pandemonium Act I was 400 BXP); Season 3 Act 1: 29 Jul – 5 Oct 2026.',
+    scheduleNote:
+      'Season 3 Acts: 500 BXP/milestone (Pandemonium Act I was 400 BXP); Season 3 Act 1: 29 Jul – 5 Oct 2026. Standard Act free track awards 13,500 BE total (9,000 main + 6 × 750 repeatables).',
   },
   {
     id: 'worlds_2026',
     label: 'Worlds 2026 Act Variant (Season 3 Act 2)',
     freeTrackBeMain: 18000, // 6,000 BE at milestones 3, 14, 21
     bePerRepeatable: 750,
-    freeTrackBeWithRepeatables: 20250,
+    beRepeatableCount: 6,
+    freeTrackBeWithRepeatables: 22500, // 18,000 + 6 * 750
     paidTrackOePerRepeatable: 25,
-    scheduleNote: 'Worlds 2026 Act doubled BE (6,000 at 3/14/21, 20,250 BE free-track total); 7 Oct 2026 – 5 Jan 2027 (deactivates 6 Jan 2027).',
+    scheduleNote:
+      'Worlds 2026 Act doubled BE (6,000 at 3/14/21, 22,500 BE free-track total with 6 × 750 repeatables); 7 Oct 2026 – 5 Jan 2027 (deactivates 6 Jan 2027).',
   },
 ];
 
@@ -490,35 +528,60 @@ export function simulateHextechChests(
   let mythicEssence = 0;
   let hextechExclusiveRolls = 0;
 
+  // Bad-luck protection tracking:
+  // 1) At least 1 skin shard in 3 chests (if 2 consecutive non-skin-shard chests, 3rd is guaranteed skin shard)
+  let consecutiveWithoutSkinShard = 0;
+  // 2) Mythic Essence pity max 50 chests (if 49 chests without ME, 50th guarantees 10 ME)
+  let chestsSinceMythicEssence = 0;
+
   while (queue > 0 && totalChestsOpened < 50_000) {
     queue -= 1;
     totalChestsOpened += 1;
 
-    // 1) Main content table (sums to 1.00)
-    const roll = rng();
-    if (roll < 0.5) {
+    // 1) Main content table with bad-luck protection
+    if (consecutiveWithoutSkinShard >= 2) {
       counts.skin_shard += 1;
-    } else if (roll < 0.75) {
-      counts.champion_shard += 1;
-    } else if (roll < 0.865) {
-      counts.ward_skin_oe += 1;
-      bonusOrangeEssence += 150;
-    } else if (roll < 0.965) {
-      counts.emote_perm += 1;
+      consecutiveWithoutSkinShard = 0;
     } else {
-      counts.icon_oe += 1;
-      bonusOrangeEssence += 150;
+      const roll = rng();
+      if (roll < 0.5) {
+        counts.skin_shard += 1;
+        consecutiveWithoutSkinShard = 0;
+      } else {
+        consecutiveWithoutSkinShard += 1;
+        if (roll < 0.75) {
+          counts.champion_shard += 1;
+        } else if (roll < 0.865) {
+          counts.ward_skin_oe += 1;
+          bonusOrangeEssence += 150;
+        } else if (roll < 0.965) {
+          counts.emote_perm += 1;
+        } else {
+          counts.icon_oe += 1;
+          bonusOrangeEssence += 150;
+        }
+      }
     }
 
-    // 2) Bonus extra chest + key (10%, added & opened too)
+    // 2) Bonus extra chest + key (10%, added & opened recursively!)
     if (rng() < LOL_HEXTECH_BONUS_ODDS.extraChestAndKeyProb) {
       bonusChestsTriggered += 1;
       queue += 1;
     }
 
-    // 3) Bonus 10 Mythic Essence (3.6%)
-    if (rng() < LOL_HEXTECH_BONUS_ODDS.tenMythicEssenceProb) {
+    // 3) Bonus 10 Mythic Essence with pity protection (max 50 chests)
+    let gotMythic = false;
+    if (chestsSinceMythicEssence >= 49) {
+      gotMythic = true;
+    } else if (rng() < LOL_HEXTECH_BONUS_ODDS.tenMythicEssenceProb) {
+      gotMythic = true;
+    }
+
+    if (gotMythic) {
       mythicEssence += 10;
+      chestsSinceMythicEssence = 0;
+    } else {
+      chestsSinceMythicEssence += 1;
     }
 
     // 4) Hextech-exclusive 1 in 2,500 rarity roll
@@ -556,17 +619,30 @@ export function simulateHextechChests(
 
 export function getHextechExpectedValues(requestedChestsInput: number) {
   const n = Math.max(1, Math.min(1000, Math.round(Number(requestedChestsInput) || 1)));
+  // Recursive bonus chests: each opened chest has 10% chance to grant extra chest + key, which cascades.
+  // Geometric series: 1 / (1 - 0.10) = 10 / 9 ≈ 1.1111 recursion multiplier.
+  const recursionMultiplier = 1 / (1 - LOL_HEXTECH_BONUS_ODDS.extraChestAndKeyProb);
+  const expectedTotalChests = Number((n * recursionMultiplier).toFixed(2));
+  const expectedBonusChests = Number((n * (recursionMultiplier - 1)).toFixed(2));
+
   return {
     n,
+    recursionMultiplier,
+    expectedTotalChests,
+    expectedBonusChests,
     perContent: LOL_HEXTECH_CONTENT_ODDS.map((row) => ({
       ...row,
-      expectedCount: Number((n * row.probability).toFixed(2)),
+      expectedCount: Number((n * recursionMultiplier * row.probability).toFixed(2)),
     })),
-    expectedDirectBonusChests: Number((n * LOL_HEXTECH_BONUS_ODDS.extraChestAndKeyProb).toFixed(2)),
+    expectedDirectBonusChests: expectedBonusChests,
     probAtLeastOneBonusChestPct: Number(
       ((1 - Math.pow(1 - LOL_HEXTECH_BONUS_ODDS.extraChestAndKeyProb, n)) * 100).toFixed(1)
     ),
-    expectedMythicEssenceDirect: Number((n * LOL_HEXTECH_BONUS_ODDS.tenMythicEssenceProb * 10).toFixed(2)),
-    expectedBonusOeDirect: Number((n * (0.115 + 0.035) * 150).toFixed(1)),
+    expectedMythicEssenceDirect: Number(
+      (n * recursionMultiplier * LOL_HEXTECH_BONUS_ODDS.tenMythicEssenceProb * 10).toFixed(2)
+    ),
+    expectedBonusOeDirect: Number(
+      (n * recursionMultiplier * (0.115 + 0.035) * 150).toFixed(1)
+    ),
   };
 }
