@@ -10,7 +10,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Search, Check, Copy, Clock, Cpu, Mouse } from 'lucide-react';
+import { ArrowRight, Search, Check, Copy, Clock, Cpu, Mouse, Palette } from 'lucide-react';
 import { TOOLS, GAMES, ToolItem, getGamePath } from '../data/gamesAndTools';
 import SEOHead from '../components/SEOHead';
 import { getGameIcon } from '../components/GameIcons';
@@ -668,6 +668,48 @@ export default function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
                 </a>
               ))}
             </div>
+
+            <div className="mt-10 pt-8 border-t border-[var(--border)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <h3 className="font-[var(--font-display)] text-lg sm:text-xl font-bold text-[var(--text)]">
+                  All {totalGamesCount} Game Hubs
+                </h3>
+                <a
+                  href="/games"
+                  onClick={(e) => handleLinkClick(e, '/games')}
+                  className="text-xs font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1 no-underline"
+                >
+                  <span>Browse Full Games Directory</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                {GAMES.map((g) => {
+                  const count = TOOLS.filter((t) => t.gameId === g.id).length;
+                  const path = getGamePath(g.id);
+                  return (
+                    <a
+                      key={g.id}
+                      href={path}
+                      onClick={(e) => handleLinkClick(e, path)}
+                      className="group flex items-center gap-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[var(--primary)] px-3 py-2.5 transition-all no-underline min-w-0"
+                    >
+                      <span className="w-7 h-7 rounded-lg bg-[var(--bg)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                        {getGameIcon(g.id, 'w-4 h-4')}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-bold text-[var(--text)] group-hover:text-[var(--accent)] truncate transition-colors">
+                          {g.name}
+                        </span>
+                        <span className="block text-[10px] font-mono text-[var(--muted)] tabular-nums">
+                          {count} {count === 1 ? 'tool' : 'tools'}
+                        </span>
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -676,14 +718,14 @@ export default function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
           <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
               <h2 className="font-[var(--font-display)] text-3xl sm:text-[40px] font-bold tracking-[-0.025em] leading-[1.08] text-[var(--text)]">
-                PC &amp; Device Tools
+                PC, Device &amp; Creator Tools
               </h2>
               <p className="text-[var(--muted)] text-sm sm:text-[15.5px] max-w-[380px] leading-relaxed">
-                System compatibility, drive storage, download timing, and peripheral hardware diagnostics in your browser.
+                System compatibility, drive storage, peripheral hardware diagnostics, and browser-based creative makers.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-[18px]">
               <a
                 href="/pc-tools"
                 onClick={(e) => handleLinkClick(e, '/pc-tools')}
@@ -729,6 +771,31 @@ export default function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
 
                   <span className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-extrabold tracking-[0.05em] text-white bg-black/30 border border-white/20 px-3.5 py-1.5 rounded-full w-max uppercase">
                     <span>Open Device Testers</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </a>
+
+              <a
+                href="/creator-tools"
+                onClick={(e) => handleLinkClick(e, '/creator-tools')}
+                className="gth-game-tile group relative rounded-[20px] p-6 sm:p-7 border border-[var(--border)] hover:border-white/40 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_44px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden no-underline min-h-[224px] bg-gradient-to-br from-[#5b21b6] via-[#4c1d95] to-[#1e1b4b]"
+              >
+                <div className="relative z-10 flex flex-col h-full">
+                  <span className="w-[50px] h-[50px] rounded-[15px] bg-white/15 border border-white/25 flex items-center justify-center text-white mb-auto shrink-0">
+                    <Palette className="w-6 h-6" />
+                  </span>
+
+                  <h3 className="font-[var(--font-display)] text-[22px] font-bold text-white tracking-[-0.01em] mt-5 drop-shadow">
+                    Creator Tools
+                  </h3>
+
+                  <p className="text-[13px] text-white/80 font-medium mt-1 leading-snug">
+                    {TOOLS.filter((t) => t.gameId === 'creator-tools' || t.creatorHub === true).length} free tools
+                  </p>
+
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-extrabold tracking-[0.05em] text-white bg-black/30 border border-white/20 px-3.5 py-1.5 rounded-full w-max uppercase">
+                    <span>Open Creator Tools</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </span>
                 </div>

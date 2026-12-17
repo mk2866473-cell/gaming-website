@@ -85,11 +85,18 @@ export default function GamesPage({ selectedGameSlug, onNavigate }: GamesPagePro
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {GAMES.map((game) => {
               const count = TOOLS.filter(t => t.gameId === game.id).length;
+              const gameHubPath = getGamePath(game.id);
               return (
-                <div
+                <a
                   key={game.id}
-                  onClick={() => onNavigate(getGamePath(game.id))}
-                  className="group bg-[#0c122e] hover:bg-[#121c45] border border-indigo-900/60 hover:border-violet-500/50 rounded-xl p-5 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-950/20 flex flex-col justify-between"
+                  href={gameHubPath}
+                  onClick={(e) => {
+                    if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate(gameHubPath);
+                    }
+                  }}
+                  className="group bg-[#0c122e] hover:bg-[#121c45] border border-indigo-900/60 hover:border-violet-500/50 rounded-xl p-5 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-950/20 flex flex-col justify-between no-underline"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
@@ -110,10 +117,10 @@ export default function GamesPage({ selectedGameSlug, onNavigate }: GamesPagePro
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-indigo-950/80 flex items-center justify-between text-xs font-semibold text-violet-400 group-hover:text-cyan-300 transition-colors">
-                    <span>View Tools</span>
+                    <span>View {game.name} Tools</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </div>
-                </div>
+                </a>
               );
             })}
           </div>

@@ -1684,7 +1684,29 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         !specificSameHub.some(s => s.id === t.id) &&
         (allowCrossHub ? (t.creatorHub === true || t.gameId === 'creator-tools') : t.gameId === tool.gameId)
     );
-    return [...specificSameHub, ...sameGame].slice(0, 6);
+    const sameHubTools = [...specificSameHub, ...sameGame];
+    if (sameHubTools.length >= 4) {
+      return sameHubTools.slice(0, 6);
+    }
+
+    const fallbackHubMap: Record<string, string[]> = {
+      gta6: ['gtaonline'],
+      esports: ['general', 'fps'],
+      general: ['esports', 'fps'],
+      'pc-tools': ['device-testers'],
+    };
+    const specificCrossHub = tool.relatedToolIds
+      .map(id => TOOLS.find(t => t.id === id))
+      .filter((t): t is ToolItem => Boolean(t && t.id !== tool.id && !sameHubTools.some(s => s.id === t.id)));
+    const fallbackHubIds = fallbackHubMap[tool.gameId] || ['general', 'esports', 'fps'];
+    const fallbackPool = TOOLS.filter(
+      t =>
+        t.id !== tool.id &&
+        !sameHubTools.some(s => s.id === t.id) &&
+        !specificCrossHub.some(s => s.id === t.id) &&
+        fallbackHubIds.includes(t.gameId)
+    );
+    return [...sameHubTools, ...specificCrossHub, ...fallbackPool].slice(0, 4);
   }, [tool]);
 
   const gameCodesEntry = useMemo(
@@ -1706,13 +1728,24 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
       ? 'Creator Tools'
       : game?.name || 'Gaming';
 
+  const handleSpaNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
+
   // Sibling tools in the same game (or Creator Tools hub) for the Hub linking module
   const gameTools = useMemo(() => {
     if (tool.gameId === 'creator-tools') {
       return TOOLS.filter(t => (t.creatorHub === true || t.gameId === 'creator-tools') && t.id !== tool.id).slice(0, 6);
     }
-    return TOOLS.filter(t => t.gameId === tool.gameId && t.id !== tool.id).slice(0, 6);
-  }, [tool.gameId, tool.id]);
+    const sameGameTools = TOOLS.filter(t => t.gameId === tool.gameId && t.id !== tool.id);
+    if (sameGameTools.length >= 4) {
+      return sameGameTools.slice(0, 6);
+    }
+    return relatedTools.slice(0, 4);
+  }, [tool.gameId, tool.id, relatedTools]);
 
   // Enhanced SEO Content: Worked Examples, Mechanics Deep-Dive & Verified FAQs
   const workedExamples = useMemo(() => getToolWorkedExamples(tool), [tool]);
@@ -1762,28 +1795,32 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                {(game || isCreatorTool(tool)) && (
-                  <button
-                    onClick={() => onNavigate(gamePath)}
-                    className="text-xs font-semibold text-[var(--text-soft)] hover:text-[var(--accent)] font-mono transition-colors flex items-center gap-1.5"
+                {(game || isCreatorTool(tool) || tool.gameId === 'pc-tools' || tool.gameId === 'device-testers') && (
+                  <a
+                    href={gamePath}
+                    onClick={(e) => handleSpaNav(e, gamePath)}
+                    className="text-xs font-semibold text-[var(--text-soft)] hover:text-[var(--accent)] font-mono transition-colors flex items-center gap-1.5 no-underline"
                   >
                     {isCreatorTool(tool) ? (
                       <CreatorToolIcon iconName={tool.icon} className="w-4 h-4 text-[var(--primary-light)]" />
+                    ) : game ? (
+                      getGameIcon(game.id, 'w-4 h-4')
                     ) : (
-                      getGameIcon(game!.id, 'w-4 h-4')
+                      <Cpu className="w-4 h-4 text-[var(--primary-light)]" />
                     )}
                     <span>{game?.name || hubDisplayName}</span>
-                  </button>
+                  </a>
                 )}
                 {category && (
                   <>
                     <span className="text-[var(--muted)]">·</span>
-                    <button
-                      onClick={() => onNavigate(`/categories?cat=${category.id}`)}
-                      className="text-xs font-medium text-[var(--muted)] hover:text-[var(--accent)] transition-colors"
+                    <a
+                      href={`/categories?cat=${category.id}`}
+                      onClick={(e) => handleSpaNav(e, `/categories?cat=${category.id}`)}
+                      className="text-xs font-medium text-[var(--muted)] hover:text-[var(--accent)] transition-colors no-underline"
                     >
                       {category.name}
-                    </button>
+                    </a>
                   </>
                 )}
                 {tool.badge && (
@@ -2103,12 +2140,18 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
             )}
 
             {/* Dedicated Game / Creator Hub & Ecosystem Linking Module */}
-            {(game || tool.gameId === 'creator-tools') && (
+            {(game || tool.gameId === 'creator-tools' || tool.gameId === 'pc-tools' || tool.gameId === 'device-testers') && (
               <section className="bg-gradient-to-r from-[var(--surface)] to-[var(--bg)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--accent)] block mb-1">
-                      {game ? 'Official Game Knowledge Hub' : 'Official Creator Hub'}
+                      {game
+                        ? 'Official Game Knowledge Hub'
+                        : tool.gameId === 'pc-tools'
+                        ? 'Official PC Gaming Hub'
+                        : tool.gameId === 'device-testers'
+                        ? 'Official Hardware Diagnostic Hub'
+                        : 'Official Creator Hub'}
                     </span>
                     <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
                       <Compass className="w-5 h-5 text-[var(--accent)]" />
@@ -2119,13 +2162,14 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                     </p>
                   </div>
 
-                  <button
-                    onClick={() => onNavigate(gamePath)}
-                    className="px-4 py-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] text-white font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-lg self-start sm:self-auto flex-shrink-0"
+                  <a
+                    href={gamePath}
+                    onClick={(e) => handleSpaNav(e, gamePath)}
+                    className="px-4 py-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] text-white font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-lg self-start sm:self-auto flex-shrink-0 no-underline"
                   >
                     <span>Visit {hubDisplayName} Hub</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </a>
                 </div>
 
                 {/* Sibling tools quick links */}
@@ -2135,16 +2179,31 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                       Popular {hubDisplayName} utilities:
                     </span>
                     <div className="flex flex-wrap gap-2">
-                      {gameTools.map(t => (
-                        <button
-                          key={t.id}
-                          onClick={() => onNavigate(`/tools/${t.slug}`)}
-                          className="px-2.5 py-1 text-xs rounded-lg bg-[var(--bg)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[rgba(139,92,246,0.5)] text-[var(--text-soft)] hover:text-white transition-all flex items-center gap-1.5"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary-light)]" />
-                          <span>{t.name}</span>
-                        </button>
-                      ))}
+                      {gameTools.map(t => {
+                        const tGame = getGameById(t.gameId);
+                        const tGameName =
+                          t.gameId === 'pc-tools'
+                            ? 'PC Tools'
+                            : t.gameId === 'device-testers'
+                            ? 'Device Testers'
+                            : t.gameId === 'creator-tools'
+                            ? 'Creator Tools'
+                            : tGame?.name || hubDisplayName;
+                        const hasGameInName =
+                          t.name.toLowerCase().includes(tGameName.toLowerCase()) ||
+                          (tGame?.shortName ? t.name.toLowerCase().includes(tGame.shortName.toLowerCase()) : false);
+                        return (
+                          <a
+                            key={t.id}
+                            href={`/tools/${t.slug}`}
+                            onClick={(e) => handleSpaNav(e, `/tools/${t.slug}`)}
+                            className="px-2.5 py-1 text-xs rounded-lg bg-[var(--bg)] hover:bg-[var(--surface-raised)] border border-[var(--border)] hover:border-[rgba(139,92,246,0.5)] text-[var(--text-soft)] hover:text-white transition-all flex items-center gap-1.5 no-underline"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary-light)]" />
+                            <span>{hasGameInName ? t.name : `${t.name} (${tGameName})`}</span>
+                          </a>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -2182,12 +2241,13 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className="bg-[var(--bg)] px-3 py-1.5 rounded-lg border border-[var(--border)]">
                   <span className="text-[10px] text-[var(--muted)] block">{game ? 'Game' : 'Hub'}</span>
-                  <button
-                    onClick={() => onNavigate(gamePath)}
-                    className="font-semibold text-[var(--primary-light)] hover:text-[var(--accent)] hover:underline truncate block max-w-full text-left transition-colors"
+                  <a
+                    href={gamePath}
+                    onClick={(e) => handleSpaNav(e, gamePath)}
+                    className="font-semibold text-[var(--primary-light)] hover:text-[var(--accent)] hover:underline truncate block max-w-full text-left transition-colors no-underline"
                   >
-                    {game?.name || hubDisplayName}
-                  </button>
+                    {game ? `${game.name} Hub` : hubDisplayName}
+                  </a>
                 </div>
 
                 <div className="bg-[var(--bg)] px-3 py-1.5 rounded-lg border border-[var(--border)]">
@@ -2216,40 +2276,36 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
                   {hubDisplayName === 'Creator Tools' ? 'Related Creator Tools' : `Related ${hubDisplayName} Tools`}
                 </h2>
               </div>
-              {(gameCodesEntry || gameQaHub) && (
-                <div className="flex flex-wrap gap-2">
-                  {gameCodesEntry && (
-                    <a
-                      href={`/codes/${gameCodesEntry.slug}`}
-                      onClick={(e) => {
-                        if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-                          e.preventDefault();
-                          onNavigate(`/codes/${gameCodesEntry.slug}`);
-                        }
-                      }}
-                      className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:border-amber-400 text-xs font-semibold text-amber-300 transition-all inline-flex items-center gap-1.5"
-                    >
-                      <span>{gameCodesEntry.gameName} Codes</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                  {gameQaHub && (
-                    <a
-                      href={`/qa/${gameQaHub.slug}`}
-                      onClick={(e) => {
-                        if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-                          e.preventDefault();
-                          onNavigate(`/qa/${gameQaHub.slug}`);
-                        }
-                      }}
-                      className="px-3.5 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 hover:border-cyan-400 text-xs font-semibold text-cyan-300 transition-all inline-flex items-center gap-1.5"
-                    >
-                      <span>{gameQaHub.name} Q&amp;A Hub</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
-              )}
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={gamePath}
+                  onClick={(e) => handleSpaNav(e, gamePath)}
+                  className="px-3.5 py-2 rounded-xl bg-violet-500/10 border border-violet-500/30 hover:border-violet-400 text-xs font-semibold text-[var(--primary-light)] transition-all inline-flex items-center gap-1.5 no-underline"
+                >
+                  <span>All {hubDisplayName} Tools</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+                {gameCodesEntry && (
+                  <a
+                    href={`/codes/${gameCodesEntry.slug}`}
+                    onClick={(e) => handleSpaNav(e, `/codes/${gameCodesEntry.slug}`)}
+                    className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:border-amber-400 text-xs font-semibold text-amber-300 transition-all inline-flex items-center gap-1.5 no-underline"
+                  >
+                    <span>{gameCodesEntry.gameName} Codes</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                )}
+                {gameQaHub && (
+                  <a
+                    href={`/qa/${gameQaHub.slug}`}
+                    onClick={(e) => handleSpaNav(e, `/qa/${gameQaHub.slug}`)}
+                    className="px-3.5 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 hover:border-cyan-400 text-xs font-semibold text-cyan-300 transition-all inline-flex items-center gap-1.5 no-underline"
+                  >
+                    <span>{gameQaHub.name} Q&amp;A Hub</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
             </div>
             {relatedTools.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

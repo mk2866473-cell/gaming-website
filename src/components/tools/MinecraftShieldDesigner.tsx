@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useId } from 'react';
+import React, { useState, useId, useMemo, useRef } from 'react';
 import {
   Plus,
   Trash2,
@@ -15,13 +15,21 @@ import {
   Info,
   CheckCircle2,
   ScrollText,
-  Package
+  Package,
+  Copy,
+  Check,
+  Download,
+  Terminal
 } from 'lucide-react';
 import {
   BANNER_COLORS,
   BANNER_PATTERNS,
   BannerLayer,
-  BannerPatternDef
+  BannerPatternDef,
+  LEGACY_COLOR_INDEX,
+  LEGACY_PATTERN_CODE,
+  copyTextWithFallback,
+  exportSvgToPng
 } from './MinecraftBannerDesigner';
 
 const MAX_SURVIVAL_LAYERS = 6;
@@ -297,6 +305,7 @@ function renderShieldPatternShape(
 
 export default function MinecraftShieldDesigner() {
   const reactUid = useId().replace(/:/g, '');
+  const previewSvgRef = useRef<SVGSVGElement | null>(null);
   const [baseColorId, setBaseColorId] = useState<string>('green');
   const [layers, setLayers] = useState<BannerLayer[]>([
     { uid: 1, patternId: 'gradient_up', colorId: 'black' },
@@ -307,6 +316,11 @@ export default function MinecraftShieldDesigner() {
 
   const [selectedPatternId, setSelectedPatternId] = useState<string>('stripe_bottom');
   const [selectedLayerColorId, setSelectedLayerColorId] = useState<string>('white');
+
+  // Export state
+  const [giveVersion, setGiveVersion] = useState<'java-121' | 'java-1204'>('java-121');
+  const [copiedCmd, setCopiedCmd] = useState<boolean>(false);
+  const [downloadedPng, setDownloadedPng] = useState<boolean>(false);
 
   const baseColor =
     BANNER_COLORS.find((c) => c.id === baseColorId) ?? BANNER_COLORS[0];
@@ -382,6 +396,53 @@ export default function MinecraftShieldDesigner() {
   const selectedPatternDef =
     BANNER_PATTERNS.find((p) => p.id === selectedPatternId) ?? BANNER_PATTERNS[0];
 
+  const giveCommand = useMemo(() => {
+    if (giveVersion === 'java-121') {
+      if (layers.length === 0) {
+        return `/give @p minecraft:shield[minecraft:base_color="${baseColorId}"] 1`;
+      }
+      const patternComponents = layers
+        .map((l) => `{pattern:"minecraft:${l.patternId}",color:"${l.colorId}"}`)
+        .join(',');
+      return `/give @p minecraft:shield[minecraft:base_color="${baseColorId}",minecraft:banner_patterns=[${patternComponents}]] 1`;
+    }
+
+    const baseNum = LEGACY_COLOR_INDEX[baseColorId] ?? 0;
+    if (layers.length === 0) {
+      return `/give @p minecraft:shield{BlockEntityTag:{Base:${baseNum}}} 1`;
+    }
+    const legacyPatterns = layers
+      .map((l) => {
+        const code = LEGACY_PATTERN_CODE[l.patternId] ?? l.patternId;
+        const cNum = LEGACY_COLOR_INDEX[l.colorId] ?? 0;
+        return `{Pattern:"${code}",Color:${cNum}}`;
+      })
+      .join(',');
+    return `/give @p minecraft:shield{BlockEntityTag:{Base:${baseNum},Patterns:[${legacyPatterns}]}} 1`;
+  }, [baseColorId, giveVersion, layers]);
+
+  const has121OnlyPatterns = useMemo(
+    () => layers.some((l) => l.patternId === 'flow' || l.patternId === 'guster'),
+    [layers]
+  );
+
+  const handleCopyCommand = async () => {
+    const ok = await copyTextWithFallback(giveCommand);
+    if (ok) {
+      setCopiedCmd(true);
+      setTimeout(() => setCopiedCmd(false), 1800);
+    }
+  };
+
+  const handleDownloadPng = async () => {
+    const filename = `minecraft-shield-${baseColorId}-${layers.length}layers.png`;
+    const ok = await exportSvgToPng(previewSvgRef.current, 520, 760, filename);
+    if (ok) {
+      setDownloadedPng(true);
+      setTimeout(() => setDownloadedPng(false), 1800);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Half-Resolution Shield Notice */}
@@ -435,6 +496,7 @@ export default function MinecraftShieldDesigner() {
 
           <div className="w-full flex items-center justify-center py-5 bg-zinc-950/90 border border-zinc-800/80 rounded-xl">
             <svg
+              ref={previewSvgRef}
               viewBox="-3 -3 26 38"
               className="w-48 sm:w-52 h-auto drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)]"
               role="img"
@@ -493,6 +555,86 @@ export default function MinecraftShieldDesigner() {
 
           <div className="w-full text-center text-xs text-zinc-400">
             Base: <span className="font-semibold text-white">{baseColor.name} Banner + Shield</span>
+          </div>
+
+          {/* Export Actions: Copy /give command + Download PNG */}
+          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button
+              type="button"
+              onClick={handleCopyCommand}
+              className="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              {copiedCmd ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  Copy /give command
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadPng}
+              className="py-2.5 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              {downloadedPng ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="text-emerald-300">PNG Saved!</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-3.5 h-3.5 text-cyan-400" />
+                  Download PNG
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Java /give Command Box */}
+          <div className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-zinc-300 flex items-center gap-1.5">
+                <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+                Java /give Command
+              </span>
+              <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-900 p-0.5 text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => setGiveVersion('java-121')}
+                  className={`px-2 py-0.5 rounded font-semibold transition cursor-pointer ${
+                    giveVersion === 'java-121'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  1.20.5+ / 1.21
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGiveVersion('java-1204')}
+                  className={`px-2 py-0.5 rounded font-semibold transition cursor-pointer ${
+                    giveVersion === 'java-1204'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  1.14–1.20.4
+                </button>
+              </div>
+            </div>
+            <pre className="text-[11px] font-mono text-emerald-300 bg-zinc-900/70 border border-zinc-800/80 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap break-all select-all">
+              {giveCommand}
+            </pre>
+            {giveVersion === 'java-1204' && has121OnlyPatterns && (
+              <p className="text-[10px] text-amber-300">
+                Note: Flow and Guster patterns were added in Java 1.21 and will not work in 1.14–1.20.4.
+              </p>
+            )}
           </div>
         </div>
 

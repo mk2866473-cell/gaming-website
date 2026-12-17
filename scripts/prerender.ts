@@ -323,7 +323,28 @@ TOOLS.forEach(tool => {
       !specificSameHub.some(s => s.id === t.id) &&
       (allowCrossHub ? (t.creatorHub === true || t.gameId === 'creator-tools') : t.gameId === tool.gameId)
   );
-  const relatedSiblingTools = [...specificSameHub, ...remainingSameHub].slice(0, 6);
+  const sameHubTools = [...specificSameHub, ...remainingSameHub];
+  let relatedSiblingTools = sameHubTools.slice(0, 6);
+  if (sameHubTools.length < 4) {
+    const fallbackHubMap: Record<string, string[]> = {
+      gta6: ['gtaonline'],
+      esports: ['general', 'fps'],
+      general: ['esports', 'fps'],
+      'pc-tools': ['device-testers'],
+    };
+    const specificCrossHub = tool.relatedToolIds
+      .map(id => TOOLS.find(t => t.id === id))
+      .filter((t): t is NonNullable<typeof t> => Boolean(t && t.id !== tool.id && !sameHubTools.some(s => s.id === t.id)));
+    const fallbackHubIds = fallbackHubMap[tool.gameId] || ['general', 'esports', 'fps'];
+    const fallbackPool = TOOLS.filter(
+      t =>
+        t.id !== tool.id &&
+        !sameHubTools.some(s => s.id === t.id) &&
+        !specificCrossHub.some(s => s.id === t.id) &&
+        fallbackHubIds.includes(t.gameId)
+    );
+    relatedSiblingTools = [...sameHubTools, ...specificCrossHub, ...fallbackPool].slice(0, 4);
+  }
   const gameCodesEntry = game
     ? CODES_PAGES.find(c => c.gameHubPath === `/games/${game.slug}`)
     : undefined;
@@ -572,10 +593,12 @@ TOOLS.forEach(tool => {
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span class="text-[10px] font-mono uppercase tracking-widest text-violet-400 block mb-1">Keep Exploring</span>
-                  <h2 class="text-lg sm:text-xl font-bold text-white">Related Tools</h2>
+                  <h2 class="text-lg sm:text-xl font-bold text-white">Related ${escapeHtml(hubName)} Tools</h2>
                 </div>
-                ${(gameCodesEntry || gameQaHub) ? `
                 <div class="flex flex-wrap gap-2">
+                  <a href="${hubVisiblePath}" class="px-3.5 py-2 rounded-xl bg-violet-500/10 border border-violet-500/30 hover:border-violet-400 text-xs font-semibold text-violet-300 transition-all">
+                    All ${escapeHtml(hubName)} Tools →
+                  </a>
                   ${gameCodesEntry ? `
                     <a href="/codes/${gameCodesEntry.slug}" class="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:border-amber-400 text-xs font-semibold text-amber-300 transition-all">
                       ${escapeHtml(gameCodesEntry.gameName)} Codes →
@@ -587,19 +610,30 @@ TOOLS.forEach(tool => {
                     </a>
                   ` : ''}
                 </div>
-                ` : ''}
               </div>
               ${relatedSiblingTools.length > 0 ? `
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                ${relatedSiblingTools.map(sib => `
+                ${relatedSiblingTools.map(sib => {
+                  const sibGame = getGameById(sib.gameId);
+                  const sibGameLabel =
+                    sib.gameId === 'pc-tools'
+                      ? 'PC Tools'
+                      : sib.gameId === 'device-testers'
+                      ? 'Device Testers'
+                      : sib.gameId === 'creator-tools'
+                      ? 'Creator Tools'
+                      : sibGame?.name || hubName;
+                  return `
                   <a href="/tools/${sib.slug}" class="group bg-[#090d16] border border-slate-800/90 hover:border-violet-500/50 rounded-xl p-4 transition-all flex flex-col justify-between gap-2">
                     <div>
+                      <span class="text-[11px] font-mono font-semibold text-cyan-400 block mb-1">${escapeHtml(sibGameLabel)}</span>
                       <h3 class="text-sm font-bold text-white group-hover:text-violet-400 transition-colors mb-1">${escapeHtml(sib.name)}</h3>
                       <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${escapeHtml(sib.shortDescription || sib.description)}</p>
                     </div>
-                    <span class="text-xs font-semibold text-violet-400">Open Tool →</span>
+                    <span class="text-xs font-semibold text-violet-400">Open ${escapeHtml(sibGameLabel)} Tool →</span>
                   </a>
-                `).join('')}
+                `;
+                }).join('')}
               </div>
               ` : ''}
             </section>
@@ -2019,11 +2053,25 @@ function generateHomePageHtml(): string {
           <!-- Game Hubs Grid -->
           <section class="space-y-4">
             <div class="border-b border-slate-800 pb-3">
-              <h2 class="text-xl font-bold text-white">Popular Game Centers</h2>
+              <h2 class="text-xl font-bold text-white">All Game Centers (${GAMES.length})</h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Explore full tool suites organized by your favorite games.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               ${gameHubsCards}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <a href="/pc-tools" class="group bg-[#0e1422] border border-slate-800 hover:border-cyan-500/50 rounded-xl p-4 transition-all">
+                <h3 class="text-sm font-bold text-white group-hover:text-cyan-400 transition-colors">PC Tools (${TOOLS.filter(t => t.gameId === 'pc-tools').length} Tools)</h3>
+                <p class="text-xs text-slate-400 mt-1">Game compatibility, storage planner, download time &amp; FOV converter.</p>
+              </a>
+              <a href="/device-testers" class="group bg-[#0e1422] border border-slate-800 hover:border-emerald-500/50 rounded-xl p-4 transition-all">
+                <h3 class="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">Device Testers (${TOOLS.filter(t => t.gameId === 'device-testers').length} Tools)</h3>
+                <p class="text-xs text-slate-400 mt-1">Mouse DPI, CPS, polling rate, keyboard ghosting &amp; monitor Hz diagnostics.</p>
+              </a>
+              <a href="/creator-tools" class="group bg-[#0e1422] border border-slate-800 hover:border-violet-500/50 rounded-xl p-4 transition-all">
+                <h3 class="text-sm font-bold text-white group-hover:text-violet-400 transition-colors">Creator Tools (${TOOLS.filter(t => t.gameId === 'creator-tools' || t.creatorHub === true).length} Tools)</h3>
+                <p class="text-xs text-slate-400 mt-1">Client-side editors and makers where you design and download finished files.</p>
+              </a>
             </div>
           </section>
         </main>

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useId } from 'react';
+import React, { useState, useId, useMemo, useRef } from 'react';
 import {
   Plus,
   Trash2,
@@ -15,7 +15,11 @@ import {
   Info,
   CheckCircle2,
   ScrollText,
-  Package
+  Package,
+  Copy,
+  Check,
+  Download,
+  Terminal
 } from 'lucide-react';
 
 export interface BannerColor {
@@ -164,6 +168,155 @@ export interface BannerLayer {
   uid: number;
   patternId: string;
   colorId: string;
+}
+
+export const LEGACY_COLOR_INDEX: Record<string, number> = {
+  white: 0,
+  orange: 1,
+  magenta: 2,
+  light_blue: 3,
+  yellow: 4,
+  lime: 5,
+  pink: 6,
+  gray: 7,
+  light_gray: 8,
+  cyan: 9,
+  purple: 10,
+  blue: 11,
+  brown: 12,
+  green: 13,
+  red: 14,
+  black: 15
+};
+
+export const LEGACY_PATTERN_CODE: Record<string, string> = {
+  stripe_bottom: 'bs',
+  stripe_top: 'ts',
+  stripe_left: 'ls',
+  stripe_right: 'rs',
+  stripe_center: 'cs',
+  stripe_middle: 'ms',
+  stripe_downright: 'drs',
+  stripe_downleft: 'dls',
+  small_stripes: 'ss',
+  cross: 'cr',
+  straight_cross: 'sc',
+  diagonal_left: 'ld',
+  diagonal_right: 'rd',
+  diagonal_up_left: 'lud',
+  diagonal_up_right: 'rud',
+  half_vertical: 'vh',
+  half_vertical_right: 'vhr',
+  half_horizontal: 'hh',
+  half_horizontal_bottom: 'hhb',
+  square_bottom_left: 'bl',
+  square_bottom_right: 'br',
+  square_top_left: 'tl',
+  square_top_right: 'tr',
+  triangle_bottom: 'bt',
+  triangle_top: 'tt',
+  triangles_bottom: 'bts',
+  triangles_top: 'tts',
+  circle: 'mc',
+  rhombus: 'mr',
+  border: 'bo',
+  gradient: 'gra',
+  gradient_up: 'gru',
+  curly_border: 'cbo',
+  bricks: 'bri',
+  flower: 'flo',
+  creeper: 'cre',
+  skull: 'sku',
+  mojang: 'moj',
+  globe: 'glb',
+  piglin: 'pig',
+  flow: 'flw',
+  guster: 'gus'
+};
+
+export function copyTextWithFallback(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    return navigator.clipboard
+      .writeText(text)
+      .then(() => true)
+      .catch(() => fallbackExecCopy(text));
+  }
+  return Promise.resolve(fallbackExecCopy(text));
+}
+
+function fallbackExecCopy(text: string): boolean {
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+export function exportSvgToPng(
+  svgEl: SVGSVGElement | null,
+  outW: number,
+  outH: number,
+  filename: string
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (!svgEl) {
+      resolve(false);
+      return;
+    }
+    const clone = svgEl.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', String(outW));
+    clone.setAttribute('height', String(outH));
+
+    const serializer = new XMLSerializer();
+    const svgString = serializer.serializeToString(clone);
+    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        resolve(false);
+        return;
+      }
+      ctx.clearRect(0, 0, outW, outH);
+      ctx.drawImage(img, 0, 0, outW, outH);
+      canvas.toBlob((pngBlob) => {
+        URL.revokeObjectURL(url);
+        if (!pngBlob) {
+          resolve(false);
+          return;
+        }
+        const pngUrl = URL.createObjectURL(pngBlob);
+        const a = document.createElement('a');
+        a.href = pngUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+        resolve(true);
+      }, 'image/png');
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(false);
+    };
+    img.src = url;
+  });
 }
 
 const MAX_SURVIVAL_LAYERS = 6;
@@ -454,6 +607,7 @@ function renderPatternShape(
 
 export default function MinecraftBannerDesigner() {
   const reactUid = useId().replace(/:/g, '');
+  const previewSvgRef = useRef<SVGSVGElement | null>(null);
   const [baseColorId, setBaseColorId] = useState<string>('green');
   const [layers, setLayers] = useState<BannerLayer[]>([
     { uid: 1, patternId: 'gradient_up', colorId: 'black' },
@@ -465,6 +619,11 @@ export default function MinecraftBannerDesigner() {
   // Controls for adding a new layer
   const [selectedPatternId, setSelectedPatternId] = useState<string>('stripe_bottom');
   const [selectedLayerColorId, setSelectedLayerColorId] = useState<string>('white');
+
+  // Export state
+  const [giveVersion, setGiveVersion] = useState<'java-121' | 'java-1204'>('java-121');
+  const [copiedCmd, setCopiedCmd] = useState<boolean>(false);
+  const [downloadedPng, setDownloadedPng] = useState<boolean>(false);
 
   const baseColor =
     BANNER_COLORS.find((c) => c.id === baseColorId) ?? BANNER_COLORS[0];
@@ -541,6 +700,52 @@ export default function MinecraftBannerDesigner() {
   const selectedPatternDef =
     BANNER_PATTERNS.find((p) => p.id === selectedPatternId) ?? BANNER_PATTERNS[0];
 
+  const giveCommand = useMemo(() => {
+    if (giveVersion === 'java-121') {
+      if (layers.length === 0) {
+        return `/give @p minecraft:${baseColorId}_banner 1`;
+      }
+      const patternComponents = layers
+        .map((l) => `{pattern:"minecraft:${l.patternId}",color:"${l.colorId}"}`)
+        .join(',');
+      return `/give @p minecraft:${baseColorId}_banner[minecraft:banner_patterns=[${patternComponents}]] 1`;
+    }
+
+    if (layers.length === 0) {
+      return `/give @p minecraft:${baseColorId}_banner 1`;
+    }
+    const legacyPatterns = layers
+      .map((l) => {
+        const code = LEGACY_PATTERN_CODE[l.patternId] ?? l.patternId;
+        const cNum = LEGACY_COLOR_INDEX[l.colorId] ?? 0;
+        return `{Pattern:"${code}",Color:${cNum}}`;
+      })
+      .join(',');
+    return `/give @p minecraft:${baseColorId}_banner{BlockEntityTag:{Patterns:[${legacyPatterns}]}} 1`;
+  }, [baseColorId, giveVersion, layers]);
+
+  const has121OnlyPatterns = useMemo(
+    () => layers.some((l) => l.patternId === 'flow' || l.patternId === 'guster'),
+    [layers]
+  );
+
+  const handleCopyCommand = async () => {
+    const ok = await copyTextWithFallback(giveCommand);
+    if (ok) {
+      setCopiedCmd(true);
+      setTimeout(() => setCopiedCmd(false), 1800);
+    }
+  };
+
+  const handleDownloadPng = async () => {
+    const filename = `minecraft-banner-${baseColorId}-${layers.length}layers.png`;
+    const ok = await exportSvgToPng(previewSvgRef.current, 520, 1000, filename);
+    if (ok) {
+      setDownloadedPng(true);
+      setTimeout(() => setDownloadedPng(false), 1800);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Survival Loom Rules Notice */}
@@ -595,6 +800,7 @@ export default function MinecraftBannerDesigner() {
 
           <div className="w-full flex items-center justify-center py-4 bg-zinc-950/90 border border-zinc-800/80 rounded-xl">
             <svg
+              ref={previewSvgRef}
               viewBox="-3 -6 26 50"
               className="w-44 sm:w-48 h-auto drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)]"
               role="img"
@@ -656,6 +862,86 @@ export default function MinecraftBannerDesigner() {
 
           <div className="w-full text-center text-xs text-zinc-400">
             Base: <span className="font-semibold text-white">{baseColor.name} Banner</span>
+          </div>
+
+          {/* Export Actions: Copy /give command + Download PNG */}
+          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button
+              type="button"
+              onClick={handleCopyCommand}
+              className="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              {copiedCmd ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  Copy /give command
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadPng}
+              className="py-2.5 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              {downloadedPng ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="text-emerald-300">PNG Saved!</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-3.5 h-3.5 text-cyan-400" />
+                  Download PNG
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Java /give Command Box */}
+          <div className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-zinc-300 flex items-center gap-1.5">
+                <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+                Java /give Command
+              </span>
+              <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-900 p-0.5 text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => setGiveVersion('java-121')}
+                  className={`px-2 py-0.5 rounded font-semibold transition cursor-pointer ${
+                    giveVersion === 'java-121'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  1.20.5+ / 1.21
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGiveVersion('java-1204')}
+                  className={`px-2 py-0.5 rounded font-semibold transition cursor-pointer ${
+                    giveVersion === 'java-1204'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  1.14–1.20.4
+                </button>
+              </div>
+            </div>
+            <pre className="text-[11px] font-mono text-emerald-300 bg-zinc-900/70 border border-zinc-800/80 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap break-all select-all">
+              {giveCommand}
+            </pre>
+            {giveVersion === 'java-1204' && has121OnlyPatterns && (
+              <p className="text-[10px] text-amber-300">
+                Note: Flow and Guster patterns were added in Java 1.21 and will not work in 1.14–1.20.4.
+              </p>
+            )}
           </div>
         </div>
 

@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
-import { Shield, Layers, Hammer, Info, Sparkles } from 'lucide-react';
+import React, { useState, useMemo, useRef } from 'react';
+import { Shield, Layers, Hammer, Info, Sparkles, Copy, Check, Download, Terminal } from 'lucide-react';
 import {
   ARMOR_PIECES,
   ARMOR_TRIM_PATTERNS,
@@ -13,6 +13,7 @@ import {
   ArmorPieceId,
   calculateArmorTrimSetCost
 } from '../../data/minecraftBatch2Data';
+import { copyTextWithFallback, exportSvgToPng } from './MinecraftBannerDesigner';
 
 interface ArmorBaseOption {
   id: string;
@@ -37,7 +38,8 @@ function renderArmorTrimSilhouette(
   patternId: string,
   baseFill: string,
   baseStroke: string,
-  trimHex: string
+  trimHex: string,
+  svgRef: React.RefObject<SVGSVGElement | null>
 ): React.ReactNode {
   // Deterministic pattern accent variant index so each pattern renders a distinguishable trim motif on the silhouette
   const patternIndex = ARMOR_TRIM_PATTERNS.findIndex((p) => p.id === patternId);
@@ -46,7 +48,7 @@ function renderArmorTrimSilhouette(
   switch (pieceId) {
     case 'helmet':
       return (
-        <svg viewBox="0 0 120 120" className="w-40 h-40" role="img" aria-label="Stylised helmet trim preview">
+        <svg ref={svgRef} viewBox="0 0 120 120" className="w-40 h-40" role="img" aria-label="Stylised helmet trim preview">
           {/* Base helmet silhouette */}
           <path
             d="M22,42 C22,22 38,14 60,14 C82,14 98,22 98,42 L98,84 L78,84 L78,60 L42,60 L42,84 L22,84 Z"
@@ -65,7 +67,7 @@ function renderArmorTrimSilhouette(
       );
     case 'chestplate':
       return (
-        <svg viewBox="0 0 120 120" className="w-40 h-40" role="img" aria-label="Stylised chestplate trim preview">
+        <svg ref={svgRef} viewBox="0 0 120 120" className="w-40 h-40" role="img" aria-label="Stylised chestplate trim preview">
           {/* Base chestplate silhouette */}
           <path
             d="M16,24 L38,16 L48,26 L72,26 L82,16 L104,24 L108,54 L88,58 L88,104 L32,104 L32,58 L12,54 Z"
@@ -85,7 +87,7 @@ function renderArmorTrimSilhouette(
       );
     case 'leggings':
       return (
-        <svg viewBox="0 0 120 120" className="w-40 h-40" role="img" aria-label="Stylised leggings trim preview">
+        <svg ref={svgRef} viewBox="0 0 120 120" className="w-40 h-40" role="img" aria-label="Stylised leggings trim preview">
           {/* Base leggings silhouette */}
           <path
             d="M28,16 H92 V54 L88,104 H64 L60,56 L56,104 H32 L28,54 Z"
@@ -127,7 +129,7 @@ function renderArmorTrimSilhouette(
       );
     case 'boots':
       return (
-        <svg viewBox="0 0 120 120" className="w-40 h-40" role="img" aria-label="Stylised boots trim preview">
+        <svg ref={svgRef} viewBox="0 0 120 120" className="w-40 h-40" role="img" aria-label="Stylised boots trim preview">
           {/* Base left & right boot silhouettes */}
           <path
             d="M16,42 H48 V78 L54,84 V98 H12 V82 L16,76 Z"
@@ -161,10 +163,14 @@ function renderArmorTrimSilhouette(
 }
 
 export default function MinecraftArmorTrimPreviewer() {
+  const previewSvgRef = useRef<SVGSVGElement | null>(null);
   const [pieceId, setPieceId] = useState<ArmorPieceId>('chestplate');
   const [patternId, setPatternId] = useState<string>('silence');
   const [materialId, setMaterialId] = useState<string>('amethyst');
   const [baseArmorId, setBaseArmorId] = useState<string>('netherite');
+  const [giveVersion, setGiveVersion] = useState<'java-121' | 'java-1204'>('java-121');
+  const [copiedCmd, setCopiedCmd] = useState<boolean>(false);
+  const [downloadedPng, setDownloadedPng] = useState<boolean>(false);
 
   const selectedPiece = ARMOR_PIECES.find((p) => p.id === pieceId) ?? ARMOR_PIECES[1];
   const selectedPattern =
@@ -176,6 +182,43 @@ export default function MinecraftArmorTrimPreviewer() {
 
   const isSameMaterialPalette = selectedBaseArmor.matchingMaterialId === selectedMaterial.id;
   const fullSetCost = useMemo(() => calculateArmorTrimSetCost(4, 1), []);
+
+  const armorItemId = useMemo(() => {
+    if (baseArmorId === 'turtle') {
+      return pieceId === 'helmet' ? 'turtle_helmet' : `netherite_${pieceId}`;
+    }
+    const itemBase = baseArmorId === 'gold' ? 'golden' : baseArmorId;
+    return `${itemBase}_${pieceId}`;
+  }, [baseArmorId, pieceId]);
+
+  const trimCommand = useMemo(() => {
+    if (giveVersion === 'java-121') {
+      return `/give @p minecraft:${armorItemId}[minecraft:trim={pattern:"minecraft:${selectedPattern.id}",material:"minecraft:${selectedMaterial.id}"}] 1`;
+    }
+    return `/give @p minecraft:${armorItemId}{Trim:{pattern:"minecraft:${selectedPattern.id}",material:"minecraft:${selectedMaterial.id}"}} 1`;
+  }, [armorItemId, giveVersion, selectedMaterial.id, selectedPattern.id]);
+
+  const isPost1204Feature =
+    selectedPattern.id === 'flow' ||
+    selectedPattern.id === 'bolt' ||
+    selectedMaterial.id === 'resin';
+
+  const handleCopyCommand = async () => {
+    const ok = await copyTextWithFallback(trimCommand);
+    if (ok) {
+      setCopiedCmd(true);
+      setTimeout(() => setCopiedCmd(false), 1800);
+    }
+  };
+
+  const handleDownloadPng = async () => {
+    const filename = `minecraft-trim-${armorItemId}-${selectedPattern.id}-${selectedMaterial.id}.png`;
+    const ok = await exportSvgToPng(previewSvgRef.current, 480, 480, filename);
+    if (ok) {
+      setDownloadedPng(true);
+      setTimeout(() => setDownloadedPng(false), 1800);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -210,7 +253,8 @@ export default function MinecraftArmorTrimPreviewer() {
                 selectedPattern.id,
                 selectedBaseArmor.fill,
                 selectedBaseArmor.stroke,
-                selectedMaterial.hex
+                selectedMaterial.hex,
+                previewSvgRef
               )}
 
               <div className="text-center space-y-1 px-4">
@@ -232,6 +276,86 @@ export default function MinecraftArmorTrimPreviewer() {
                   </p>
                 )}
               </div>
+            </div>
+
+            {/* Export Actions: Copy command + Download PNG */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleCopyCommand}
+                className="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                {copiedCmd ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    Copy command
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                className="py-2.5 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                {downloadedPng ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-emerald-300">PNG Saved!</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5 text-cyan-400" />
+                    Download PNG
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Java /give Command Box */}
+            <div className="bg-zinc-900/70 border border-zinc-800 rounded-xl p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-zinc-300 flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+                  Java /give Command
+                </span>
+                <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5 text-[10px]">
+                  <button
+                    type="button"
+                    onClick={() => setGiveVersion('java-121')}
+                    className={`px-2 py-0.5 rounded font-semibold transition cursor-pointer ${
+                      giveVersion === 'java-121'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    1.20.5+ / 1.21
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGiveVersion('java-1204')}
+                    className={`px-2 py-0.5 rounded font-semibold transition cursor-pointer ${
+                      giveVersion === 'java-1204'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    1.20–1.20.4
+                  </button>
+                </div>
+              </div>
+              <pre className="text-[11px] font-mono text-emerald-300 bg-zinc-950/90 border border-zinc-800/80 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap break-all select-all">
+                {trimCommand}
+              </pre>
+              {giveVersion === 'java-1204' && isPost1204Feature && (
+                <p className="text-[11px] text-amber-300 leading-snug">
+                  Note: Flow/Bolt trims require Java 1.21+ and Resin material requires Java 1.21.4+.
+                </p>
+              )}
             </div>
 
             {/* Required Disclaimer */}
@@ -265,7 +389,12 @@ export default function MinecraftArmorTrimPreviewer() {
                       key={piece.id}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setPieceId(piece.id)}
+                      onClick={() => {
+                        setPieceId(piece.id);
+                        if (piece.id !== 'helmet' && baseArmorId === 'turtle') {
+                          setBaseArmorId('netherite');
+                        }
+                      }}
                       className={`px-3 py-2.5 rounded-lg border text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                         active
                           ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'

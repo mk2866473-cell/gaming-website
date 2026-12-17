@@ -7,14 +7,18 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
+  Copy,
+  Download,
   Flame,
   Pause,
   Play,
   RotateCcw,
   Rocket,
   Sparkles,
+  Terminal,
   Wand2,
 } from 'lucide-react';
+import { copyTextWithFallback } from './MinecraftBannerDesigner';
 
 export type FireworkShapeId =
   | 'small_ball'
@@ -48,6 +52,61 @@ export const MINECRAFT_DYES: MinecraftDye[] = [
   { id: 'magenta', name: 'Magenta Dye', hex: '#C74EBD' },
   { id: 'pink', name: 'Pink Dye', hex: '#F38BAA', textDark: true },
 ];
+
+// Official Minecraft Java DyeColor firework integer RGB values
+const FIREWORK_JAVA_COLOR_INT: Record<string, number> = {
+  white: 15790320,
+  light_gray: 11250603,
+  gray: 4408131,
+  black: 1973019,
+  brown: 5320730,
+  red: 11743532,
+  orange: 15435844,
+  yellow: 14602026,
+  lime: 4312372,
+  green: 3887386,
+  cyan: 2651799,
+  light_blue: 6719955,
+  blue: 2437522,
+  purple: 8073150,
+  magenta: 12801229,
+  pink: 14188952,
+};
+
+const LEGACY_FIREWORK_TYPE_ID: Record<FireworkShapeId, number> = {
+  small_ball: 0,
+  large_ball: 1,
+  star: 2,
+  creeper: 3,
+  burst: 4,
+};
+
+function exportCanvasToPng(
+  canvas: HTMLCanvasElement | null,
+  filename: string
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (!canvas) {
+      resolve(false);
+      return;
+    }
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        resolve(false);
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      resolve(true);
+    }, 'image/png');
+  });
+}
 
 export interface FireworkShapeOption {
   id: FireworkShapeId;
@@ -482,6 +541,9 @@ export default function MinecraftFireworkCreator() {
   const [starCount, setStarCount] = useState<number>(1);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [replaySeed, setReplaySeed] = useState<number>(0);
+  const [giveVersion, setGiveVersion] = useState<'java-121' | 'java-1204'>('java-121');
+  const [copiedCmd, setCopiedCmd] = useState<boolean>(false);
+  const [downloadedPng, setDownloadedPng] = useState<boolean>(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -538,6 +600,78 @@ export default function MinecraftFireworkCreator() {
     setStarCount(1);
     setIsPlaying(true);
     setReplaySeed((s) => s + 1);
+  };
+
+  const giveCommand = useMemo(() => {
+    const flight = Math.min(3, Math.max(1, Math.round(gunpowderCount)));
+    const stars = Math.min(7, Math.max(0, Math.round(starCount)));
+    const primaryInts = primaryDyeIds
+      .map((id) => FIREWORK_JAVA_COLOR_INT[id])
+      .filter((v): v is number => typeof v === 'number');
+    const safeColors = primaryInts.length > 0 ? primaryInts : [FIREWORK_JAVA_COLOR_INT.white];
+    const fadeInts = fadeDyeIds
+      .map((id) => FIREWORK_JAVA_COLOR_INT[id])
+      .filter((v): v is number => typeof v === 'number');
+
+    if (giveVersion === 'java-121') {
+      if (stars === 0) {
+        return `/give @p minecraft:firework_rocket[minecraft:fireworks={flight_duration:${flight}}] 1`;
+      }
+      const parts: string[] = [
+        `shape:"${shape}"`,
+        `colors:[I;${safeColors.join(',')}]`,
+      ];
+      if (fadeInts.length > 0) {
+        parts.push(`fade_colors:[I;${fadeInts.join(',')}]`);
+      }
+      if (trail) {
+        parts.push('has_trail:true');
+      }
+      if (twinkle) {
+        parts.push('has_twinkle:true');
+      }
+      const singleExplosion = `{${parts.join(',')}}`;
+      const explosions = Array.from({ length: stars }, () => singleExplosion).join(',');
+      return `/give @p minecraft:firework_rocket[minecraft:fireworks={flight_duration:${flight},explosions:[${explosions}]}] 1`;
+    }
+
+    // Legacy Java 1.14–1.20.4 NBT format
+    if (stars === 0) {
+      return `/give @p minecraft:firework_rocket{Fireworks:{Flight:${flight}}} 1`;
+    }
+    const legacyParts: string[] = [
+      `Type:${LEGACY_FIREWORK_TYPE_ID[shape] ?? 0}`,
+    ];
+    if (twinkle) {
+      legacyParts.push('Flicker:1b');
+    }
+    if (trail) {
+      legacyParts.push('Trail:1b');
+    }
+    legacyParts.push(`Colors:[I;${safeColors.join(',')}]`);
+    if (fadeInts.length > 0) {
+      legacyParts.push(`FadeColors:[I;${fadeInts.join(',')}]`);
+    }
+    const legacySingle = `{${legacyParts.join(',')}}`;
+    const legacyExplosions = Array.from({ length: stars }, () => legacySingle).join(',');
+    return `/give @p minecraft:firework_rocket{Fireworks:{Flight:${flight},Explosions:[${legacyExplosions}]}} 1`;
+  }, [fadeDyeIds, giveVersion, gunpowderCount, primaryDyeIds, shape, starCount, trail, twinkle]);
+
+  const handleCopyCommand = async () => {
+    const ok = await copyTextWithFallback(giveCommand);
+    if (ok) {
+      setCopiedCmd(true);
+      setTimeout(() => setCopiedCmd(false), 1800);
+    }
+  };
+
+  const handleDownloadPng = async () => {
+    const filename = `minecraft-firework-${shape}-flight${gunpowderCount}.png`;
+    const ok = await exportCanvasToPng(canvasRef.current, filename);
+    if (ok) {
+      setDownloadedPng(true);
+      setTimeout(() => setDownloadedPng(false), 1800);
+    }
   };
 
   // Animated HTML5 Canvas Preview
@@ -1130,6 +1264,81 @@ export default function MinecraftFireworkCreator() {
                 aria-label="Animated preview of the selected Minecraft firework burst"
                 className="w-full h-auto block"
               />
+            </div>
+
+            {/* Export Actions: Copy /give command + Download PNG */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleCopyCommand}
+                className="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                {copiedCmd ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    Copy /give command
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                className="py-2.5 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                {downloadedPng ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-emerald-300">PNG Saved!</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5 text-cyan-400" />
+                    Download PNG
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Java /give Command Box */}
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[var(--text-soft)] flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5 text-amber-400" />
+                  Java /give Command
+                </span>
+                <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-900 p-0.5 text-[10px]">
+                  <button
+                    type="button"
+                    onClick={() => setGiveVersion('java-121')}
+                    className={`px-2 py-0.5 rounded font-semibold transition cursor-pointer ${
+                      giveVersion === 'java-121'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    1.20.5+ / 1.21
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGiveVersion('java-1204')}
+                    className={`px-2 py-0.5 rounded font-semibold transition cursor-pointer ${
+                      giveVersion === 'java-1204'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    1.14–1.20.4
+                  </button>
+                </div>
+              </div>
+              <pre className="text-[11px] font-mono text-emerald-300 bg-zinc-900/70 border border-zinc-800/80 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap break-all select-all">
+                {giveCommand}
+              </pre>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
