@@ -79,10 +79,11 @@ export const BLOX_FRUITS_LIST: BloxFruitItem[] = [
 ];
 
 export const BLOX_FRUITS_GAME_CONSTANTS = {
-  MAX_LEVEL: 2600,
+  MAX_LEVEL: 2800,
+  SECRET_MAX_LEVEL: 3000,
   STAT_POINTS_PER_LEVEL: 3,
-  MAX_STAT_PER_ATTRIBUTE: 2600,
-  TOTAL_MAX_STAT_POINTS: 7800, // 2600 * 3
+  MAX_STAT_PER_ATTRIBUTE: 2800,
+  TOTAL_MAX_STAT_POINTS: 8400, // 2800 * 3
   HP_PER_DEFENSE_POINT: 5,
   BASE_HP: 100,
   ENERGY_PER_MELEE_POINT: 5,
@@ -90,7 +91,7 @@ export const BLOX_FRUITS_GAME_CONSTANTS = {
   SEAS: [
     { sea: 1, name: 'First Sea (Old World)', minLevel: 1, maxLevel: 700, color: 'text-sky-400' },
     { sea: 2, name: 'Second Sea', minLevel: 700, maxLevel: 1500, color: 'text-emerald-400' },
-    { sea: 3, name: 'Third Sea', minLevel: 1500, maxLevel: 2600, color: 'text-purple-400' }
+    { sea: 3, name: 'Third Sea', minLevel: 1500, maxLevel: 2800, color: 'text-purple-400' }
   ],
   ACCESSORIES: [
     { id: 'leviathan-crown', name: 'Leviathan Crown', damageBuff: 0.12, defenseBuff: 0.10, notes: '+12% Melee/Sword/Gun Dmg' },
@@ -107,6 +108,7 @@ export const BLOX_FRUITS_GAME_CONSTANTS = {
     { id: 'ghoul', name: 'Ghoul (Life Leech & Speed)', v3Buff: 0.08, v4Buff: 0.20 },
     { id: 'shark', name: 'Shark / Fishman (Water Body Tank)', v3Buff: 0.0, v4Buff: 0.15 },
     { id: 'mink', name: 'Mink / Rabbit (Agility)', v3Buff: 0.0, v4Buff: 0.15 },
-    { id: 'angel', name: 'Angel / Skypian (Heavenly Blood)', v3Buff: 0.05, v4Buff: 0.20 }
+    { id: 'angel', name: 'Angel / Skypian (Heavenly Blood)', v3Buff: 0.05, v4Buff: 0.20 },
+    { id: 'draco', name: 'Draco (Primordial Reign)', v3Buff: 0.15, v4Buff: 0.25 }
   ]
 };

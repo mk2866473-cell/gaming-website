@@ -22,14 +22,14 @@ export default function RobuxTaxCalculator() {
     if (calcMode === 'selling') {
       grossPrice = Math.max(0, inputValue);
       // Roblox rounds down (floor) when computing net proceeds
-      netReceive = Math.floor(grossPrice * ROBLOX_RATES.CREATOR_CUT);
+      netReceive = Math.floor((grossPrice * 70) / 100);
       taxAmount = grossPrice - netReceive;
     } else {
       netReceive = Math.max(0, inputValue);
-      // To receive exact net amount, price must be ceiling(net / 0.70)
-      grossPrice = Math.ceil(netReceive / ROBLOX_RATES.CREATOR_CUT);
+      // To receive exact net amount, price must be ceiling(net * 100 / 70)
+      grossPrice = Math.ceil((netReceive * 100) / 70);
       // Re-verify exact floor
-      if (Math.floor(grossPrice * 0.70) < netReceive) {
+      if (Math.floor((grossPrice * 70) / 100) < netReceive) {
         grossPrice += 1;
       }
       taxAmount = grossPrice - netReceive;

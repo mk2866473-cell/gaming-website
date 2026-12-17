@@ -47,6 +47,17 @@ export default function BloxFruitsFruitSpawnTimer() {
     return () => window.clearInterval(id);
   }, [spawnStartedAt, fruitActive]);
 
+  useEffect(() => {
+    if (spawnStartedAt === null) return;
+    const intervalMs = spawnIntervalSec * 1000;
+    if (nowMs - spawnStartedAt >= intervalMs) {
+      const cyclesPassed = Math.floor((nowMs - spawnStartedAt) / intervalMs);
+      setSpawnStartedAt((prev) => (prev === null ? null : prev + cyclesPassed * intervalMs));
+      setFruitActive(true);
+      setPickedUpAt(null);
+    }
+  }, [nowMs, spawnStartedAt, spawnIntervalSec]);
+
   const { nextSpawnSeconds, despawnSeconds, isDespawned } = useMemo(() => {
     if (spawnStartedAt === null) {
       return {
@@ -76,11 +87,9 @@ export default function BloxFruitsFruitSpawnTimer() {
   };
 
   const handlePickedUp = () => {
+    if (spawnStartedAt === null) return;
     const now = Date.now();
     setNowMs(now);
-    if (spawnStartedAt === null) {
-      setSpawnStartedAt(now);
-    }
     setFruitActive(false);
     setPickedUpAt(now);
   };
@@ -176,7 +185,9 @@ export default function BloxFruitsFruitSpawnTimer() {
           <button
             type="button"
             onClick={handlePickedUp}
-            className="flex-1 min-w-[200px] px-5 py-3.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-lg shadow-cyan-950/50"
+            disabled={spawnStartedAt === null || !fruitActive}
+            title={spawnStartedAt === null ? 'Start tracking a spawn first with "A Fruit Just Spawned"' : undefined}
+            className="flex-1 min-w-[200px] px-5 py-3.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-lg shadow-cyan-950/50"
           >
             <CheckCircle2 className="w-4 h-4" />
             I Picked One Up
@@ -223,10 +234,8 @@ export default function BloxFruitsFruitSpawnTimer() {
 
             <p className="text-[11px] text-zinc-400 font-mono">
               {spawnStartedAt === null
-                ? 'Press "A Fruit Just Spawned" or "I Picked One Up" to start tracking.'
-                : nextSpawnSeconds <= 0
-                ? 'Spawn window reached! Press "A Fruit Just Spawned" when it appears.'
-                : `Started ${pickedUpAt && !fruitActive ? '(fruit collected)' : '(spawn tracked)'}`}
+                ? 'Press "A Fruit Just Spawned" to start tracking (timer auto-rolls at 00:00).'
+                : `Spawn cycle active (auto-rolls at 00:00)${pickedUpAt && !fruitActive ? ' — fruit collected' : ''}`}
             </p>
           </div>
 

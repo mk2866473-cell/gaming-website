@@ -29,19 +29,19 @@ export const RACE_V4_RACES = [
 export const RACE_V4_LADDER: RaceV4Step[] = [
   { step: 1, trialPhase: 1, label: 'After Trial 1 (Tier 1)', fragments: 1000, activations: 3 },
   { step: 2, trialPhase: 2, label: 'After Trial 2 (Tier 2)', fragments: 1500, activations: 5 },
-  { step: 3, trialPhase: 3, label: 'Trial 3 – Level 1', fragments: 2000, activations: 4 },
-  { step: 4, trialPhase: 3, label: 'Trial 3 – Level 2', fragments: 2250, activations: 5 },
-  { step: 5, trialPhase: 3, label: 'Trial 3 – Level 3', fragments: 2500, activations: 10 },
-  { step: 6, trialPhase: 4, label: 'Trial 4 – Level 1', fragments: 3000, activations: 8 },
-  { step: 7, trialPhase: 4, label: 'Trial 4 – Level 2', fragments: 3250, activations: 9 },
-  { step: 8, trialPhase: 4, label: 'Trial 4 – Level 3', fragments: 3500, activations: 10 },
-  { step: 9, trialPhase: 4, label: 'Trial 4 – Level 4', fragments: 3750, activations: 11 },
-  { step: 10, trialPhase: 4, label: 'Trial 4 – Level 5', fragments: 4000, activations: 12 }
+  { step: 3, trialPhase: 3, label: 'Trial 3 – Level 1', fragments: 2000, activations: 3 },
+  { step: 4, trialPhase: 3, label: 'Trial 3 – Level 2', fragments: 2250, activations: 4 },
+  { step: 5, trialPhase: 3, label: 'Trial 3 – Level 3', fragments: 2500, activations: 5 },
+  { step: 6, trialPhase: 4, label: 'Trial 4 – Level 1', fragments: 3000, activations: 5 },
+  { step: 7, trialPhase: 4, label: 'Trial 4 – Level 2', fragments: 3250, activations: 6 },
+  { step: 8, trialPhase: 4, label: 'Trial 4 – Level 3', fragments: 3500, activations: 7 },
+  { step: 9, trialPhase: 4, label: 'Trial 4 – Level 4', fragments: 3750, activations: 8 },
+  { step: 10, trialPhase: 4, label: 'Trial 4 – Level 5', fragments: 4000, activations: 9 }
 ];
 
 export const RACE_V4_TOTAL_FRAGMENTS_PER_RACE = 26750;
 export const RACE_V4_ALL_7_RACES_FRAGMENTS = 187250;
-export const RACE_V4_TOTAL_ACTIVATIONS = 77;
+export const RACE_V4_TOTAL_ACTIVATIONS = 55;
 
 export function calculateRaceV4Progress(purchasesDone: number) {
   const clamped = Math.max(0, Math.min(RACE_V4_LADDER.length, Math.floor(purchasesDone)));
@@ -80,8 +80,8 @@ export default function BloxFruitsRaceV4Calculator() {
   const trialSubtotals = [
     { phase: 1, title: 'After Trial 1', detail: '1 purchase · 1,000 fragments · 3 activations' },
     { phase: 2, title: 'After Trial 2', detail: '1 purchase · 1,500 fragments · 5 activations' },
-    { phase: 3, title: 'Trial 3 Phase', detail: '3 purchases (2,000 / 2,250 / 2,500 = 6,750) · 4/5/10 activations' },
-    { phase: 4, title: 'Trial 4 Phase', detail: '5 purchases (3,000–4,000 = 17,500) · 8/9/10/11/12 activations' }
+    { phase: 3, title: 'Trial 3 Phase', detail: '3 purchases (2,000 / 2,250 / 2,500 = 6,750) · 3/4/5 activations' },
+    { phase: 4, title: 'Trial 4 Phase', detail: '5 purchases (3,000–4,000 = 17,500) · 5/6/7/8/9 activations' }
   ] as const;
 
   return (
@@ -265,7 +265,7 @@ export default function BloxFruitsRaceV4Calculator() {
             <div className="space-y-1">
               <span className="font-bold text-white block">Single Race vs All 7 Races Total</span>
               <p className="text-zinc-400 text-[11px] leading-relaxed">
-                Each race requires <strong>26,750 fragments</strong> (10 purchases) and <strong>77 V4 activations</strong>. Maxing all 7 races (Human, Rabbit, Shark, Angel, Ghoul, Cyborg, Draco) totals <strong>187,250 fragments</strong>.
+                Each race requires <strong>26,750 fragments</strong> (10 purchases) and <strong>55 V4 activations</strong>. Maxing all 7 races (Human, Rabbit, Shark, Angel, Ghoul, Cyborg, Draco) totals <strong>187,250 fragments</strong>.
               </p>
             </div>
           </div>

@@ -16,7 +16,8 @@ export default function RobloxGamepassRevenueCalculator() {
 
   const stats = useMemo(() => {
     const grossRobux = gamepassPrice * monthlySales;
-    const netRobux = Math.floor(grossRobux * ROBLOX_RATES.CREATOR_CUT);
+    const netPerSale = Math.floor((gamepassPrice * 70) / 100);
+    const netRobux = netPerSale * monthlySales;
     const robloxTaxRobux = grossRobux - netRobux;
     const grossDevExUsd = (netRobux * ROBLOX_RATES.DEVEX_RATE_PER_ROBUX).toFixed(2);
     const annualNetRobux = netRobux * 12;
@@ -29,6 +30,7 @@ export default function RobloxGamepassRevenueCalculator() {
 
     return {
       grossRobux,
+      netPerSale,
       netRobux,
       robloxTaxRobux,
       grossDevExUsd,
@@ -57,7 +59,7 @@ export default function RobloxGamepassRevenueCalculator() {
             className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-lg font-bold font-mono text-white focus:outline-none focus:border-emerald-500"
           />
           <span className="text-[10px] text-zinc-500 font-mono">
-            Net per sale: {Math.floor(gamepassPrice * 0.70)} R$
+            Net per sale: {stats.netPerSale} R$
           </span>
         </div>
 

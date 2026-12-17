@@ -5,7 +5,7 @@
 
 import React, { useState, useMemo } from 'react';
 import {
-  Users, Plus, Trash2, ShieldCheck
+  Users, Plus, Trash2, ShieldCheck, AlertTriangle, Info
 } from 'lucide-react';
 import { ROBLOX_RATES } from '../../data/robloxData';
 
@@ -42,31 +42,35 @@ export default function RobloxDeveloperEarningsCalculator() {
 
     const totalGroupUsd = totalGroupRobux * ROBLOX_RATES.DEVEX_RATE_PER_ROBUX;
     const totalSplit = teamMembers.reduce((sum, m) => sum + m.splitPercent, 0);
+    const isOverAllocated = totalSplit > 100;
 
     const memberBreakdown = teamMembers.map((m) => {
-      const shareRobux = Math.floor(totalGroupRobux * (m.splitPercent / 100));
+      const shareRobux = isOverAllocated ? 0 : Math.floor((totalGroupRobux * m.splitPercent) / 100);
       const shareUsd = (shareRobux * ROBLOX_RATES.DEVEX_RATE_PER_ROBUX).toFixed(2);
+      const meetsDevExMin = shareRobux >= ROBLOX_RATES.MIN_DEVEX_ROBUX;
       return {
         ...m,
         shareRobux,
-        shareUsd
+        shareUsd,
+        meetsDevExMin
       };
     });
 
     const allocatedRobux = memberBreakdown.reduce((sum, m) => sum + m.shareRobux, 0);
-    const unallocatedRobux = Math.max(0, totalGroupRobux - allocatedRobux);
+    const unallocatedRobux = isOverAllocated ? 0 : Math.max(0, totalGroupRobux - allocatedRobux);
 
     return {
       totalGroupRobux,
       totalGroupUsd: totalGroupUsd.toFixed(2),
       totalSplit,
+      isOverAllocated,
       memberBreakdown,
       unallocatedRobux
     };
   }, [poolMode, directGroupRobux, gamepassNetRobux, devProductNetRobux, avatarCommissionsRobux, premiumPayoutsRobux, teamMembers]);
 
   const updateSplit = (index: number, newPercent: number) => {
-    const clean = Math.max(0, Math.min(100, isNaN(newPercent) ? 0 : newPercent));
+    const clean = Math.max(0, isNaN(newPercent) ? 0 : newPercent);
     const updated = [...teamMembers];
     updated[index] = { ...updated[index], splitPercent: clean };
     setTeamMembers(updated);
@@ -120,9 +124,14 @@ export default function RobloxDeveloperEarningsCalculator() {
       {/* Revenue / Group Pool Inputs */}
       {poolMode === 'streams' ? (
         <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 sm:p-5 space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-            Monthly Studio Revenue Streams (Net Robux)
-          </h3>
+          <div className="space-y-1">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+              Monthly Studio Revenue Streams (Already-Net Robux)
+            </h3>
+            <p className="text-[11px] text-zinc-400">
+              Enter already-net Robux amounts (after Roblox&apos;s 30% marketplace fee has been deducted). Group payouts do not deduct another fee.
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
@@ -172,9 +181,14 @@ export default function RobloxDeveloperEarningsCalculator() {
         </div>
       ) : (
         <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 sm:p-5 space-y-3">
-          <label className="text-xs font-bold uppercase tracking-wider text-zinc-300 block">
-            Total Group Funds Balance to Distribute (Net Robux)
-          </label>
+          <div className="space-y-1">
+            <label className="text-xs font-bold uppercase tracking-wider text-zinc-300 block">
+              Total Group Funds Balance to Distribute (Already-Net Robux)
+            </label>
+            <p className="text-[11px] text-zinc-400">
+              Inputs are already-net group funds (after the 30% marketplace fee). Members receive 100% of their allocated payout share.
+            </p>
+          </div>
           <div className="relative">
             <input
               type="number"
@@ -255,6 +269,19 @@ export default function RobloxDeveloperEarningsCalculator() {
           </div>
         </div>
 
+        {earnings.isOverAllocated && (
+          <div
+            role="alert"
+            className="bg-rose-950/70 border border-rose-500/60 text-rose-200 rounded-xl px-4 py-3 text-xs flex items-start gap-2.5"
+          >
+            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+            <div>
+              <strong className="text-rose-100">Split Exceeds 100% ({earnings.totalSplit}% allocated — {earnings.totalSplit - 100}% over).</strong>{' '}
+              Payout calculation is blocked because group payout percentages cannot exceed 100% in Roblox. Reduce member splits to 100% or less.
+            </div>
+          </div>
+        )}
+
         <div className="space-y-2">
           {earnings.memberBreakdown.map((member, idx) => (
             <div
@@ -289,7 +316,6 @@ export default function RobloxDeveloperEarningsCalculator() {
                 <input
                   type="number"
                   min="0"
-                  max="100"
                   value={member.splitPercent}
                   onChange={(e) => updateSplit(idx, parseInt(e.target.value, 10))}
                   className="w-14 bg-zinc-950 border border-zinc-700 rounded px-1.5 py-0.5 text-xs font-mono font-bold text-emerald-400 text-right focus:outline-none"
@@ -300,12 +326,25 @@ export default function RobloxDeveloperEarningsCalculator() {
               {/* Net Payout + Remove */}
               <div className="flex items-center gap-3 self-end sm:self-center flex-shrink-0">
                 <div className="text-right">
-                  <span className="text-xs font-mono font-bold text-white block">
-                    {member.shareRobux.toLocaleString()} R$
-                  </span>
-                  <span className="text-[11px] font-mono text-emerald-400">
-                    ${member.shareUsd} USD
-                  </span>
+                  {earnings.isOverAllocated ? (
+                    <span className="text-xs font-mono font-bold text-rose-400 block">
+                      Blocked (&gt;100%)
+                    </span>
+                  ) : (
+                    <>
+                      <span className="text-xs font-mono font-bold text-white block">
+                        {member.shareRobux.toLocaleString()} R$
+                      </span>
+                      <span className="text-[11px] font-mono text-emerald-400 block">
+                        ${member.shareUsd} USD
+                      </span>
+                      {member.shareRobux > 0 && !member.meetsDevExMin && (
+                        <span className="text-[10px] font-mono text-amber-400 block">
+                          Below 30k DevEx min
+                        </span>
+                      )}
+                    </>
+                  )}
                 </div>
                 {teamMembers.length > 1 && (
                   <button
@@ -321,15 +360,25 @@ export default function RobloxDeveloperEarningsCalculator() {
           ))}
         </div>
 
-        {/* Unallocated Remainder & 14-day Group Payout Rule Note */}
-        <div className="pt-2 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-zinc-400">
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            New group members must wait 14 days before becoming eligible to receive group payouts.
-          </span>
-          <span className="font-mono text-zinc-300 shrink-0">
-            Unallocated / Rounding Remainder: {earnings.unallocatedRobux.toLocaleString()} R$
-          </span>
+        {/* Unallocated Remainder & Group Payout Rules Note */}
+        <div className="pt-3 border-t border-zinc-800 space-y-2 text-[11px] text-zinc-400">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              New group members must wait 14 days before becoming eligible to receive group payouts.
+            </span>
+            <span className="font-mono text-zinc-300 shrink-0">
+              {earnings.isOverAllocated
+                ? `Over-allocated by ${earnings.totalSplit - 100}%`
+                : `Unallocated / Rounding Remainder: ${earnings.unallocatedRobux.toLocaleString()} R$`}
+            </span>
+          </div>
+          <div className="flex items-start gap-1.5 text-amber-300/90">
+            <Info className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+            <span>
+              <strong>DevEx Requirement:</strong> Each member needs at least <strong>30,000 Robux</strong> (${(ROBLOX_RATES.MIN_DEVEX_ROBUX * ROBLOX_RATES.DEVEX_RATE_PER_ROBUX).toFixed(2)} USD) in eligible earned Robux to cash out via Developer Exchange.
+            </span>
+          </div>
         </div>
       </div>
     </div>

@@ -51,36 +51,34 @@ export default function RobloxSoundIdTester() {
   ]);
   const [copiedType, setCopiedType] = useState<string | null>(null);
 
-  // Extract numeric ID from URL, rbxassetid:// prefix, or raw digits
+  // Extract numeric ID strictly from Roblox URL, rbxassetid:// prefix, or standalone positive digits
   const extractedId = useMemo(() => {
     const trimmed = inputVal.trim();
     if (!trimmed) return '';
 
-    // Match digits in rbxassetid://12345
-    const rbxMatch = trimmed.match(/rbxassetid:\/\/(\d+)/i);
+    // Match rbxassetid://12345
+    const rbxMatch = trimmed.match(/^rbxassetid:\/\/([1-9]\d*)$/i);
     if (rbxMatch) return rbxMatch[1];
 
-    // Match digits in roblox library URL
-    const urlMatch = trimmed.match(/\/library\/(\d+)/i) || trimmed.match(/id=(\d+)/i);
+    // Match Roblox library / catalog / store asset / asset?id= URLs
+    const urlMatch =
+      trimmed.match(/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)?roblox\.com\/(?:library|catalog|store\/asset|marketplace\/asset)\/([1-9]\d*)(?:[\/?#].*)?$/i) ||
+      trimmed.match(/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)?roblox\.com\/asset\/?\?(?:[^#]*&)?id=([1-9]\d*)(?:&.*)?$/i);
     if (urlMatch) return urlMatch[1];
 
-    // Match standalone digits
-    const digitsMatch = trimmed.match(/^(\d+)$/);
+    // Match standalone positive numeric ID only
+    const digitsMatch = trimmed.match(/^([1-9]\d*)$/);
     if (digitsMatch) return digitsMatch[1];
-
-    // Generic fallback: find first continuous sequence of 5 to 12 digits
-    const genMatch = trimmed.match(/\d{5,12}/);
-    if (genMatch) return genMatch[0];
 
     return '';
   }, [inputVal]);
 
-  const isValidId = Boolean(extractedId && /^\d+$/.test(extractedId));
+  const isValidFormat = Boolean(extractedId && /^[1-9]\d*$/.test(extractedId));
 
   // Formats
-  const formatRbxAsset = isValidId ? `rbxassetid://${extractedId}` : '';
-  const formatLibraryUrl = isValidId ? `https://www.roblox.com/library/${extractedId}` : '';
-  const formatLuaSnippet = isValidId
+  const formatRbxAsset = isValidFormat ? `rbxassetid://${extractedId}` : '';
+  const formatLibraryUrl = isValidFormat ? `https://www.roblox.com/library/${extractedId}` : '';
+  const formatLuaSnippet = isValidFormat
     ? `local sound = Instance.new("Sound")\nsound.SoundId = "rbxassetid://${extractedId}"\nsound.Volume = 1\nsound.Parent = workspace\nsound:Play()`
     : '';
 
@@ -92,7 +90,7 @@ export default function RobloxSoundIdTester() {
 
   // Add to recent session list
   const addToRecent = (raw: string, numId: string) => {
-    if (!numId || !/^\d+$/.test(numId)) return;
+    if (!numId || !/^[1-9]\d*$/.test(numId)) return;
     setRecentList((prev) => {
       if (prev.some((item) => item.numericId === numId)) return prev;
       const newItem: RecentItem = {
@@ -105,12 +103,12 @@ export default function RobloxSoundIdTester() {
     });
   };
 
-  // Trigger add on valid change
+  // Trigger add on valid format change
   React.useEffect(() => {
-    if (isValidId) {
+    if (isValidFormat) {
       addToRecent(inputVal, extractedId);
     }
-  }, [extractedId, isValidId]);
+  }, [extractedId, isValidFormat]);
 
   // Copy helper
   const handleCopy = (text: string, typeKey: string) => {
@@ -171,7 +169,7 @@ export default function RobloxSoundIdTester() {
             Due to Roblox copyright protection, CORS security policies, and creator privacy permissions, <strong>most Roblox sound assets cannot be played directly inside web browsers</strong>. Furthermore, private sounds only play inside games owned by their creator.
           </p>
           <p className="text-slate-400 leading-relaxed">
-            This tool validates asset URLs, extracts numeric IDs, and formats them for immediate use in <strong>Roblox Studio</strong> scripts. We do not use fake audio players that fail to load.
+            This tool checks asset ID/URL format only (it does not verify whether an asset exists or is playable on Roblox), extracts numeric IDs, and formats them for immediate use in <strong>Roblox Studio</strong> scripts. We do not use fake audio players that fail to load.
           </p>
         </div>
       </div>
@@ -194,14 +192,14 @@ export default function RobloxSoundIdTester() {
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               className={`w-full bg-slate-950 border rounded-xl px-3.5 py-3 text-white font-mono text-sm focus:outline-none focus:ring-2 ${
-                isValidId ? 'border-slate-700 focus:ring-purple-500' : 'border-rose-500 focus:ring-rose-500'
+                isValidFormat ? 'border-slate-700 focus:ring-purple-500' : 'border-rose-500 focus:ring-rose-500'
               }`}
               placeholder="e.g. 1837635620 or rbxassetid://1837635620"
             />
-            {!isValidId && inputVal.trim().length > 0 && (
+            {!isValidFormat && inputVal.trim().length > 0 && (
               <p className="text-xs text-rose-400 font-medium flex items-center gap-1.5 pt-1">
                 <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-                Invalid input format ("{inputVal}"). Please enter a valid numeric ID, rbxassetid:// string, or Roblox library URL.
+                Unrecognized input format (&quot;{inputVal}&quot;). Enter a numeric ID, an rbxassetid:// string, or a Roblox library URL.
               </p>
             )}
           </div>
@@ -246,18 +244,18 @@ export default function RobloxSoundIdTester() {
                   Studio-Ready Output Formats
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Extracted Numeric ID: <strong className="text-white font-mono">{isValidId ? extractedId : '—'}</strong>
+                  Extracted Numeric ID: <strong className="text-white font-mono">{isValidFormat ? extractedId : '—'}</strong>
                 </p>
               </div>
 
-              {isValidId && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  Valid Format
+              {isValidFormat && (
+                <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/25">
+                  Format OK — existence not verified
                 </span>
               )}
             </div>
 
-            {isValidId ? (
+            {isValidFormat ? (
               <div className="space-y-4">
                 {/* 1. rbxassetid:// format */}
                 <div className="space-y-1.5">
@@ -358,7 +356,7 @@ export default function RobloxSoundIdTester() {
               <div className="py-10 text-center space-y-2">
                 <p className="text-sm font-semibold text-rose-400">Invalid or unparseable input format</p>
                 <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-                  Please enter a valid numeric Roblox asset ID (e.g. <code className="text-white font-mono">1837635620</code>), an <code className="text-white font-mono">rbxassetid://1837635620</code> string, or a full Roblox library URL.
+                  Please enter a numeric Roblox asset ID (e.g. <code className="text-white font-mono">1837635620</code>), an <code className="text-white font-mono">rbxassetid://1837635620</code> string, or a full Roblox library URL.
                 </p>
               </div>
             )}

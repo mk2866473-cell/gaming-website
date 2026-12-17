@@ -10,14 +10,14 @@ import {
 import { BLOX_FRUITS_GAME_CONSTANTS } from '../../data/robloxData';
 
 export default function BloxFruitsStatCalculator() {
-  const [playerLevel, setPlayerLevel] = useState<number>(2600);
+  const [playerLevel, setPlayerLevel] = useState<number>(BLOX_FRUITS_GAME_CONSTANTS.MAX_LEVEL);
 
   // 5 Stats
-  const [melee, setMelee] = useState<number>(2600);
-  const [defense, setDefense] = useState<number>(2600);
+  const [melee, setMelee] = useState<number>(BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE);
+  const [defense, setDefense] = useState<number>(BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE);
   const [sword, setSword] = useState<number>(0);
   const [gun, setGun] = useState<number>(0);
-  const [bloxFruit, setBloxFruit] = useState<number>(2600);
+  const [bloxFruit, setBloxFruit] = useState<number>(BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE);
 
   const totalAllowedPoints = playerLevel * BLOX_FRUITS_GAME_CONSTANTS.STAT_POINTS_PER_LEVEL;
   const currentUsedPoints = melee + defense + sword + gun + bloxFruit;
@@ -136,6 +136,9 @@ export default function BloxFruitsStatCalculator() {
             onChange={(e) => setPlayerLevel(parseInt(e.target.value, 10))}
             className="w-full accent-emerald-500 h-2 bg-zinc-800 rounded-lg cursor-pointer"
           />
+          <p className="text-[11px] text-zinc-400">
+            Standard cap is <strong>{BLOX_FRUITS_GAME_CONSTANTS.MAX_LEVEL.toLocaleString()}</strong> ({BLOX_FRUITS_GAME_CONSTANTS.TOTAL_MAX_STAT_POINTS.toLocaleString()} total stat points). Secret progression levels reach up to <strong>{BLOX_FRUITS_GAME_CONSTANTS.SECRET_MAX_LEVEL.toLocaleString()}</strong> ({(BLOX_FRUITS_GAME_CONSTANTS.SECRET_MAX_LEVEL * BLOX_FRUITS_GAME_CONSTANTS.STAT_POINTS_PER_LEVEL).toLocaleString()} total points).
+          </p>
         </div>
 
         {/* 5 Stat Point Distribution Sliders */}
@@ -146,12 +149,12 @@ export default function BloxFruitsStatCalculator() {
               <span className="font-bold text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Zap className="w-4 h-4" /> Melee (Energy & Fighting Styles)
               </span>
-              <span className="font-mono font-bold text-white">{melee} / 2600</span>
+              <span className="font-mono font-bold text-white">{melee} / {BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}</span>
             </div>
             <input
               type="range"
               min="0"
-              max="2600"
+              max={BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}
               value={melee}
               onChange={(e) => setMelee(parseInt(e.target.value, 10))}
               className="w-full accent-rose-500 h-2 bg-zinc-800 rounded-lg cursor-pointer"
@@ -164,12 +167,12 @@ export default function BloxFruitsStatCalculator() {
               <span className="font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Shield className="w-4 h-4" /> Defense (Total HP Health Pool)
               </span>
-              <span className="font-mono font-bold text-white">{defense} / 2600</span>
+              <span className="font-mono font-bold text-white">{defense} / {BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}</span>
             </div>
             <input
               type="range"
               min="0"
-              max="2600"
+              max={BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}
               value={defense}
               onChange={(e) => setDefense(parseInt(e.target.value, 10))}
               className="w-full accent-emerald-500 h-2 bg-zinc-800 rounded-lg cursor-pointer"
@@ -182,12 +185,12 @@ export default function BloxFruitsStatCalculator() {
               <span className="font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Sword className="w-4 h-4" /> Sword Damage
               </span>
-              <span className="font-mono font-bold text-white">{sword} / 2600</span>
+              <span className="font-mono font-bold text-white">{sword} / {BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}</span>
             </div>
             <input
               type="range"
               min="0"
-              max="2600"
+              max={BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}
               value={sword}
               onChange={(e) => setSword(parseInt(e.target.value, 10))}
               className="w-full accent-cyan-400 h-2 bg-zinc-800 rounded-lg cursor-pointer"
@@ -200,12 +203,12 @@ export default function BloxFruitsStatCalculator() {
               <span className="font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Crosshair className="w-4 h-4" /> Gun Damage
               </span>
-              <span className="font-mono font-bold text-white">{gun} / 2600</span>
+              <span className="font-mono font-bold text-white">{gun} / {BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}</span>
             </div>
             <input
               type="range"
               min="0"
-              max="2600"
+              max={BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}
               value={gun}
               onChange={(e) => setGun(parseInt(e.target.value, 10))}
               className="w-full accent-amber-400 h-2 bg-zinc-800 rounded-lg cursor-pointer"
@@ -218,12 +221,12 @@ export default function BloxFruitsStatCalculator() {
               <span className="font-bold text-purple-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" /> Blox Fruit Attack Power
               </span>
-              <span className="font-mono font-bold text-white">{bloxFruit} / 2600</span>
+              <span className="font-mono font-bold text-white">{bloxFruit} / {BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}</span>
             </div>
             <input
               type="range"
               min="0"
-              max="2600"
+              max={BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}
               value={bloxFruit}
               onChange={(e) => setBloxFruit(parseInt(e.target.value, 10))}
               className="w-full accent-purple-400 h-2 bg-zinc-800 rounded-lg cursor-pointer"

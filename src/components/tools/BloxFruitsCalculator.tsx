@@ -116,9 +116,11 @@ export default function BloxFruitsCalculator() {
   }, [ruleMode, tradeStats.yourTotalBeli, tradeStats.theirTotalBeli, customYourBeli, customTheirBeli]);
 
   const formatMillions = (num: number) => {
-    if (num >= 1000000) return `${(num / 1000000).toFixed(2).replace(/\.00$/, '')}M`;
-    if (num >= 1000) return `${(num / 1000).toFixed(0)}k`;
-    return num.toLocaleString();
+    const sign = num < 0 ? '-' : '';
+    const abs = Math.abs(num);
+    if (abs >= 1000000) return `${sign}${(abs / 1000000).toFixed(2).replace(/\.00$/, '')}M`;
+    if (abs >= 1000) return `${sign}${Math.round(abs / 1000)}k`;
+    return `${sign}${abs.toLocaleString()}`;
   };
 
   return (
@@ -135,7 +137,7 @@ export default function BloxFruitsCalculator() {
             </h2>
           </div>
           <span className="text-xs font-mono text-zinc-400">
-            Net Value Diff: {tradeStats.valDiff >= 0 ? '+' : ''}{formatMillions(tradeStats.valDiff)}
+            Net Value Diff: {tradeStats.valDiff > 0 ? '+' : ''}{formatMillions(tradeStats.valDiff)}
           </span>
         </div>
 
@@ -260,7 +262,7 @@ export default function BloxFruitsCalculator() {
         {/* Fruit Selection Picker */}
         <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-3">
           <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-            Add Physical Fruit to Trade
+            Add Physical Fruit to Trade ({BLOX_FRUITS_LIST.length} Listed Fruits)
           </h4>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2 max-h-56 overflow-y-auto pr-1">
             {BLOX_FRUITS_LIST.map((fruit) => (

@@ -82,6 +82,13 @@ export const AWAKENING_FRUITS: AwakeningFruitData[] = [
     totalFragments: 14500
   },
   {
+    id: 'rumble',
+    name: 'Rumble',
+    patternLabel: 'Standard Pattern (5 moves)',
+    moves: STANDARD_MOVES,
+    totalFragments: 14500
+  },
+  {
     id: 'quake',
     name: 'Quake',
     patternLabel: '4 Moves Only',
@@ -138,10 +145,11 @@ export const AWAKENING_FRUITS: AwakeningFruitData[] = [
   }
 ];
 
-export const ALL_11_RAID_FRUITS_TOTAL = AWAKENING_FRUITS.reduce(
+export const ALL_12_RAID_FRUITS_TOTAL = AWAKENING_FRUITS.reduce(
   (sum, fruit) => sum + fruit.totalFragments,
   0
-); // 172,800
+); // 187,300
+export const ALL_11_RAID_FRUITS_TOTAL = ALL_12_RAID_FRUITS_TOTAL;
 
 export default function BloxFruitsAwakeningCalculator() {
   const [selectedFruitId, setSelectedFruitId] = useState<string>('dough');
@@ -208,10 +216,10 @@ export default function BloxFruitsAwakeningCalculator() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-xs font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-purple-400" />
-              Select Raid Awakening Fruit (11 Fruits)
+              Select Raid Awakening Fruit (12 Fruits)
             </label>
             <span className="text-[11px] font-mono text-zinc-400 bg-zinc-950 border border-zinc-800 px-2.5 py-1 rounded-lg">
-              Awakening all 11 raid fruits = {ALL_11_RAID_FRUITS_TOTAL.toLocaleString()} fragments total
+              Awakening all 12 raid fruits = {ALL_12_RAID_FRUITS_TOTAL.toLocaleString()} fragments total
             </span>
           </div>
 
@@ -349,11 +357,11 @@ export default function BloxFruitsAwakeningCalculator() {
           </div>
         </div>
 
-        {/* All 11 Raid Fruits Total Banner */}
+        {/* All 12 Raid Fruits Total Banner */}
         <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="flex items-center gap-2 text-zinc-300 font-semibold">
             <Layers className="w-4 h-4 text-purple-400" />
-            Awakening all 11 raid fruits costs <strong className="text-white font-mono">172,800 fragments</strong> in total.
+            Awakening all 12 raid fruits costs <strong className="text-white font-mono">{ALL_12_RAID_FRUITS_TOTAL.toLocaleString()} fragments</strong> in total.
           </span>
           <span className="text-[11px] text-zinc-400 font-mono flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5 text-cyan-400" />
@@ -368,7 +376,7 @@ export default function BloxFruitsAwakeningCalculator() {
           <div className="flex items-center gap-2.5">
             <Zap className="w-5 h-5 text-amber-400 shrink-0" />
             <h3 className="text-base sm:text-lg font-extrabold text-white">
-              Lightning upgrades (not a raid awakening)
+              Lightning upgrades (Admin Panel rework)
             </h3>
           </div>
           <span className="text-xs font-mono font-bold text-amber-300 bg-amber-950/60 border border-amber-500/40 px-2.5 py-1 rounded-lg">
@@ -377,7 +385,7 @@ export default function BloxFruitsAwakeningCalculator() {
         </div>
 
         <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-          <strong>Lightning</strong> (formerly Rumble) no longer awakens in raids. Instead, it upgrades via the <strong>Admin Panel</strong> through 4 sequential upgrades requiring fragments, materials, and <strong>500 mastery</strong>.
+          Classic <strong>Rumble</strong> raid awakening costs <strong>14,500 fragments</strong> (included above). For the <strong>Lightning</strong> rework, upgrades use the <strong>Admin Panel</strong> through 4 sequential tiers requiring fragments, materials, and <strong>500 mastery</strong>.
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">

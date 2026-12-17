@@ -5,14 +5,14 @@
 
 import React, { useState, useMemo } from 'react';
 import { 
-  Sword, Zap, Shield, Sparkles, Trophy, Flame, ChevronRight, Check, Crosshair
+  Sword, Zap, Shield, Sparkles, Trophy, Flame, ChevronRight, Check, Crosshair, Info
 } from 'lucide-react';
 import { BLOX_FRUITS_GAME_CONSTANTS } from '../../data/robloxData';
 
 export default function BloxFruitsDamageCalculator() {
   const [attackCategory, setAttackCategory] = useState<'fruit' | 'sword' | 'melee' | 'gun'>('fruit');
-  const [baseMoveDamage, setBaseMoveDamage] = useState<number>(3200); // Standard move base damage
-  const [statPoints, setStatPoints] = useState<number>(2600);
+  const [baseMoveDamage] = useState<number>(3200); // Benchmark move damage for relative estimation
+  const [statPoints, setStatPoints] = useState<number>(BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE);
   const [masteryLevel, setMasteryLevel] = useState<number>(600); // 1 - 600
   const [selectedAccessory, setSelectedAccessory] = useState<string>('pale-scarf');
   const [selectedRace, setSelectedRace] = useState<string>('human');
@@ -20,8 +20,8 @@ export default function BloxFruitsDamageCalculator() {
   const [hasFullBodyAura, setHasFullBodyAura] = useState<boolean>(true); // Full Body Armament Haki
 
   const calculation = useMemo(() => {
-    // 1. Stat Scaling: Base formula in Blox Fruits ~ BaseDamage * (1 + StatPoints / 1300)
-    const statMultiplier = 1 + (statPoints / 1300);
+    // Estimated relative stat scaling (Blox Fruits adds +0.5 base scaling per point + move-specific ratios)
+    const statMultiplier = 1 + (statPoints / 1400);
 
     // 2. Mastery Scaling: ~0.15% per mastery level (up to +90% at 600 mastery)
     const masteryMultiplier = 1 + (masteryLevel * 0.0015);
@@ -45,21 +45,26 @@ export default function BloxFruitsDamageCalculator() {
     if (raceAwakening === 'v3') raceBuff = raceObj.v3Buff;
     else if (raceAwakening === 'v4') raceBuff = raceObj.v4Buff;
 
-    // 5. Armament Aura (Haki) Buff (+10% on physical/weapon attacks)
-    const auraBuff = hasFullBodyAura ? 0.10 : 0.0;
+    // 5. Armament Aura (Haki) Buff (applies to Melee, Sword, and Gun only — NOT Blox Fruits)
+    const auraApplies = attackCategory !== 'fruit';
+    const auraBuff = auraApplies && hasFullBodyAura ? 0.10 : 0.0;
 
-    // Total Multiplier
+    // Estimated Total Multiplier
     const totalMultiplier = statMultiplier * masteryMultiplier * (1 + accessoryBuff + raceBuff + auraBuff);
     const finalDamage = Math.round(baseMoveDamage * totalMultiplier);
 
-    // Targets
-    const playerMaxHp = 13100;
+    // Targets (at 2,800 Defense cap: 100 + 2,800 * 5 = 14,100 HP)
+    const playerMaxHp =
+      BLOX_FRUITS_GAME_CONSTANTS.BASE_HP +
+      BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE * BLOX_FRUITS_GAME_CONSTANTS.HP_PER_DEFENSE_POINT;
     const hitsToKillPlayer = Math.ceil(playerMaxHp / finalDamage);
     const seaBeastHp = 175000;
     const hitsToKillSeaBeast = Math.ceil(seaBeastHp / finalDamage);
 
     return {
       finalDamage,
+      auraApplies,
+      playerMaxHp,
       statMultiplier: statMultiplier.toFixed(2),
       masteryMultiplier: masteryMultiplier.toFixed(2),
       totalMultiplier: totalMultiplier.toFixed(2),
@@ -100,13 +105,13 @@ export default function BloxFruitsDamageCalculator() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-3">
           <div className="flex justify-between text-xs font-bold">
-            <span className="text-purple-400 uppercase tracking-wider">Stat Points (0–2600)</span>
-            <span className="font-mono text-white">{statPoints} / 2600</span>
+            <span className="text-purple-400 uppercase tracking-wider">Stat Points (0–{BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE})</span>
+            <span className="font-mono text-white">{statPoints} / {BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}</span>
           </div>
           <input
             type="range"
             min="0"
-            max="2600"
+            max={BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE}
             value={statPoints}
             onChange={(e) => setStatPoints(parseInt(e.target.value, 10))}
             className="w-full accent-purple-500 h-2 bg-zinc-800 rounded-lg cursor-pointer"
@@ -176,50 +181,63 @@ export default function BloxFruitsDamageCalculator() {
 
         {/* Aura / Haki Toggle */}
         <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2 flex flex-col justify-center">
-          <label className="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+          <label className={`flex items-center gap-2 text-xs ${calculation.auraApplies ? 'text-zinc-200 cursor-pointer' : 'text-zinc-500 cursor-not-allowed'}`}>
             <input
               type="checkbox"
-              checked={hasFullBodyAura}
+              checked={calculation.auraApplies ? hasFullBodyAura : false}
+              disabled={!calculation.auraApplies}
               onChange={(e) => setHasFullBodyAura(e.target.checked)}
-              className="w-4 h-4 rounded accent-emerald-500 bg-zinc-900 border-zinc-700 cursor-pointer"
+              className="w-4 h-4 rounded accent-emerald-500 bg-zinc-900 border-zinc-700 cursor-pointer disabled:cursor-not-allowed"
             />
             <span className="font-semibold">Full Body Armament Aura (Stage 5 Haki)</span>
           </label>
-          <span className="text-[10px] text-zinc-500 font-mono">+10% base physical attack damage</span>
+          <span className="text-[10px] text-zinc-400 font-mono">
+            {calculation.auraApplies
+              ? 'Est. +10% on Melee, Sword & Gun attacks'
+              : 'Aura does not boost Blox Fruit damage (Melee/Sword/Gun only)'}
+          </span>
         </div>
       </div>
 
       {/* Main Output Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-zinc-950 border border-purple-500/50 rounded-xl p-4 text-center shadow-lg shadow-purple-950/30">
-          <span className="text-[10px] uppercase font-bold text-purple-400 block">Total Final Hit Damage</span>
+          <span className="text-[10px] uppercase font-bold text-purple-400 block">Estimated Hit Damage</span>
           <span className="text-3xl sm:text-4xl font-extrabold font-mono text-purple-300 my-1 block">
-            {calculation.finalDamage.toLocaleString()} <span className="text-xs font-normal text-zinc-400">Dmg</span>
+            ~{calculation.finalDamage.toLocaleString()} <span className="text-xs font-normal text-zinc-400">Dmg</span>
           </span>
           <span className="text-[11px] text-zinc-400 font-mono">
-            {calculation.totalMultiplier}× Compound Multiplier
+            ~{calculation.totalMultiplier}× est. scaling (benchmark {baseMoveDamage} base)
           </span>
         </div>
 
         <div className="bg-zinc-950 border border-emerald-500/40 rounded-xl p-4 text-center">
-          <span className="text-[10px] uppercase font-bold text-zinc-400 block">Hits to Kill Max Player</span>
+          <span className="text-[10px] uppercase font-bold text-zinc-400 block">Est. Hits to KO Max Player</span>
           <span className="text-3xl sm:text-4xl font-extrabold font-mono text-emerald-400 my-1 block">
-            {calculation.hitsToKillPlayer} {calculation.hitsToKillPlayer === 1 ? 'Hit (One-Shot)' : 'Hits'}
+            ~{calculation.hitsToKillPlayer} {calculation.hitsToKillPlayer === 1 ? 'Hit' : 'Hits'}
           </span>
           <span className="text-[11px] text-zinc-500 font-mono">
-            Against 13,100 HP Max Player
+            Against {calculation.playerMaxHp.toLocaleString()} HP ({BLOX_FRUITS_GAME_CONSTANTS.MAX_STAT_PER_ATTRIBUTE} Def)
           </span>
         </div>
 
         <div className="bg-zinc-950 border border-cyan-500/40 rounded-xl p-4 text-center">
-          <span className="text-[10px] uppercase font-bold text-zinc-400 block">Hits to Kill Sea Beast</span>
+          <span className="text-[10px] uppercase font-bold text-zinc-400 block">Est. Hits for Sea Beast</span>
           <span className="text-3xl sm:text-4xl font-extrabold font-mono text-cyan-400 my-1 block">
-            {calculation.hitsToKillSeaBeast} Hits
+            ~{calculation.hitsToKillSeaBeast} Hits
           </span>
           <span className="text-[11px] text-zinc-500 font-mono">
             Against 175,000 HP Sea Beast
           </span>
         </div>
+      </div>
+
+      {/* Estimate & Scope Disclaimer */}
+      <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 flex items-start gap-2.5 text-[11px] text-zinc-400 leading-relaxed">
+        <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <span>
+          <strong className="text-zinc-200">Estimate Notice:</strong> Blox Fruits moves, weapons, and fruits use individual per-move formulas and resistances rather than a single universal multiplier. All damage and hit counts above are <strong>approximate estimates</strong> for comparing builds (Aura applies only to Melee, Sword, and Gun; V3/V4 race passives vary in combat).
+        </span>
       </div>
     </div>
   );

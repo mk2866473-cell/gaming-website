@@ -86,7 +86,9 @@ export default function BloxFruitsTitleTracker() {
     return obtainableTitles.filter(t => unlockedSet.has(t.number)).length;
   }, [obtainableTitles, unlockedSet]);
 
-  const unlockedTotalCount = unlockedTitleNumbers.length;
+  const unlockedTotalCount = useMemo(() => {
+    return BLOX_FRUITS_TITLES_DATA.filter(t => unlockedSet.has(t.number)).length;
+  }, [unlockedSet]);
 
   const progressPercent = totalObtainableCount > 0 
     ? Math.round((unlockedObtainableCount / totalObtainableCount) * 100) 
@@ -135,12 +137,11 @@ export default function BloxFruitsTitleTracker() {
   const handleCopyProgress = () => {
     const summary = [
       `🏆 BLOX FRUITS TITLE PROGRESS REPORT`,
-      `• Progress: ${unlockedObtainableCount} / ${totalObtainableCount} Obtainable Titles (${progressPercent}%)`,
-      `• Total Unlocked: ${unlockedTotalCount} / ${totalTitlesCount} Titles Loaded`,
+      `• Progress (Partial List): ${unlockedObtainableCount} / ${totalObtainableCount} Listed Obtainable Titles (${progressPercent}%)`,
+      `• Total Unlocked: ${unlockedTotalCount} / ${totalTitlesCount} Listed Titles (~211 total in-game)`,
       `• Unlocked Titles:`,
-      ...unlockedTitleNumbers.map(num => {
-        const title = BLOX_FRUITS_TITLES_DATA.find(t => t.number === num);
-        return `  - ${num} ${title ? title.name : ''}`;
+      ...BLOX_FRUITS_TITLES_DATA.filter(t => unlockedSet.has(t.number)).map(title => {
+        return `  - ${title.number} ${title.name}`;
       })
     ].join('\n');
 
@@ -161,7 +162,7 @@ export default function BloxFruitsTitleTracker() {
             </div>
             <div>
               <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-red-400 bg-red-950/80 px-2.5 py-0.5 rounded border border-red-500/30">
-                BLOX FRUITS SEA 2 &amp; SEA 3 TRACKER
+                BLOX FRUITS SEA 2 &amp; SEA 3 TRACKER · PARTIAL LIST
               </span>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white uppercase mt-1">
                 Blox Fruits Title &amp; Achievement Tracker
@@ -192,19 +193,19 @@ export default function BloxFruitsTitleTracker() {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2 text-xs">
             <div>
               <span className="text-slate-400 font-mono uppercase text-[11px] block">
-                Obtainable Titles Progress
+                Obtainable Titles Progress (Partial List — {totalObtainableCount} Listed)
               </span>
               <span className="text-2xl sm:text-3xl font-black text-amber-400 font-mono">
                 {unlockedObtainableCount}{' '}
                 <span className="text-lg text-slate-400 font-normal">/ {totalObtainableCount}</span>
               </span>
               <span className="text-slate-400 text-xs ml-2 font-mono">
-                ({progressPercent}% complete)
+                ({progressPercent}% of listed)
               </span>
             </div>
             <div className="text-right text-slate-400 text-xs font-mono">
-              <span className="text-white font-bold">{totalTitlesCount}</span> Titles Loaded{' '}
-              <span className="text-slate-500">({totalUnobtainableCount} Unobtainable)</span>
+              <span className="text-white font-bold">{totalTitlesCount}</span> of ~211 Titles Listed{' '}
+              <span className="text-slate-500">(Partial List · {totalUnobtainableCount} Unobtainable)</span>
             </div>
           </div>
 
@@ -215,6 +216,10 @@ export default function BloxFruitsTitleTracker() {
               style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
             />
           </div>
+
+          <p className="text-[11px] text-amber-300/90 font-mono">
+            Partial list: {totalTitlesCount} of ~211 in-game titles are currently listed ({totalObtainableCount} obtainable). Progress is calculated strictly over the listed titles.
+          </p>
         </div>
       </div>
 

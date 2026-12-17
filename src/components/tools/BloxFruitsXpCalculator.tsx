@@ -5,13 +5,18 @@
 
 import React, { useState, useMemo } from 'react';
 import { 
-  Zap, Clock, Compass, Shield, Check, Trophy, Sparkles, Flame, ChevronRight
+  Zap, Clock, Compass, Shield, Check, Trophy, Sparkles, Flame, ChevronRight, Info
 } from 'lucide-react';
 import { BLOX_FRUITS_GAME_CONSTANTS } from '../../data/robloxData';
 
+export function getBloxFruitsLevelXp(level: number): number {
+  const safeLevel = Math.max(1, Math.floor(Number.isFinite(level) ? level : 1));
+  return Math.round(2 * Math.pow(safeLevel, 2.3) + 84);
+}
+
 export default function BloxFruitsXpCalculator() {
   const [currentLevel, setCurrentLevel] = useState<number>(700);
-  const [targetLevel, setTargetLevel] = useState<number>(2600);
+  const [targetLevel, setTargetLevel] = useState<number>(BLOX_FRUITS_GAME_CONSTANTS.MAX_LEVEL);
   const [has2xExpBoost, setHas2xExpBoost] = useState<boolean>(true);
   const [hasBuddhaFruit, setHasBuddhaFruit] = useState<boolean>(true);
 
@@ -22,11 +27,11 @@ export default function BloxFruitsXpCalculator() {
     const levelsToGain = tgt - cur;
     const statPointsGained = levelsToGain * BLOX_FRUITS_GAME_CONSTANTS.STAT_POINTS_PER_LEVEL;
 
-    // Approximate XP progression curve in Blox Fruits:
-    // XP for level L ~ 50 * L^1.6
+    // Documented Blox Fruits per-level XP formula: round(2 * L^2.3 + 84)
+    // Cumulative EXP from Level 1 to 2,800 = 143,840,871,332 (~143.84B)
     let totalXpNeeded = 0;
     for (let l = cur; l < tgt; l++) {
-      totalXpNeeded += Math.round(55 * Math.pow(l, 1.62));
+      totalXpNeeded += getBloxFruitsLevelXp(l);
     }
 
     // Average grinding speed in Blox Fruits (levels/hr)
@@ -67,8 +72,8 @@ export default function BloxFruitsXpCalculator() {
         {[
           { label: 'Start → Second Sea (1 → 700)', c: 1, t: 700 },
           { label: 'Second Sea → Third Sea (700 → 1500)', c: 700, t: 1500 },
-          { label: 'Third Sea → Max Level (1500 → 2600)', c: 1500, t: 2600 },
-          { label: 'Fresh Level 1 → Max Level (1 → 2600)', c: 1, t: 2600 }
+          { label: `Third Sea → Max Level (1500 → ${BLOX_FRUITS_GAME_CONSTANTS.MAX_LEVEL})`, c: 1500, t: BLOX_FRUITS_GAME_CONSTANTS.MAX_LEVEL },
+          { label: `Fresh Level 1 → Max Level (1 → ${BLOX_FRUITS_GAME_CONSTANTS.MAX_LEVEL})`, c: 1, t: BLOX_FRUITS_GAME_CONSTANTS.MAX_LEVEL }
         ].map((preset) => (
           <button
             key={preset.label}
@@ -165,24 +170,32 @@ export default function BloxFruitsXpCalculator() {
         </div>
 
         <div className="bg-zinc-950 border border-cyan-500/40 rounded-xl p-4 text-center">
-          <span className="text-[10px] uppercase font-bold text-zinc-400 block">Total XP Needed</span>
-          <span className="text-2xl sm:text-3xl font-extrabold font-mono text-cyan-400 my-1 block">
+          <span className="text-[10px] uppercase font-bold text-zinc-400 block">Total EXP Required (Formula)</span>
+          <span className="text-xl sm:text-2xl font-extrabold font-mono text-cyan-400 my-1 block tabular-nums">
             {stats.totalXpNeeded.toLocaleString()}
           </span>
           <span className="text-[11px] text-zinc-500 font-mono">
-            Cumulative quest experience
+            Σ round(2 × L^2.3 + 84) per level
           </span>
         </div>
 
         <div className="bg-zinc-950 border border-purple-500/40 rounded-xl p-4 text-center">
-          <span className="text-[10px] uppercase font-bold text-purple-300 block">Estimated Playtime</span>
+          <span className="text-[10px] uppercase font-bold text-purple-300 block">Estimated Playtime (Rough Pace)</span>
           <span className="text-2xl sm:text-3xl font-extrabold font-mono text-purple-300 my-1 block">
             ~{stats.estimatedHours} <span className="text-xs font-normal text-zinc-400">Hours</span>
           </span>
-          <span className="text-[11px] text-emerald-400 font-semibold font-mono">
-            Fast Track Grinding
+          <span className="text-[11px] text-amber-300 font-semibold font-mono">
+            Rough estimate only (varies by quests)
           </span>
         </div>
+      </div>
+
+      {/* Formula & Estimate Transparency Note */}
+      <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 flex items-start gap-2.5 text-[11px] text-zinc-400 leading-relaxed">
+        <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+        <span>
+          <strong className="text-zinc-200">EXP Formula &amp; Cap Note:</strong> Level EXP follows <code className="text-zinc-200 font-mono">round(2 × L^2.3 + 84)</code> up to the standard <strong>{BLOX_FRUITS_GAME_CONSTANTS.MAX_LEVEL.toLocaleString()} EXP cap</strong> (~143.84B cumulative EXP from Level 1 to 2,800; secret levels 2,801–3,000 do not use EXP). Playtime hours shown are a <strong>rough pace estimate</strong> that varies with quest routing, fruit mobility, and server competition.
+        </span>
       </div>
     </div>
   );
