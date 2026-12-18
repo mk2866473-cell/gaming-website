@@ -58,6 +58,7 @@ function createInitialTracker(now: number): StickTracker {
 }
 
 const MOVEMENT_EPSILON = 0.015;
+const MAX_REST_CENTER_MAGNITUDE = 0.4;
 const MAX_TRAIL_POINTS = 180;
 
 export default function StickDriftTest() {
@@ -172,8 +173,10 @@ export default function StickDriftTest() {
     y: number,
     now: number
   ): StickUiState => {
+    const liveMagnitude = calculateStickMagnitude(x, y);
+    const isNearCenter = liveMagnitude <= MAX_REST_CENTER_MAGNITUDE;
     const movedDist = Math.hypot(x - tracker.anchorX, y - tracker.anchorY);
-    if (movedDist > MOVEMENT_EPSILON) {
+    if (!isNearCenter || movedDist > MOVEMENT_EPSILON) {
       tracker.anchorX = x;
       tracker.anchorY = y;
       tracker.untouchedSince = now;
@@ -191,18 +194,18 @@ export default function StickDriftTest() {
     const elapsed = now - tracker.untouchedSince;
     const settleRemainingMs = Math.max(0, STICK_REST_SETTLE_MS - elapsed);
 
-    if (elapsed >= STICK_REST_SETTLE_MS) {
+    if (isNearCenter && elapsed >= STICK_REST_SETTLE_MS) {
       tracker.restSnapshot = {
         x,
         y,
-        magnitude: calculateStickMagnitude(x, y)
+        magnitude: liveMagnitude
       };
     }
 
     return {
       liveX: x,
       liveY: y,
-      liveMagnitude: calculateStickMagnitude(x, y),
+      liveMagnitude,
       restSnapshot: tracker.restSnapshot,
       settleRemainingMs
     };

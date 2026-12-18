@@ -40,7 +40,7 @@ export default function OsrsRunecraftingCalculator() {
   const [hasBindingOrImbue, setHasBindingOrImbue] = useState<boolean>(true);
 
   // ZMI state
-  const [zmiEstimatorId, setZmiEstimatorId] = useState<string>('zmi_50_69');
+  const [zmiEstimatorId, setZmiEstimatorId] = useState<string>('zmi_70_79');
 
   // GOTR game inputs
   const [gotrEssenceCraftedRaw, setGotrEssenceCraftedRaw] =
@@ -144,7 +144,7 @@ export default function OsrsRunecraftingCalculator() {
   const selectedZmiBand = useMemo(
     () =>
       OSRS_ZMI_LEVEL_BAND_AVERAGES.find((z) => z.id === zmiEstimatorId) ??
-      OSRS_ZMI_LEVEL_BAND_AVERAGES[1],
+      OSRS_ZMI_LEVEL_BAND_AVERAGES[7],
     [zmiEstimatorId]
   );
   const effectiveZmiAvgXp = useDaeyalt
@@ -258,7 +258,7 @@ export default function OsrsRunecraftingCalculator() {
     setSelectedComboId('lava');
     setComboAltarChoice('higher');
     setHasBindingOrImbue(true);
-    setZmiEstimatorId('zmi_50_69');
+    setZmiEstimatorId('zmi_70_79');
   };
 
   return (

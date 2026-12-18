@@ -134,7 +134,7 @@ export default function PalworldTechPointCalculator() {
               <input
                 type="range"
                 min="1"
-                max="55"
+                max="80"
                 value={playerLevel}
                 onChange={e => setPlayerLevel(parseInt(e.target.value))}
                 className="w-full accent-purple-500"

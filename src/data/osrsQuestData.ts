@@ -63,17 +63,61 @@ export const OSRS_SKILL_CODE_MAP: Record<string, string> = {
 };
 
 /**
- * List of known unboostable requirements per prompt and Wiki specifications.
- * Grandmasters and priority landmark quests have strict unboostable flags.
+ * Unboostable quest skill requirements per OSRS Wiki specifications.
+ * Additionally, Hitpoints, Sailing, and Prayer (stew-unboostable) are never granted a blanket +5 boost.
  */
 export const UNBOOSTABLE_QUEST_SKILLS: Record<string, string[]> = {
-  'Song of the Elves': ['Agility', 'Construction', 'Farming', 'Herblore', 'Hunter', 'Mining', 'Smithing', 'Woodcutting'],
-  'Dragon Slayer II': ['Magic', 'Smithing', 'Mining', 'Crafting', 'Agility', 'Thieving', 'Construction', 'Hitpoints'],
+  'A Kingdom Divided': ['Magic', 'Agility', 'Herblore', 'Thieving', 'Crafting', 'Woodcutting', 'Mining'],
+  'A New Leaf': ['Farming'],
+  'A Taste of Hope': ['Attack', 'Agility', 'Herblore', 'Crafting', 'Slayer'],
+  'Animal Magnetism': ['Prayer'],
+  'Another Slice of H.A.M.': ['Prayer'],
+  'At First Light': ['Herblore', 'Hunter', 'Construction'],
+  'Beneath Cursed Sands': ['Agility', 'Crafting', 'Firemaking'],
+  'The Blood Moon Rises': ['Magic', 'Herblore', 'Crafting', 'Fletching', 'Slayer', 'Hunter', 'Cooking', 'Woodcutting', 'Smithing', 'Mining'],
+  'Cabin Fever': ['Ranged', 'Agility', 'Crafting', 'Smithing'],
+  'Crab Quest': ['Sailing'],
+  'Current Affairs': ['Sailing'],
+  'The Curse of Arrav': ['Strength', 'Ranged', 'Agility', 'Thieving', 'Slayer', 'Mining'],
+  'Darkness of Hallowvale': ['Strength', 'Crafting', 'Thieving', 'Mining'],
+  'Death on the Isle': ['Agility', 'Thieving'],
+  'Defender of Varrock': ['Hunter', 'Smithing'],
+  'Desert Treasure I': ['Magic', 'Thieving', 'Slayer'],
   'Desert Treasure II - The Fallen Empire': ['Firemaking', 'Magic', 'Thieving', 'Herblore', 'Runecraft', 'Construction'],
-  'While Guthix Sleeps': ['Thieving', 'Magic', 'Agility', 'Farming', 'Herblore', 'Hunter'],
+  'Devious Minds': ['Runecraft'],
+  'Dragon Slayer II': ['Magic', 'Smithing', 'Mining', 'Crafting', 'Agility', 'Thieving', 'Construction', 'Hitpoints'],
+  'Enakhra\'s Lament': ['Prayer'],
+  'Fairytale II - Cure a Queen': ['Thieving'],
+  'Fallen From Grace': ['Crafting', 'Mining', 'Runecraft', 'Sailing'],
+  'The Final Dawn': ['Thieving', 'Fletching', 'Runecraft'],
+  'The Fremennik Exiles': ['Crafting', 'Slayer', 'Fishing', 'Smithing', 'Runecraft', 'Mining'],
+  'The Garden of Death': ['Farming'],
+  'The Graveyard': ['Agility', 'Fletching', 'Woodcutting', 'Sailing'],
+  'The Great Brain Robbery': ['Prayer'],
+  'The Heart of Darkness': ['Agility', 'Thieving', 'Slayer', 'Mining'],
+  'King\'s Ransom': ['Defence', 'Magic'],
+  'Land of the Goblins': ['Agility', 'Herblore', 'Thieving', 'Fishing'],
+  'Lunar Diplomacy': ['Defence', 'Magic', 'Herblore', 'Crafting', 'Firemaking', 'Woodcutting', 'Mining'],
   'Monkey Madness II': ['Crafting', 'Slayer', 'Hunter', 'Firemaking', 'Agility', 'Thieving'],
-  'Secrets of the North': ['Agility', 'Hunter']
+  'Mourning\'s End Part I': ['Ranged', 'Thieving'],
+  'The Path of Glouphrie': ['Strength', 'Ranged', 'Agility', 'Thieving', 'Slayer'],
+  'Perilous Moons': ['Slayer', 'Hunter', 'Construction', 'Fishing', 'Runecraft'],
+  'Prying Times': ['Smithing', 'Sailing'],
+  'Recipe for Disaster': ['Agility'],
+  'The Red Reef': ['Smithing', 'Sailing'],
+  'Scorpion Catcher': ['Prayer'],
+  'Scrambled!': ['Construction', 'Cooking', 'Smithing'],
+  'Secrets of the North': ['Agility', 'Thieving', 'Hunter'],
+  'Shadows of Custodia': ['Slayer', 'Hunter', 'Construction', 'Fishing'],
+  'Sins of the Father': ['Attack', 'Magic', 'Agility', 'Crafting', 'Fletching', 'Slayer', 'Woodcutting'],
+  'Sleeping Giants': ['Smithing'],
+  'Song of the Elves': ['Agility', 'Construction', 'Farming', 'Herblore', 'Hunter', 'Mining', 'Smithing', 'Woodcutting'],
+  'Troubled Tortugans': ['Crafting', 'Slayer', 'Hunter', 'Construction', 'Woodcutting', 'Sailing'],
+  'While Guthix Sleeps': ['Thieving', 'Magic', 'Agility', 'Farming', 'Herblore', 'Hunter', 'Firemaking'],
+  'The Writing\'s on the Wall': ['Agility', 'Thieving']
 };
+
+const GLOBALLY_UNBOOSTABLE_SKILLS = new Set(['Hitpoints', 'Sailing', 'Prayer']);
 
 /**
  * Raw TSV/Markdown table of the 192 OSRS quests verbatim from Prompt 7.
@@ -298,17 +342,22 @@ export function parseQuestSkills(raw: string, questName: string): {
       const kudVal = parseInt(token.replace('Kud', ''), 10);
       if (!isNaN(kudVal)) special.push({ type: 'kudos', value: kudVal });
     } else {
-      // 3-letter skill code followed by level number
-      const code = token.slice(0, 3);
-      const level = parseInt(token.slice(3), 10);
-      const skillName = OSRS_SKILL_CODE_MAP[code];
-      if (skillName && !isNaN(level)) {
-        const isUnboostable = unboostableList.includes(skillName);
-        skills.push({
-          skill: skillName,
-          level,
-          boostable: !isUnboostable
-        });
+      // 2- or 3-letter skill code followed by level number (e.g. HP50, Mag75)
+      const match = /^([A-Za-z]+)(\d+)$/.exec(token);
+      if (match) {
+        const [, code, levelStr] = match;
+        const level = parseInt(levelStr, 10);
+        const skillName = OSRS_SKILL_CODE_MAP[code];
+        if (skillName && !isNaN(level)) {
+          const isUnboostable =
+            GLOBALLY_UNBOOSTABLE_SKILLS.has(skillName) ||
+            unboostableList.includes(skillName);
+          skills.push({
+            skill: skillName,
+            level,
+            boostable: !isUnboostable
+          });
+        }
       }
     }
   }
@@ -448,8 +497,8 @@ export function getRecursiveQuestPrerequisites(questName: string, visited = new 
 
   const result: string[] = [];
   for (const prereq of quest.prerequisites) {
+    if (!result.includes(prereq.name)) result.push(prereq.name);
     if (!prereq.isMiniquest) {
-      result.push(prereq.name);
       const deeper = getRecursiveQuestPrerequisites(prereq.name, visited);
       for (const d of deeper) {
         if (!result.includes(d)) result.push(d);
@@ -510,12 +559,10 @@ export function evaluateQuestEligibility(
     }
   }
 
-  // Check Prerequisites
+  // Check Prerequisites (both main quests and miniquests count toward eligibility)
   for (const pr of quest.prerequisites) {
-    if (!pr.isMiniquest) {
-      if (!completedQuests.has(pr.name.toLowerCase())) {
-        missingPrereqs.push(pr);
-      }
+    if (!completedQuests.has(pr.name.toLowerCase())) {
+      missingPrereqs.push(pr);
     }
   }
 

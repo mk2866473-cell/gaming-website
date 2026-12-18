@@ -36,15 +36,16 @@ import {
   calculateBuyBindTotal,
   formatBuyBindLine,
   formatGrenadeBindLine,
+  getCs2DefaultKeyConflict,
   sanitizeCs2Key,
 } from '../../data/cs2LaunchAndBindData';
 
 const INITIAL_GRENADE_BINDS: Cs2GrenadeBindConfig[] = [
-  { slotCommand: 'slot8', enabled: true, key: 'c' },
+  { slotCommand: 'slot8', enabled: true, key: 'mouse5' },
   { slotCommand: 'slot6', enabled: true, key: 'v' },
-  { slotCommand: 'slot7', enabled: true, key: 'f' },
-  { slotCommand: 'slot10', enabled: true, key: 'x' },
-  { slotCommand: 'slot9', enabled: false, key: 'z' },
+  { slotCommand: 'slot7', enabled: true, key: 'mouse4' },
+  { slotCommand: 'slot10', enabled: true, key: 'capslock' },
+  { slotCommand: 'slot9', enabled: false, key: '6' },
 ];
 
 const INITIAL_BUY_BINDS: Cs2BuyBindSlot[] = [
@@ -297,6 +298,7 @@ export default function Cs2BindGenerator() {
               key: slotInfo.defaultKey,
             };
             const preview = formatGrenadeBindLine(cfg.key, cfg.slotCommand);
+            const conflictLabel = cfg.enabled ? getCs2DefaultKeyConflict(cfg.key) : null;
             return (
               <div
                 key={slotInfo.slotCommand}
@@ -336,6 +338,13 @@ export default function Cs2BindGenerator() {
                     className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
+
+                {conflictLabel && (
+                  <div className="flex items-start gap-1.5 text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded px-2 py-1">
+                    <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
+                    <span>Overwrites CS2 default: {conflictLabel}</span>
+                  </div>
+                )}
 
                 <div className="text-[11px] font-mono text-[var(--text-soft)] bg-[var(--bg)] border border-[var(--border)] rounded px-2.5 py-1.5 truncate">
                   {cfg.enabled && preview ? preview : '// disabled'}
@@ -472,7 +481,7 @@ export default function Cs2BindGenerator() {
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
-                  { id: 'all', label: 'All Items (40)' },
+                  { id: 'all', label: `All Items (${CS2_BUY_ITEMS.length})` },
                   { id: 'rifles', label: 'Rifles' },
                   { id: 'snipers', label: 'Snipers' },
                   { id: 'smgs', label: 'SMGs' },

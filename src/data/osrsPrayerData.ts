@@ -88,7 +88,7 @@ export const OSRS_PRAYER_BONES: ReadonlyArray<OsrsPrayerBone> = [
   {
     id: 'hydra_bones',
     name: 'Hydra bones',
-    buryXp: null,
+    buryXp: 110,
     gildedXpOverride: 385,
     minPrayerLevel: 1
   },

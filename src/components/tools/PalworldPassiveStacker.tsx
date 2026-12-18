@@ -78,11 +78,12 @@ export const COMMON_PASSIVE_SUBSET: PalPassiveTrait[] = [
   {
     id: 'lucky',
     name: 'Lucky',
-    tier: 3,
+    tier: 4,
     category: 'utility',
     attackPercent: 15,
-    workSpeedPercent: 15,
-    description: '+15% Attack, +15% Work Speed (Rare/Shiny Pals)',
+    defensePercent: 15,
+    workSpeedPercent: 20,
+    description: '+15% Attack, +15% Defense, +20% Work Speed (Rare/Shiny Pals)',
   },
   {
     id: 'burly_body',
@@ -103,7 +104,7 @@ export const COMMON_PASSIVE_SUBSET: PalPassiveTrait[] = [
   {
     id: 'work_slave',
     name: 'Work Slave',
-    tier: 3,
+    tier: 1,
     category: 'work',
     workSpeedPercent: 30,
     attackPercent: -30,
@@ -112,7 +113,7 @@ export const COMMON_PASSIVE_SUBSET: PalPassiveTrait[] = [
   {
     id: 'serious',
     name: 'Serious',
-    tier: 2,
+    tier: 1,
     category: 'work',
     workSpeedPercent: 20,
     description: '+20% Work Speed',
@@ -120,7 +121,7 @@ export const COMMON_PASSIVE_SUBSET: PalPassiveTrait[] = [
   {
     id: 'swift',
     name: 'Swift',
-    tier: 3,
+    tier: 4,
     category: 'speed',
     moveSpeedPercent: 30,
     description: '+30% Move Speed',

@@ -536,7 +536,7 @@ export const EXTRA_TOOLS: ToolItem[] = [
     categoryId: 'calculators',
     icon: 'Layers',
     shortDescription: 'Predict next round credits based on loss streaks, win bonuses (3000 creds), and plant bonuses.',
-    description: 'Calculates team bank balances, loss streak progression (1900 / 2400 / 2900 credits), spike plant bonuses (+300), and full-buy viability (Vandal + Heavy Shields + Abilities = 3900 creds).',
+    description: 'Calculates team bank balances, loss streak progression (1900 / 2400 / 2900 credits), spike plant bonuses (+300), and full-buy viability (Vandal + Heavy Shields = 3,900 creds; 4,300–4,500 with abilities).',
     rating: 4.91,
     reviewsCount: 198,
     userCount: '13.1K',

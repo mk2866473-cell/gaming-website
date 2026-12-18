@@ -22,6 +22,7 @@ import {
 import {
   Cs2CrosshairSettings,
   Cs2CrosshairOutlineMode,
+  CS2_VERIFIED_STYLES,
   CS2_STYLE_NAMES,
   CS2_CROSSHAIR_PRESETS,
   createDefaultCs2Crosshair,
@@ -585,13 +586,13 @@ export default function Cs2CrosshairBuilder() {
                   id="cs2-style-select"
                   value={settings.style}
                   onChange={(e) =>
-                    setSettings({ ...settings, style: parseInt(e.target.value, 10) || 0 })
+                    setSettings({ ...settings, style: parseInt(e.target.value, 10) || 4 })
                   }
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold text-white focus:outline-none focus:border-amber-500"
                 >
-                  {Array.from({ length: 10 }).map((_, idx) => (
-                    <option key={idx} value={idx}>
-                      {getCs2StyleLabel(idx)}
+                  {CS2_VERIFIED_STYLES.map((styleId) => (
+                    <option key={styleId} value={styleId}>
+                      {getCs2StyleLabel(styleId)}
                     </option>
                   ))}
                 </select>
@@ -939,8 +940,8 @@ export default function Cs2CrosshairBuilder() {
               <div className="flex items-start gap-2 p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-400">
                 <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                 <span>
-                  All 25 console variables update automatically when you tweak dimensions, colors,
-                  or styles in the editor tab.
+                  All {consoleCommands.length} console variables update automatically when you tweak
+                  dimensions, colors, or styles in the editor tab.
                 </span>
               </div>
             </div>

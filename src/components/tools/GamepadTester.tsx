@@ -67,6 +67,38 @@ function readConnectedSnapshots(): GamepadSnapshot[] {
   return out;
 }
 
+const UI_SYNC_INTERVAL_MS = 33;
+
+function snapshotsEqual(a: GamepadSnapshot[], b: GamepadSnapshot[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const pa = a[i];
+    const pb = b[i];
+    if (
+      pa.index !== pb.index ||
+      pa.id !== pb.id ||
+      pa.mapping !== pb.mapping ||
+      pa.buttons.length !== pb.buttons.length ||
+      pa.axes.length !== pb.axes.length
+    ) {
+      return false;
+    }
+    for (let j = 0; j < pa.buttons.length; j++) {
+      const ba = pa.buttons[j];
+      const bb = pb.buttons[j];
+      if (ba.pressed !== bb.pressed || ba.touched !== bb.touched || ba.value !== bb.value) {
+        return false;
+      }
+    }
+    for (let j = 0; j < pa.axes.length; j++) {
+      if (pa.axes[j] !== pb.axes[j]) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 export default function GamepadTester() {
   const [gamepads, setGamepads] = useState<GamepadSnapshot[]>([]);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
@@ -74,6 +106,8 @@ export default function GamepadTester() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
+  const lastUiSyncRef = useRef<number>(-Infinity);
+  const lastCommittedPadsRef = useRef<GamepadSnapshot[]>([]);
   const canvasSizeRef = useRef<{ width: number; height: number; dpr: number }>({
     width: 620,
     height: 250,
@@ -256,10 +290,20 @@ export default function GamepadTester() {
     }
 
     let running = true;
-    const tick = () => {
+    const commitIfChanged = (pads: GamepadSnapshot[]) => {
+      if (!snapshotsEqual(lastCommittedPadsRef.current, pads)) {
+        lastCommittedPadsRef.current = pads;
+        setGamepads(pads);
+      }
+    };
+
+    const tick = (now: number) => {
       if (!running) return;
       const pads = readConnectedSnapshots();
-      setGamepads(pads);
+      if (now - lastUiSyncRef.current >= UI_SYNC_INTERVAL_MS) {
+        lastUiSyncRef.current = now;
+        commitIfChanged(pads);
+      }
       const current = pads.find((p) => p.index === selectedIndex) ?? pads[0];
       drawControllerDiagram(current);
       rafRef.current = requestAnimationFrame(tick);
@@ -267,7 +311,8 @@ export default function GamepadTester() {
 
     const onChange = () => {
       const pads = readConnectedSnapshots();
-      setGamepads(pads);
+      lastUiSyncRef.current = performance.now();
+      commitIfChanged(pads);
     };
 
     window.addEventListener('gamepadconnected', onChange);

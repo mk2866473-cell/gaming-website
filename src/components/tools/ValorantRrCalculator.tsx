@@ -749,7 +749,7 @@ export default function ValorantRrCalculator() {
               Step-by-Step Tier &amp; RR Breakdown
             </h3>
             <span className="text-[11px] font-mono text-[var(--muted)]">
-              Flat 100-RR distance · Promotion carry ≥10 RR noted
+              100-RR promotions · Next tier starts at ≥10 RR floor
             </span>
           </div>
 
@@ -788,9 +788,9 @@ export default function ValorantRrCalculator() {
           <p className="text-[11px] text-[var(--muted)] flex items-start gap-1.5">
             <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" />
             <span>
-              Promotion footnote: Promoting at 100 RR starts your next tier at ≥10 RR (with
-              excess RR carrying forward), while flat 100-RR bands are used here for clean
-              distance arithmetic.
+              Promotion floor math: Promoting at 100 RR starts your next tier at ≥10 RR (with any
+              surplus carrying forward), so each subsequent tier requires up to 90 RR rather than
+              100 RR.
             </span>
           </p>
         </div>

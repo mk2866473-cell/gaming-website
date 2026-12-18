@@ -30,7 +30,8 @@ export const OSRS_SKILLS = [
   'Slayer',
   'Farming',
   'Construction',
-  'Hunter'
+  'Hunter',
+  'Sailing'
 ] as const;
 
 export type OsrsSkillName = (typeof OSRS_SKILLS)[number];

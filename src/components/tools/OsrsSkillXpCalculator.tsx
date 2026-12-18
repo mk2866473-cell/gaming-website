@@ -94,7 +94,7 @@ export default function OsrsSkillXpCalculator() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
         <div className="space-y-0.5">
           <h2 className="text-base sm:text-lg font-bold text-[var(--text)]">
-            {selectedSkill} XP &amp; Level Planner (All 23 Skills)
+            {selectedSkill} XP &amp; Level Planner (All {OSRS_SKILLS.length} Skills)
           </h2>
           <p className="text-xs text-[var(--muted)]">
             Every Old School RuneScape skill uses the identical 1–99 XP curve up to 200,000,000 XP.
@@ -111,14 +111,14 @@ export default function OsrsSkillXpCalculator() {
         </button>
       </div>
 
-      {/* 23 Skills Picker */}
+      {/* 24 Skills Picker */}
       <div className="bg-[var(--bg)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="osrs-skill-select"
             className="text-xs font-semibold text-[var(--text-soft)]"
           >
-            Select Skill (23 Skills)
+            Select Skill ({OSRS_SKILLS.length} Skills)
           </label>
           <span className="text-[11px] font-mono text-[var(--muted)] tabular-nums">
             Selected: <strong className="text-[var(--primary-light)]">{selectedSkill}</strong>

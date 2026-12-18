@@ -409,7 +409,7 @@ export default function OsrsFarmingPlanner(): React.JSX.Element {
                       }`}
                     >
                       <div className="font-semibold">{c.label}</div>
-                      <div className="text-[10px] text-slate-500">{c.lives} min harvest lives</div>
+                      <div className="text-[10px] text-slate-500">{c.lives} harvest lives (if undiseased)</div>
                     </button>
                   ))}
                 </div>
@@ -507,14 +507,14 @@ export default function OsrsFarmingPlanner(): React.JSX.Element {
                 </div>
               </div>
 
-              {/* Guaranteed Minimum */}
+              {/* Disease-Free Baseline (0 Saves) */}
               <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                    Guaranteed Minimum
+                    Disease-Free Base Yield
                   </span>
                   <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-slate-300">
-                    Worst Case (0 Saves)
+                    0 Saves (If Undiseased)
                   </span>
                 </div>
                 <div className="text-3xl font-extrabold text-white font-mono">
@@ -522,17 +522,17 @@ export default function OsrsFarmingPlanner(): React.JSX.Element {
                   <span className="text-sm font-normal text-slate-400">herbs</span>
                 </div>
                 <div className="text-xs text-slate-400 mt-1">
-                  {herbRunCalc.guaranteedMinHerbsPerPatch} herbs/patch ({getHerbHarvestLives(compost)} harvest lives)
+                  {herbRunCalc.guaranteedMinHerbsPerPatch} herbs/patch if alive ({getHerbHarvestLives(compost)} lives; disease can yield 0)
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-slate-800 flex justify-between items-baseline">
-                  <span className="text-xs text-slate-400">Guaranteed Min XP:</span>
+                  <span className="text-xs text-slate-400">Undiseased Base XP:</span>
                   <span className="text-lg font-bold font-mono text-slate-200">
                     {herbRunCalc.guaranteedMinXpTotal.toLocaleString()} XP
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500 text-right">
-                  {herbRunCalc.guaranteedMinXpPerPatch} XP/patch minimum
+                  {herbRunCalc.guaranteedMinXpPerPatch} XP/patch if undiseased (0 saves)
                 </div>
               </div>
             </div>

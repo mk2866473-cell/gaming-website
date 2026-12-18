@@ -70,18 +70,19 @@ export const VALORANT_AGENTS_ROSTER: ReadonlyArray<ValorantAgentIdentity> = [
 export interface ValorantWinRateKdaInput {
   wins: number;
   losses: number;
+  draws: number;
   targetWinRatePct: number;
   kills: number;
   deaths: number;
   assists: number;
   teamKills: number;
-  headshots: number;
-  totalShots: number;
+  headshotKills: number;
 }
 
 export interface ValorantWinRateKdaResult {
   wins: number;
   losses: number;
+  draws: number;
   totalGames: number;
   currentWinRatePct: number | null;
   targetWinRatePct: number;
@@ -99,10 +100,9 @@ export interface ValorantWinRateKdaResult {
   teamKills: number;
   killParticipationPct: number | null;
   kpExceedsTeamKills: boolean;
-  headshots: number;
-  totalShots: number;
+  headshotKills: number;
   headshotPct: number | null;
-  headshotsExceedTotalShots: boolean;
+  headshotKillsExceedKills: boolean;
 }
 
 export function calculateValorantWinRateAndKda(
@@ -110,7 +110,8 @@ export function calculateValorantWinRateAndKda(
 ): ValorantWinRateKdaResult {
   const wins = Math.max(0, Math.floor(Number(raw.wins) || 0));
   const losses = Math.max(0, Math.floor(Number(raw.losses) || 0));
-  const totalGames = wins + losses;
+  const draws = Math.max(0, Math.floor(Number(raw.draws) || 0));
+  const totalGames = wins + losses + draws;
   const currentWinRatePct = totalGames > 0 ? (wins / totalGames) * 100 : null;
 
   const targetWinRatePct = Math.max(1, Math.min(100, Number(raw.targetWinRatePct) || 50));
@@ -120,13 +121,13 @@ export function calculateValorantWinRateAndKda(
   let streakNote: string | null = null;
 
   if (targetFrac >= 1) {
-    if (losses === 0 && wins > 0) {
+    if (losses === 0 && draws === 0 && wins > 0) {
       winsInRowNeeded = 0;
-    } else if (losses === 0 && wins === 0) {
+    } else if (losses === 0 && draws === 0 && wins === 0) {
       winsInRowNeeded = 1;
     } else {
       winsInRowNeeded = null;
-      streakNote = '100% win rate cannot be reached once a loss has been recorded.';
+      streakNote = '100% win rate cannot be reached once a loss or draw has been recorded.';
     }
   } else if (totalGames === 0) {
     winsInRowNeeded = 1;
@@ -151,8 +152,7 @@ export function calculateValorantWinRateAndKda(
   const deaths = Math.max(0, Math.floor(Number(raw.deaths) || 0));
   const assists = Math.max(0, Math.floor(Number(raw.assists) || 0));
   const teamKills = Math.max(0, Math.floor(Number(raw.teamKills) || 0));
-  const headshots = Math.max(0, Math.floor(Number(raw.headshots) || 0));
-  const totalShots = Math.max(0, Math.floor(Number(raw.totalShots) || 0));
+  const headshotKills = Math.max(0, Math.floor(Number(raw.headshotKills) || 0));
 
   const isPerfectKda = deaths === 0;
   const kdaValue = isPerfectKda ? kills + assists : (kills + assists) / deaths;
@@ -162,12 +162,13 @@ export function calculateValorantWinRateAndKda(
     teamKills > 0 ? ((kills + assists) / teamKills) * 100 : null;
   const kpExceedsTeamKills = teamKills > 0 && kills + assists > teamKills;
 
-  const headshotPct = totalShots > 0 ? (headshots / totalShots) * 100 : null;
-  const headshotsExceedTotalShots = totalShots > 0 && headshots > totalShots;
+  const headshotPct = kills > 0 ? (headshotKills / kills) * 100 : null;
+  const headshotKillsExceedKills = kills > 0 && headshotKills > kills;
 
   return {
     wins,
     losses,
+    draws,
     totalGames,
     currentWinRatePct,
     targetWinRatePct,
@@ -185,10 +186,9 @@ export function calculateValorantWinRateAndKda(
     teamKills,
     killParticipationPct,
     kpExceedsTeamKills,
-    headshots,
-    totalShots,
+    headshotKills,
     headshotPct,
-    headshotsExceedTotalShots,
+    headshotKillsExceedKills,
   };
 }
 

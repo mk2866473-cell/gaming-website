@@ -193,9 +193,9 @@ export const VALORANT_PATCH_13_11_ABILITIES_CONFIG: ValorantAbilitiesConfig = {
       { slot: 'E', name: 'Refract (E)', costPerCharge: 0, maxCharges: 1, note: 'Free signature' },
     ]),
     makeKit('hush', 'Hush', 'Duelist', [
-      { slot: 'C', name: 'Ability C', costPerCharge: 200, maxCharges: 1 },
-      { slot: 'Q', name: 'Ability Q', costPerCharge: 250, maxCharges: 1 },
-      { slot: 'E', name: 'Ability E', costPerCharge: 0, maxCharges: 1, note: 'Free signature' },
+      { slot: 'C', name: 'Flow (C)', costPerCharge: 200, maxCharges: 1 },
+      { slot: 'Q', name: 'Flashbulb (Q)', costPerCharge: 250, maxCharges: 1 },
+      { slot: 'E', name: 'Displacement (E)', costPerCharge: 0, maxCharges: 1, note: 'Free signature (2-kill recharge)' },
     ]),
 
     // Initiators
@@ -273,9 +273,9 @@ export const VALORANT_PATCH_13_11_ABILITIES_CONFIG: ValorantAbilitiesConfig = {
       { slot: 'E', name: 'Ruse (E)', costPerCharge: 150, maxCharges: 2 },
     ]),
     makeKit('miks', 'Miks', 'Controller', [
-      { slot: 'C', name: 'Ability C', costPerCharge: 300, maxCharges: 2 },
-      { slot: 'Q', name: 'Ability Q', costPerCharge: 200, maxCharges: 1 },
-      { slot: 'E', name: 'Ability E', costPerCharge: 100, maxCharges: 2 },
+      { slot: 'C', name: 'M-Pulse (C)', costPerCharge: 250, maxCharges: 2 },
+      { slot: 'Q', name: 'Harmonize (Q)', costPerCharge: 200, maxCharges: 1 },
+      { slot: 'E', name: 'Waveform (E)', costPerCharge: 100, maxCharges: 1, note: '1 free + 1 paid (100 cr)' },
     ]),
 
     // Sentinels
@@ -316,9 +316,9 @@ export const VALORANT_PATCH_13_11_ABILITIES_CONFIG: ValorantAbilitiesConfig = {
       { slot: 'E', name: 'Arc Rose (E)', costPerCharge: 0, maxCharges: 1, note: 'Free signature' },
     ]),
     makeKit('veto', 'Veto', 'Sentinel', [
-      { slot: 'C', name: 'Ability C', costPerCharge: 200, maxCharges: 2 },
-      { slot: 'Q', name: 'Ability Q', costPerCharge: 200, maxCharges: 1 },
-      { slot: 'E', name: 'Ability E', costPerCharge: 0, maxCharges: 1, note: 'Free signature' },
+      { slot: 'C', name: 'Crosscut (C)', costPerCharge: 200, maxCharges: 2 },
+      { slot: 'Q', name: 'Chokehold (Q)', costPerCharge: 200, maxCharges: 1 },
+      { slot: 'E', name: 'Interceptor (E)', costPerCharge: 0, maxCharges: 1, note: 'Free signature' },
     ]),
   ],
 };

@@ -63,6 +63,7 @@ const PRACTICE_PRESETS: PracticePreset[] = [
       noclipBindEnabled: false,
       noclipKey: 'v',
       godMode: false,
+      godKey: 'p',
       restartGameAtEnd: true,
     },
   },
@@ -78,12 +79,14 @@ const PRACTICE_PRESETS: PracticePreset[] = [
       buyAnywhereAndMoney: true,
       botsOff: false,
       endlessRound: true,
+      roundTimeMinutes: 60,
       respawnOnDeath: true,
       impactMarkers: true,
       impactsTime: 10,
       noclipBindEnabled: false,
       noclipKey: 'v',
-      godMode: true,
+      godMode: false,
+      godKey: 'p',
       restartGameAtEnd: true,
     },
   },
@@ -475,15 +478,32 @@ export default function Cs2PracticeConfigGenerator() {
             </div>
 
             <div className="space-y-2">
-              <label className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] cursor-pointer text-xs font-semibold text-[var(--text)]">
-                <input
-                  type="checkbox"
-                  checked={state.godMode}
-                  onChange={(e) => updateState('godMode', e.target.checked)}
-                  className="accent-[var(--primary)] w-3.5 h-3.5 cursor-pointer"
-                />
-                <span>Enable God Mode (<code>god</code>)</span>
-              </label>
+              <div className="p-2.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] space-y-1.5">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[var(--text)]">
+                  <input
+                    type="checkbox"
+                    checked={state.godMode}
+                    onChange={(e) => updateState('godMode', e.target.checked)}
+                    className="accent-[var(--primary)] w-3.5 h-3.5 cursor-pointer"
+                  />
+                  <span>God Mode Bind (Toggle-Safe)</span>
+                </label>
+                {state.godMode && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] text-[var(--muted)]">Key:</span>
+                    <input
+                      type="text"
+                      value={state.godKey ?? 'p'}
+                      onChange={(e) => updateState('godKey', e.target.value)}
+                      placeholder="p"
+                      className="w-full px-2 py-1 rounded bg-[var(--surface-raised)] border border-[var(--border)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                    />
+                  </div>
+                )}
+                <div className="text-[10px] font-mono text-[var(--muted)]">
+                  bind &quot;{sanitizePracticeKey(state.godKey ?? 'p', 'p')}&quot; &quot;god&quot; · Note: bare <code>god</code> toggles off on re-exec
+                </div>
+              </div>
               <label className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] cursor-pointer text-xs font-semibold text-[var(--text)]">
                 <input
                   type="checkbox"

@@ -231,28 +231,46 @@ export const CS2_GRENADE_SLOTS: ReadonlyArray<Cs2GrenadeSlot> = [
   {
     slotCommand: 'slot7',
     name: 'Flashbang',
-    defaultKey: 'f',
+    defaultKey: 'mouse4',
     note: 'Direct equip Flashbang ($200)',
   },
   {
     slotCommand: 'slot8',
     name: 'Smoke Grenade',
-    defaultKey: 'c',
+    defaultKey: 'mouse5',
     note: 'Direct equip Smoke ($300)',
   },
   {
     slotCommand: 'slot9',
     name: 'Decoy',
-    defaultKey: 'z',
+    defaultKey: '6',
     note: 'Direct equip Decoy ($50)',
   },
   {
     slotCommand: 'slot10',
     name: 'Molotov / Incendiary',
-    defaultKey: 'x',
+    defaultKey: 'capslock',
     note: 'Direct equip Molotov ($400) / Incendiary ($500)',
   },
 ];
+
+export const CS2_DEFAULT_KEY_CONFLICTS: Record<string, string> = {
+  f: 'Inspect Weapon (+lookatweapon)',
+  c: 'Radio Message (radio3)',
+  x: 'Radio Message (radio2)',
+  z: 'Radio Message (radio1)',
+  g: 'Drop Weapon (drop)',
+  q: 'Last Weapon Used (lastinv)',
+  e: 'Use (+use)',
+  r: 'Reload (+reload)',
+  b: 'Buy Menu (buymenu)',
+  t: 'Graffiti Menu (+spray_menu)',
+};
+
+export function getCs2DefaultKeyConflict(key: string): string | null {
+  const clean = sanitizeCs2Key(key);
+  return clean && CS2_DEFAULT_KEY_CONFLICTS[clean] ? CS2_DEFAULT_KEY_CONFLICTS[clean] : null;
+}
 
 export const CS2_CORE_SLOTS_REFERENCE: ReadonlyArray<{ slot: string; label: string }> = [
   { slot: 'slot1', label: 'Primary Weapon' },
@@ -283,11 +301,14 @@ export const CS2_BUY_ITEMS: ReadonlyArray<Cs2BuyItem> = [
   // Snipers
   { buyName: 'awp', label: 'AWP', price: 4750, category: 'snipers' },
   { buyName: 'ssg08', label: 'SSG 08', price: 1700, category: 'snipers' },
+  { buyName: 'g3sg1', label: 'G3SG1', price: 5000, category: 'snipers', sideNote: 'T' },
+  { buyName: 'scar20', label: 'SCAR-20', price: 5000, category: 'snipers', sideNote: 'CT' },
 
   // SMGs
   { buyName: 'mac10', label: 'MAC-10', price: 1050, category: 'smgs', sideNote: 'T' },
   { buyName: 'mp9', label: 'MP9', price: 1250, category: 'smgs', sideNote: 'CT' },
   { buyName: 'mp7', label: 'MP7', price: 1400, category: 'smgs' },
+  { buyName: 'mp5sd', label: 'MP5-SD', price: 1400, category: 'smgs' },
   { buyName: 'ump45', label: 'UMP-45', price: 1200, category: 'smgs' },
   { buyName: 'p90', label: 'P90', price: 2350, category: 'smgs' },
   { buyName: 'bizon', label: 'PP-Bizon', price: 1300, category: 'smgs' },
@@ -326,8 +347,8 @@ export const CS2_BUY_ITEMS: ReadonlyArray<Cs2BuyItem> = [
 ];
 
 export const CS2_KEY_SUGGESTIONS: ReadonlyArray<string> = [
-  'c', 'v', 'f', 'x', 'z', 'q', 'g', 'h', 't', 'n', 'm', 'capslock',
-  'mouse4', 'mouse5', 'mwheeldown', 'mwheelup',
+  'v', 'mouse4', 'mouse5', 'capslock', '6', '7', '8', '9', '0',
+  'c', 'f', 'x', 'z', 'q', 'g', 'h', 't', 'n', 'm', 'mwheeldown', 'mwheelup',
   'kp_1', 'kp_2', 'kp_3', 'kp_4', 'kp_5', 'kp_6', 'kp_7', 'kp_8', 'kp_9', 'kp_0',
   'f1', 'f2', 'f3', 'f4',
 ];

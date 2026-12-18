@@ -220,6 +220,205 @@ export interface ValorantShieldSpec {
   note: string;
 }
 
+export type ValorantWeaponDamageCategory =
+  | 'Sidearms'
+  | 'SMGs'
+  | 'Shotguns'
+  | 'Rifles'
+  | 'Snipers'
+  | 'Machine Guns';
+
+export interface ValorantWeaponDamageRange {
+  rangeLabel: string;
+  head: number;
+  body: number;
+  legs: number;
+}
+
+export interface ValorantWeaponDamageSpec {
+  id: string;
+  name: string;
+  category: ValorantWeaponDamageCategory;
+  perPellet?: boolean;
+  ranges: ValorantWeaponDamageRange[];
+}
+
+export const VALORANT_WEAPON_DAMAGE_TABLE: ReadonlyArray<ValorantWeaponDamageSpec> = [
+  // Sidearms
+  {
+    id: 'classic',
+    name: 'Classic',
+    category: 'Sidearms',
+    ranges: [
+      { rangeLabel: '0–30m', head: 78, body: 26, legs: 22 },
+      { rangeLabel: '30–50m', head: 66, body: 22, legs: 19 },
+    ],
+  },
+  {
+    id: 'shorty',
+    name: 'Shorty (Per Pellet)',
+    category: 'Sidearms',
+    perPellet: true,
+    ranges: [
+      { rangeLabel: '0–7m', head: 22, body: 11, legs: 9 },
+      { rangeLabel: '7–15m', head: 12, body: 6, legs: 5 },
+      { rangeLabel: '15–50m', head: 6, body: 3, legs: 3 },
+    ],
+  },
+  {
+    id: 'frenzy',
+    name: 'Frenzy',
+    category: 'Sidearms',
+    ranges: [
+      { rangeLabel: '0–20m', head: 78, body: 26, legs: 22 },
+      { rangeLabel: '20–50m', head: 63, body: 21, legs: 18 },
+    ],
+  },
+  {
+    id: 'ghost',
+    name: 'Ghost',
+    category: 'Sidearms',
+    ranges: [
+      { rangeLabel: '0–30m', head: 105, body: 30, legs: 26 },
+      { rangeLabel: '30–50m', head: 88, body: 25, legs: 21 },
+    ],
+  },
+  {
+    id: 'bandit',
+    name: 'Bandit',
+    category: 'Sidearms',
+    ranges: [
+      { rangeLabel: '0–10m', head: 152, body: 39, legs: 33 },
+      { rangeLabel: '10–30m', head: 128, body: 39, legs: 33 },
+      { rangeLabel: '30–50m', head: 112, body: 34, legs: 28 },
+    ],
+  },
+  {
+    id: 'sheriff',
+    name: 'Sheriff',
+    category: 'Sidearms',
+    ranges: [
+      { rangeLabel: '0–30m', head: 159, body: 55, legs: 47 },
+      { rangeLabel: '30–50m', head: 145, body: 50, legs: 43 },
+    ],
+  },
+  // SMGs
+  {
+    id: 'stinger',
+    name: 'Stinger',
+    category: 'SMGs',
+    ranges: [
+      { rangeLabel: '0–15m', head: 68, body: 27, legs: 23 },
+      { rangeLabel: '15–50m', head: 57, body: 23, legs: 19 },
+    ],
+  },
+  {
+    id: 'spectre',
+    name: 'Spectre',
+    category: 'SMGs',
+    ranges: [
+      { rangeLabel: '0–15m', head: 78, body: 26, legs: 22 },
+      { rangeLabel: '15–30m', head: 66, body: 22, legs: 19 },
+      { rangeLabel: '30–50m', head: 60, body: 20, legs: 17 },
+    ],
+  },
+  // Shotguns
+  {
+    id: 'bucky',
+    name: 'Bucky (Per Pellet)',
+    category: 'Shotguns',
+    perPellet: true,
+    ranges: [
+      { rangeLabel: '0–8m', head: 34, body: 17, legs: 14 },
+      { rangeLabel: '8–12m', head: 26, body: 13, legs: 11 },
+      { rangeLabel: '12–50m', head: 18, body: 9, legs: 8 },
+    ],
+  },
+  {
+    id: 'judge',
+    name: 'Judge (Per Pellet)',
+    category: 'Shotguns',
+    perPellet: true,
+    ranges: [
+      { rangeLabel: '0–10m', head: 34, body: 17, legs: 14 },
+      { rangeLabel: '10–15m', head: 20, body: 10, legs: 9 },
+      { rangeLabel: '15–50m', head: 14, body: 7, legs: 6 },
+    ],
+  },
+  // Rifles
+  {
+    id: 'bulldog',
+    name: 'Bulldog',
+    category: 'Rifles',
+    ranges: [{ rangeLabel: '0–50m', head: 115, body: 35, legs: 30 }],
+  },
+  {
+    id: 'guardian',
+    name: 'Guardian',
+    category: 'Rifles',
+    ranges: [{ rangeLabel: '0–50m', head: 195, body: 65, legs: 49 }],
+  },
+  {
+    id: 'phantom',
+    name: 'Phantom',
+    category: 'Rifles',
+    ranges: [
+      { rangeLabel: '0–20m', head: 156, body: 39, legs: 33 },
+      { rangeLabel: '20–50m', head: 140, body: 35, legs: 30 },
+    ],
+  },
+  {
+    id: 'vandal',
+    name: 'Vandal',
+    category: 'Rifles',
+    ranges: [{ rangeLabel: '0–50m', head: 160, body: 40, legs: 34 }],
+  },
+  {
+    id: 'warden',
+    name: 'Warden',
+    category: 'Rifles',
+    ranges: [{ rangeLabel: '0–50m', head: 200, body: 50, legs: 42 }],
+  },
+  // Snipers
+  {
+    id: 'marshal',
+    name: 'Marshal',
+    category: 'Snipers',
+    ranges: [{ rangeLabel: '0–50m', head: 202, body: 101, legs: 86 }],
+  },
+  {
+    id: 'outlaw',
+    name: 'Outlaw',
+    category: 'Snipers',
+    ranges: [{ rangeLabel: '0–50m', head: 238, body: 140, legs: 119 }],
+  },
+  {
+    id: 'operator',
+    name: 'Operator',
+    category: 'Snipers',
+    ranges: [{ rangeLabel: '0–50m', head: 255, body: 150, legs: 120 }],
+  },
+  // Machine Guns
+  {
+    id: 'ares',
+    name: 'Ares',
+    category: 'Machine Guns',
+    ranges: [
+      { rangeLabel: '0–30m', head: 75, body: 30, legs: 26 },
+      { rangeLabel: '30–50m', head: 70, body: 28, legs: 24 },
+    ],
+  },
+  {
+    id: 'odin',
+    name: 'Odin',
+    category: 'Machine Guns',
+    ranges: [
+      { rangeLabel: '0–30m', head: 95, body: 38, legs: 32 },
+      { rangeLabel: '30–50m', head: 77, body: 31, legs: 26 },
+    ],
+  },
+];
+
 export const VALORANT_SHIELD_SPECS: ReadonlyArray<ValorantShieldSpec> = [
   {
     id: 'none',
@@ -233,9 +432,9 @@ export const VALORANT_SHIELD_SPECS: ReadonlyArray<ValorantShieldSpec> = [
     id: 'light',
     name: 'Light Armor',
     pool: 25,
-    absorbRatio: 0.66,
-    absorbLabel: '66% absorb',
-    note: '25 shield pool; absorbs 66% per shot until empty.',
+    absorbRatio: 2 / 3,
+    absorbLabel: '2/3 (66.7%) absorb',
+    note: '25 shield pool; absorbs 2/3 (66.7%) per shot until empty.',
   },
   {
     id: 'regen',
@@ -249,9 +448,9 @@ export const VALORANT_SHIELD_SPECS: ReadonlyArray<ValorantShieldSpec> = [
     id: 'heavy',
     name: 'Heavy Armor',
     pool: 50,
-    absorbRatio: 0.66,
-    absorbLabel: '66% absorb',
-    note: '50 shield pool; absorbs 66% per shot until empty.',
+    absorbRatio: 2 / 3,
+    absorbLabel: '2/3 (66.7%) absorb',
+    note: '50 shield pool; absorbs 2/3 (66.7%) per shot until empty.',
   },
 ];
 

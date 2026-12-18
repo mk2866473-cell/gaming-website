@@ -35,8 +35,8 @@ export const PAL_FOOD_OPTIONS: PalFoodOption[] = [
   {
     id: 'jam_bun',
     name: 'Jam-filled Bun',
-    approxSan: 8,
-    note: 'Early-game staple (+8 approx., Wheat + Berries)',
+    approxSan: 6,
+    note: 'Early-game staple (+6 approx., Wheat + Berries)',
   },
   {
     id: 'salad',
@@ -47,8 +47,8 @@ export const PAL_FOOD_OPTIONS: PalFoodOption[] = [
   {
     id: 'omelet',
     name: 'Omelet',
-    approxSan: 13,
-    note: 'Good SAN recovery (+13 approx., Tomato + Egg)',
+    approxSan: 7,
+    note: 'Good SAN recovery (+7 approx., Tomato + Egg)',
   },
   {
     id: 'pizza',
@@ -59,8 +59,8 @@ export const PAL_FOOD_OPTIONS: PalFoodOption[] = [
   {
     id: 'cake',
     name: 'Cake',
-    approxSan: 32,
-    note: 'Highest SAN (+32 approx.) — usually saved for breeding',
+    approxSan: 82,
+    note: 'Highest SAN (+82 approx., capped at 100)',
   },
 ];
 

@@ -48,6 +48,8 @@ export interface Cs2CrosshairSettings {
   tailZeros?: number[]; // bytes 23..31 (9 bytes, zeros)
 }
 
+export const CS2_VERIFIED_STYLES = [3, 4, 7, 8] as const;
+
 export const CS2_STYLE_NAMES: Record<number, string> = {
   3: 'Static Circle',
   4: 'Static Cross',
@@ -393,11 +395,12 @@ export interface Cs2ConsoleVariable {
 }
 
 /**
- * Builds the list of 23-24 official CS2 console variables representing the crosshair settings.
+ * Builds the list of verified CS2 console variables representing the crosshair settings.
  */
 export function buildCs2ConsoleCommands(settings: Cs2CrosshairSettings): Cs2ConsoleVariable[] {
   const outlineModeNum = settings.outlineEnabled ? (settings.outlineMode === 2 ? 2 : 1) : 0;
   const drawOutline = outlineModeNum > 0 ? 1 : 0;
+  const outlineThickness = outlineModeNum === 0 ? 0 : outlineModeNum === 2 ? 0.5 : 1;
 
   return [
     {
@@ -446,44 +449,24 @@ export function buildCs2ConsoleCommands(settings: Cs2CrosshairSettings): Cs2Cons
       description: 'Draw dark bounding outline around crosshair lines',
     },
     {
-      command: 'cl_crosshairoutline_r',
-      value: settings.outlineColor.r,
-      description: 'Outline red channel (0–255)',
+      command: 'cl_crosshair_outlinethickness',
+      value: outlineThickness,
+      description: 'Thickness of crosshair outline (0 = none, 0.5 = half, 1 = full)',
     },
     {
-      command: 'cl_crosshairoutline_g',
-      value: settings.outlineColor.g,
-      description: 'Outline green channel (0–255)',
-    },
-    {
-      command: 'cl_crosshairoutline_b',
-      value: settings.outlineColor.b,
-      description: 'Outline blue channel (0–255)',
-    },
-    {
-      command: 'cl_crosshairoutlinealpha',
-      value: settings.outlineColor.a,
-      description: 'Outline alpha opacity (0–255)',
-    },
-    {
-      command: 'cl_crosshair_gap',
+      command: 'cl_crosshairgap',
       value: settings.gap,
       description: 'Spacing between center and crosshair arms (negative allowed)',
     },
     {
-      command: 'cl_crosshair_length',
+      command: 'cl_crosshairsize',
       value: settings.length,
-      description: 'Length of crosshair lines in pixels (cl_crosshairsize)',
+      description: 'Length of crosshair lines in pixels',
     },
     {
-      command: 'cl_crosshair_thickness',
+      command: 'cl_crosshairthickness',
       value: settings.thickness,
       description: 'Crosshair line thickness in pixels',
-    },
-    {
-      command: 'cl_crosshair_dynamic_spread_limit',
-      value: settings.dynamicSpreadLimit ?? 255,
-      description: 'Maximum spread radius for dynamic crosshairs',
     },
     {
       command: 'cl_crosshair_dynamic_splitdist',
@@ -504,21 +487,6 @@ export function buildCs2ConsoleCommands(settings: Cs2CrosshairSettings): Cs2Cons
       command: 'cl_crosshair_dynamic_maxdist_splitratio',
       value: ((settings.dynamicBytes?.[2] ?? 12) / 255).toFixed(3),
       description: 'Ratio of max spread distance where split occurs',
-    },
-    {
-      command: 'cl_crosshair_screen_height',
-      value: settings.screenHeight || 1080,
-      description: 'Reference vertical screen resolution for proportional scaling',
-    },
-    {
-      command: 'cl_ironsight_usecrosshaircolor',
-      value: 1,
-      description: 'Match iron sight / scoped reticle color to crosshair color',
-    },
-    {
-      command: 'cl_ironsight_dot_scale',
-      value: ((settings.scopeDotScale ?? 90) / 100).toFixed(2),
-      description: 'Scope center dot scale multiplier (default 0.90)',
     },
   ];
 }

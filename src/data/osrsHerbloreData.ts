@@ -223,6 +223,36 @@ export const OSRS_HERBLORE_POTIONS: ReadonlyArray<OsrsHerbloreMethod> = [
     materialsSummary: 'Lantadyme potion (unf) + Dragon scale dust'
   },
   {
+    id: 'divine_super_attack',
+    name: 'Divine super attack potion',
+    category: 'Finished Potions',
+    requiredLevel: 70,
+    xpPerAction: 2,
+    herbBase: 'Super attack(4)',
+    secondary: 'Crystal dust ×4',
+    materialsSummary: 'Super attack(4) + Crystal dust ×4 (0.5 XP/dose)'
+  },
+  {
+    id: 'divine_super_strength',
+    name: 'Divine super strength potion',
+    category: 'Finished Potions',
+    requiredLevel: 70,
+    xpPerAction: 2,
+    herbBase: 'Super strength(4)',
+    secondary: 'Crystal dust ×4',
+    materialsSummary: 'Super strength(4) + Crystal dust ×4 (0.5 XP/dose)'
+  },
+  {
+    id: 'divine_super_defence',
+    name: 'Divine super defence potion',
+    category: 'Finished Potions',
+    requiredLevel: 70,
+    xpPerAction: 2,
+    herbBase: 'Super defence(4)',
+    secondary: 'Crystal dust ×4',
+    materialsSummary: 'Super defence(4) + Crystal dust ×4 (0.5 XP/dose)'
+  },
+  {
     id: 'ranging_potion',
     name: 'Ranging potion',
     category: 'Finished Potions',
@@ -233,6 +263,16 @@ export const OSRS_HERBLORE_POTIONS: ReadonlyArray<OsrsHerbloreMethod> = [
     materialsSummary: 'Dwarf weed potion (unf) + Wine of Zamorak'
   },
   {
+    id: 'divine_ranging',
+    name: 'Divine ranging potion',
+    category: 'Finished Potions',
+    requiredLevel: 74,
+    xpPerAction: 2,
+    herbBase: 'Ranging potion(4)',
+    secondary: 'Crystal dust ×4',
+    materialsSummary: 'Ranging potion(4) + Crystal dust ×4 (0.5 XP/dose)'
+  },
+  {
     id: 'magic_potion',
     name: 'Magic potion',
     category: 'Finished Potions',
@@ -241,6 +281,16 @@ export const OSRS_HERBLORE_POTIONS: ReadonlyArray<OsrsHerbloreMethod> = [
     herbBase: 'Lantadyme',
     secondary: 'Potato cactus',
     materialsSummary: 'Lantadyme potion (unf) + Potato cactus'
+  },
+  {
+    id: 'divine_magic',
+    name: 'Divine magic potion',
+    category: 'Finished Potions',
+    requiredLevel: 78,
+    xpPerAction: 2,
+    herbBase: 'Magic potion(4)',
+    secondary: 'Crystal dust ×4',
+    materialsSummary: 'Magic potion(4) + Crystal dust ×4 (0.5 XP/dose)'
   },
   {
     id: 'zamorak_brew',
@@ -261,6 +311,26 @@ export const OSRS_HERBLORE_POTIONS: ReadonlyArray<OsrsHerbloreMethod> = [
     herbBase: 'Irit leaf (in coconut milk)',
     secondary: 'Magic roots',
     materialsSummary: 'Irit leaf (coconut milk) + Magic roots'
+  },
+  {
+    id: 'bastion_potion',
+    name: 'Bastion potion',
+    category: 'Finished Potions',
+    requiredLevel: 80,
+    xpPerAction: 155,
+    herbBase: 'Cadantine (in vial of blood)',
+    secondary: 'Wine of Zamorak',
+    materialsSummary: 'Cadantine blood potion (unf) + Wine of Zamorak'
+  },
+  {
+    id: 'battlemage_potion',
+    name: 'Battlemage potion',
+    category: 'Finished Potions',
+    requiredLevel: 80,
+    xpPerAction: 155,
+    herbBase: 'Cadantine (in vial of blood)',
+    secondary: 'Potato cactus',
+    materialsSummary: 'Cadantine blood potion (unf) + Potato cactus'
   },
   {
     id: 'saradomin_brew',
@@ -293,6 +363,36 @@ export const OSRS_HERBLORE_POTIONS: ReadonlyArray<OsrsHerbloreMethod> = [
     materialsSummary: 'Antifire potion(4) + Lava scale shard ×4'
   },
   {
+    id: 'ancient_brew',
+    name: 'Ancient brew',
+    category: 'Finished Potions',
+    requiredLevel: 85,
+    xpPerAction: 190,
+    herbBase: 'Dwarf weed',
+    secondary: 'Nihil dust',
+    materialsSummary: 'Dwarf weed potion (unf) + Nihil dust'
+  },
+  {
+    id: 'divine_bastion',
+    name: 'Divine bastion potion',
+    category: 'Finished Potions',
+    requiredLevel: 86,
+    xpPerAction: 2,
+    herbBase: 'Bastion potion(4)',
+    secondary: 'Crystal dust ×4',
+    materialsSummary: 'Bastion potion(4) + Crystal dust ×4 (0.5 XP/dose)'
+  },
+  {
+    id: 'divine_battlemage',
+    name: 'Divine battlemage potion',
+    category: 'Finished Potions',
+    requiredLevel: 86,
+    xpPerAction: 2,
+    herbBase: 'Battlemage potion(4)',
+    secondary: 'Crystal dust ×4',
+    materialsSummary: 'Battlemage potion(4) + Crystal dust ×4 (0.5 XP/dose)'
+  },
+  {
     id: 'anti_venom',
     name: 'Anti-venom',
     category: 'Finished Potions',
@@ -303,6 +403,16 @@ export const OSRS_HERBLORE_POTIONS: ReadonlyArray<OsrsHerbloreMethod> = [
     materialsSummary: "Antidote++(4) + Zulrah's scales ×20"
   },
   {
+    id: 'menaphite_remedy',
+    name: 'Menaphite remedy',
+    category: 'Finished Potions',
+    requiredLevel: 88,
+    xpPerAction: 200,
+    herbBase: 'Dwarf weed',
+    secondary: 'Lily of the sands',
+    materialsSummary: 'Dwarf weed potion (unf) + Lily of the sands'
+  },
+  {
     id: 'super_combat_potion',
     name: 'Super combat potion',
     category: 'Finished Potions',
@@ -311,6 +421,16 @@ export const OSRS_HERBLORE_POTIONS: ReadonlyArray<OsrsHerbloreMethod> = [
     herbBase: 'Super attack(4) + Super strength(4) + Super defence(4)',
     secondary: 'Torstol',
     materialsSummary: 'Super atk/str/def(4) + Torstol'
+  },
+  {
+    id: 'forgotten_brew',
+    name: 'Forgotten brew',
+    category: 'Finished Potions',
+    requiredLevel: 91,
+    xpPerAction: 145,
+    herbBase: 'Ancient brew(4)',
+    secondary: 'Ancient essence ×80',
+    materialsSummary: 'Ancient brew(4) + Ancient essence ×80'
   },
   {
     id: 'super_antifire',
@@ -331,6 +451,16 @@ export const OSRS_HERBLORE_POTIONS: ReadonlyArray<OsrsHerbloreMethod> = [
     herbBase: 'Anti-venom(4)',
     secondary: 'Torstol',
     materialsSummary: 'Anti-venom(4) + Torstol'
+  },
+  {
+    id: 'divine_super_combat',
+    name: 'Divine super combat potion',
+    category: 'Finished Potions',
+    requiredLevel: 97,
+    xpPerAction: 2,
+    herbBase: 'Super combat potion(4)',
+    secondary: 'Crystal dust ×4',
+    materialsSummary: 'Super combat potion(4) + Crystal dust ×4 (0.5 XP/dose)'
   },
   {
     id: 'extended_super_antifire',

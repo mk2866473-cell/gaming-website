@@ -51,13 +51,56 @@ export default function MouseDpiAnalyzer() {
   const padRef = useRef<HTMLDivElement | null>(null);
   const isCapturingRef = useRef<boolean>(false);
   const currentCountsRef = useRef<number>(0);
-  const startXRef = useRef<number>(0);
+  const passesRef = useRef<MouseDpiPass[]>(passes);
+  passesRef.current = passes;
+  const distanceRef = useRef<number>(distance);
+  distanceRef.current = distance;
+  const unitRef = useRef<DistanceUnit>(unit);
+  unitRef.current = unit;
 
   // Manual verify tester drawer
   const [showManualVerifier, setShowManualVerifier] = useState<boolean>(false);
   const [manualCounts, setManualCounts] = useState<number>(6400);
   const [manualDistance, setManualDistance] = useState<number>(8);
   const [manualUnit, setManualUnit] = useState<DistanceUnit>('inch');
+
+  // Complete a measurement pass
+  const finishPass = () => {
+    if (!isCapturingRef.current) return;
+    isCapturingRef.current = false;
+    setIsCapturing(false);
+
+    if (document.pointerLockElement) {
+      document.exitPointerLock?.();
+    }
+
+    const recordedCounts = currentCountsRef.current;
+    if (recordedCounts <= 0) {
+      setStatusMessage('Zero movement detected. Click Begin to try again.');
+      return;
+    }
+
+    const activeDistance = distanceRef.current;
+    const activeUnit = unitRef.current;
+    const measured = calculateMeasuredDpi(recordedCounts, activeDistance, activeUnit);
+    const nextId = passesRef.current.length + 1;
+
+    setPasses((prev) => {
+      if (prev.length >= 3) return prev;
+      const newPass: MouseDpiPass = {
+        id: prev.length + 1,
+        counts: recordedCounts,
+        distance: activeDistance,
+        unit: activeUnit,
+        measuredDpi: measured,
+        timestamp: Date.now()
+      };
+      const next = [...prev, newPass];
+      passesRef.current = next;
+      return next;
+    });
+    setStatusMessage(`Pass ${nextId} recorded: ${recordedCounts.toLocaleString()} counts = ${measured} DPI.`);
+  };
 
   // Handle pointer lock and mouse movement events
   useEffect(() => {
@@ -97,11 +140,11 @@ export default function MouseDpiAnalyzer() {
       document.removeEventListener('pointerlockchange', handlePointerLockChange);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [dragAxis, distance, unit]);
+  }, [dragAxis]);
 
   // Start a measurement pass
   const startCapture = () => {
-    if (passes.length >= 3) {
+    if (passesRef.current.length >= 3) {
       setStatusMessage('Maximum 3 passes recorded. Reset passes to start a fresh set.');
       return;
     }
@@ -112,43 +155,32 @@ export default function MouseDpiAnalyzer() {
     setIsCapturing(true);
     setStatusMessage('Dragging in progress: Move slowly across your ruler distance, then click again or press Esc.');
 
-    // Request pointer lock on the pad
-    if (padRef.current && padRef.current.requestPointerLock) {
-      padRef.current.requestPointerLock().catch(() => {
-        // Fallback if pointer lock is rejected
-        setStatusMessage('Pointer lock restricted: Tracking movements directly within test window. Click again when done.');
-      });
+    // Request raw pointer lock on the pad where supported
+    const el = padRef.current;
+    if (el && typeof el.requestPointerLock === 'function') {
+      const acquireLock = async () => {
+        try {
+          const maybePromise = (
+            el.requestPointerLock as unknown as (opts?: { unadjustedMovement?: boolean }) => Promise<void> | void
+          )({ unadjustedMovement: true });
+          if (maybePromise && typeof (maybePromise as Promise<void>).then === 'function') {
+            await maybePromise;
+          }
+        } catch {
+          try {
+            const fallbackPromise = el.requestPointerLock() as unknown as Promise<void> | void;
+            if (fallbackPromise && typeof (fallbackPromise as Promise<void>).then === 'function') {
+              await fallbackPromise;
+            }
+          } catch {
+            if (isCapturingRef.current) {
+              setStatusMessage('Pointer lock restricted: Tracking movements directly within test window. Click again when done.');
+            }
+          }
+        }
+      };
+      void acquireLock();
     }
-  };
-
-  // Complete a measurement pass
-  const finishPass = () => {
-    if (!isCapturingRef.current) return;
-    isCapturingRef.current = false;
-    setIsCapturing(false);
-
-    if (document.pointerLockElement) {
-      document.exitPointerLock?.();
-    }
-
-    const recordedCounts = currentCountsRef.current;
-    if (recordedCounts <= 0) {
-      setStatusMessage('Zero movement detected. Click Begin to try again.');
-      return;
-    }
-
-    const measured = calculateMeasuredDpi(recordedCounts, distance, unit);
-    const newPass: MouseDpiPass = {
-      id: passes.length + 1,
-      counts: recordedCounts,
-      distance,
-      unit,
-      measuredDpi: measured,
-      timestamp: Date.now()
-    };
-
-    setPasses((prev) => [...prev, newPass]);
-    setStatusMessage(`Pass ${newPass.id} recorded: ${recordedCounts.toLocaleString()} counts = ${measured} DPI.`);
   };
 
   // Toggle capturing on pad click

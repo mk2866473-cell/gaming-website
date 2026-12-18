@@ -267,7 +267,7 @@ export default function OsrsPrayerCalculator() {
         </div>
       )}
 
-      {/* Unsupported Method/Bone Combination Notice (e.g. Libation Bowl non-Dragon or Hydra Bury) */}
+      {/* Unsupported Method/Bone Combination Notice (e.g. Libation Bowl non-Dragon) */}
       {plan.xpPerBone === null && (
         <div className="bg-[rgba(139,92,246,0.12)] border border-[var(--primary)]/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="space-y-1">
@@ -275,28 +275,16 @@ export default function OsrsPrayerCalculator() {
               Rate Not Available for This Bone + Method Pairing
             </div>
             <p className="text-[var(--text-soft)]">
-              {methodId === 'libation_bowl'
-                ? 'The verified Libation Bowl (Teomat, sunfire wine) rate in this calculator is 348 XP for Dragon bones only.'
-                : 'Hydra bones are included with their verified Gilded Altar rate (385 XP); Bury and Ectofuntus base XP are not listed.'}
+              The verified Libation Bowl (Teomat, sunfire wine) rate in this calculator is 348 XP for Dragon bones only.
             </p>
           </div>
-          {methodId === 'libation_bowl' ? (
-            <button
-              type="button"
-              onClick={() => setBoneId('dragon_bones')}
-              className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-white font-semibold whitespace-nowrap cursor-pointer shrink-0"
-            >
-              Switch to Dragon Bones (348 XP)
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setMethodId('gilded_altar')}
-              className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-white font-semibold whitespace-nowrap cursor-pointer shrink-0"
-            >
-              Switch to Gilded Altar (385 XP)
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setBoneId('dragon_bones')}
+            className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-white font-semibold whitespace-nowrap cursor-pointer shrink-0"
+          >
+            Switch to Dragon Bones (348 XP)
+          </button>
         </div>
       )}
 

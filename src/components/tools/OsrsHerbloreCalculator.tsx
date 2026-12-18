@@ -239,14 +239,14 @@ export default function OsrsHerbloreCalculator() {
               onChange={(e) => setSelectedMethodId(e.target.value)}
               className="field w-full px-3 py-2 text-xs font-semibold text-[var(--text)]"
             >
-              <optgroup label="Finished Potions (32)">
+              <optgroup label={`Finished Potions (${OSRS_HERBLORE_POTIONS.length})`}>
                 {OSRS_HERBLORE_POTIONS.map((m) => (
                   <option key={m.id} value={m.id}>
                     Lv {m.requiredLevel} · {m.name} ({m.xpPerAction} XP)
                   </option>
                 ))}
               </optgroup>
-              <optgroup label="Cleaning Herbs (14)">
+              <optgroup label={`Cleaning Herbs (${OSRS_HERBLORE_CLEANING.length})`}>
                 {OSRS_HERBLORE_CLEANING.map((m) => (
                   <option key={m.id} value={m.id}>
                     Lv {m.requiredLevel} · {m.name} ({m.xpPerAction} XP)

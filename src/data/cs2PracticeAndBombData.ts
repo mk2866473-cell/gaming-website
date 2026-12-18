@@ -10,6 +10,8 @@
 
 export type Cs2InfiniteAmmoMode = 0 | 1 | 2;
 
+export const CS2_MAX_ROUNDTIME_MINUTES = 60;
+
 export interface Cs2PracticeConfigState {
   // Grenade practice
   grenadePractice: boolean;
@@ -23,6 +25,7 @@ export interface Cs2PracticeConfigState {
   botsOff: boolean;
   // Endless round
   endlessRound: boolean;
+  roundTimeMinutes?: number; // capped at 60 (CS2 max)
   // Respawn
   respawnOnDeath: boolean;
   // Aim feedback
@@ -31,7 +34,8 @@ export interface Cs2PracticeConfigState {
   // Optional fun toggles
   noclipBindEnabled: boolean;
   noclipKey: string; // default "v"
-  godMode: boolean;
+  godMode: boolean; // emits toggle-safe bind rather than bare `god` (re-exec turns bare `god` off)
+  godKey?: string; // default "p"
   // Apply immediately
   restartGameAtEnd: boolean;
 }
@@ -44,12 +48,14 @@ export const DEFAULT_CS2_PRACTICE_CONFIG: Cs2PracticeConfigState = {
   buyAnywhereAndMoney: true,
   botsOff: true,
   endlessRound: true,
+  roundTimeMinutes: CS2_MAX_ROUNDTIME_MINUTES,
   respawnOnDeath: true,
   impactMarkers: true,
   impactsTime: 10,
   noclipBindEnabled: true,
   noclipKey: 'v',
   godMode: false,
+  godKey: 'p',
   restartGameAtEnd: true,
 };
 
@@ -106,12 +112,16 @@ export function buildCs2PracticeConfig(state: Cs2PracticeConfigState): string {
   }
 
   if (state.endlessRound) {
+    const safeRoundTime = Math.max(
+      1,
+      Math.min(CS2_MAX_ROUNDTIME_MINUTES, Math.round(state.roundTimeMinutes ?? CS2_MAX_ROUNDTIME_MINUTES))
+    );
     lines.push('');
-    lines.push('// Endless round');
+    lines.push(`// Endless round (CS2 caps mp_roundtime / mp_roundtime_defuse at ${CS2_MAX_ROUNDTIME_MINUTES} min max)`);
     lines.push('mp_warmup_end');
     lines.push('mp_freezetime 0');
-    lines.push('mp_roundtime 60');
-    lines.push('mp_roundtime_defuse 60');
+    lines.push(`mp_roundtime ${safeRoundTime}`);
+    lines.push(`mp_roundtime_defuse ${safeRoundTime}`);
     lines.push('mp_ignore_round_win_conditions 1');
   }
 
@@ -169,7 +179,9 @@ export function buildCs2PracticeConfig(state: Cs2PracticeConfigState): string {
       lines.push(`bind "${safeNoclipKey}" "noclip"`);
     }
     if (state.godMode) {
-      lines.push('god');
+      const safeGodKey = sanitizePracticeKey(state.godKey ?? 'p', 'p');
+      lines.push('// Note: "god" is a toggle in CS2 (bare "god" turns it off on re-exec) — bind to a key instead');
+      lines.push(`bind "${safeGodKey}" "god"`);
     }
   }
 

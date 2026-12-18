@@ -156,7 +156,7 @@ export const VALORANT_RANKED_REFERENCE_FACTS = {
   totalTiers: 25,
   rrPerStandardTier: 100,
   promotionStartFloorRr: 10,
-  demotionStartFloorRr: 70,
+  demotionCapRr: 70,
   rankShieldsOnTier1Entry: 2,
   placementStartRr: 50,
   placementsFullResetCount: 5,
@@ -166,8 +166,8 @@ export const VALORANT_RANKED_REFERENCE_FACTS = {
   actRankWinsRequired: 9,
   summaryBullets: [
     '9 ranks across 25 tiers (Tier 1 is lowest and Tier 3 is highest inside each rank).',
-    'Iron 1 through Ascendant 3 advance in flat 100-RR divisions; promoting starts the next tier at ≥10 RR.',
-    'You receive 2 Rank Shields upon entering Tier 1 of a rank, and demote only by losing at 0 RR (dropping to the prior tier at ≥70 RR).',
+    'Iron 1 through Ascendant 3 advance in 100-RR divisions; promoting starts the next tier at ≥10 RR (requiring up to 90 RR across each subsequent tier).',
+    'You receive 2 Rank Shields upon entering Tier 1 of a rank, and demote only by losing at 0 RR (dropping to the prior tier capped at 70 RR, i.e. ≤70 RR).',
     'Placements start at 50 RR in your placed tier: 5 matches (first-ever, Act 1 season start, Act 4 mid-season) vs 1 match (Acts 2, 3, 5, 6), capped at Ascendant 3.',
     'Season 2026 spans 6 Acts, and earning an Act Rank badge requires 9 competitive wins in that Act.',
     'Resets occur only at Act boundaries / placements — competitive rank does not expire between matches.',
@@ -273,24 +273,167 @@ export function calculateValorantRrClimb(
   const safeWr = Math.max(0, Math.min(100, input.winRatePct));
   const safeGameMin = Math.max(5, input.avgGameLengthMin);
 
+  const safeCurrentRr = currentNode.isUncapped
+    ? Math.max(0, Math.round(input.currentRr))
+    : Math.max(0, Math.min(99, Math.round(input.currentRr)));
+  const safeTargetRr = targetNode.isUncapped
+    ? Math.max(0, Math.round(input.targetRr))
+    : Math.max(0, Math.min(99, Math.round(input.targetRr)));
+
   const currentLinearRr = toLinearRrPosition(
     currentNode.rankId,
     currentNode.division,
-    input.currentRr
+    safeCurrentRr
   );
   const targetLinearRr = toLinearRrPosition(
     targetNode.rankId,
     targetNode.division,
-    input.targetRr
+    safeTargetRr
   );
-
-  const netRrNeeded = Math.max(0, targetLinearRr - currentLinearRr);
-  const alreadyReached = netRrNeeded === 0;
 
   const wrDecimal = safeWr / 100;
   const netRrPerGame = wrDecimal * safeGain - (1 - wrDecimal) * safeLoss;
   const breakEvenWinRatePct = (safeLoss / (safeGain + safeLoss)) * 100;
   const roundedBreakEven1Dec = Number(breakEvenWinRatePct.toFixed(1));
+
+  // Build step-by-step breakdown accounting for the ≥10 RR promotion floor
+  const promotionFloor = VALORANT_RANKED_REFERENCE_FACTS.promotionStartFloorRr;
+  const steps: ValorantRrStep[] = [];
+  let cumulative = 0;
+
+  if (currentNode.isUncapped && targetNode.isUncapped) {
+    // Uncapped Immortal+ climb: no standard 100-RR tier promotions crossed
+    const immDelta = Math.max(0, safeTargetRr - safeCurrentRr);
+    if (immDelta > 0) {
+      cumulative += immDelta;
+      steps.push({
+        label:
+          targetNode.rankId === 'radiant'
+            ? `Immortal Climb (${safeCurrentRr} → ${safeTargetRr} RR) · ${input.region} Radiant Floor`
+            : `Immortal Climb (${safeCurrentRr} → ${safeTargetRr} RR)`,
+        rrNeededInSegment: immDelta,
+        cumulativeRr: cumulative,
+        projectedGames:
+          netRrPerGame > 0 && safeWr > roundedBreakEven1Dec
+            ? Math.ceil(cumulative / netRrPerGame)
+            : null,
+        note:
+          targetNode.rankId === 'radiant'
+            ? `Meets ${input.region} Radiant floor (${VALORANT_REGION_THRESHOLDS[input.region].radiantMinRr} RR); Radiant also requires Top 500 in region.`
+            : 'Uncapped Immortal RR climb (RR stacks continuously above 0 RR).',
+      });
+    }
+  } else if (!currentNode.isUncapped && targetNode.isUncapped) {
+    // Standard tier climbing into Immortal+ (each promotion lands at ≥10 RR, including Asc 3 → Imm 1)
+    for (
+      let tierIdx = currentNode.flatIndex;
+      tierIdx < VALORANT_STANDARD_TIER_COUNT;
+      tierIdx += 1
+    ) {
+      const startInTier =
+        tierIdx === currentNode.flatIndex ? safeCurrentRr : promotionFloor;
+      const segRr = Math.max(0, 100 - startInTier);
+      if (segRr > 0) {
+        cumulative += segRr;
+        const node = VALORANT_ALL_TIERS[tierIdx];
+        const nextNode = VALORANT_ALL_TIERS[tierIdx + 1];
+        steps.push({
+          label: `${node.label} → ${nextNode.label}`,
+          rrNeededInSegment: segRr,
+          cumulativeRr: cumulative,
+          projectedGames:
+            netRrPerGame > 0 && safeWr > roundedBreakEven1Dec
+              ? Math.ceil(cumulative / netRrPerGame)
+              : null,
+          note:
+            nextNode.rankId === 'immortal'
+              ? `Crosses 100 RR Ascendant 3 threshold into Immortal 1 (starts at ≥${promotionFloor} RR)`
+              : `100-RR promotion (next tier starts at ≥${promotionFloor} RR floor)`,
+        });
+      }
+    }
+
+    if (safeTargetRr > promotionFloor) {
+      const immDelta = safeTargetRr - promotionFloor;
+      cumulative += immDelta;
+      steps.push({
+        label:
+          targetNode.rankId === 'radiant'
+            ? `Immortal Climb (${promotionFloor} → ${safeTargetRr} RR) · ${input.region} Radiant Floor`
+            : `Immortal Climb (${promotionFloor} → ${safeTargetRr} RR)`,
+        rrNeededInSegment: immDelta,
+        cumulativeRr: cumulative,
+        projectedGames:
+          netRrPerGame > 0 && safeWr > roundedBreakEven1Dec
+            ? Math.ceil(cumulative / netRrPerGame)
+            : null,
+        note:
+          targetNode.rankId === 'radiant'
+            ? `From Immortal 1 ≥${promotionFloor} RR promotion floor to ${input.region} Radiant floor (${VALORANT_REGION_THRESHOLDS[input.region].radiantMinRr} RR); Radiant also requires Top 500.`
+            : `Uncapped Immortal RR climb from ≥${promotionFloor} RR promotion floor.`,
+      });
+    }
+  } else if (!currentNode.isUncapped && !targetNode.isUncapped) {
+    if (currentNode.flatIndex === targetNode.flatIndex) {
+      const sameTierDelta = Math.max(0, safeTargetRr - safeCurrentRr);
+      if (sameTierDelta > 0) {
+        cumulative += sameTierDelta;
+        steps.push({
+          label: `Into ${targetNode.label} (${safeCurrentRr} → ${safeTargetRr} RR)`,
+          rrNeededInSegment: sameTierDelta,
+          cumulativeRr: cumulative,
+          projectedGames:
+            netRrPerGame > 0 && safeWr > roundedBreakEven1Dec
+              ? Math.ceil(cumulative / netRrPerGame)
+              : null,
+          note: 'Target RR inside current tier',
+        });
+      }
+    } else if (currentNode.flatIndex < targetNode.flatIndex) {
+      for (
+        let tierIdx = currentNode.flatIndex;
+        tierIdx < targetNode.flatIndex;
+        tierIdx += 1
+      ) {
+        const startInTier =
+          tierIdx === currentNode.flatIndex ? safeCurrentRr : promotionFloor;
+        const segRr = Math.max(0, 100 - startInTier);
+        if (segRr > 0) {
+          cumulative += segRr;
+          const node = VALORANT_ALL_TIERS[tierIdx];
+          const nextNode = VALORANT_ALL_TIERS[tierIdx + 1];
+          steps.push({
+            label: `${node.label} → ${nextNode.label}`,
+            rrNeededInSegment: segRr,
+            cumulativeRr: cumulative,
+            projectedGames:
+              netRrPerGame > 0 && safeWr > roundedBreakEven1Dec
+                ? Math.ceil(cumulative / netRrPerGame)
+                : null,
+            note: `100-RR promotion (next tier starts at ≥${promotionFloor} RR floor)`,
+          });
+        }
+      }
+
+      if (safeTargetRr > promotionFloor) {
+        const segRr = safeTargetRr - promotionFloor;
+        cumulative += segRr;
+        steps.push({
+          label: `Into ${targetNode.label} (${promotionFloor} → ${safeTargetRr} RR)`,
+          rrNeededInSegment: segRr,
+          cumulativeRr: cumulative,
+          projectedGames:
+            netRrPerGame > 0 && safeWr > roundedBreakEven1Dec
+              ? Math.ceil(cumulative / netRrPerGame)
+              : null,
+          note: `Target RR inside tier above ≥${promotionFloor} RR promotion floor`,
+        });
+      }
+    }
+  }
+
+  const netRrNeeded = cumulative;
+  const alreadyReached = netRrNeeded === 0;
 
   // Unreachable at or below break-even win rate (including exact 1-decimal display match like 42.9%)
   const isReachable =
@@ -314,73 +457,6 @@ export function calculateValorantRrClimb(
     gamesNeeded !== null ? gamesNeeded * safeGameMin : null;
   const estimatedHours =
     estimatedMinutes !== null ? estimatedMinutes / 60 : null;
-
-  // Build transparent step-by-step segment breakdown
-  const steps: ValorantRrStep[] = [];
-  if (netRrNeeded > 0) {
-    let cursor = currentLinearRr;
-    let cumulative = 0;
-
-    // Standard 100-RR divisions (Iron 1 through Ascendant 3: linear 0..2100)
-    const immortalBase = VALORANT_STANDARD_TIER_COUNT * 100;
-    const standardEnd = Math.min(targetLinearRr, immortalBase);
-
-    if (cursor < standardEnd) {
-      let tierIdx = Math.floor(cursor / 100);
-      while (cursor < standardEnd && tierIdx < VALORANT_STANDARD_TIER_COUNT) {
-        const tierEnd = Math.min((tierIdx + 1) * 100, standardEnd);
-        const segRr = tierEnd - cursor;
-        if (segRr > 0) {
-          cumulative += segRr;
-          const node = VALORANT_ALL_TIERS[tierIdx];
-          const nextNode = VALORANT_ALL_TIERS[tierIdx + 1];
-          const isTierFinish = tierEnd === (tierIdx + 1) * 100;
-          steps.push({
-            label: isTierFinish && nextNode
-              ? `${node.label} → ${nextNode.label}`
-              : `Into ${node.label} (+${segRr} RR)`,
-            rrNeededInSegment: segRr,
-            cumulativeRr: cumulative,
-            projectedGames:
-              isReachable && netRrPerGame > 0
-                ? Math.ceil(cumulative / netRrPerGame)
-                : null,
-            note: isTierFinish && nextNode
-              ? nextNode.rankId === 'immortal'
-                ? 'Crosses 100 RR Ascendant 3 threshold into Immortal 1 (0 RR uncapped)'
-                : 'Flat 100-RR boundary (promotion actually begins next tier at ≥10 RR)'
-              : 'Target RR inside tier',
-          });
-        }
-        cursor = tierEnd;
-        tierIdx += 1;
-      }
-    }
-
-    // Immortal+ uncapped climb above 2100
-    if (cursor >= immortalBase && targetLinearRr > cursor) {
-      const immStartRr = cursor - immortalBase;
-      const immEndRr = targetLinearRr - immortalBase;
-      const immRrDelta = immEndRr - immStartRr;
-      cumulative += immRrDelta;
-      steps.push({
-        label:
-          targetNode.rankId === 'radiant'
-            ? `Immortal Climb (${immStartRr} → ${immEndRr} RR) · ${input.region} Radiant Floor`
-            : `Immortal Climb (${immStartRr} → ${immEndRr} RR)`,
-        rrNeededInSegment: immRrDelta,
-        cumulativeRr: cumulative,
-        projectedGames:
-          isReachable && netRrPerGame > 0
-            ? Math.ceil(cumulative / netRrPerGame)
-            : null,
-        note:
-          targetNode.rankId === 'radiant'
-            ? `Meets ${input.region} Radiant floor (${VALORANT_REGION_THRESHOLDS[input.region].radiantMinRr} RR); Radiant also requires Top 500 in region.`
-            : 'Uncapped Immortal RR climb (RR stacks continuously above 0 RR).',
-      });
-    }
-  }
 
   return {
     currentLabel: currentNode.isUncapped

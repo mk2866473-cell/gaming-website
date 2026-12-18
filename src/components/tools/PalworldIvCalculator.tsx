@@ -127,7 +127,7 @@ export default function PalworldIvCalculator() {
               <input
                 type="range"
                 min="1"
-                max="55"
+                max="80"
                 value={level}
                 onChange={e => setLevel(parseInt(e.target.value))}
                 className="w-full accent-emerald-500"

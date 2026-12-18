@@ -320,7 +320,7 @@ export default function OsrsQuestRequirementsChecker(): React.JSX.Element {
               className="w-4 h-4 rounded bg-slate-900 border-slate-700 text-violet-500 focus:ring-0"
             />
             <span>
-              Allow Boosts (<strong>+5</strong> where boostable)
+              Allow Boosts (<strong>+5</strong> on boostable skills only)
             </span>
           </label>
         </div>
@@ -624,26 +624,24 @@ export default function OsrsQuestRequirementsChecker(): React.JSX.Element {
                                 return (
                                   <span
                                     key={idx}
-                                    onClick={() => !p.isMiniquest && toggleQuestCompleted(p.name)}
+                                    onClick={() => toggleQuestCompleted(p.name)}
                                     className={`px-2.5 py-1 rounded-lg border text-xs cursor-pointer flex items-center gap-1.5 transition-colors ${
-                                      p.isMiniquest
-                                        ? 'bg-amber-950/40 border-amber-600/40 text-amber-300 cursor-default'
-                                        : isCompleted
+                                      isCompleted
                                         ? 'bg-emerald-950/40 border-emerald-600/40 text-emerald-300'
+                                        : p.isMiniquest
+                                        ? 'bg-amber-950/40 border-amber-600/40 text-amber-300 hover:border-amber-500'
                                         : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
                                     }`}
                                   >
-                                    {p.isMiniquest ? (
-                                      <span>{p.name} (Miniquest)</span>
-                                    ) : isCompleted ? (
+                                    {isCompleted ? (
                                       <>
                                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                                        <span>{p.name}</span>
+                                        <span>{p.name}{p.isMiniquest ? ' (Miniquest)' : ''}</span>
                                       </>
                                     ) : (
                                       <>
                                         <XCircle className="w-3.5 h-3.5 text-rose-400" />
-                                        <span>{p.name}</span>
+                                        <span>{p.name}{p.isMiniquest ? ' (Miniquest)' : ''}</span>
                                       </>
                                     )}
                                   </span>
@@ -816,17 +814,35 @@ export default function OsrsQuestRequirementsChecker(): React.JSX.Element {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            {OSRS_MINIQUESTS.map((mq, idx) => (
-              <div key={idx} className="p-3 bg-slate-950 rounded-lg border border-slate-800 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-amber-300">{mq.name}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 font-mono">
-                    0 QP (Miniquest)
-                  </span>
+            {OSRS_MINIQUESTS.map((mq, idx) => {
+              const isDone = completedQuests.has(mq.name.toLowerCase());
+              return (
+                <div
+                  key={idx}
+                  onClick={() => toggleQuestCompleted(mq.name)}
+                  className={`p-3 rounded-lg border space-y-1 cursor-pointer transition-colors ${
+                    isDone
+                      ? 'bg-emerald-950/20 border-emerald-600/40'
+                      : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2
+                        className={`w-4 h-4 ${isDone ? 'text-emerald-400' : 'text-slate-600'}`}
+                      />
+                      <span className={`font-bold ${isDone ? 'text-emerald-300 line-through' : 'text-amber-300'}`}>
+                        {mq.name}
+                      </span>
+                    </div>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 font-mono">
+                      0 QP (Miniquest)
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 leading-relaxed pl-6">{mq.note}</p>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">{mq.note}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

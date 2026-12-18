@@ -330,7 +330,7 @@ export const VALORANT_PATCH_13_11_ULTIMATE_COSTS: ValorantUltPatchConfig = {
       patchNote: '8 → 7 (current patch 13.11)',
     },
     { id: 'deadlock', name: 'Deadlock', role: 'Sentinel', ultCost: 7, ultimateName: 'Annihilation' },
-    { id: 'veto', name: 'Veto', role: 'Sentinel', ultCost: 7, ultimateName: 'Veto Ultimate' },
+    { id: 'veto', name: 'Veto', role: 'Sentinel', ultCost: 7, ultimateName: 'Evolution' },
 
     // 8 points (17 agents)
     { id: 'jett', name: 'Jett', role: 'Duelist', ultCost: 8, ultimateName: 'Blade Storm' },
@@ -338,7 +338,7 @@ export const VALORANT_PATCH_13_11_ULTIMATE_COSTS: ValorantUltPatchConfig = {
     { id: 'yoru', name: 'Yoru', role: 'Duelist', ultCost: 8, ultimateName: 'Dimensional Drift' },
     { id: 'neon', name: 'Neon', role: 'Duelist', ultCost: 8, ultimateName: 'Overdrive' },
     { id: 'waylay', name: 'Waylay', role: 'Duelist', ultCost: 8, ultimateName: 'Convergent Paths' },
-    { id: 'hush', name: 'Hush', role: 'Duelist', ultCost: 8, ultimateName: 'Hush Ultimate' },
+    { id: 'hush', name: 'Hush', role: 'Duelist', ultCost: 8, ultimateName: 'Suspension' },
     { id: 'sova', name: 'Sova', role: 'Initiator', ultCost: 8, ultimateName: "Hunter's Fury" },
     { id: 'breach', name: 'Breach', role: 'Initiator', ultCost: 8, ultimateName: 'Rolling Thunder' },
     { id: 'skye', name: 'Skye', role: 'Initiator', ultCost: 8, ultimateName: 'Seekers' },
@@ -347,7 +347,7 @@ export const VALORANT_PATCH_13_11_ULTIMATE_COSTS: ValorantUltPatchConfig = {
     { id: 'gekko', name: 'Gekko', role: 'Initiator', ultCost: 8, ultimateName: 'Thrash' },
     { id: 'brimstone', name: 'Brimstone', role: 'Controller', ultCost: 8, ultimateName: 'Orbital Strike' },
     { id: 'clove', name: 'Clove', role: 'Controller', ultCost: 8, ultimateName: 'Not Dead Yet' },
-    { id: 'miks', name: 'Miks', role: 'Controller', ultCost: 8, ultimateName: 'Miks Ultimate' },
+    { id: 'miks', name: 'Miks', role: 'Controller', ultCost: 8, ultimateName: 'Bassquake' },
     { id: 'chamber', name: 'Chamber', role: 'Sentinel', ultCost: 8, ultimateName: 'Tour De Force' },
     { id: 'vyse', name: 'Vyse', role: 'Sentinel', ultCost: 8, ultimateName: 'Steel Garden' },
 

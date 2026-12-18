@@ -20,60 +20,61 @@ interface PresetConfig {
   label: string;
   wins: string;
   losses: string;
+  draws: string;
   target: string;
   kills: string;
   deaths: string;
   assists: string;
   teamKills: string;
-  headshots: string;
-  totalShots: string;
+  headshotKills: string;
 }
 
 const PRESETS: PresetConfig[] = [
   {
     id: 'standard',
-    label: '120W / 100L → 60% · 8/3/11 · 45/180 HS',
+    label: '120W / 100L / 5D → 60% · 8/3/11 · 2/8 HS Kills',
     wins: '120',
     losses: '100',
+    draws: '5',
     target: '60',
     kills: '8',
     deaths: '3',
     assists: '11',
     teamKills: '25',
-    headshots: '45',
-    totalShots: '180',
+    headshotKills: '2',
   },
   {
     id: 'perfect-kda',
-    label: 'Perfect KDA (8/0/11)',
+    label: 'Perfect KDA (8/0/11 · 3/8 HS Kills)',
     wins: '24',
     losses: '16',
+    draws: '0',
     target: '65',
     kills: '8',
     deaths: '0',
     assists: '11',
     teamKills: '25',
-    headshots: '30',
-    totalShots: '100',
+    headshotKills: '3',
   },
   {
     id: 'zero-safe',
     label: 'Zero-Division Safe Check',
     wins: '0',
     losses: '0',
+    draws: '0',
     target: '55',
     kills: '0',
     deaths: '0',
     assists: '0',
     teamKills: '0',
-    headshots: '0',
-    totalShots: '0',
+    headshotKills: '0',
   },
 ];
 
 export default function ValorantWinRateCalculator() {
   const [winsInput, setWinsInput] = useState<string>('120');
   const [lossesInput, setLossesInput] = useState<string>('100');
+  const [drawsInput, setDrawsInput] = useState<string>('5');
   const [targetWinRateInput, setTargetWinRateInput] = useState<string>('60');
 
   const [killsInput, setKillsInput] = useState<string>('8');
@@ -81,8 +82,7 @@ export default function ValorantWinRateCalculator() {
   const [assistsInput, setAssistsInput] = useState<string>('11');
   const [teamKillsInput, setTeamKillsInput] = useState<string>('25');
 
-  const [headshotsInput, setHeadshotsInput] = useState<string>('45');
-  const [totalShotsInput, setTotalShotsInput] = useState<string>('180');
+  const [headshotKillsInput, setHeadshotKillsInput] = useState<string>('2');
 
   const [copied, setCopied] = useState<boolean>(false);
 
@@ -91,37 +91,37 @@ export default function ValorantWinRateCalculator() {
       calculateValorantWinRateAndKda({
         wins: parseInt(winsInput, 10) || 0,
         losses: parseInt(lossesInput, 10) || 0,
+        draws: parseInt(drawsInput, 10) || 0,
         targetWinRatePct: parseFloat(targetWinRateInput) || 0,
         kills: parseInt(killsInput, 10) || 0,
         deaths: parseInt(deathsInput, 10) || 0,
         assists: parseInt(assistsInput, 10) || 0,
         teamKills: parseInt(teamKillsInput, 10) || 0,
-        headshots: parseInt(headshotsInput, 10) || 0,
-        totalShots: parseInt(totalShotsInput, 10) || 0,
+        headshotKills: parseInt(headshotKillsInput, 10) || 0,
       }),
     [
       winsInput,
       lossesInput,
+      drawsInput,
       targetWinRateInput,
       killsInput,
       deathsInput,
       assistsInput,
       teamKillsInput,
-      headshotsInput,
-      totalShotsInput,
+      headshotKillsInput,
     ]
   );
 
   const applyPreset = (p: PresetConfig) => {
     setWinsInput(p.wins);
     setLossesInput(p.losses);
+    setDrawsInput(p.draws);
     setTargetWinRateInput(p.target);
     setKillsInput(p.kills);
     setDeathsInput(p.deaths);
     setAssistsInput(p.assists);
     setTeamKillsInput(p.teamKills);
-    setHeadshotsInput(p.headshots);
-    setTotalShotsInput(p.totalShots);
+    setHeadshotKillsInput(p.headshotKills);
   };
 
   const handleReset = () => applyPreset(PRESETS[0]);
@@ -129,7 +129,7 @@ export default function ValorantWinRateCalculator() {
   const handleCopy = async () => {
     const wrLine =
       result.currentWinRatePct !== null
-        ? `${result.currentWinRatePct.toFixed(1)}% (${result.wins}W / ${result.losses}L)`
+        ? `${result.currentWinRatePct.toFixed(1)}% (${result.wins}W / ${result.losses}L / ${result.draws}D)`
         : '0 matches played';
     const streakLine =
       result.winsInRowNeeded !== null
@@ -140,7 +140,9 @@ export default function ValorantWinRateCalculator() {
         ? `${result.killParticipationPct.toFixed(1)}% KP`
         : 'KP n/a';
     const hsLine =
-      result.headshotPct !== null ? `${result.headshotPct.toFixed(1)}% HS` : 'HS n/a';
+      result.headshotPct !== null
+        ? `${result.headshotPct.toFixed(1)}% HS (${result.headshotKills}/${result.kills} kills)`
+        : 'HS n/a';
 
     const summary = [
       'Valorant Win Rate & KDA Summary',
@@ -167,7 +169,7 @@ export default function ValorantWinRateCalculator() {
         <div className="space-y-1">
           <div className="text-xs font-mono text-[var(--accent)] flex items-center gap-2">
             <BarChart3 className="w-4 h-4 shrink-0" />
-            <span>Win Rate · Consecutive Wins Solver · KDA · Kill Participation · HS%</span>
+            <span>Win Rate · Consecutive Wins Solver · KDA · Kill Participation · HS% (Kills)</span>
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-[var(--text)]">
             Valorant Win Rate &amp; KDA Calculator
@@ -220,7 +222,7 @@ export default function ValorantWinRateCalculator() {
               : '—'}
           </div>
           <span className="text-xs font-mono tabular-nums text-[var(--text-soft)] mt-1 block">
-            {result.wins}W / {result.losses}L ({result.totalGames} games)
+            {result.wins}W / {result.losses}L / {result.draws}D ({result.totalGames} games)
           </span>
         </div>
 
@@ -236,7 +238,7 @@ export default function ValorantWinRateCalculator() {
               ? result.streakNote
               : result.projectedTotalAfterStreak > 0
                 ? `${result.projectedWinsAfterStreak} / ${result.projectedTotalAfterStreak} (${result.projectedWinRateAfterStreakPct?.toFixed(1)}%)`
-                : 'Enter wins or losses above'}
+                : 'Enter wins, losses, or draws above'}
           </span>
         </div>
 
@@ -263,22 +265,22 @@ export default function ValorantWinRateCalculator() {
 
         <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-4">
           <span className="text-[11px] font-medium text-[var(--muted)] block mb-1">
-            Headshot %
+            Headshot % (HS Kills / Total Kills)
           </span>
           <div className="text-2xl font-bold font-mono tabular-nums text-[var(--text)]">
             {result.headshotPct !== null ? `${result.headshotPct.toFixed(1)}%` : '—'}
           </div>
           <span className="text-xs font-mono tabular-nums text-[var(--text-soft)] mt-1 block">
-            {result.totalShots > 0
-              ? `${result.headshots} HS / ${result.totalShots} shots`
-              : 'Enter shots to calculate'}
+            {result.kills > 0
+              ? `${result.headshotKills} HS kills / ${result.kills} kills`
+              : 'Enter kills to calculate'}
           </span>
         </div>
       </div>
 
       {/* Input Sections (Two-Column Balanced Grid) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        {/* Section 1: Win / Loss & Target Win Rate */}
+        {/* Section 1: Win / Loss / Draw & Target Win Rate */}
         <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-5 space-y-4">
           <div className="flex items-center gap-2 pb-2.5 border-b border-[var(--border)]">
             <TrendingUp className="w-4 h-4 text-[var(--accent)]" />
@@ -287,7 +289,7 @@ export default function ValorantWinRateCalculator() {
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label
                 htmlFor="val-wr-wins"
@@ -324,10 +326,27 @@ export default function ValorantWinRateCalculator() {
 
             <div>
               <label
+                htmlFor="val-wr-draws"
+                className="block text-xs font-medium text-[var(--text-soft)] mb-1.5"
+              >
+                Draws
+              </label>
+              <input
+                id="val-wr-draws"
+                type="number"
+                min={0}
+                value={drawsInput}
+                onChange={(e) => setDrawsInput(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-sm font-mono tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--primary)]"
+              />
+            </div>
+
+            <div>
+              <label
                 htmlFor="val-wr-target"
                 className="block text-xs font-medium text-[var(--text-soft)] mb-1.5"
               >
-                Target Win Rate (%)
+                Target WR (%)
               </label>
               <input
                 id="val-wr-target"
@@ -344,7 +363,7 @@ export default function ValorantWinRateCalculator() {
 
           <div className="pt-2 border-t border-[var(--border)] text-xs text-[var(--text-soft)] space-y-1.5 font-mono tabular-nums">
             <div className="flex justify-between">
-              <span className="text-[var(--muted)]">Total Matches:</span>
+              <span className="text-[var(--muted)]">Total Matches (W + L + D):</span>
               <span>{result.totalGames}</span>
             </div>
             <div className="flex justify-between">
@@ -352,18 +371,18 @@ export default function ValorantWinRateCalculator() {
               <span>
                 {result.winsInRowNeeded !== null
                   ? `(${result.wins} + ${result.winsInRowNeeded}) / (${result.totalGames} + ${result.winsInRowNeeded})`
-                  : 'Target ≥ 100% with losses'}
+                  : 'Target ≥ 100% with losses/draws'}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Section 2: KDA, Kill Participation & Optional Headshot % */}
+        {/* Section 2: KDA, Kill Participation & Headshot % (Kills) */}
         <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-5 space-y-4">
           <div className="flex items-center gap-2 pb-2.5 border-b border-[var(--border)]">
             <Swords className="w-4 h-4 text-[var(--primary-light)]" />
             <h3 className="text-sm font-bold text-[var(--text)]">
-              Match KDA, Kill Participation &amp; Shot Accuracy
+              Match KDA, Kill Participation &amp; Headshot Kill %
             </h3>
           </div>
 
@@ -434,50 +453,41 @@ export default function ValorantWinRateCalculator() {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="pt-2 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div>
               <label
-                htmlFor="val-wr-headshots"
+                htmlFor="val-wr-headshot-kills"
                 className="block text-xs font-medium text-[var(--text-soft)] mb-1.5 flex items-center gap-1.5"
               >
                 <Crosshair className="w-3.5 h-3.5 text-[var(--accent)]" />
-                <span>Headshots Hit (optional)</span>
+                <span>Headshot Kills (optional)</span>
               </label>
               <input
-                id="val-wr-headshots"
+                id="val-wr-headshot-kills"
                 type="number"
                 min={0}
-                value={headshotsInput}
-                onChange={(e) => setHeadshotsInput(e.target.value)}
+                value={headshotKillsInput}
+                onChange={(e) => setHeadshotKillsInput(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-sm font-mono tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--primary)]"
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="val-wr-total-shots"
-                className="block text-xs font-medium text-[var(--text-soft)] mb-1.5"
-              >
-                Total Shots (Body + Head + Leg)
-              </label>
-              <input
-                id="val-wr-total-shots"
-                type="number"
-                min={0}
-                value={totalShotsInput}
-                onChange={(e) => setTotalShotsInput(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-sm font-mono tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--primary)]"
-              />
+            <div className="rounded-lg bg-[var(--surface)] border border-[var(--border)] px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-soft)]">
+              <div className="text-[var(--muted)]">Formula: Headshot Kills / Total Kills</div>
+              <div className="text-[var(--text)] mt-0.5">
+                {result.headshotKills} / {result.kills} kills
+                {result.headshotPct !== null ? ` = ${result.headshotPct.toFixed(1)}%` : ''}
+              </div>
             </div>
           </div>
 
-          {(result.kpExceedsTeamKills || result.headshotsExceedTotalShots) && (
+          {(result.kpExceedsTeamKills || result.headshotKillsExceedKills) && (
             <p className="text-xs text-amber-400">
               {result.kpExceedsTeamKills
                 ? 'Note: Kills + Assists exceeds entered Team Kills (Kill Participation > 100%). '
                 : ''}
-              {result.headshotsExceedTotalShots
-                ? 'Note: Headshots exceeds Total Shots entered.'
+              {result.headshotKillsExceedKills
+                ? 'Note: Headshot Kills exceeds Total Kills entered.'
                 : ''}
             </p>
           )}

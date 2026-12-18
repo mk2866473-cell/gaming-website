@@ -404,9 +404,17 @@ export const OSRS_ZMI_LEVEL_BAND_AVERAGES: ReadonlyArray<{
   bandLabel: string;
   avgXpPerPureEssence: number;
 }> = [
-  { id: 'zmi_1_49', bandLabel: 'Levels 1–49 (average, level-dependent)', avgXpPerPureEssence: 9.39 },
-  { id: 'zmi_50_69', bandLabel: 'Levels 50–69 (average, level-dependent)', avgXpPerPureEssence: 13.47 },
-  { id: 'zmi_90_plus', bandLabel: 'Levels 90+ (average, level-dependent)', avgXpPerPureEssence: 15.35 }
+  { id: 'zmi_1_9', bandLabel: 'Levels 1–9 (average, level-dependent)', avgXpPerPureEssence: 9.39 },
+  { id: 'zmi_10_19', bandLabel: 'Levels 10–19 (average, level-dependent)', avgXpPerPureEssence: 10.52 },
+  { id: 'zmi_20_29', bandLabel: 'Levels 20–29 (average, level-dependent)', avgXpPerPureEssence: 11.34 },
+  { id: 'zmi_30_39', bandLabel: 'Levels 30–39 (average, level-dependent)', avgXpPerPureEssence: 12.27 },
+  { id: 'zmi_40_49', bandLabel: 'Levels 40–49 (average, level-dependent)', avgXpPerPureEssence: 12.9 },
+  { id: 'zmi_50_59', bandLabel: 'Levels 50–59 (average, level-dependent)', avgXpPerPureEssence: 13.47 },
+  { id: 'zmi_60_69', bandLabel: 'Levels 60–69 (average, level-dependent)', avgXpPerPureEssence: 13.63 },
+  { id: 'zmi_70_79', bandLabel: 'Levels 70–79 (average, level-dependent)', avgXpPerPureEssence: 14.59 },
+  { id: 'zmi_80_89', bandLabel: 'Levels 80–89 (average, level-dependent)', avgXpPerPureEssence: 14.9 },
+  { id: 'zmi_90_98', bandLabel: 'Levels 90–98 (average, level-dependent)', avgXpPerPureEssence: 15.35 },
+  { id: 'zmi_99', bandLabel: 'Level 99 (average, level-dependent)', avgXpPerPureEssence: 15.58 }
 ];
 
 /**

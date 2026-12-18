@@ -140,9 +140,10 @@ export default function PollingRateTest() {
     windowSamplesRef.current = [];
   };
 
+  const classificationHz = peakHz > 0 ? peakHz : averageHz;
   const nearestStep = useMemo(() => {
-    return getNearestStandardPollingRate(averageHz);
-  }, [averageHz]);
+    return getNearestStandardPollingRate(classificationHz);
+  }, [classificationHz]);
 
   const isAboveBrowserCeiling = averageHz > 1000 || peakHz > 1000;
 

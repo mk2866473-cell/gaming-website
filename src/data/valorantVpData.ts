@@ -113,7 +113,10 @@ export const VALORANT_VP_PRESETS: ReadonlyArray<ValorantPresetTier> = [
   { id: 'select-skin', label: 'Select Skin', group: 'skin', vp: 875 },
   { id: 'deluxe-skin', label: 'Deluxe Skin', group: 'skin', vp: 1275 },
   { id: 'premium-skin', label: 'Premium Skin', group: 'skin', vp: 1775 },
+  { id: 'exclusive-skin', label: 'Exclusive Skin', group: 'skin', vp: 2175 },
   { id: 'ultra-skin', label: 'Ultra Skin', group: 'skin', vp: 2475 },
+  { id: 'select-bundle', label: 'Select Bundle', group: 'bundle', vp: 3500 },
+  { id: 'deluxe-bundle', label: 'Deluxe Bundle', group: 'bundle', vp: 5100 },
   { id: 'premium-bundle', label: 'Premium Bundle', group: 'bundle', vp: 7100 },
   { id: 'exclusive-bundle', label: 'Exclusive Bundle', group: 'bundle', vp: 8700 },
   { id: 'ultra-bundle', label: 'Ultra Bundle', group: 'bundle', vp: 9900 },
@@ -123,7 +126,7 @@ export const VALORANT_VP_REFERENCE_NOTES = {
   referencePriceNotice:
     'Reference prices, checked 1 Dec 2026 (US USD packs and round € EUR mirror for the same VP amounts; excludes other regions due to regional price shifts such as Japan’s 9 Dec 2026 update).',
   bundleNotice:
-    'Skin editions: Select (875 VP), Deluxe (1,275 VP), Premium (1,775 VP), Ultra (2,475 VP). Bundles: Premium (7,100 VP), Exclusive (8,700 VP), Ultra (9,900 VP). Premium Battle Pass: 1,000 VP.',
+    'Skin editions: Select (875 VP), Deluxe (1,275 VP), Premium (1,775 VP), Exclusive (2,175 VP), Ultra (2,475 VP). Bundles: Select (3,500 VP), Deluxe (5,100 VP), Premium (7,100 VP), Exclusive (8,700 VP), Ultra (9,900 VP). Premium Battle Pass: 1,000 VP.',
 } as const;
 
 export const VALORANT_NIGHT_MARKET_RULES: ReadonlyArray<string> = [

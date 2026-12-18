@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Timer, RotateCcw, AlertTriangle, CheckCircle2, Info, Trash2 } from 'lucide-react';
 import {
   HUMAN_BENCHMARK_MEAN_MS,
@@ -24,6 +24,7 @@ export default function ReactionTimeTest() {
   const phaseRef = useRef<PadPhase>('idle');
   const waitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafRef = useRef<number | null>(null);
+  const raf2Ref = useRef<number | null>(null);
   const greenTimestampRef = useRef<number>(0);
   const nextIdRef = useRef<number>(1);
 
@@ -36,11 +37,41 @@ export default function ReactionTimeTest() {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
+    if (raf2Ref.current !== null) {
+      cancelAnimationFrame(raf2Ref.current);
+      raf2Ref.current = null;
+    }
   }, []);
 
   useEffect(() => {
     return () => clearScheduled();
   }, [clearScheduled]);
+
+  useLayoutEffect(() => {
+    if (phase !== 'ready') return;
+    phaseRef.current = 'ready';
+    greenTimestampRef.current = performance.now();
+
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      raf2Ref.current = requestAnimationFrame(() => {
+        raf2Ref.current = null;
+        if (phaseRef.current !== 'ready') return;
+        greenTimestampRef.current = performance.now();
+      });
+    });
+
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      if (raf2Ref.current !== null) {
+        cancelAnimationFrame(raf2Ref.current);
+        raf2Ref.current = null;
+      }
+    };
+  }, [phase]);
 
   const startWaitingRound = useCallback(() => {
     clearScheduled();
@@ -53,13 +84,8 @@ export default function ReactionTimeTest() {
     const delayMs = 1000 + Math.random() * 4000;
     waitTimeoutRef.current = setTimeout(() => {
       waitTimeoutRef.current = null;
-      rafRef.current = requestAnimationFrame(() => {
-        rafRef.current = null;
-        if (phaseRef.current !== 'waiting') return;
-        greenTimestampRef.current = performance.now();
-        phaseRef.current = 'ready';
-        setPhase('ready');
-      });
+      if (phaseRef.current !== 'waiting') return;
+      setPhase('ready');
     }, delayMs);
   }, [clearScheduled]);
 
@@ -82,6 +108,7 @@ export default function ReactionTimeTest() {
 
     if (current === 'ready') {
       const clickTimestamp = performance.now();
+      clearScheduled();
       const reactionMs = Math.max(0, Math.round(clickTimestamp - greenTimestampRef.current));
       const isAnticipation = reactionMs < REACTION_ANTICIPATION_FLOOR_MS;
 

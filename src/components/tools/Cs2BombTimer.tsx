@@ -99,8 +99,33 @@ export default function Cs2BombTimer() {
     [soundEnabled, vibrationEnabled]
   );
 
-  // Animation frame loop
+  // Animation frame loop with ref-backed state to resolve exact 40.0s ties cleanly
   const lastTickMsRef = useRef<number | null>(null);
+  const elapsedRef = useRef<number>(elapsedPostPlantSec);
+  const defuseProgressRef = useRef<number>(defuseProgressSec);
+  const plantProgressRef = useRef<number>(plantProgressSec);
+  const roundRemainingRef = useRef<number>(roundRemainingSec);
+  const isDefusingRef = useRef<boolean>(isDefusing);
+
+  useEffect(() => {
+    elapsedRef.current = elapsedPostPlantSec;
+  }, [elapsedPostPlantSec]);
+
+  useEffect(() => {
+    defuseProgressRef.current = defuseProgressSec;
+  }, [defuseProgressSec]);
+
+  useEffect(() => {
+    plantProgressRef.current = plantProgressSec;
+  }, [plantProgressSec]);
+
+  useEffect(() => {
+    roundRemainingRef.current = roundRemainingSec;
+  }, [roundRemainingSec]);
+
+  useEffect(() => {
+    isDefusingRef.current = isDefusing;
+  }, [isDefusing]);
 
   useEffect(() => {
     if (
@@ -126,63 +151,85 @@ export default function Cs2BombTimer() {
       lastTickMsRef.current = nowMs;
 
       if (phase === 'pre_plant') {
-        setRoundRemainingSec((prev) => Math.max(0, prev - dt));
+        const nextRound = Math.max(0, roundRemainingRef.current - dt);
+        roundRemainingRef.current = nextRound;
+        setRoundRemainingSec(nextRound);
       } else if (phase === 'planting') {
-        setRoundRemainingSec((prev) => Math.max(0, prev - dt));
-        setPlantProgressSec((prev) => {
-          const next = prev + dt;
-          if (next >= CS2_BOMB_TIMINGS.plantDurationSeconds) {
-            // Switch automatically to 40.0 s bomb clock
-            setElapsedPostPlantSec(0);
-            setIsDefusing(false);
-            setDefuseProgressSec(0);
-            setLastInterruptMessage(null);
-            lastBeepMarkRef.current = -1;
-            setPhase('planted');
-            triggerAlert(960, 80);
-            return CS2_BOMB_TIMINGS.plantDurationSeconds;
-          }
-          return next;
-        });
+        const nextRound = Math.max(0, roundRemainingRef.current - dt);
+        roundRemainingRef.current = nextRound;
+        setRoundRemainingSec(nextRound);
+
+        const nextPlant = plantProgressRef.current + dt;
+        if (nextPlant >= CS2_BOMB_TIMINGS.plantDurationSeconds) {
+          plantProgressRef.current = CS2_BOMB_TIMINGS.plantDurationSeconds;
+          elapsedRef.current = 0;
+          isDefusingRef.current = false;
+          defuseProgressRef.current = 0;
+          setPlantProgressSec(CS2_BOMB_TIMINGS.plantDurationSeconds);
+          setElapsedPostPlantSec(0);
+          setIsDefusing(false);
+          setDefuseProgressSec(0);
+          setLastInterruptMessage(null);
+          lastBeepMarkRef.current = -1;
+          setPhase('planted');
+          triggerAlert(960, 80);
+          return;
+        }
+        plantProgressRef.current = nextPlant;
+        setPlantProgressSec(nextPlant);
       } else if (phase === 'planted') {
-        setElapsedPostPlantSec((prevElapsed) => {
-          const nextElapsed = Math.min(
-            CS2_BOMB_TIMINGS.detonationSeconds,
-            prevElapsed + dt
-          );
+        const prevElapsed = elapsedRef.current;
+        const rawNextElapsed = prevElapsed + dt;
+        const nextElapsed = Math.min(CS2_BOMB_TIMINGS.detonationSeconds, rawNextElapsed);
 
-          // Optional beep cadence feedback
-          const intSec = Math.floor(nextElapsed);
-          if (intSec !== lastBeepMarkRef.current && nextElapsed < 40) {
-            lastBeepMarkRef.current = intSec;
-            const freq = nextElapsed >= 35 ? 1240 : nextElapsed >= 30 ? 1040 : 840;
-            triggerAlert(freq, nextElapsed >= 30 ? 45 : 25);
+        if (isDefusingRef.current) {
+          const prevDef = defuseProgressRef.current;
+          const nextDef = prevDef + dt;
+          const remainingDefuseNeeded = defuseDurationSec - prevDef;
+          const projectedFinishAt = prevElapsed + remainingDefuseNeeded;
+
+          // Exact 40.0s tie (projectedFinishAt <= 40.0) counts as defuse complete!
+          if (
+            nextDef >= defuseDurationSec - 1e-9 &&
+            projectedFinishAt <= CS2_BOMB_TIMINGS.detonationSeconds + 1e-6
+          ) {
+            const clampedFinishElapsed = Math.min(
+              CS2_BOMB_TIMINGS.detonationSeconds,
+              projectedFinishAt
+            );
+            elapsedRef.current = clampedFinishElapsed;
+            defuseProgressRef.current = defuseDurationSec;
+            setElapsedPostPlantSec(clampedFinishElapsed);
+            setDefuseProgressSec(defuseDurationSec);
+            setPhase('defused');
+            triggerAlert(1380, 110);
+            return;
           }
 
-          if (isDefusing) {
-            setDefuseProgressSec((prevDef) => {
-              const nextDef = prevDef + dt;
-              if (
-                nextDef >= defuseDurationSec &&
-                nextElapsed <= CS2_BOMB_TIMINGS.detonationSeconds
-              ) {
-                setPhase('defused');
-                triggerAlert(1380, 110);
-                return defuseDurationSec;
-              }
-              return nextDef;
-            });
-          }
+          defuseProgressRef.current = nextDef;
+          setDefuseProgressSec(nextDef);
+        }
 
-          if (nextElapsed >= CS2_BOMB_TIMINGS.detonationSeconds) {
-            setPhase('detonated');
-            setIsDefusing(false);
-            triggerAlert(320, 220);
-            return CS2_BOMB_TIMINGS.detonationSeconds;
-          }
+        if (nextElapsed >= CS2_BOMB_TIMINGS.detonationSeconds - 1e-9) {
+          elapsedRef.current = CS2_BOMB_TIMINGS.detonationSeconds;
+          isDefusingRef.current = false;
+          setElapsedPostPlantSec(CS2_BOMB_TIMINGS.detonationSeconds);
+          setIsDefusing(false);
+          setPhase('detonated');
+          triggerAlert(320, 220);
+          return;
+        }
 
-          return nextElapsed;
-        });
+        elapsedRef.current = nextElapsed;
+        setElapsedPostPlantSec(nextElapsed);
+
+        // Optional beep cadence feedback
+        const intSec = Math.floor(nextElapsed);
+        if (intSec !== lastBeepMarkRef.current && nextElapsed < 40) {
+          lastBeepMarkRef.current = intSec;
+          const freq = nextElapsed >= 35 ? 1240 : nextElapsed >= 30 ? 1040 : 840;
+          triggerAlert(freq, nextElapsed >= 30 ? 45 : 25);
+        }
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -193,7 +240,7 @@ export default function Cs2BombTimer() {
       window.cancelAnimationFrame(rafId);
       lastTickMsRef.current = null;
     };
-  }, [phase, isPaused, isDefusing, defuseDurationSec, triggerAlert]);
+  }, [phase, isPaused, defuseDurationSec, triggerAlert]);
 
   const bombEval = useMemo(
     () =>
@@ -209,6 +256,10 @@ export default function Cs2BombTimer() {
   // Actions
   const handleBombPlanted = () => {
     setIsPaused(false);
+    elapsedRef.current = 0;
+    plantProgressRef.current = 0;
+    isDefusingRef.current = false;
+    defuseProgressRef.current = 0;
     setElapsedPostPlantSec(0);
     setPlantProgressSec(0);
     setIsDefusing(false);
@@ -221,6 +272,11 @@ export default function Cs2BombTimer() {
 
   const handleStartPrePlantRound = () => {
     setIsPaused(false);
+    roundRemainingRef.current = CS2_BOMB_TIMINGS.regulationRoundSeconds;
+    plantProgressRef.current = 0;
+    elapsedRef.current = 0;
+    isDefusingRef.current = false;
+    defuseProgressRef.current = 0;
     setRoundRemainingSec(CS2_BOMB_TIMINGS.regulationRoundSeconds);
     setPlantProgressSec(0);
     setElapsedPostPlantSec(0);
@@ -232,6 +288,7 @@ export default function Cs2BombTimer() {
 
   const handleStartPlanting = () => {
     setIsPaused(false);
+    plantProgressRef.current = 0;
     setPlantProgressSec(0);
     setPhase('planting');
   };
@@ -239,12 +296,16 @@ export default function Cs2BombTimer() {
   const handleStartDefuse = () => {
     if (phase !== 'planted') return;
     setLastInterruptMessage(null);
+    defuseProgressRef.current = 0;
+    isDefusingRef.current = true;
     setDefuseProgressSec(0);
     setIsDefusing(true);
   };
 
   const handleStopInterruptDefuse = () => {
     // CS2 does NOT bank defuse progress — reset immediately to 0!
+    isDefusingRef.current = false;
+    defuseProgressRef.current = 0;
     setIsDefusing(false);
     setDefuseProgressSec(0);
     setLastInterruptMessage(
@@ -255,6 +316,11 @@ export default function Cs2BombTimer() {
   const handleResetAll = () => {
     setIsPaused(false);
     setPhase('idle');
+    roundRemainingRef.current = CS2_BOMB_TIMINGS.regulationRoundSeconds;
+    plantProgressRef.current = 0;
+    elapsedRef.current = 0;
+    isDefusingRef.current = false;
+    defuseProgressRef.current = 0;
     setRoundRemainingSec(CS2_BOMB_TIMINGS.regulationRoundSeconds);
     setPlantProgressSec(0);
     setElapsedPostPlantSec(0);
@@ -272,12 +338,17 @@ export default function Cs2BombTimer() {
     setHasKit(kitState);
     setIsPaused(true);
     setPhase('planted');
+    elapsedRef.current = targetElapsed;
     setElapsedPostPlantSec(targetElapsed);
     setLastInterruptMessage(null);
     if (startDefuseImmediately) {
+      isDefusingRef.current = true;
+      defuseProgressRef.current = 0;
       setIsDefusing(true);
       setDefuseProgressSec(0);
     } else {
+      isDefusingRef.current = false;
+      defuseProgressRef.current = 0;
       setIsDefusing(false);
       setDefuseProgressSec(0);
     }

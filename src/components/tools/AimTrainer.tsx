@@ -212,6 +212,20 @@ export default function AimTrainer() {
     }
   }, []);
 
+  const finishSession = useCallback(
+    (now: number) => {
+      phaseRef.current = 'finished';
+      currentTargetRef.current = null;
+      setPhase('finished');
+      setRemainingMs(0);
+      setHitTimesMs([...hitTimesRef.current]);
+      setMisses(missesRef.current);
+      stopAnimationLoop();
+      drawArena(now);
+    },
+    [drawArena, stopAnimationLoop]
+  );
+
   const tickSession = useCallback(() => {
     if (phaseRef.current !== 'running') return;
     const now = performance.now();
@@ -221,19 +235,12 @@ export default function AimTrainer() {
     drawArena(now);
 
     if (rem <= 0) {
-      phaseRef.current = 'finished';
-      currentTargetRef.current = null;
-      setPhase('finished');
-      setRemainingMs(0);
-      setHitTimesMs([...hitTimesRef.current]);
-      setMisses(missesRef.current);
-      drawArena(now);
-      rafRef.current = null;
+      finishSession(now);
       return;
     }
 
     rafRef.current = requestAnimationFrame(tickSession);
-  }, [drawArena]);
+  }, [drawArena, finishSession]);
 
   const startSession = useCallback(() => {
     stopAnimationLoop();
@@ -280,6 +287,12 @@ export default function AimTrainer() {
     if (phaseRef.current !== 'running') return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
 
+    const now = performance.now();
+    if (now - sessionStartRef.current >= durationMsRef.current) {
+      finishSession(now);
+      return;
+    }
+
     const canvas = canvasRef.current;
     const target = currentTargetRef.current;
     if (!canvas || !target) return;
@@ -287,7 +300,6 @@ export default function AimTrainer() {
     const rect = canvas.getBoundingClientRect();
     const clickX = e.clientX - rect.left;
     const clickY = e.clientY - rect.top;
-    const now = performance.now();
 
     const dx = clickX - target.x;
     const dy = clickY - target.y;
