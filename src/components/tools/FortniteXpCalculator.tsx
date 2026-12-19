@@ -12,9 +12,9 @@ import { FORTNITE_CONSTANTS } from '../../data/fortniteData';
 export default function FortniteXpCalculator() {
   const [currentLevel, setCurrentLevel] = useState<number>(45);
   const [targetLevel, setTargetLevel] = useState<number>(100);
-  const [dailyQuestsDone, setDailyQuestsDone] = useState<number>(3); // 3 daily match quests = 60k+
-  const [weeklyQuestsRemaining, setWeeklyQuestsRemaining] = useState<number>(5); // ~25k each
-  const [creativeHoursPerDay, setCreativeHoursPerDay] = useState<number>(1); // ~400k max creative cap
+  const [dailyQuestsDone, setDailyQuestsDone] = useState<number>(3); // 1k each + 20k first-daily bonus
+  const [weeklyQuestsRemaining, setWeeklyQuestsRemaining] = useState<number>(5); // 10k each
+  const [creativeHoursPerDay, setCreativeHoursPerDay] = useState<number>(1); // ~400k dynamic/unverified cap
 
   const stats = useMemo(() => {
     const cur = Math.max(1, Math.min(FORTNITE_CONSTANTS.MAX_ACCOUNT_LEVEL, currentLevel));
@@ -22,16 +22,18 @@ export default function FortniteXpCalculator() {
 
     const levelsNeeded = tgt - cur;
     const totalXpNeeded = levelsNeeded * FORTNITE_CONSTANTS.XP_PER_LEVEL;
-    const battleStarsEarned = levelsNeeded * FORTNITE_CONSTANTS.BATTLE_STARS_PER_LEVEL;
 
-    // Daily XP sources:
-    // Daily match quests: 3 x 20,000 = 60,000 XP
-    // Creative Play: ~60,000 XP per 15 mins (up to 400,000 cap)
-    const dailyQuestsXp = dailyQuestsDone * 20000;
+    // Daily match quests: ~1k each + 20k first-daily bonus
+    const dailyQuestsXp = dailyQuestsDone > 0 ? dailyQuestsDone * 1000 + 20000 : 0;
+    // Creative Play: ~60k XP per 15 mins (up to ~400k dynamic/unverified cap)
     const dailyCreativeXp = Math.min(FORTNITE_CONSTANTS.DAILY_CREATIVE_XP_CAP, creativeHoursPerDay * 200000);
     const totalDailyXpIncome = dailyQuestsXp + dailyCreativeXp;
 
-    const daysToTarget = totalDailyXpIncome > 0 ? (totalXpNeeded / totalDailyXpIncome).toFixed(1) : '∞';
+    // Weekly quests: 10,000 XP each
+    const weeklyQuestsXp = weeklyQuestsRemaining * 10000;
+    const netXpNeeded = Math.max(0, totalXpNeeded - weeklyQuestsXp);
+
+    const daysToTarget = totalDailyXpIncome > 0 ? (netXpNeeded / totalDailyXpIncome).toFixed(1) : '∞';
 
     // Matches equivalent (~15,000 XP average per Battle Royale match with elims & survival)
     const matchesNeeded = Math.ceil(totalXpNeeded / 15000);
@@ -41,7 +43,8 @@ export default function FortniteXpCalculator() {
       tgt,
       levelsNeeded,
       totalXpNeeded,
-      battleStarsEarned,
+      weeklyQuestsXp,
+      netXpNeeded,
       totalDailyXpIncome,
       daysToTarget,
       matchesNeeded
@@ -92,7 +95,7 @@ export default function FortniteXpCalculator() {
         <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-3">
           <div className="flex justify-between text-xs font-bold">
             <span className="text-cyan-400 uppercase tracking-wider">Target Level: {targetLevel}</span>
-            <span className="font-mono text-zinc-400">+{stats.battleStarsEarned} Battle Stars</span>
+            <span className="font-mono text-zinc-400">+{stats.levelsNeeded} Levels Needed</span>
           </div>
           <input
             type="range"
@@ -105,32 +108,52 @@ export default function FortniteXpCalculator() {
         </div>
       </div>
 
-      {/* Daily XP Habits Config */}
+      {/* Daily & Weekly XP Habits Config */}
       <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 sm:p-5 space-y-4">
         <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-          Your Daily XP Routine
+          Your Daily &amp; Weekly XP Routine
         </h4>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div>
-            <label className="text-zinc-400 block mb-1">Daily Match Quests Completed (0–3):</label>
-            <div className="flex gap-2">
-              {[0, 1, 2, 3].map((num) => (
+            <label className="text-zinc-400 block mb-1">Daily Match Quests (1k ea + 20k bonus):</label>
+            <div className="flex gap-1.5">
+              {[0, 1, 2, 3].map((num) => {
+                const xp = num > 0 ? num * 1 + 20 : 0;
+                return (
+                  <button
+                    key={num}
+                    onClick={() => setDailyQuestsDone(num)}
+                    className={`flex-1 py-1.5 rounded-lg border font-mono font-bold text-[11px] ${
+                      dailyQuestsDone === num ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+                    }`}
+                  >
+                    {num} ({xp}k)
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className="text-zinc-400 block mb-1">Weekly Quests (10k XP each):</label>
+            <div className="flex gap-1.5">
+              {[0, 2, 5, 8].map((num) => (
                 <button
                   key={num}
-                  onClick={() => setDailyQuestsDone(num)}
-                  className={`flex-1 py-1.5 rounded-lg border font-mono font-bold ${
-                    dailyQuestsDone === num ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+                  onClick={() => setWeeklyQuestsRemaining(num)}
+                  className={`flex-1 py-1.5 rounded-lg border font-mono font-bold text-[11px] ${
+                    weeklyQuestsRemaining === num ? 'bg-cyan-500/20 border-cyan-500 text-cyan-300' : 'bg-zinc-900 border-zinc-800 text-zinc-400'
                   }`}
                 >
-                  {num} ({num * 20}k XP)
+                  {num} ({num * 10}k)
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="text-zinc-400 block mb-1">Daily Creative Maps Playtime (Hours):</label>
+            <label className="text-zinc-400 block mb-1">Daily Creative Playtime (Hours):</label>
             <input
               type="range"
               min="0"
@@ -138,10 +161,10 @@ export default function FortniteXpCalculator() {
               step="0.5"
               value={creativeHoursPerDay}
               onChange={(e) => setCreativeHoursPerDay(parseFloat(e.target.value))}
-              className="w-full accent-cyan-400 h-2 bg-zinc-800 rounded-lg cursor-pointer"
+              className="w-full accent-purple-400 h-2 bg-zinc-800 rounded-lg cursor-pointer"
             />
             <span className="text-[10px] text-zinc-500 font-mono block mt-1">
-              {creativeHoursPerDay} hrs = ~{Math.min(400, creativeHoursPerDay * 200)}k Creative XP / day
+              {creativeHoursPerDay} hrs = ~{Math.min(400, creativeHoursPerDay * 200)}k XP (~400k unverified / dynamic cap)
             </span>
           </div>
         </div>
@@ -155,7 +178,7 @@ export default function FortniteXpCalculator() {
             {stats.totalXpNeeded.toLocaleString()} <span className="text-xs font-normal text-zinc-400">XP</span>
           </span>
           <span className="text-[11px] text-zinc-400 font-mono">
-            {stats.levelsNeeded} levels @ 80k/level
+            {stats.levelsNeeded} levels @ 80k/level (-{stats.weeklyQuestsXp.toLocaleString()} weekly XP)
           </span>
         </div>
 
@@ -170,12 +193,12 @@ export default function FortniteXpCalculator() {
         </div>
 
         <div className="bg-zinc-950 border border-purple-500/40 rounded-xl p-4 text-center">
-          <span className="text-[10px] uppercase font-bold text-purple-300 block">Battle Stars Earned</span>
+          <span className="text-[10px] uppercase font-bold text-purple-300 block">BR Matches Equivalent</span>
           <span className="text-2xl sm:text-3xl font-extrabold font-mono text-purple-300 my-1 block">
-            +{stats.battleStarsEarned} <span className="text-xs font-normal text-zinc-400">Stars</span>
+            ~{stats.matchesNeeded} <span className="text-xs font-normal text-zinc-400">Matches</span>
           </span>
           <span className="text-[11px] text-emerald-400 font-semibold font-mono">
-            5 Stars per level
+            @ ~15k XP per match average
           </span>
         </div>
       </div>

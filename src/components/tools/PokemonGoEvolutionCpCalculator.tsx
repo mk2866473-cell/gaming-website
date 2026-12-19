@@ -12,7 +12,6 @@ import { PokeballIcon } from '../GameIcons';
 
 export default function PokemonGoEvolutionCpCalculator() {
   const [selectedBaseId, setSelectedBaseId] = useState<string>('charmander');
-  const [currentCp, setCurrentCp] = useState<number>(650);
   const [level, setLevel] = useState<number>(20);
   const [atkIv, setAtkIv] = useState<number>(15);
   const [defIv, setDefIv] = useState<number>(14);
@@ -21,7 +20,7 @@ export default function PokemonGoEvolutionCpCalculator() {
 
   // Find evolvable pokemon
   const evolvablePokemon = useMemo(() => {
-    return POKEMON_SPECIES_LIST.filter(p => p.evolution);
+    return POKEMON_SPECIES_LIST.filter(p => p.evolution || (p.evolutions && p.evolutions.length > 0));
   }, []);
 
   const filteredList = useMemo(() => {
@@ -30,8 +29,9 @@ export default function PokemonGoEvolutionCpCalculator() {
   }, [searchFilter, evolvablePokemon]);
 
   const basePokemon = POKEMON_SPECIES_LIST.find(p => p.id === selectedBaseId) || evolvablePokemon[0];
-  const evolvedPokemon = basePokemon.evolution 
-    ? POKEMON_SPECIES_LIST.find(p => p.id === basePokemon.evolution?.evolvesToId) 
+  const isBranching = Boolean(basePokemon.evolutions && basePokemon.evolutions.length > 0);
+  const evolvedPokemon = !isBranching && basePokemon.evolution
+    ? POKEMON_SPECIES_LIST.find(p => p.id === basePokemon.evolution?.evolvesToId)
     : null;
 
   // Next stage evolution (for 3-stage lines like Charmander -> Charmeleon -> Charizard)
@@ -49,6 +49,29 @@ export default function PokemonGoEvolutionCpCalculator() {
       staIv,
       level
     );
+
+    const branchOutcomes = (basePokemon.evolutions || [])
+      .map(opt => {
+        const target = POKEMON_SPECIES_LIST.find(p => p.id === opt.evolvesToId);
+        if (!target) return null;
+        const cp = calculatePokemonCp(
+          target.baseAttack,
+          target.baseDefense,
+          target.baseStamina,
+          atkIv,
+          defIv,
+          staIv,
+          level
+        );
+        const multiplier = preEvoCp > 0 ? (cp / preEvoCp).toFixed(2) : '1.00';
+        return {
+          option: opt,
+          species: target,
+          cp,
+          multiplier
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
 
     let stage1Cp = 0;
     let stage2Cp = 0;
@@ -85,7 +108,8 @@ export default function PokemonGoEvolutionCpCalculator() {
       stage1Cp,
       stage2Cp,
       stage1Multiplier,
-      stage2Multiplier
+      stage2Multiplier,
+      branchOutcomes
     };
   }, [basePokemon, evolvedPokemon, finalEvolvedPokemon, atkIv, defIv, staIv, level]);
 
@@ -235,78 +259,118 @@ export default function PokemonGoEvolutionCpCalculator() {
               </div>
             </div>
 
-            {/* Stage 1 Evolution */}
-            {evolvedPokemon && (
-              <div className="p-5 rounded-xl bg-gradient-to-r from-red-950/40 to-zinc-950 border border-red-500/40 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 text-xs text-red-400 font-semibold mb-1">
-                      <ArrowRight className="w-3.5 h-3.5" />
-                      Requires {basePokemon.evolution?.candyCost} Candies
-                      {basePokemon.evolution?.itemRequired && ` + ${basePokemon.evolution.itemRequired}`}
+            {/* Branching Evolutions (e.g., all 8 Eevee evolutions) */}
+            {isBranching && results.branchOutcomes.length > 0 ? (
+              <div className="space-y-2.5">
+                <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  All {results.branchOutcomes.length} {basePokemon.name} Evolutions (25 Candies each)
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {results.branchOutcomes.map(item => (
+                    <div
+                      key={item.species.id}
+                      className="p-3.5 rounded-xl bg-gradient-to-r from-red-950/30 to-zinc-950 border border-red-500/30 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-base font-bold text-white truncate">{item.species.name}</div>
+                        <div className="text-[11px] text-zinc-400 truncate">
+                          {item.option.methodNote || `${item.option.candyCost} Candies`}
+                        </div>
+                        <div className="flex gap-2 mt-1 text-[10px]">
+                          <span className={item.cp <= 1500 ? 'text-emerald-400 font-semibold' : 'text-zinc-500'}>
+                            {item.cp <= 1500 ? '✓ GL' : '✕ >1500'}
+                          </span>
+                          <span className={item.cp <= 2500 ? 'text-emerald-400 font-semibold' : 'text-zinc-500'}>
+                            {item.cp <= 2500 ? '✓ UL' : '✕ >2500'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-2xl font-black text-red-400 font-mono">{item.cp}</div>
+                        <div className="text-[11px] text-zinc-400">
+                          <span className="text-emerald-400 font-bold">~{item.multiplier}x</span>
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-xl font-bold text-white">{evolvedPokemon.name}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-3xl font-black text-red-400 font-mono">
-                      {results.stage1Cp}
-                    </div>
-                    <div className="text-xs text-zinc-400">
-                      Multiplier: <span className="text-emerald-400 font-bold">~{results.stage1Multiplier}x</span>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
-            )}
+            ) : (
+              <>
+                {/* Stage 1 Evolution */}
+                {evolvedPokemon && (
+                  <div className="p-5 rounded-xl bg-gradient-to-r from-red-950/40 to-zinc-950 border border-red-500/40 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="inline-flex items-center gap-1.5 text-xs text-red-400 font-semibold mb-1">
+                          <ArrowRight className="w-3.5 h-3.5" />
+                          Requires {basePokemon.evolution?.candyCost} Candies
+                          {basePokemon.evolution?.itemRequired && ` + ${basePokemon.evolution.itemRequired}`}
+                        </div>
+                        <div className="text-xl font-bold text-white">{evolvedPokemon.name}</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-3xl font-black text-red-400 font-mono">
+                          {results.stage1Cp}
+                        </div>
+                        <div className="text-xs text-zinc-400">
+                          Multiplier: <span className="text-emerald-400 font-bold">~{results.stage1Multiplier}x</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
-            {/* Stage 2 Final Evolution (if 3-stage line) */}
-            {finalEvolvedPokemon && evolvedPokemon && (
-              <div className="p-5 rounded-xl bg-gradient-to-r from-amber-950/40 to-zinc-950 border border-amber-500/40 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 text-xs text-amber-400 font-semibold mb-1">
-                      <ArrowRight className="w-3.5 h-3.5" />
-                      Requires +{evolvedPokemon.evolution?.candyCost} Candies
-                    </div>
-                    <div className="text-xl font-bold text-white flex items-center gap-2">
-                      {finalEvolvedPokemon.name}
-                      <Award className="w-4 h-4 text-amber-400" />
+                {/* Stage 2 Final Evolution (if 3-stage line) */}
+                {finalEvolvedPokemon && evolvedPokemon && (
+                  <div className="p-5 rounded-xl bg-gradient-to-r from-amber-950/40 to-zinc-950 border border-amber-500/40 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="inline-flex items-center gap-1.5 text-xs text-amber-400 font-semibold mb-1">
+                          <ArrowRight className="w-3.5 h-3.5" />
+                          Requires +{evolvedPokemon.evolution?.candyCost} Candies
+                        </div>
+                        <div className="text-xl font-bold text-white flex items-center gap-2">
+                          {finalEvolvedPokemon.name}
+                          <Award className="w-4 h-4 text-amber-400" />
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-3xl font-black text-amber-400 font-mono">
+                          {results.stage2Cp}
+                        </div>
+                        <div className="text-xs text-zinc-400">
+                          Total Multiplier: <span className="text-amber-400 font-bold">~{results.stage2Multiplier}x</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-3xl font-black text-amber-400 font-mono">
-                      {results.stage2Cp}
-                    </div>
-                    <div className="text-xs text-zinc-400">
-                      Total Multiplier: <span className="text-amber-400 font-bold">~{results.stage2Multiplier}x</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+                )}
 
-            {/* Great/Ultra League Readiness Check */}
-            <div className="p-4 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
-              <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">PvP League Eligibility</h4>
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
-                  <div className="text-zinc-400 font-medium">Great League (1500 CP)</div>
-                  <div className={`font-bold mt-1 ${
-                    (results.stage2Cp || results.stage1Cp) <= 1500 ? 'text-emerald-400' : 'text-rose-400'
-                  }`}>
-                    {(results.stage2Cp || results.stage1Cp) <= 1500 ? '✓ Eligible' : '✕ Exceeds 1500'}
+                {/* Great/Ultra League Readiness Check */}
+                <div className="p-4 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
+                  <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">PvP League Eligibility</h4>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
+                      <div className="text-zinc-400 font-medium">Great League (1500 CP)</div>
+                      <div className={`font-bold mt-1 ${
+                        (results.stage2Cp || results.stage1Cp) <= 1500 ? 'text-emerald-400' : 'text-rose-400'
+                      }`}>
+                        {(results.stage2Cp || results.stage1Cp) <= 1500 ? '✓ Eligible' : '✕ Exceeds 1500'}
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
+                      <div className="text-zinc-400 font-medium">Ultra League (2500 CP)</div>
+                      <div className={`font-bold mt-1 ${
+                        (results.stage2Cp || results.stage1Cp) <= 2500 ? 'text-emerald-400' : 'text-rose-400'
+                      }`}>
+                        {(results.stage2Cp || results.stage1Cp) <= 2500 ? '✓ Eligible' : '✕ Exceeds 2500'}
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
-                  <div className="text-zinc-400 font-medium">Ultra League (2500 CP)</div>
-                  <div className={`font-bold mt-1 ${
-                    (results.stage2Cp || results.stage1Cp) <= 2500 ? 'text-emerald-400' : 'text-rose-400'
-                  }`}>
-                    {(results.stage2Cp || results.stage1Cp) <= 2500 ? '✓ Eligible' : '✕ Exceeds 2500'}
-                  </div>
-                </div>
-              </div>
-            </div>
+              </>
+            )}
           </div>
         </div>
       </div>

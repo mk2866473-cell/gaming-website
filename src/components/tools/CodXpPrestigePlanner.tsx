@@ -18,6 +18,7 @@ import {
   Shield,
   ChevronRight,
   Sparkles,
+  AlertCircle,
 } from 'lucide-react';
 import {
   BO7_VERIFIED_MILESTONES,
@@ -64,11 +65,32 @@ export default function CodXpPrestigePlanner() {
 
   const [copiedLink, setCopiedLink] = useState(false);
 
+  const maxXpTowardsNext = useMemo(() => {
+    if (currentMilestoneId === 'custom-pm') {
+      return currentPmLevelInput < 1000 ? BO7_PM_FLAT_LEVEL_XP : 0;
+    }
+    const idx = BO7_VERIFIED_MILESTONES.findIndex((m) => m.id === currentMilestoneId);
+    if (idx === -1) return BO7_CYCLE_XP;
+    if (idx === BO7_VERIFIED_MILESTONES.length - 1) return 0;
+    return BO7_VERIFIED_MILESTONES[idx + 1].totalXp - BO7_VERIFIED_MILESTONES[idx].totalXp;
+  }, [currentMilestoneId, currentPmLevelInput]);
+
+  const { safeTowardsNext, isTowardsNextCapped } = useMemo(() => {
+    const towardsNext = parseInt(currentXpTowardsNext.replace(/,/g, ''), 10);
+    if (isNaN(towardsNext) || towardsNext <= 0) {
+      return { safeTowardsNext: 0, isTowardsNextCapped: false };
+    }
+    return {
+      safeTowardsNext: Math.min(maxXpTowardsNext, towardsNext),
+      isTowardsNextCapped: towardsNext > maxXpTowardsNext,
+    };
+  }, [currentXpTowardsNext, maxXpTowardsNext]);
+
   // Calculate BO7 Current Total XP
   const currentTotalXp = useMemo(() => {
     if (currentInputMethod === 'direct') {
       const parsed = parseInt(directCurrentXp.replace(/,/g, ''), 10);
-      return isNaN(parsed) ? 0 : Math.max(0, parsed);
+      return isNaN(parsed) ? 0 : Math.min(BO7_MAX_XP, Math.max(0, parsed));
     }
 
     let baseXp = 0;
@@ -79,10 +101,8 @@ export default function CodXpPrestigePlanner() {
       baseXp = found ? found.totalXp : 0;
     }
 
-    const towardsNext = parseInt(currentXpTowardsNext.replace(/,/g, ''), 10);
-    const safeTowards = isNaN(towardsNext) ? 0 : Math.max(0, towardsNext);
-    return baseXp + safeTowards;
-  }, [currentInputMethod, directCurrentXp, currentMilestoneId, currentPmLevelInput, currentXpTowardsNext]);
+    return Math.min(BO7_MAX_XP, baseXp + safeTowardsNext);
+  }, [currentInputMethod, directCurrentXp, currentMilestoneId, currentPmLevelInput, safeTowardsNext]);
 
   // Calculate BO7 Target Total XP
   const targetTotalXp = useMemo(() => {
@@ -317,19 +337,44 @@ export default function CodXpPrestigePlanner() {
                   )}
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                      XP Earned Toward Next Milestone / Level
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                        XP Earned Toward Next Milestone / Level
+                      </label>
+                      <span className="text-[11px] font-mono text-slate-400">
+                        Max: {maxXpTowardsNext.toLocaleString()} XP
+                      </span>
+                    </div>
                     <input
                       type="text"
-                      value={currentXpTowardsNext}
+                      value={maxXpTowardsNext === 0 ? '0' : currentXpTowardsNext}
+                      disabled={maxXpTowardsNext === 0}
                       onChange={(e) => setCurrentXpTowardsNext(e.target.value)}
-                      placeholder="e.g. 250000 (0 if freshly prestorged)"
-                      className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                      placeholder={
+                        maxXpTowardsNext === 0
+                          ? '0 (Level 1,000 cap reached)'
+                          : 'e.g. 250000 (0 if freshly prestiged)'
+                      }
+                      className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 disabled:opacity-50"
                     />
-                    <div className="flex items-center gap-2 mt-2">
+                    {isTowardsNextCapped && (
+                      <div className="mt-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-start gap-2">
+                        <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                        <span>
+                          {maxXpTowardsNext === 0
+                            ? 'Maximum Level 1,000 milestone selected — additional XP is capped at 0.'
+                            : `Capped at ${maxXpTowardsNext.toLocaleString()} XP (full span to the next milestone). Select a higher milestone if you have earned more.`}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
                       <span className="text-xs text-slate-400">Quick set:</span>
-                      {[0, 250000, 500000, 800000].map((val) => (
+                      {(maxXpTowardsNext === 0
+                        ? [0]
+                        : maxXpTowardsNext <= BO7_PM_FLAT_LEVEL_XP
+                        ? [0, 12000, 24000, maxXpTowardsNext]
+                        : [0, 250000, 500000, 800000].filter((v) => v <= maxXpTowardsNext)
+                      ).map((val) => (
                         <button
                           key={val}
                           type="button"
@@ -796,8 +841,9 @@ export default function CodXpPrestigePlanner() {
                 11th cycle = <span className="text-white font-semibold">12,683,000 total XP</span>.
               </li>
               <li>
-                <span className="text-slate-300 font-medium">944 Flat PM Levels:</span> Levels 56 through 1,000 cost
-                exactly <span className="text-white font-semibold">48,000 XP</span> per level flat.
+                <span className="text-slate-300 font-medium">944 Flat PM Level-Ups:</span> Levels 57 through 1,000 (944
+                levels after Level 56 Prestige Master entry) cost exactly{' '}
+                <span className="text-white font-semibold">48,000 XP</span> per level flat.
               </li>
               <li>
                 <span className="text-slate-300 font-medium">Prestige Master → Level 1,000:</span> Exactly{' '}

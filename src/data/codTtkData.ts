@@ -102,6 +102,9 @@ export interface CodTtkResult {
   rpm: number;
   targetHp: number;
   effectiveDamagePerShot: number;
+  pelletsPerShotApplied: number;
+  pelletsHitApplied: number;
+  pelletsClamped: boolean;
   shotsToKill: number;
   ttkMs: number;
   ttkSec: number;
@@ -123,10 +126,13 @@ export function calculateCodTtk(input: CodTtkInput): CodTtkResult {
   const safeRpm = Math.max(1, input.rpm);
   const rawDamage = Math.max(0.01, input.damage);
 
-  // Shotgun mode check: damage per shot = per-pellet damage × pellets hit
+  // Shotgun mode check: damage per shot = per-pellet damage × clamped pellets hit (<= pellets fired)
   let effectiveDamagePerShot = rawDamage;
+  const safePelletsPerShot = Math.max(1, Math.round(input.pelletsPerShot ?? 8));
+  const rawPelletsHit = Math.max(1, Math.round(input.pelletsHit ?? safePelletsPerShot));
+  const safePelletsHit = Math.min(safePelletsPerShot, rawPelletsHit);
+  const pelletsClamped = Boolean(input.isShotgunMode && rawPelletsHit > safePelletsPerShot);
   if (input.isShotgunMode) {
-    const safePelletsHit = Math.max(1, input.pelletsHit ?? 8);
     effectiveDamagePerShot = rawDamage * safePelletsHit;
   }
 
@@ -188,9 +194,10 @@ export function calculateCodTtk(input: CodTtkInput): CodTtkResult {
     currentShot++;
   }
 
+  const isDead = remainingHp <= 0;
   const shotsToKill = shotHistory.length;
   const finalShot = shotHistory[shotHistory.length - 1];
-  const ttkMs = finalShot ? finalShot.elapsedTimeMs : 0;
+  const ttkMs = isDead && finalShot ? finalShot.elapsedTimeMs : 0;
   const ttkSec = ttkMs / 1000;
 
   // Standard pure body calculation for comparison
@@ -207,10 +214,13 @@ export function calculateCodTtk(input: CodTtkInput): CodTtkResult {
   const notes: string[] = [];
   if (input.isShotgunMode) {
     notes.push(
-      `Shotgun Mode Active: ${input.pelletsHit ?? 8} pellets hitting @ ${rawDamage} dmg = ${effectiveDamagePerShot.toFixed(
+      `Shotgun Mode Active: ${safePelletsHit} of ${safePelletsPerShot} pellets hitting @ ${rawDamage} dmg = ${effectiveDamagePerShot.toFixed(
         1
       )} total damage per trigger pull.`
     );
+    if (pelletsClamped) {
+      notes.push(`Pellets hit (${rawPelletsHit}) clamped to pellets fired (${safePelletsPerShot}).`);
+    }
   }
   if (isBurstActive) {
     notes.push(
@@ -226,12 +236,22 @@ export function calculateCodTtk(input: CodTtkInput): CodTtkResult {
       } @ ${headMult.toFixed(2)}× multiplier included in the elimination.`
     );
   }
+  if (!isDead) {
+    notes.push(
+      `Target survived 250 shots (${remainingHp.toFixed(
+        1
+      )} HP remaining). Exact body-shot elimination requires ${allBodyShotsToKill.toLocaleString()} shots.`
+    );
+  }
 
   return {
     damagePerShot: rawDamage,
     rpm: safeRpm,
     targetHp: safeHp,
     effectiveDamagePerShot,
+    pelletsPerShotApplied: safePelletsPerShot,
+    pelletsHitApplied: safePelletsHit,
+    pelletsClamped,
     shotsToKill,
     ttkMs,
     ttkSec,
@@ -244,7 +264,7 @@ export function calculateCodTtk(input: CodTtkInput): CodTtkResult {
     allHeadshotsToKill,
     allHeadshotsTtkMs,
     shotHistory,
-    isDead: remainingHp <= 0,
+    isDead,
     notes,
   };
 }

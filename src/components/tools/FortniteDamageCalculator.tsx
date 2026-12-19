@@ -10,7 +10,7 @@ import {
 import { FORTNITE_WEAPONS, FortniteWeaponItem } from '../../data/fortniteData';
 
 export default function FortniteDamageCalculator() {
-  const [selectedWeaponId, setSelectedWeaponId] = useState<string>('gatekeeper-leg');
+  const [selectedWeaponId, setSelectedWeaponId] = useState<string>('thunder-pump-leg');
   const [hitType, setHitType] = useState<'body' | 'headshot' | 'pellet-custom'>('body');
   const [pelletHitPercent, setPelletHitPercent] = useState<number>(100);
   const [isZeroBuild, setIsZeroBuild] = useState<boolean>(false);
@@ -32,18 +32,25 @@ export default function FortniteDamageCalculator() {
     // Zero Build: 100 HP + Shield (0-100) + 50 Overshield = Max 250 EHP
     const maxEhp = 100 + enemyShield + (isZeroBuild ? 50 : 0);
 
-    const hitsToKill = Math.ceil(maxEhp / rawHitDamage);
+    const hitsToKill = Math.ceil(maxEhp / Math.max(1, rawHitDamage));
     // Time to kill: (hits - 1) / fireRate (first shot is instant at t=0)
+    // Plus reload time if hits exceed magazine capacity
+    const reloadsNeeded = hitsToKill > selectedWeapon.magazineSize
+      ? Math.floor((hitsToKill - 1) / selectedWeapon.magazineSize)
+      : 0;
+    const rawTtk = ((hitsToKill - 1) / selectedWeapon.fireRate) + (reloadsNeeded * selectedWeapon.reloadTime);
     const timeToKillSec = hitsToKill > 1 
-      ? ((hitsToKill - 1) / selectedWeapon.fireRate).toFixed(2)
-      : '0.00 (Instant One-Shot)';
+      ? `${rawTtk.toFixed(2)}s${reloadsNeeded > 0 ? ` (${reloadsNeeded} reload)` : ''}`
+      : '0.00s (Instant One-Shot)';
 
-    const dps = Math.round(selectedWeapon.damage * selectedWeapon.fireRate);
+    // DPS respects active hit type (headshot multiplier or pellet spread)
+    const dps = Math.round(rawHitDamage * selectedWeapon.fireRate);
 
     return {
       rawHitDamage,
       maxEhp,
       hitsToKill,
+      reloadsNeeded,
       timeToKillSec,
       dps
     };

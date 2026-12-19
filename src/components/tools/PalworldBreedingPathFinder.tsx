@@ -23,23 +23,29 @@ export default function PalworldBreedingPathFinder() {
   const startPal = PALWORLD_PALS.find(p => p.id === startPalId) || PALWORLD_PALS[0];
   const goalPal = PALWORLD_PALS.find(p => p.id === goalPalId) || PALWORLD_PALS[10];
 
-  // Find 1-step and 2-step breeding pathways
+  // Find 1-step and 2-step breeding pathways (deduplicated)
   const pathways = useMemo(() => {
     if (startPal.id === goalPal.id) return [];
 
     const foundPaths: PathStep[][] = [];
+    const seenSignatures = new Set<string>();
 
     // 1. Direct 1-Step: StartPal + Mate = GoalPal
     for (const mate of PALWORLD_PALS) {
       const child = calculateBreedingChild(startPal.id, mate.id);
       if (child.id === goalPal.id) {
-        foundPaths.push([
-          { stepNumber: 1, parentA: startPal, parentB: mate, child: goalPal }
-        ]);
+        const pairKey = [startPal.id, mate.id].sort().join('+');
+        const sig = `1:${pairKey}->${child.id}`;
+        if (!seenSignatures.has(sig)) {
+          seenSignatures.add(sig);
+          foundPaths.push([
+            { stepNumber: 1, parentA: startPal, parentB: mate, child: goalPal }
+          ]);
+        }
       }
     }
 
-    // 2. 2-Step Breeding Paths (if less than 5 paths found)
+    // 2. 2-Step Breeding Paths
     if (foundPaths.length < 8) {
       for (const mate1 of PALWORLD_PALS) {
         const intermediate = calculateBreedingChild(startPal.id, mate1.id);
@@ -48,11 +54,17 @@ export default function PalworldBreedingPathFinder() {
         for (const mate2 of PALWORLD_PALS) {
           const finalChild = calculateBreedingChild(intermediate.id, mate2.id);
           if (finalChild.id === goalPal.id) {
-            foundPaths.push([
-              { stepNumber: 1, parentA: startPal, parentB: mate1, child: intermediate },
-              { stepNumber: 2, parentA: intermediate, parentB: mate2, child: goalPal }
-            ]);
-            if (foundPaths.length >= 12) break;
+            const pair1Key = [startPal.id, mate1.id].sort().join('+');
+            const pair2Key = [intermediate.id, mate2.id].sort().join('+');
+            const sig = `2:${pair1Key}->${intermediate.id}|${pair2Key}->${goalPal.id}`;
+            if (!seenSignatures.has(sig)) {
+              seenSignatures.add(sig);
+              foundPaths.push([
+                { stepNumber: 1, parentA: startPal, parentB: mate1, child: intermediate },
+                { stepNumber: 2, parentA: intermediate, parentB: mate2, child: goalPal }
+              ]);
+              if (foundPaths.length >= 12) break;
+            }
           }
         }
         if (foundPaths.length >= 12) break;

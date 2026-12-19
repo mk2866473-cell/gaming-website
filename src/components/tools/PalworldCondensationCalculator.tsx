@@ -48,11 +48,11 @@ export default function PalworldCondensationCalculator() {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-xs font-semibold text-amber-400 mb-2">
               <Star className="w-3.5 h-3.5" />
-              116-Pal Essence Condenser Matrix
+              48-Pal Essence Condenser Matrix (4 + 8 + 12 + 24)
             </div>
             <h2 className="text-xl font-bold text-white">Palworld Condensation & Star Rank Calculator</h2>
             <p className="text-sm text-zinc-400 mt-1">
-              Track identical Pal sacrifices (4 → 16 → 32 → 64 = 116 Total), +20% stats, +1 Work Suitability levels, and cake requirements.
+              Track identical Pal sacrifices (4 → 8 → 12 → 24 = 48 Total), +20% stats, and suitability bonuses (+1 highest/next per star, all +1 at 4 stars).
             </p>
           </div>
         </div>
@@ -94,9 +94,9 @@ export default function PalworldCondensationCalculator() {
                 >
                   <option value={0}>0 Stars (Base)</option>
                   <option value={1}>★ 1 Star (4 Pals)</option>
-                  <option value={2}>★★ 2 Stars (20 Pals)</option>
-                  <option value={3}>★★★ 3 Stars (52 Pals)</option>
-                  <option value={4}>★★★★ 4 Stars (Max)</option>
+                  <option value={2}>★★ 2 Stars (12 Pals)</option>
+                  <option value={3}>★★★ 3 Stars (24 Pals)</option>
+                  <option value={4}>★★★★ 4 Stars (48 Max)</option>
                 </select>
               </div>
 
@@ -107,10 +107,10 @@ export default function PalworldCondensationCalculator() {
                   onChange={e => setTargetRank(parseInt(e.target.value))}
                   className="w-full px-3 py-2 bg-zinc-950 border border-zinc-700 rounded-xl text-amber-400 font-bold text-sm font-mono"
                 >
-                  <option value={1}>★ 1 Star</option>
-                  <option value={2}>★★ 2 Stars</option>
-                  <option value={3}>★★★ 3 Stars</option>
-                  <option value={4}>★★★★ 4 Stars (+1 Work Lv.)</option>
+                  <option value={1}>★ 1 Star (+1 Highest)</option>
+                  <option value={2}>★★ 2 Stars (+1 Next)</option>
+                  <option value={3}>★★★ 3 Stars (+1 Next)</option>
+                  <option value={4}>★★★★ 4 Stars (All +1 Work Lv.)</option>
                 </select>
               </div>
             </div>
@@ -124,7 +124,7 @@ export default function PalworldCondensationCalculator() {
               <input
                 type="number"
                 min="0"
-                max="116"
+                max="48"
                 value={currentlyOwnedPals}
                 onChange={e => setCurrentlyOwnedPals(parseInt(e.target.value) || 0)}
                 className="w-full px-4 py-2 bg-zinc-950 border border-zinc-700 rounded-xl text-white font-mono"
@@ -138,7 +138,7 @@ export default function PalworldCondensationCalculator() {
           <div className="p-6 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-5">
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Star className="w-5 h-5 text-amber-400" />
-              Condensation Budget
+              Condensation Budget (48 Total)
             </h3>
 
             {/* Summary Banner */}
@@ -154,7 +154,7 @@ export default function PalworldCondensationCalculator() {
 
             {/* 4-Star Milestone Tiers */}
             <div className="space-y-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Rank Progression Milestone Table</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Rank Progression Milestone Table (4 + 8 + 12 + 24)</span>
               {CONDENSATION_RANKS.map(r => (
                 <div key={r.rank} className={`p-3 rounded-xl border text-xs flex items-center justify-between ${
                   r.rank <= targetRank ? 'bg-zinc-950 border-amber-500/30' : 'bg-zinc-950/40 border-zinc-800 opacity-60'

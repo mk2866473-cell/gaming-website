@@ -50,7 +50,7 @@ export const RANCH_PAL_EXAMPLES: RanchPalOption[] = [
     lowPerHour: 5,
     highPerHour: 14,
     unitLabel: 'Honey',
-    note: 'Essential for Cake; Beegarde has many other base suitabilities so monitor task priority.',
+    note: 'Essential for Cake; Beegarde has many base suitabilities so assign directly to the Ranch.',
   },
   {
     id: 'woolipop',
@@ -91,11 +91,11 @@ export const RANCH_PAL_EXAMPLES: RanchPalOption[] = [
   {
     id: 'vixy',
     palName: 'Vixy',
-    itemProduced: 'Arrows / Pal Spheres (Approximate)',
+    itemProduced: 'Arrows / Pal Spheres (Approx.)',
     lowPerHour: 8,
     highPerHour: 22,
     unitLabel: 'Items (Mixed)',
-    note: 'Approximate mixed drop pool: Arrows, Pal Spheres, Gold Coins, and Bones (higher Partner Skill can dig Mega/Giga Spheres).',
+    note: 'Approximate mixed drop pool: Arrows, Pal Spheres, Gold Coins, and Bones (higher Partner Skill can dig Mega/Giga/Hyper Spheres).',
     isApproximatePool: true,
   },
   {
@@ -107,11 +107,191 @@ export const RANCH_PAL_EXAMPLES: RanchPalOption[] = [
     unitLabel: 'High Quality Cloth',
     note: 'Produces High Quality Cloth directly without spending Wool at a loom.',
   },
+  {
+    id: 'cremis',
+    palName: 'Cremis',
+    itemProduced: 'Wool',
+    lowPerHour: 12,
+    highPerHour: 30,
+    unitLabel: 'Wool',
+    note: 'Early-game Neutral Pal producing Wool in the Ranch.',
+  },
+  {
+    id: 'melpaca',
+    palName: 'Melpaca',
+    itemProduced: 'Wool',
+    lowPerHour: 10,
+    highPerHour: 25,
+    unitLabel: 'Wool',
+    note: 'Produces Wool in the Ranch while doubling as a mount.',
+  },
+  {
+    id: 'direhowl',
+    palName: 'Direhowl',
+    itemProduced: 'Ruby / Sapphire (Rare)',
+    lowPerHour: 1,
+    highPerHour: 4,
+    unitLabel: 'Gems',
+    note: 'Occasional gem drops for vendor Gold Coin sales.',
+  },
+  {
+    id: 'tocotoco',
+    palName: 'Tocotoco',
+    itemProduced: 'Gunpowder',
+    lowPerHour: 6,
+    highPerHour: 15,
+    unitLabel: 'Gunpowder',
+    note: 'Passive Gunpowder production for ammo crafting.',
+  },
+  {
+    id: 'flopie',
+    palName: 'Flopie',
+    itemProduced: 'Low Grade Medical Supplies',
+    lowPerHour: 5,
+    highPerHour: 12,
+    unitLabel: 'Medical Supplies',
+    note: 'Produces basic medical items for Pal ailments.',
+  },
+  {
+    id: 'bristla',
+    palName: 'Bristla',
+    itemProduced: 'Wheat Seeds',
+    lowPerHour: 8,
+    highPerHour: 20,
+    unitLabel: 'Wheat Seeds',
+    note: 'Helps seed early Flour/Cake Wheat Plantations.',
+  },
+  {
+    id: 'gobfin',
+    palName: 'Gobfin',
+    itemProduced: 'Raw Pal Meat',
+    lowPerHour: 6,
+    highPerHour: 16,
+    unitLabel: 'Meat',
+    note: 'Drops meat in the Ranch when assigned.',
+  },
+  {
+    id: 'hangyu',
+    palName: 'Hangyu',
+    itemProduced: 'Fiber',
+    lowPerHour: 15,
+    highPerHour: 35,
+    unitLabel: 'Fiber',
+    note: 'Produces Fiber passively without logging.',
+  },
+  {
+    id: 'killamari',
+    palName: 'Killamari',
+    itemProduced: 'Venom Gland',
+    lowPerHour: 4,
+    highPerHour: 10,
+    unitLabel: 'Venom Glands',
+    note: 'Produces Venom Glands for Poison Arrows.',
+  },
+  {
+    id: 'jolthog',
+    palName: 'Jolthog',
+    itemProduced: 'Electric Organ',
+    lowPerHour: 4,
+    highPerHour: 10,
+    unitLabel: 'Electric Organs',
+    note: 'Produces Electric Organs for power & Shock Arrows.',
+  },
+  {
+    id: 'pengullet',
+    palName: 'Pengullet',
+    itemProduced: 'Ice Organ',
+    lowPerHour: 4,
+    highPerHour: 10,
+    unitLabel: 'Ice Organs',
+    note: 'Produces Ice Organs for coolers and armor.',
+  },
+  {
+    id: 'fuack',
+    palName: 'Fuack',
+    itemProduced: 'Leather',
+    lowPerHour: 5,
+    highPerHour: 12,
+    unitLabel: 'Leather',
+    note: 'Produces Leather passively in the Ranch.',
+  },
+  {
+    id: 'sparkit',
+    palName: 'Sparkit',
+    itemProduced: 'Electric Organ',
+    lowPerHour: 4,
+    highPerHour: 10,
+    unitLabel: 'Electric Organs',
+    note: 'Produces Electric Organs for base electrical stations.',
+  },
+  {
+    id: 'ribbuny',
+    palName: 'Ribbuny',
+    itemProduced: 'High Quality Pal Oil',
+    lowPerHour: 3,
+    highPerHour: 8,
+    unitLabel: 'HQ Pal Oil',
+    note: 'Produces High Quality Pal Oil (also check Dumud for reliable HQ Pal Oil).',
+  },
+  {
+    id: 'depresso',
+    palName: 'Depresso',
+    itemProduced: 'Venom Gland',
+    lowPerHour: 4,
+    highPerHour: 10,
+    unitLabel: 'Venom Glands',
+    note: 'Produces Venom Glands passively in the Ranch.',
+  },
+  {
+    id: 'daedream',
+    palName: 'Daedream',
+    itemProduced: 'Small Pal Soul',
+    lowPerHour: 2,
+    highPerHour: 6,
+    unitLabel: 'Small Souls',
+    note: 'Rare Small Pal Soul drops.',
+  },
+  {
+    id: 'nox',
+    palName: 'Nox',
+    itemProduced: 'Small Pal Soul',
+    lowPerHour: 2,
+    highPerHour: 6,
+    unitLabel: 'Small Souls',
+    note: 'Rare Small Pal Soul drops.',
+  },
+  {
+    id: 'tanzee',
+    palName: 'Tanzee',
+    itemProduced: 'Mushroom',
+    lowPerHour: 10,
+    highPerHour: 25,
+    unitLabel: 'Mushrooms',
+    note: 'Produces Mushrooms for cooking recipes.',
+  },
+  {
+    id: 'kitsun',
+    palName: 'Kitsun',
+    itemProduced: 'Flame Organ',
+    lowPerHour: 4,
+    highPerHour: 12,
+    unitLabel: 'Flame Organs',
+    note: 'Produces Flame Organs for smelting and Carbon Fiber.',
+  },
+  {
+    id: 'kelpsea',
+    palName: 'Kelpsea',
+    itemProduced: 'Pal Fluids',
+    lowPerHour: 6,
+    highPerHour: 15,
+    unitLabel: 'Pal Fluids',
+    note: 'Steady Pal Fluids source for Cement crafting.',
+  },
 ];
 
 export interface RanchDropInput {
   palId: string;
-  palCount: number; // 1..20
+  palCount: number; // 1..4 (Max 4 Pals per Ranch)
   hours: number; // 0..168
 }
 
@@ -141,11 +321,11 @@ export function calculateRanchDropRange(input: RanchDropInput): RanchDropResult 
     !Number.isFinite(palCount) ||
     !Number.isInteger(palCount) ||
     palCount < 1 ||
-    palCount > 20
+    palCount > 4
   ) {
     return {
       valid: false,
-      error: 'Number of Pals on ranch must be a whole number from 1 to 20.',
+      error: 'Number of Pals per Ranch must be a whole number from 1 to 4 (max 4 Pals per Ranch).',
       palInfo,
       perHourMin: 0,
       perHourMax: 0,
@@ -193,7 +373,7 @@ export default function PalworldRanchCalculator() {
     Number.isFinite(palCount) &&
     Number.isInteger(palCount) &&
     palCount >= 1 &&
-    palCount <= 20;
+    palCount <= 4;
   const isHoursValid =
     Number.isFinite(hours) && hours >= 0 && hours <= 168;
 
@@ -219,11 +399,11 @@ export default function PalworldRanchCalculator() {
       <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-100 flex items-start gap-2.5">
         <Info className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
         <span>
-          <strong>Rough estimate (low–high range):</strong> Ranch drop rates
-          vary widely by Partner Skill level (condensation stars), Work Speed
-          passives (Artisan / Serious / Work Slave), feeding &amp; Hot Spring
-          breaks, and Transport Pal speed. Only common Ranch examples are
-          listed below.
+          <strong>Rough estimate (low–high range, max 4 Pals per Ranch):</strong> Ranch
+          drop rates vary widely by Partner Skill level (condensation stars),
+          Work Speed passives, feeding &amp; Hot Spring breaks, and Transport Pal
+          speed. {RANCH_PAL_EXAMPLES.length} Ranch Pals are cataloged below as
+          approximate output ranges.
         </span>
       </div>
 
@@ -234,10 +414,10 @@ export default function PalworldRanchCalculator() {
             <div>
               <h2 className="text-lg font-semibold text-[var(--text)] flex items-center gap-2">
                 <Package className="w-5 h-5 text-amber-400" />
-                Ranch Setup Inputs
+                Ranch Setup Inputs (Max 4 Pals)
               </h2>
               <p className="text-xs text-[var(--muted)] mt-0.5">
-                Pick a common Ranch Pal, worker count, and duration.
+                Pick a Ranch Pal ({RANCH_PAL_EXAMPLES.length} cataloged), worker count (1–4), and duration.
               </p>
             </div>
             <button
@@ -256,7 +436,7 @@ export default function PalworldRanchCalculator() {
               htmlFor="pal-ranch-select"
               className="block text-sm font-medium text-[var(--text-soft)]"
             >
-              Ranch Pal (Common Examples)
+              Ranch Pal ({RANCH_PAL_EXAMPLES.length} Cataloged Estimates)
             </label>
             <select
               id="pal-ranch-select"
@@ -283,14 +463,14 @@ export default function PalworldRanchCalculator() {
                 className="text-xs font-semibold text-[var(--text)] flex items-center gap-1.5"
               >
                 <Users className="w-3.5 h-3.5 text-amber-400" />
-                Number of Pals on Ranch (1–20)
+                Pals Assigned per Ranch (1–4 Max)
               </label>
               <input
                 id="pal-ranch-count"
                 type="number"
                 inputMode="numeric"
                 min={1}
-                max={20}
+                max={4}
                 step={1}
                 value={palCountText}
                 onChange={(e) => setPalCountText(e.target.value)}
@@ -302,7 +482,7 @@ export default function PalworldRanchCalculator() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-              {[1, 2, 4, 8].map((countPreset) => (
+              {[1, 2, 3, 4].map((countPreset) => (
                 <button
                   key={countPreset}
                   type="button"
@@ -319,7 +499,7 @@ export default function PalworldRanchCalculator() {
             </div>
             {!isPalCountValid && (
               <p className="text-[11px] text-rose-400">
-                Enter a whole number between 1 and 20 Pals.
+                Each Ranch holds 1 to 4 Pals max. Build additional Ranches for more workers.
               </p>
             )}
           </div>
@@ -379,11 +559,11 @@ export default function PalworldRanchCalculator() {
           </div>
         </section>
 
-        {/* Right: Outputs & Common Ranch Pairings Reference */}
+        {/* Right: Outputs & Ranch Pairings Reference */}
         <section className="lg:col-span-7 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6 space-y-5">
           <div>
             <h2 className="text-lg font-semibold text-[var(--text)]">
-              Estimated Ranch Production Range
+              Estimated Ranch Production Range (Estimate)
             </h2>
             <p className="text-xs text-[var(--muted)] mt-0.5">
               Rough estimate affected by Partner Skill level, Work Speed
@@ -458,18 +638,18 @@ export default function PalworldRanchCalculator() {
                 </div>
               </div>
 
-              {/* Common Ranch Pairings Table */}
+              {/* Ranch Pairings Table */}
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-xs font-semibold text-[var(--text)]">
-                    Common Ranch Pairings (Subset of Examples)
+                    Ranch Pal Catalog ({RANCH_PAL_EXAMPLES.length} Pals — Estimated Outputs)
                   </h3>
                   <span className="text-[11px] text-[var(--muted)]">
                     Single-Pal rough hourly range (click row to select)
                   </span>
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="border-b border-[var(--border)] text-[11px] text-[var(--muted)]">

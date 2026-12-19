@@ -218,7 +218,7 @@ export function calculatePalworldSanity(
     }
     if (foodInfo.approxSan <= 8) {
       recommendations.push(
-        `Upgrade from ${foodInfo.name} (+${foodInfo.approxSan} SAN approx.) to Salad (+11), Omelet (+13), or Pizza (+23).`
+        `Upgrade from ${foodInfo.name} (+${foodInfo.approxSan} SAN approx.) to Salad (+11), Pizza (+23), or Cake (+82, capped at 100).`
       );
     }
     if (intensity === 'hard') {

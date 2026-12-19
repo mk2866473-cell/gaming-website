@@ -11,7 +11,6 @@ import { FORTNITE_TRAVEL_SPEEDS } from '../../data/fortniteData';
 
 export default function FortniteDistanceCalculator() {
   const [distanceMeters, setDistanceMeters] = useState<number>(850);
-  const [stormSpeedMetersPerSec, setStormSpeedMetersPerSec] = useState<number>(6.5); // Standard storm closing speed
 
   const formatSeconds = (sec: number) => {
     if (sec < 60) return `${sec.toFixed(1)}s`;
@@ -64,6 +63,9 @@ export default function FortniteDistanceCalculator() {
           onChange={(e) => setDistanceMeters(parseInt(e.target.value, 10))}
           className="w-full accent-amber-500 h-2 bg-zinc-800 rounded-lg cursor-pointer"
         />
+        <p className="text-[11px] text-zinc-400">
+          Storm shrink speed is phase-dependent: early zones shrink slowly (~1.5–3 m/s), while late moving circles can close at 6–9+ m/s. Outrunning the storm depends on circle geometry and active phase.
+        </p>
       </div>
 
       {/* Travel Modes Breakdown Cards Grid */}
@@ -76,7 +78,6 @@ export default function FortniteDistanceCalculator() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {FORTNITE_TRAVEL_SPEEDS.map((mode) => {
             const timeSec = distanceMeters / mode.speedMetersPerSec;
-            const canOutrunStorm = mode.speedMetersPerSec > stormSpeedMetersPerSec;
 
             return (
               <div
@@ -86,21 +87,19 @@ export default function FortniteDistanceCalculator() {
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-xs font-bold text-white">{mode.name}</span>
-                    <span className="text-[10px] font-mono text-zinc-400">{mode.speedMetersPerSec} m/s</span>
+                    <span className="text-[10px] font-mono text-amber-400">{mode.speedMetersPerSec} m/s</span>
                   </div>
                   <p className="text-[11px] text-zinc-500 mb-2 leading-tight">
                     {mode.notes}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-zinc-800/80 flex justify-between items-center">
-                  <span className="text-xs font-mono font-bold text-amber-400">
+                <div className="pt-2 border-t border-zinc-800/80 flex justify-between items-center text-xs">
+                  <span className="font-mono font-bold text-amber-400">
                     ⏱️ {formatSeconds(timeSec)}
                   </span>
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${
-                    canOutrunStorm ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'
-                  }`}>
-                    {canOutrunStorm ? 'Outruns Storm' : 'Slower than Storm'}
+                  <span className="text-[10px] text-zinc-400 font-mono">
+                    ~{(timeSec / (distanceMeters / 1000)).toFixed(1)} s/km
                   </span>
                 </div>
               </div>

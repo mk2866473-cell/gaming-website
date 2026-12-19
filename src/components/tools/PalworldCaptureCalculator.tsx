@@ -11,40 +11,56 @@ import { PAL_SPHERES, PalSphere } from '../../data/palworldData';
 
 export default function PalworldCaptureCalculator() {
   const [selectedSphereId, setSelectedSphereId] = useState<string>('ultra-sphere');
+  const [targetLevel, setTargetLevel] = useState<number>(35);
   const [targetMaxHp, setTargetMaxHp] = useState<number>(3500);
   const [targetCurrentHp, setTargetCurrentHp] = useState<number>(350); // 10% remaining
-  const [palBaseRarity, setPalBaseRarity] = useState<number>(4); // 1 to 5
-  const [lifmunkEffigyLevel, setLifmunkEffigyLevel] = useState<number>(10); // 0 to 10 (+5% to +50%)
-  const [statusCondition, setStatusCondition] = useState<'none' | 'shocked' | 'frozen' | 'sleep'>('frozen');
-  const [backAttackBonus, setBackAttackBonus] = useState<boolean>(true); // +20% from behind
+  const [lifmunkEffigyLevel, setLifmunkEffigyLevel] = useState<number>(10); // 0 to 15 (+0.5 Capture Power / rank)
+  const [statusCondition, setStatusCondition] = useState<'none' | 'burn-poison' | 'shocked' | 'frozen' | 'sleep'>('frozen');
 
   const selectedSphere = PAL_SPHERES.find(s => s.id === selectedSphereId) || PAL_SPHERES[0];
 
   const odds = useMemo(() => {
-    // Palworld Capture Formula:
-    // Rate = BaseChance * SpherePower * (1 + (MaxHP - CurrentHP)/MaxHP * 2) * EffigyMultiplier * StatusMultiplier * BackBonus
-    const hpFraction = Math.max(0.01, Math.min(1.0, targetCurrentHp / targetMaxHp));
-    const hpFactor = 1.0 + (1.0 - hpFraction) * 2.5; // low HP grants up to 3.5x boost
+    const hpFraction = Math.max(0.01, Math.min(1.0, targetCurrentHp / Math.max(1, targetMaxHp)));
+    // Lower HP steadily increases capture odds up to ~2.2x near 1% HP
+    const hpFactor = 1.0 + (1.0 - hpFraction) * 1.2;
 
-    const baseChanceByRarity = palBaseRarity === 5 ? 0.05 : palBaseRarity === 4 ? 0.12 : palBaseRarity === 3 ? 0.25 : 0.45;
-    const effigyMultiplier = 1.0 + (lifmunkEffigyLevel * 0.05); // up to +50% at lv 10
-    const statusMultiplier = statusCondition === 'frozen' || statusCondition === 'sleep' ? 1.5 : statusCondition === 'shocked' ? 1.3 : 1.0;
-    const backMultiplier = backAttackBonus ? 1.25 : 1.0;
+    // 15 Effigy ranks add +0.5 Capture Power per rank (+7.5 max)
+    const effigyCapturePower = lifmunkEffigyLevel * 0.5;
+    const effectiveCapturePower = selectedSphere.power + effigyCapturePower;
 
-    const rawRate = baseChanceByRarity * selectedSphere.power * hpFactor * effigyMultiplier * statusMultiplier * backMultiplier;
-    const finalRate = Math.min(0.99, Math.max(0.01, rawRate));
+    // Status ailment multipliers: ~1 + 0.3x ailments (Sleep +0.35)
+    const statusMultiplier =
+      statusCondition === 'sleep' ? 1.35 :
+      statusCondition === 'frozen' || statusCondition === 'shocked' ? 1.30 :
+      statusCondition === 'burn-poison' ? 1.15 : 1.0;
+
+    // Target Level difficulty vs Effective Capture Power
+    // Higher target level requires stronger Capture Power; zero 1% floor / 99% cap
+    const levelDifficulty = 12 + targetLevel * 1.15;
+    const modifiedPower = effectiveCapturePower * statusMultiplier * hpFactor;
+    const powerDelta = (modifiedPower - levelDifficulty) / Math.max(18, levelDifficulty * 0.55);
+    const logisticRate = 1 / (1 + Math.exp(-powerDelta));
+
+    const finalRate =
+      logisticRate < 0.0005 ? 0 :
+      logisticRate > 0.9995 ? 1 :
+      logisticRate;
+
     const percentage = (finalRate * 100).toFixed(1);
-
-    // Estimate spheres to reach 95% certainty
-    const spheresFor95Percent = Math.ceil(Math.log(0.05) / Math.log(1 - finalRate));
+    const spheresFor95Percent =
+      finalRate >= 0.95 ? 1 :
+      finalRate <= 0 ? null :
+      Math.ceil(Math.log(0.05) / Math.log(1 - finalRate));
 
     return {
       percentage,
       finalRate,
       spheresFor95Percent,
-      hpPercent: ((hpFraction) * 100).toFixed(0)
+      hpPercent: (hpFraction * 100).toFixed(0),
+      effectiveCapturePower: effectiveCapturePower.toFixed(1),
+      effigyCapturePower: effigyCapturePower.toFixed(1)
     };
-  }, [selectedSphere, targetMaxHp, targetCurrentHp, palBaseRarity, lifmunkEffigyLevel, statusCondition, backAttackBonus]);
+  }, [selectedSphere, targetLevel, targetMaxHp, targetCurrentHp, lifmunkEffigyLevel, statusCondition]);
 
   return (
     <div className="space-y-8">
@@ -54,11 +70,11 @@ export default function PalworldCaptureCalculator() {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-xs font-semibold text-teal-400 mb-2">
               <Target className="w-3.5 h-3.5" />
-              Pal Sphere Catch Probability Engine
+              10-Sphere Capture Power vs. Target Level
             </div>
             <h2 className="text-xl font-bold text-white">Palworld Capture Chance Calculator</h2>
             <p className="text-sm text-zinc-400 mt-1">
-              Simulate exact catch percentage using Pal Sphere tiers, low HP scaling, status ailments (Frozen/Shocked), Lifmunk Effigies, and Back Attacks.
+              Compare Target Level (1–80) against Sphere Capture Power (7 to 64), 15 Lifmunk Effigy ranks (+0.5/rank), low HP scaling, and status ailments.
             </p>
           </div>
         </div>
@@ -70,15 +86,15 @@ export default function PalworldCaptureCalculator() {
           <div className="p-6 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-5">
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Shield className="w-5 h-5 text-teal-400" />
-              1. Sphere & Target Parameters
+              1. Sphere &amp; Target Parameters
             </h3>
 
-            {/* Sphere Selector */}
+            {/* Sphere Selector (10 Spheres) */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
-                Pal Sphere Type
+                Pal Sphere Type (10 Tiers)
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
                 {PAL_SPHERES.map(sphere => (
                   <button
                     key={sphere.id}
@@ -90,10 +106,26 @@ export default function PalworldCaptureCalculator() {
                     }`}
                   >
                     <div className="truncate">{sphere.name}</div>
-                    <div className="text-[10px] text-zinc-500 font-mono mt-0.5">{sphere.power}x Power</div>
+                    <div className="text-[10px] text-zinc-500 font-mono mt-0.5">Power {sphere.power} • Lv.{sphere.levelReq}</div>
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Target Level Slider */}
+            <div>
+              <div className="flex justify-between items-center mb-1 text-xs">
+                <span className="text-zinc-300">Target Pal Level (1–80)</span>
+                <span className="font-mono text-teal-400 font-bold">Level {targetLevel}</span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="80"
+                value={targetLevel}
+                onChange={e => setTargetLevel(parseInt(e.target.value))}
+                className="w-full accent-teal-500"
+              />
             </div>
 
             {/* Target HP Slider */}
@@ -112,41 +144,17 @@ export default function PalworldCaptureCalculator() {
               />
             </div>
 
-            {/* Target Boss Rarity */}
-            <div>
-              <label className="block text-xs font-semibold text-zinc-400 mb-1">Pal Tier / Boss Difficulty</label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { name: 'Common / Wild', val: 2 },
-                  { name: 'Alpha Dungeon Boss', val: 4 },
-                  { name: 'Legendary Boss (Jetragon/Frostallion)', val: 5 }
-                ].map(tier => (
-                  <button
-                    key={tier.name}
-                    onClick={() => setPalBaseRarity(tier.val)}
-                    className={`p-2 rounded-lg border text-center text-xs transition-all ${
-                      palBaseRarity === tier.val
-                        ? 'bg-teal-500/20 border-teal-500 text-white font-bold'
-                        : 'bg-zinc-950 border-zinc-800 text-zinc-400'
-                    }`}
-                  >
-                    {tier.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Statue & Status Modifiers */}
             <div className="pt-3 border-t border-zinc-800 space-y-3">
               <div>
                 <div className="flex justify-between items-center mb-1 text-xs">
-                  <span className="text-zinc-300">Lifmunk Effigy Statue Bonus (Lv. 0 - 10)</span>
-                  <span className="text-teal-400 font-mono font-bold">Lv. {lifmunkEffigyLevel} (+{lifmunkEffigyLevel * 5}%)</span>
+                  <span className="text-zinc-300">Lifmunk Effigy Rank (0–15, +0.5 Capture Power/rank)</span>
+                  <span className="text-teal-400 font-mono font-bold">Rank {lifmunkEffigyLevel} (+{odds.effigyCapturePower} Power)</span>
                 </div>
                 <input
                   type="range"
                   min="0"
-                  max="10"
+                  max="15"
                   value={lifmunkEffigyLevel}
                   onChange={e => setLifmunkEffigyLevel(parseInt(e.target.value))}
                   className="w-full accent-teal-500"
@@ -155,13 +163,14 @@ export default function PalworldCaptureCalculator() {
 
               {/* Status condition */}
               <div>
-                <label className="block text-xs text-zinc-400 mb-1">Status Condition Ailment</label>
-                <div className="grid grid-cols-4 gap-2">
+                <label className="block text-xs text-zinc-400 mb-1">Status Condition Ailment (~1 + 0.3x)</label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {[
                     { id: 'none', name: 'None (1.0x)' },
-                    { id: 'shocked', name: 'Shocked (1.3x)' },
-                    { id: 'frozen', name: 'Frozen (1.5x)' },
-                    { id: 'sleep', name: 'Asleep (1.5x)' }
+                    { id: 'burn-poison', name: 'Burn / Poison (1.15x)' },
+                    { id: 'shocked', name: 'Shocked (1.30x)' },
+                    { id: 'frozen', name: 'Frozen (1.30x)' },
+                    { id: 'sleep', name: 'Sleep (1.35x)' }
                   ].map(status => (
                     <button
                       key={status.id}
@@ -177,20 +186,6 @@ export default function PalworldCaptureCalculator() {
                   ))}
                 </div>
               </div>
-
-              {/* Back Bonus */}
-              <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-                <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={backAttackBonus}
-                    onChange={e => setBackAttackBonus(e.target.checked)}
-                    className="accent-teal-500"
-                  />
-                  <span>Back Attack Throw Bonus (+25% Capture Power)</span>
-                </label>
-                <span className="text-xs text-teal-400 font-bold">1.25x Active</span>
-              </div>
             </div>
           </div>
         </div>
@@ -205,18 +200,25 @@ export default function PalworldCaptureCalculator() {
 
             {/* Odds Banner */}
             <div className="p-5 rounded-xl bg-gradient-to-br from-teal-950/60 via-zinc-950 to-zinc-950 border border-teal-500/40 text-center">
-              <div className="text-xs uppercase tracking-wider text-teal-300 font-semibold">Single Throw Capture Rate</div>
+              <div className="text-xs uppercase tracking-wider text-teal-300 font-semibold">Estimated Single-Throw Catch Rate</div>
               <div className="text-5xl font-black text-emerald-400 font-mono my-2">
                 {odds.percentage}%
               </div>
               <div className="text-xs text-zinc-400">
-                Guaranteed ~95% cumulative catch in <span className="text-amber-400 font-bold">{odds.spheresFor95Percent} Spheres</span>
+                Effective Capture Power: <span className="text-teal-300 font-mono font-bold">{odds.effectiveCapturePower}</span> vs. Target Lv.{targetLevel}
+                {odds.spheresFor95Percent !== null ? (
+                  <> • ~95% catch in <span className="text-amber-400 font-bold">{odds.spheresFor95Percent} Spheres</span></>
+                ) : (
+                  <> • <span className="text-rose-400 font-bold">Sphere tier too weak</span></>
+                )}
               </div>
             </div>
 
             {/* Sphere Crafting Cost Check */}
             <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Sphere Recipe:</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                {selectedSphere.name} Recipe (Power {selectedSphere.power} • Unlock Lv.{selectedSphere.levelReq}):
+              </div>
               <div className="flex flex-wrap gap-2 pt-1">
                 {selectedSphere.materials.map(mat => (
                   <span key={mat.name} className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 text-xs text-zinc-300">
@@ -226,11 +228,11 @@ export default function PalworldCaptureCalculator() {
               </div>
             </div>
 
-            {/* Pro Tip */}
+            {/* Tip */}
             <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 space-y-2">
-              <div className="font-bold text-teal-400">Capture Meta Strategy:</div>
+              <div className="font-bold text-teal-400">Capture Mechanics Note:</div>
               <p className="text-zinc-400 leading-relaxed">
-                Whittle legendary bosses down to under 5% HP, apply Frozen or Shock with an electric/ice Pal, and throw an Ultra/Legendary sphere directly into their back for the maximum possible capture multiplier.
+                Catch odds scale Target Level against Capture Power (Sphere Power + Lifmunk Effigy +0.5/rank up to Rank 15), remaining HP percentage, and status ailments (Sleep gives ~+0.35, Shock/Freeze ~+0.30).
               </p>
             </div>
           </div>

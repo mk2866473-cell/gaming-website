@@ -28,7 +28,7 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
     if (tool.id.includes('ttk') || tool.id.includes('dps')) return 35;
     if (tool.id.includes('trade')) return 32;
     if (tool.id.includes('robux')) return 100000;
-    if (tool.id.includes('vbucks')) return 2800;
+    if (tool.id.includes('vbucks')) return 2400;
     if (tool.id.includes('ping')) return 45;
     if (tool.id.includes('elytra') || tool.id.includes('distance')) return 1500;
     if (tool.id.includes('pyramid') || tool.id.includes('beacon')) return 4;
@@ -136,7 +136,7 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
       // Convert between Valorant and CS2/Apex
       const toCS2 = sourceSens * 3.181818;
       const toOverwatch = sourceSens * 10.606;
-      const toFortnite = sourceSens * 3.96;
+      const toFortnite = sourceSens * (0.07 / 0.005555);
       const cm360 = (360 / (sourceSens * 0.07 * dpi)) * 2.54;
 
       return {
@@ -177,17 +177,28 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
 
     // 6. Fortnite V-Bucks to USD
     if (tool.id === 'fortnite-vbucks-usd-calculator') {
-      const vbucks = val1;
-      const estUSD = (vbucks / 1000) * 8.99;
+      const vbucks = Math.max(0, val1);
+      const packs = [
+        { vbucks: 800, price: 8.99 },
+        { vbucks: 2400, price: 22.99 },
+        { vbucks: 4500, price: 36.99 },
+        { vbucks: 12500, price: 89.99 },
+      ];
+      const matchedPack = packs.find((p) => p.vbucks === vbucks);
+      const standardUsd = (vbucks / 800) * 8.99;
+      const bulkUsd = (vbucks / 12500) * 89.99;
+      const displayUsd = matchedPack ? matchedPack.price : standardUsd;
       return {
-        mainLabel: 'Estimated Real-World Cost',
-        mainValue: `$${estUSD.toFixed(2)} USD`,
+        mainLabel: matchedPack ? `Official ${matchedPack.vbucks.toLocaleString()} V-Bucks Pack Price` : 'Estimated Real-World Cost',
+        mainValue: `$${displayUsd.toFixed(2)} USD`,
         secondaryLabel: 'Battle Pass Equivalent',
-        secondaryValue: `${(vbucks / 950).toFixed(1)} Battle Passes`,
+        secondaryValue: `${(vbucks / 800).toFixed(1)} Battle Passes (800 ea)`,
         details: [
-          { label: 'Standard Rate ($8.99 pack)', value: '$0.00899 per V-Buck' },
-          { label: 'Bulk Rate ($89.99 pack)', value: '$0.00666 per V-Buck (26% savings)' },
-          { label: 'Euro Equivalent (Approx)', value: `€${(estUSD * 0.92).toFixed(2)}` }
+          { label: 'Standard Rate (800 / $8.99)', value: '$0.01124 per V-Buck' },
+          { label: 'Bulk Rate (12,500 / $89.99)', value: '$0.00720 per V-Buck (36% savings)' },
+          { label: 'Standard vs Bulk Cost', value: `$${standardUsd.toFixed(2)} std / $${bulkUsd.toFixed(2)} bulk` },
+          { label: 'Current Packs', value: '800 ($8.99) · 2,400 ($22.99) · 4,500 ($36.99) · 12,500 ($89.99)' },
+          { label: 'Euro Equivalent (Approx)', value: `€${(displayUsd * 0.92).toFixed(2)}` }
         ]
       };
     }
@@ -279,7 +290,7 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
   };
 
   const handleReset = () => {
-    setVal1(50);
+    setVal1(tool.id.includes('vbucks') ? 2400 : 50);
     setVal2(20);
     setToggleOption(true);
   };
@@ -344,72 +355,113 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
               <input
                 type="range"
                 min={tool.id.includes('pity') ? 0 : tool.id.includes('robux') ? 1000 : 0}
-                max={tool.id.includes('pity') ? 89 : tool.id.includes('resin') ? 200 : tool.id.includes('robux') ? 500000 : tool.id.includes('elytra') ? 10000 : 100}
-                step={tool.id.includes('sensitivity') || tool.id.includes('cv') ? 0.1 : tool.id.includes('robux') ? 5000 : 1}
+                max={tool.id.includes('pity') ? 89 : tool.id.includes('resin') ? 200 : tool.id.includes('robux') ? 500000 : tool.id.includes('elytra') ? 10000 : tool.id.includes('vbucks') ? 12500 : 100}
+                step={tool.id.includes('sensitivity') || tool.id.includes('cv') ? 0.1 : tool.id.includes('robux') ? 5000 : tool.id.includes('vbucks') ? 100 : 1}
                 value={val1}
                 onChange={(e) => setVal1(parseFloat(e.target.value) || 0)}
                 className="w-full accent-emerald-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
-                <span>Min</span>
-                <span>Adjust slider or enter value</span>
-                <span>Max</span>
-              </div>
+              {tool.id === 'fortnite-vbucks-usd-calculator' ? (
+                <div className="mt-3 space-y-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { amount: 800, label: '800 ($8.99)' },
+                      { amount: 2400, label: '2,400 ($22.99)' },
+                      { amount: 4500, label: '4,500 ($36.99)' },
+                      { amount: 12500, label: '12,500 ($89.99)' },
+                    ].map((pack) => (
+                      <button
+                        key={pack.amount}
+                        type="button"
+                        onClick={() => setVal1(pack.amount)}
+                        className={`px-2.5 py-1 rounded text-[11px] font-mono border transition-colors ${
+                          val1 === pack.amount
+                            ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold'
+                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {pack.label}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="number"
+                    min={0}
+                    step={50}
+                    value={val1}
+                    onChange={(e) => setVal1(Math.max(0, parseFloat(e.target.value) || 0))}
+                    aria-label="Custom V-Bucks Amount"
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-mono font-bold text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+              ) : (
+                <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+                  <span>Min</span>
+                  <span>Adjust slider or enter value</span>
+                  <span>Max</span>
+                </div>
+              )}
             </div>
 
-            {/* Input Slider 2 */}
-            <div className="bg-[#0b0f17] border border-slate-800/90 rounded-lg p-4">
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-medium text-slate-200">
-                  {tool.id.includes('pity') ? 'Saved Intertwined Fates' :
-                   tool.id.includes('resin') ? 'Target Resin Threshold' :
-                   tool.id.includes('cv') ? 'Artifact Crit DMG %' :
-                   tool.id.includes('sensitivity') ? 'Hardware Mouse DPI' :
-                   tool.id.includes('edpi') ? 'In-Game Sensitivity' :
-                   tool.id.includes('ttk') ? 'Rounds Per Minute (RPM)' :
-                   tool.id.includes('elytra') ? 'Rocket Flight Duration (1 to 3)' :
-                   'Secondary Factor'}
-                </label>
-                <span className="text-xs font-mono font-semibold text-cyan-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
-                  {val2}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={tool.id.includes('elytra') ? 1 : 0}
-                max={tool.id.includes('elytra') ? 3 : tool.id.includes('sensitivity') ? 3200 : tool.id.includes('resin') ? 200 : 100}
-                step={tool.id.includes('sensitivity') ? 100 : tool.id.includes('cv') ? 0.2 : 1}
-                value={val2}
-                onChange={(e) => setVal2(parseFloat(e.target.value) || 0)}
-                className="w-full accent-cyan-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer"
-              />
-            </div>
+            {tool.id !== 'fortnite-vbucks-usd-calculator' && (
+              <>
+                {/* Input Slider 2 */}
+                <div className="bg-[#0b0f17] border border-slate-800/90 rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="text-xs font-medium text-slate-200">
+                      {tool.id.includes('pity') ? 'Saved Intertwined Fates' :
+                       tool.id.includes('resin') ? 'Target Resin Threshold' :
+                       tool.id.includes('cv') ? 'Artifact Crit DMG %' :
+                       tool.id.includes('sensitivity') ? 'Hardware Mouse DPI' :
+                       tool.id.includes('edpi') ? 'In-Game Sensitivity' :
+                       tool.id.includes('ttk') ? 'Rounds Per Minute (RPM)' :
+                       tool.id.includes('elytra') ? 'Rocket Flight Duration (1 to 3)' :
+                       'Secondary Factor'}
+                    </label>
+                    <span className="text-xs font-mono font-semibold text-cyan-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+                      {val2}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={tool.id.includes('elytra') ? 1 : 0}
+                    max={tool.id.includes('elytra') ? 3 : tool.id.includes('sensitivity') ? 3200 : tool.id.includes('resin') ? 200 : 100}
+                    step={tool.id.includes('sensitivity') ? 100 : tool.id.includes('cv') ? 0.2 : 1}
+                    value={val2}
+                    onChange={(e) => setVal2(parseFloat(e.target.value) || 0)}
+                    className="w-full accent-cyan-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer"
+                  />
+                </div>
 
-            {/* Option Toggle */}
-            <div className="flex items-center justify-between p-3.5 bg-[#0b0f17] border border-slate-800/90 rounded-lg">
-              <span className="text-xs text-slate-300 font-medium">
-                {tool.id.includes('pity') ? '50/50 Guarantee Active (Next 5★ is Featured)' :
-                 tool.id.includes('trade') ? 'Zombie Villager Curing Discount Active' :
-                 'Enable Theorycrafting Precision Multiplier'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setToggleOption(!toggleOption)}
-                className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
-                  toggleOption 
-                    ? 'bg-emerald-600 text-white' 
-                    : 'bg-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                {toggleOption ? 'Enabled' : 'Disabled'}
-              </button>
-            </div>
+                {/* Option Toggle */}
+                <div className="flex items-center justify-between p-3.5 bg-[#0b0f17] border border-slate-800/90 rounded-lg">
+                  <span className="text-xs text-slate-300 font-medium">
+                    {tool.id.includes('pity') ? '50/50 Guarantee Active (Next 5★ is Featured)' :
+                     tool.id.includes('trade') ? 'Zombie Villager Curing Discount Active' :
+                     'Enable Theorycrafting Precision Multiplier'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setToggleOption(!toggleOption)}
+                    className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
+                      toggleOption 
+                        ? 'bg-emerald-600 text-white' 
+                        : 'bg-slate-800 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {toggleOption ? 'Enabled' : 'Disabled'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Formula Note */}
           <div className="text-[11px] text-slate-400 bg-slate-950/40 border border-slate-800/60 p-3 rounded-lg leading-relaxed">
             <span className="font-semibold text-slate-200">Theorycrafting Note: </span>
-            {tool.formulaExplained?.details || 'All calculations run with zero server latency using verified equations.'}
+            {tool.id === 'fortnite-vbucks-usd-calculator'
+              ? 'Current V-Bucks packs: 800 ($8.99, $0.01124/V-Buck), 2,400 ($22.99), 4,500 ($36.99), and 12,500 ($89.99, $0.00720/V-Buck). Battle Pass costs 800 V-Bucks.'
+              : tool.formulaExplained?.details || 'All calculations run with zero server latency using verified equations.'}
           </div>
         </div>
 

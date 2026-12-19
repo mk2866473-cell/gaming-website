@@ -79,26 +79,32 @@ export const POWER_UP_COSTS: PowerUpStepCost[] = [
   { levelRange: [19, 20.5], stardust: 2500, regularCandy: 2, xlCandy: 0 },
   { levelRange: [21, 22.5], stardust: 3000, regularCandy: 3, xlCandy: 0 },
   { levelRange: [23, 24.5], stardust: 3500, regularCandy: 3, xlCandy: 0 },
-  { levelRange: [25, 26.5], stardust: 4000, regularCandy: 3, xlCandy: 0 },
-  { levelRange: [27, 28.5], stardust: 4500, regularCandy: 3, xlCandy: 0 },
-  { levelRange: [29, 30.5], stardust: 5000, regularCandy: 3, xlCandy: 0 },
-  { levelRange: [31, 32.5], stardust: 6000, regularCandy: 4, xlCandy: 0 },
-  { levelRange: [33, 34.5], stardust: 7000, regularCandy: 4, xlCandy: 0 },
-  { levelRange: [35, 36.5], stardust: 8000, regularCandy: 4, xlCandy: 0 },
-  { levelRange: [37, 38.5], stardust: 9000, regularCandy: 4, xlCandy: 0 },
-  { levelRange: [39, 40.5], stardust: 10000, regularCandy: 4, xlCandy: 0 },
-  // Level 40 to 50 uses Candy XL (2 power ups per full level)
-  { levelRange: [40.5, 41.5], stardust: 10000, regularCandy: 0, xlCandy: 10 },
-  { levelRange: [41.5, 42.5], stardust: 11000, regularCandy: 0, xlCandy: 10 },
-  { levelRange: [42.5, 43.5], stardust: 11000, regularCandy: 0, xlCandy: 12 },
-  { levelRange: [43.5, 44.5], stardust: 12000, regularCandy: 0, xlCandy: 12 },
-  { levelRange: [44.5, 45.5], stardust: 12000, regularCandy: 0, xlCandy: 15 },
-  { levelRange: [45.5, 46.5], stardust: 13000, regularCandy: 0, xlCandy: 15 },
-  { levelRange: [46.5, 47.5], stardust: 13000, regularCandy: 0, xlCandy: 17 },
-  { levelRange: [47.5, 48.5], stardust: 14000, regularCandy: 0, xlCandy: 17 },
-  { levelRange: [48.5, 49.5], stardust: 14000, regularCandy: 0, xlCandy: 20 },
-  { levelRange: [49.5, 50.0], stardust: 15000, regularCandy: 0, xlCandy: 20 }
+  { levelRange: [25, 25.5], stardust: 4000, regularCandy: 3, xlCandy: 0 },
+  { levelRange: [26, 26.5], stardust: 4000, regularCandy: 4, xlCandy: 0 },
+  { levelRange: [27, 28.5], stardust: 4500, regularCandy: 4, xlCandy: 0 },
+  { levelRange: [29, 30.5], stardust: 5000, regularCandy: 4, xlCandy: 0 },
+  { levelRange: [31, 32.5], stardust: 6000, regularCandy: 6, xlCandy: 0 },
+  { levelRange: [33, 34.5], stardust: 7000, regularCandy: 8, xlCandy: 0 },
+  { levelRange: [35, 36.5], stardust: 8000, regularCandy: 10, xlCandy: 0 },
+  { levelRange: [37, 38.5], stardust: 9000, regularCandy: 12, xlCandy: 0 },
+  { levelRange: [39, 39.5], stardust: 10000, regularCandy: 15, xlCandy: 0 },
+  // Level 40 to 50 uses Candy XL only (2 power-ups per full level, no regular candy)
+  { levelRange: [40, 40.5], stardust: 10000, regularCandy: 0, xlCandy: 10 },
+  { levelRange: [41, 41.5], stardust: 11000, regularCandy: 0, xlCandy: 10 },
+  { levelRange: [42, 42.5], stardust: 11000, regularCandy: 0, xlCandy: 12 },
+  { levelRange: [43, 43.5], stardust: 12000, regularCandy: 0, xlCandy: 12 },
+  { levelRange: [44, 44.5], stardust: 12000, regularCandy: 0, xlCandy: 15 },
+  { levelRange: [45, 45.5], stardust: 13000, regularCandy: 0, xlCandy: 15 },
+  { levelRange: [46, 46.5], stardust: 13000, regularCandy: 0, xlCandy: 17 },
+  { levelRange: [47, 47.5], stardust: 14000, regularCandy: 0, xlCandy: 17 },
+  { levelRange: [48, 48.5], stardust: 14000, regularCandy: 0, xlCandy: 20 },
+  { levelRange: [49, 49.5], stardust: 15000, regularCandy: 0, xlCandy: 20 }
 ];
+
+function ceilScaled(value: number, multiplier: number): number {
+  if (value <= 0) return 0;
+  return Math.ceil(Math.round(value * multiplier * 1000) / 1000);
+}
 
 export function getPowerUpCostForLevel(lvl: number): { stardust: number; candy: number; xlCandy: number } {
   const match = POWER_UP_COSTS.find(c => lvl >= c.levelRange[0] && lvl <= c.levelRange[1]);
@@ -109,7 +115,44 @@ export function getPowerUpCostForLevel(lvl: number): { stardust: number; candy: 
   return { stardust: match.stardust, candy: match.regularCandy, xlCandy: match.xlCandy };
 }
 
-export function calculateTotalPowerUpCost(startLevel: number, targetLevel: number, isLucky = false, isShadow = false, isPurified = false): {
+export function getAdjustedPowerUpCostForLevel(
+  lvl: number,
+  isLucky = false,
+  isShadow = false,
+  isPurified = false
+): { stardust: number; candy: number; xlCandy: number } {
+  const base = getPowerUpCostForLevel(lvl);
+  let dustMult = 1;
+  let candyMult = 1;
+
+  if (isShadow) {
+    dustMult = 1.2;
+    candyMult = 1.2;
+  } else if (isLucky && isPurified) {
+    dustMult = 0.45;
+    candyMult = 0.9;
+  } else if (isLucky) {
+    dustMult = 0.5;
+    candyMult = 1.0;
+  } else if (isPurified) {
+    dustMult = 0.9;
+    candyMult = 0.9;
+  }
+
+  return {
+    stardust: ceilScaled(base.stardust, dustMult),
+    candy: ceilScaled(base.candy, candyMult),
+    xlCandy: ceilScaled(base.xlCandy, candyMult)
+  };
+}
+
+export function calculateTotalPowerUpCost(
+  startLevel: number,
+  targetLevel: number,
+  isLucky = false,
+  isShadow = false,
+  isPurified = false
+): {
   stardust: number;
   candy: number;
   xlCandy: number;
@@ -121,27 +164,21 @@ export function calculateTotalPowerUpCost(startLevel: number, targetLevel: numbe
   let steps = 0;
 
   for (let lvl = startLevel; lvl < targetLevel; lvl += 0.5) {
-    const cost = getPowerUpCostForLevel(lvl);
+    const cost = getAdjustedPowerUpCostForLevel(lvl, isLucky, isShadow, isPurified);
     totalStardust += cost.stardust;
     totalCandy += cost.candy;
     totalXlCandy += cost.xlCandy;
     steps++;
   }
 
-  // Modifiers
-  if (isLucky) {
-    totalStardust = Math.floor(totalStardust * 0.5);
-  } else if (isShadow) {
-    totalStardust = Math.floor(totalStardust * 1.2);
-    totalCandy = Math.floor(totalCandy * 1.2);
-    totalXlCandy = Math.floor(totalXlCandy * 1.2);
-  } else if (isPurified) {
-    totalStardust = Math.floor(totalStardust * 0.9);
-    totalCandy = Math.floor(totalCandy * 0.9);
-    totalXlCandy = Math.floor(totalXlCandy * 0.9);
-  }
-
   return { stardust: totalStardust, candy: totalCandy, xlCandy: totalXlCandy, steps };
+}
+
+export interface PokemonEvolutionOption {
+  evolvesToId: string;
+  candyCost: number;
+  itemRequired?: string;
+  methodNote?: string;
 }
 
 export interface PokemonSpecies {
@@ -154,11 +191,8 @@ export interface PokemonSpecies {
   baseStamina: number;
   baseCaptureRate?: number;
   fleeRate?: number;
-  evolution?: {
-    evolvesToId: string;
-    candyCost: number;
-    itemRequired?: string;
-  };
+  evolution?: PokemonEvolutionOption;
+  evolutions?: PokemonEvolutionOption[];
   fastMoves?: string[];
   chargedMoves?: string[];
 }
@@ -177,12 +211,12 @@ export const POKEMON_SPECIES_LIST: PokemonSpecies[] = [
   { id: 'wartortle', name: 'Wartortle', dexNumber: 8, types: ['Water'], baseAttack: 126, baseDefense: 155, baseStamina: 153, baseCaptureRate: 0.10, evolution: { evolvesToId: 'blastoise', candyCost: 100 } },
   { id: 'blastoise', name: 'Blastoise', dexNumber: 9, types: ['Water'], baseAttack: 171, baseDefense: 207, baseStamina: 188, baseCaptureRate: 0.05 },
   
-  { id: 'pikachu', name: 'Pikachu', dexNumber: 25, types: ['Electric'], baseAttack: 112, baseDefense: 96, baseStamina: 111, baseCaptureRate: 0.20, evolution: { evolvesToId: 'raichu', candyCost: 50, itemRequired: 'Thunder Stone' } },
+  { id: 'pikachu', name: 'Pikachu', dexNumber: 25, types: ['Electric'], baseAttack: 112, baseDefense: 96, baseStamina: 111, baseCaptureRate: 0.20, evolution: { evolvesToId: 'raichu', candyCost: 50 } },
   { id: 'raichu', name: 'Raichu', dexNumber: 26, types: ['Electric'], baseAttack: 193, baseDefense: 151, baseStamina: 155, baseCaptureRate: 0.10 },
 
   { id: 'machop', name: 'Machop', dexNumber: 66, types: ['Fighting'], baseAttack: 137, baseDefense: 82, baseStamina: 172, baseCaptureRate: 0.50, evolution: { evolvesToId: 'machoke', candyCost: 25 } },
   { id: 'machoke', name: 'Machoke', dexNumber: 67, types: ['Fighting'], baseAttack: 177, baseDefense: 125, baseStamina: 190, baseCaptureRate: 0.25, evolution: { evolvesToId: 'machamp', candyCost: 100 } },
-  { id: 'machamp', name: 'Machamp', dexNumber: 68, types: ['Fighting'], baseAttack: 234, baseDefense: 159, baseStamina: 207, baseCaptureRate: 0.125 },
+  { id: 'machamp', name: 'Machamp', dexNumber: 68, types: ['Fighting'], baseAttack: 234, baseDefense: 159, baseStamina: 207, baseCaptureRate: 0.10 },
 
   { id: 'gastly', name: 'Gastly', dexNumber: 92, types: ['Ghost', 'Poison'], baseAttack: 186, baseDefense: 67, baseStamina: 102, baseCaptureRate: 0.40, evolution: { evolvesToId: 'haunter', candyCost: 25 } },
   { id: 'haunter', name: 'Haunter', dexNumber: 93, types: ['Ghost', 'Poison'], baseAttack: 223, baseDefense: 107, baseStamina: 128, baseCaptureRate: 0.20, evolution: { evolvesToId: 'gengar', candyCost: 100 } },
@@ -191,12 +225,34 @@ export const POKEMON_SPECIES_LIST: PokemonSpecies[] = [
   { id: 'magikarp', name: 'Magikarp', dexNumber: 129, types: ['Water'], baseAttack: 29, baseDefense: 85, baseStamina: 67, baseCaptureRate: 0.70, evolution: { evolvesToId: 'gyarados', candyCost: 400 } },
   { id: 'gyarados', name: 'Gyarados', dexNumber: 130, types: ['Water', 'Flying'], baseAttack: 237, baseDefense: 186, baseStamina: 216, baseCaptureRate: 0.10 },
 
-  { id: 'eevee', name: 'Eevee', dexNumber: 133, types: ['Normal'], baseAttack: 104, baseDefense: 114, baseStamina: 146, baseCaptureRate: 0.40, evolution: { evolvesToId: 'vaporeon', candyCost: 25 } },
+  {
+    id: 'eevee',
+    name: 'Eevee',
+    dexNumber: 133,
+    types: ['Normal'],
+    baseAttack: 104,
+    baseDefense: 114,
+    baseStamina: 146,
+    baseCaptureRate: 0.40,
+    evolution: { evolvesToId: 'vaporeon', candyCost: 25 },
+    evolutions: [
+      { evolvesToId: 'vaporeon', candyCost: 25, methodNote: 'Random / "Rainer" (once)' },
+      { evolvesToId: 'jolteon', candyCost: 25, methodNote: 'Random / "Sparky" (once)' },
+      { evolvesToId: 'flareon', candyCost: 25, methodNote: 'Random / "Pyro" (once)' },
+      { evolvesToId: 'espeon', candyCost: 25, methodNote: 'Walk 10 km Buddy + Day / "Sakura"' },
+      { evolvesToId: 'umbreon', candyCost: 25, methodNote: 'Walk 10 km Buddy + Night / "Tamao"' },
+      { evolvesToId: 'leafeon', candyCost: 25, methodNote: 'Mossy Lure Module / "Linnea"' },
+      { evolvesToId: 'glaceon', candyCost: 25, methodNote: 'Glacial Lure Module / "Rea"' },
+      { evolvesToId: 'sylveon', candyCost: 25, methodNote: '70 Buddy Hearts / "Kira"' }
+    ]
+  },
   { id: 'vaporeon', name: 'Vaporeon', dexNumber: 134, types: ['Water'], baseAttack: 205, baseDefense: 161, baseStamina: 277, baseCaptureRate: 0.125 },
   { id: 'jolteon', name: 'Jolteon', dexNumber: 135, types: ['Electric'], baseAttack: 232, baseDefense: 182, baseStamina: 163, baseCaptureRate: 0.125 },
   { id: 'flareon', name: 'Flareon', dexNumber: 136, types: ['Fire'], baseAttack: 246, baseDefense: 179, baseStamina: 163, baseCaptureRate: 0.125 },
   { id: 'espeon', name: 'Espeon', dexNumber: 196, types: ['Psychic'], baseAttack: 261, baseDefense: 175, baseStamina: 163, baseCaptureRate: 0.125 },
   { id: 'umbreon', name: 'Umbreon', dexNumber: 197, types: ['Dark'], baseAttack: 126, baseDefense: 240, baseStamina: 216, baseCaptureRate: 0.125 },
+  { id: 'leafeon', name: 'Leafeon', dexNumber: 470, types: ['Grass'], baseAttack: 216, baseDefense: 219, baseStamina: 163, baseCaptureRate: 0.125 },
+  { id: 'glaceon', name: 'Glaceon', dexNumber: 471, types: ['Ice'], baseAttack: 238, baseDefense: 205, baseStamina: 163, baseCaptureRate: 0.125 },
   { id: 'sylveon', name: 'Sylveon', dexNumber: 700, types: ['Fairy'], baseAttack: 203, baseDefense: 205, baseStamina: 216, baseCaptureRate: 0.125 },
 
   { id: 'dratini', name: 'Dratini', dexNumber: 147, types: ['Dragon'], baseAttack: 119, baseDefense: 91, baseStamina: 121, baseCaptureRate: 0.40, evolution: { evolvesToId: 'dragonair', candyCost: 25 } },
@@ -222,8 +278,10 @@ export const POKEMON_SPECIES_LIST: PokemonSpecies[] = [
   { id: 'kyogre', name: 'Kyogre', dexNumber: 382, types: ['Water'], baseAttack: 270, baseDefense: 228, baseStamina: 205, baseCaptureRate: 0.02 },
   { id: 'groudon', name: 'Groudon', dexNumber: 383, types: ['Ground'], baseAttack: 270, baseDefense: 228, baseStamina: 205, baseCaptureRate: 0.02 },
   { id: 'rayquaza', name: 'Rayquaza', dexNumber: 384, types: ['Dragon', 'Flying'], baseAttack: 284, baseDefense: 170, baseStamina: 213, baseCaptureRate: 0.02 },
-  { id: 'dialga', name: 'Dialga (Origin / Normal)', dexNumber: 483, types: ['Steel', 'Dragon'], baseAttack: 275, baseDefense: 211, baseStamina: 205, baseCaptureRate: 0.02 },
-  { id: 'palkia', name: 'Palkia (Origin / Normal)', dexNumber: 484, types: ['Water', 'Dragon'], baseAttack: 280, baseDefense: 215, baseStamina: 189, baseCaptureRate: 0.02 },
+  { id: 'dialga', name: 'Dialga (Altered)', dexNumber: 483, types: ['Steel', 'Dragon'], baseAttack: 275, baseDefense: 211, baseStamina: 205, baseCaptureRate: 0.02 },
+  { id: 'dialga-origin', name: 'Dialga (Origin)', dexNumber: 483, types: ['Steel', 'Dragon'], baseAttack: 270, baseDefense: 225, baseStamina: 205, baseCaptureRate: 0.02 },
+  { id: 'palkia', name: 'Palkia (Altered)', dexNumber: 484, types: ['Water', 'Dragon'], baseAttack: 280, baseDefense: 215, baseStamina: 189, baseCaptureRate: 0.02 },
+  { id: 'palkia-origin', name: 'Palkia (Origin)', dexNumber: 484, types: ['Water', 'Dragon'], baseAttack: 286, baseDefense: 223, baseStamina: 189, baseCaptureRate: 0.02 },
   { id: 'giratina-o', name: 'Giratina (Origin)', dexNumber: 487, types: ['Ghost', 'Dragon'], baseAttack: 225, baseDefense: 187, baseStamina: 284, baseCaptureRate: 0.02 },
   { id: 'giratina-a', name: 'Giratina (Altered)', dexNumber: 487, types: ['Ghost', 'Dragon'], baseAttack: 187, baseDefense: 225, baseStamina: 284, baseCaptureRate: 0.02 },
   { id: 'kartana', name: 'Kartana', dexNumber: 798, types: ['Grass', 'Steel'], baseAttack: 323, baseDefense: 182, baseStamina: 139, baseCaptureRate: 0.02 },
@@ -243,8 +301,9 @@ export interface RaidBossTier {
 export const RAID_BOSS_TIERS: RaidBossTier[] = [
   { name: 'Tier 1 (Normal)', tier: 1, bossHp: 600, timeLimitSec: 180 },
   { name: 'Tier 3 (Solo / Duo)', tier: 3, bossHp: 3600, timeLimitSec: 180 },
+  { name: 'Tier 4 (Mega Raid)', tier: 4, bossHp: 9000, timeLimitSec: 300 },
   { name: 'Tier 5 (Legendary Raid)', tier: 5, bossHp: 15000, timeLimitSec: 300 },
-  { name: 'Mega / Primal Raid', tier: 6, bossHp: 22500, timeLimitSec: 300 },
+  { name: 'Primal / Legendary Mega', tier: 6, bossHp: 22500, timeLimitSec: 300 },
   { name: 'Elite Raid', tier: 7, bossHp: 20000, timeLimitSec: 300 }
 ];
 
@@ -267,34 +326,100 @@ export function calculatePokemonCp(
   return Math.max(10, cp);
 }
 
-// Calculate PvP Stat Product for Great League (1500 CP) or Ultra League (2500 CP)
+// Calculate Rank #1 PvP Stat Product over all 4,096 IV spreads (0-15 Atk/Def/Sta)
 export function findBestPvpIv(
   pokemon: PokemonSpecies,
   maxCp: number
-): { bestLevel: number; bestCp: number; statProduct: number; atk: number; def: number; hp: number } {
-  let bestProd = 0;
-  let result = { bestLevel: 1, bestCp: 10, statProduct: 0, atk: 0, def: 0, hp: 0 };
+): {
+  bestLevel: number;
+  bestCp: number;
+  statProduct: number;
+  rawStatProduct: number;
+  atk: number;
+  def: number;
+  hp: number;
+  atkIv: number;
+  defIv: number;
+  staIv: number;
+} {
+  // Uncapped Master League always peaks at 15/15/15 Level 51 (Best Buddy)
+  if (maxCp >= 9999) {
+    const lvl = 51;
+    const cpm = CP_MULTIPLIERS[lvl] || 0.84529996;
+    const cp = calculatePokemonCp(pokemon.baseAttack, pokemon.baseDefense, pokemon.baseStamina, 15, 15, 15, lvl);
+    const actualAtk = (pokemon.baseAttack + 15) * cpm;
+    const actualDef = (pokemon.baseDefense + 15) * cpm;
+    const actualHp = Math.floor((pokemon.baseStamina + 15) * cpm);
+    const rawStatProduct = actualAtk * actualDef * actualHp;
+    return {
+      bestLevel: lvl,
+      bestCp: cp,
+      statProduct: Math.round(rawStatProduct / 1000),
+      rawStatProduct,
+      atk: Math.round(actualAtk * 10) / 10,
+      def: Math.round(actualDef * 10) / 10,
+      hp: actualHp,
+      atkIv: 15,
+      defIv: 15,
+      staIv: 15
+    };
+  }
 
-  // Sample standard rank-1 candidates (usually low atk, high def & hp)
-  for (let lvl = 1; lvl <= 51; lvl += 0.5) {
-    const cp = calculatePokemonCp(pokemon.baseAttack, pokemon.baseDefense, pokemon.baseStamina, 0, 15, 15, lvl);
-    if (cp <= maxCp) {
-      const cpm = CP_MULTIPLIERS[lvl] || 0.7903;
-      const actualAtk = (pokemon.baseAttack + 0) * cpm;
-      const actualDef = (pokemon.baseDefense + 15) * cpm;
-      const actualHp = Math.floor((pokemon.baseStamina + 15) * cpm);
-      const prod = Math.round(actualAtk * actualDef * actualHp / 1000);
+  let bestRawProd = -1;
+  let result = {
+    bestLevel: 1,
+    bestCp: 10,
+    statProduct: 0,
+    rawStatProduct: 0,
+    atk: 0,
+    def: 0,
+    hp: 0,
+    atkIv: 0,
+    defIv: 15,
+    staIv: 15
+  };
 
-      if (prod > bestProd) {
-        bestProd = prod;
-        result = {
-          bestLevel: lvl,
-          bestCp: cp,
-          statProduct: prod,
-          atk: Math.round(actualAtk * 10) / 10,
-          def: Math.round(actualDef * 10) / 10,
-          hp: actualHp
-        };
+  for (let atkIv = 0; atkIv <= 15; atkIv++) {
+    for (let defIv = 0; defIv <= 15; defIv++) {
+      for (let staIv = 0; staIv <= 15; staIv++) {
+        for (let lvl = 51; lvl >= 1; lvl -= 0.5) {
+          const cp = calculatePokemonCp(
+            pokemon.baseAttack,
+            pokemon.baseDefense,
+            pokemon.baseStamina,
+            atkIv,
+            defIv,
+            staIv,
+            lvl
+          );
+          if (cp <= maxCp) {
+            const cpm = CP_MULTIPLIERS[lvl] || 0.7903;
+            const actualAtk = (pokemon.baseAttack + atkIv) * cpm;
+            const actualDef = (pokemon.baseDefense + defIv) * cpm;
+            const actualHp = Math.floor((pokemon.baseStamina + staIv) * cpm);
+            const rawProd = actualAtk * actualDef * actualHp;
+
+            if (
+              rawProd > bestRawProd ||
+              (rawProd === bestRawProd && cp > result.bestCp)
+            ) {
+              bestRawProd = rawProd;
+              result = {
+                bestLevel: lvl,
+                bestCp: cp,
+                statProduct: Math.round(rawProd / 1000),
+                rawStatProduct: rawProd,
+                atk: Math.round(actualAtk * 10) / 10,
+                def: Math.round(actualDef * 10) / 10,
+                hp: actualHp,
+                atkIv,
+                defIv,
+                staIv
+              };
+            }
+            break;
+          }
+        }
       }
     }
   }
@@ -306,7 +431,7 @@ export function findBestPvpIv(
 export interface CatchRateParams {
   baseCaptureRate: number;
   level: number;
-  ballType: 'poke' | 'great' | 'ultra'; // 1.0, 1.5, 2.0
+  ballType: 'premier' | 'poke' | 'great' | 'ultra'; // 1.0, 1.0, 1.5, 2.0
   berryType: 'none' | 'razz' | 'golden' | 'silver'; // 1.0, 1.5, 2.5, 1.8
   throwQuality: 'none' | 'nice' | 'great' | 'excellent'; // 1.0, 1.15, 1.5, 1.85
   curveball: boolean; // 1.7
@@ -322,7 +447,8 @@ export function calculateCatchProbability(params: CatchRateParams): number {
   const medalMultiplier = params.medalBonus || 1.4;
 
   const multi = ballMultiplier * berryMultiplier * throwMultiplier * curveMultiplier * medalMultiplier;
-  const modifiedCaptureRate = 1 - Math.pow(1 - (params.baseCaptureRate / (2 * cpm)), multi);
+  const baseCatchTerm = Math.min(1, Math.max(0, params.baseCaptureRate / (2 * cpm)));
+  const modifiedCaptureRate = baseCatchTerm >= 1 ? 1.0 : 1 - Math.pow(1 - baseCatchTerm, multi);
 
-  return Math.min(1.0, Math.max(0.01, modifiedCaptureRate));
+  return Math.min(1.0, Math.max(0, modifiedCaptureRate));
 }

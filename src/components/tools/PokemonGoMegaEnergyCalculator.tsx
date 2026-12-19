@@ -39,12 +39,12 @@ export const MEGA_COST_PRESETS: MegaSpeciesExample[] = [
   {
     cost: 200,
     name: '200 Energy (Standard)',
-    examples: 'Charizard, Gengar, Blastoise, Venusaur',
+    examples: 'Charizard, Gengar, Blastoise, Venusaur, Aggron',
   },
   {
     cost: 300,
     name: '300 Energy (High Tier)',
-    examples: 'Latios, Latias, Salamence, Aggron',
+    examples: 'Latios, Latias, Salamence',
   },
   {
     cost: 400,
@@ -120,6 +120,7 @@ export interface MegaEnergyResult {
   kmToWalkForShortfall: number;
   kmWithPoffin: number;
   freeCooldownDays: number;
+  canEarnBuddyEnergy: boolean;
   isFirstMegaReady: boolean;
   isTargetEvolutionsReady: boolean;
 }
@@ -143,6 +144,7 @@ export function calculateMegaEnergy(input: MegaEnergyInput): MegaEnergyResult {
     kmToWalkForShortfall: 40,
     kmWithPoffin: 20,
     freeCooldownDays: 0,
+    canEarnBuddyEnergy: false,
     isFirstMegaReady: false,
     isTargetEvolutionsReady: false,
   });
@@ -180,9 +182,11 @@ export function calculateMegaEnergy(input: MegaEnergyInput): MegaEnergyResult {
   // Energy still needed for first mega evolution:
   // If Level 0: max(0, firstMegaCost - currentEnergy)
   // If Level >= 1: 0 (first mega is already unlocked!)
+  const canEarnBuddyEnergy = megaLevel > 0;
   const energyNeededForFirstMega =
     megaLevel === 0 ? Math.max(0, firstMegaCost - currentEnergy) : 0;
-  const kmToWalkForFirstMega = Number((energyNeededForFirstMega / 5).toFixed(1));
+  // Buddy walking earns 0 Mega Energy before first Mega Evolution
+  const kmToWalkForFirstMega = 0;
   const isFirstMegaReady = megaLevel > 0 || currentEnergy >= firstMegaCost;
 
   // Total energy for N evolutions:
@@ -201,9 +205,13 @@ export function calculateMegaEnergy(input: MegaEnergyInput): MegaEnergyResult {
   );
   const isTargetEvolutionsReady = shortfallForTargetEvolutions === 0;
 
-  // Buddy walking yield: 5 Mega Energy per km (species-dependent, approximate standard)
-  const kmToWalkForShortfall = Number((shortfallForTargetEvolutions / 5).toFixed(1));
-  const kmWithPoffin = Number((kmToWalkForShortfall / 2).toFixed(1));
+  // Buddy walking yield: 5 Mega Energy per km ONLY after first Mega Evolution (megaLevel >= 1)
+  const kmToWalkForShortfall = canEarnBuddyEnergy
+    ? Number((shortfallForTargetEvolutions / 5).toFixed(1))
+    : 0;
+  const kmWithPoffin = canEarnBuddyEnergy
+    ? Number((kmToWalkForShortfall / 2).toFixed(1))
+    : 0;
 
   const freeCooldownDays = MEGA_LEVEL_DETAILS[megaLevel].cooldownDays;
 
@@ -222,6 +230,7 @@ export function calculateMegaEnergy(input: MegaEnergyInput): MegaEnergyResult {
     kmToWalkForShortfall,
     kmWithPoffin,
     freeCooldownDays,
+    canEarnBuddyEnergy,
     isFirstMegaReady,
     isTargetEvolutionsReady,
   };
@@ -348,7 +357,7 @@ export default function PokemonGoMegaEnergyCalculator() {
               <p className="text-xs text-rose-400">First mega cost must be between 1 and 1,000.</p>
             )}
             <p className="text-[11px] text-[var(--muted)]">
-              Examples: Beedrill/Pidgeot 100, Charizard/Gengar 200, Salamence 300, Rayquaza/Kyogre 400.
+              Examples: Beedrill/Pidgeot 100, Charizard/Gengar/Aggron 200, Salamence 300, Rayquaza/Kyogre 400.
             </p>
           </div>
 
@@ -566,10 +575,16 @@ export default function PokemonGoMegaEnergyCalculator() {
                     data-testid="pogo-km-to-walk"
                     className="mt-1 text-xl sm:text-2xl font-bold font-mono text-sky-100 tabular-nums"
                   >
-                    {result.kmToWalkForShortfall} km
+                    {!result.canEarnBuddyEnergy && result.shortfallForTargetEvolutions > 0
+                      ? 'Locked'
+                      : `${result.kmToWalkForShortfall} km`}
                   </div>
                   <div className="text-[10px] text-sky-300/80 mt-0.5 tabular-nums">
-                    {result.kmWithPoffin > 0 ? `${result.kmWithPoffin} km with Poffin` : 'No walking needed'}
+                    {!result.canEarnBuddyEnergy
+                      ? 'No buddy energy before 1st Mega'
+                      : result.kmWithPoffin > 0
+                      ? `${result.kmWithPoffin} km with Poffin`
+                      : 'No walking needed'}
                   </div>
                 </div>
               </div>
@@ -596,6 +611,8 @@ export default function PokemonGoMegaEnergyCalculator() {
                   <p className="text-[var(--text-soft)]">
                     {result.isTargetEvolutionsReady
                       ? `You will have ${result.currentEnergyUsed - result.totalEnergyForTargetEvolutions} Mega Energy remaining after evolving ${result.targetMegaEvolutionsUsed} time(s).`
+                      : !result.canEarnBuddyEnergy
+                      ? `Buddy walking earns 0 Mega Energy until you complete your first Mega Evolution. Earn the remaining ${result.energyNeededForFirstMega > 0 ? result.energyNeededForFirstMega : result.shortfallForTargetEvolutions} energy via Mega Raids or Field Research first.`
                       : `Walk your buddy ~${result.kmToWalkForShortfall} km at 5 energy/km (or ~${result.kmWithPoffin} km while Excited/Poffin) to earn the remaining ${result.shortfallForTargetEvolutions} energy.`}
                   </p>
                 </div>
@@ -632,10 +649,14 @@ export default function PokemonGoMegaEnergyCalculator() {
                   <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3">
                     <div className="text-[11px] text-[var(--muted)]">Distance for Shortfall</div>
                     <div className="text-base font-bold font-mono text-amber-300 mt-0.5 tabular-nums">
-                      {result.kmToWalkForShortfall} km ({result.shortfallForTargetEvolutions} energy)
+                      {!result.canEarnBuddyEnergy
+                        ? '0 Energy / km (Locked)'
+                        : `${result.kmToWalkForShortfall} km (${result.shortfallForTargetEvolutions} energy)`}
                     </div>
                     <div className="text-[10px] text-[var(--muted)] mt-1">
-                      Shortfall ÷ 5 energy/km.
+                      {!result.canEarnBuddyEnergy
+                        ? 'First Mega Evolution must be unlocked via Raids or Research.'
+                        : 'Shortfall ÷ 5 energy/km.'}
                     </div>
                   </div>
                 </div>

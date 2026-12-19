@@ -22,12 +22,12 @@ export default function FortniteXpRequiredCalculator() {
     // Breakdown into game modes:
     // BR Matches (~15k XP each with elims & top 10 survival)
     const brMatches = Math.ceil(totalXpRequired / 15000);
-    // Creative Play (~60k XP per 15 min session)
+    // Creative Play (~60k XP per 15 min session, ~400k dynamic/unverified cap)
     const creativeHours = (totalXpRequired / 240000).toFixed(1);
-    // Daily match quests (3 quests = 60k XP)
-    const dailyQuestDays = Math.ceil(totalXpRequired / 60000);
-    // Weekly Quests (~25k XP each)
-    const weeklyQuests = Math.ceil(totalXpRequired / 25000);
+    // Daily match quests (3 quests @ 1k ea + 20k bonus = 23k XP)
+    const dailyQuestDays = Math.ceil(totalXpRequired / 23000);
+    // Weekly Quests (10k XP each)
+    const weeklyQuests = Math.ceil(totalXpRequired / 10000);
 
     return {
       s,
@@ -37,8 +37,7 @@ export default function FortniteXpRequiredCalculator() {
       brMatches,
       creativeHours,
       dailyQuestDays,
-      weeklyQuests,
-      battleStars: levelsDiff * FORTNITE_CONSTANTS.BATTLE_STARS_PER_LEVEL
+      weeklyQuests
     };
   }, [startLevel, endLevel]);
 
@@ -122,17 +121,17 @@ export default function FortniteXpRequiredCalculator() {
             ~{stats.creativeHours} <span className="text-xs font-normal text-zinc-400">hours</span>
           </span>
           <span className="text-[11px] text-zinc-500 font-mono">
-            AFK / Deathrun / Tycoons
+            AFK / Tycoons (~400k dynamic cap)
           </span>
         </div>
 
         <div className="bg-zinc-950 border border-emerald-500/40 rounded-xl p-4 text-center">
-          <span className="text-[10px] uppercase font-bold text-emerald-400 block">Battle Stars Unlocked</span>
+          <span className="text-[10px] uppercase font-bold text-emerald-400 block">Weekly Quests Required</span>
           <span className="text-2xl font-extrabold font-mono text-emerald-400 my-1 block">
-            +{stats.battleStars}
+            ~{stats.weeklyQuests} <span className="text-xs font-normal text-zinc-400">Quests</span>
           </span>
           <span className="text-[11px] text-emerald-400 font-semibold font-mono">
-            Claim shop rewards
+            @ 10,000 XP each
           </span>
         </div>
       </div>

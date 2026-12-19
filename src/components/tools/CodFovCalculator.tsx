@@ -199,7 +199,7 @@ export default function CodFovCalculator() {
                       : 'bg-[var(--surface-raised)] hover:bg-[var(--border)] text-[var(--text-soft)]'
                   }`}
                 >
-                  {s}°{s === 80 ? ' (Default)' : s === 103 ? ' (Meta)' : ''}
+                  {s}°{s === 80 ? ' (Default)' : ''}
                 </button>
               ))}
             </div>

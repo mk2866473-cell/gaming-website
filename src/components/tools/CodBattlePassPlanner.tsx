@@ -72,10 +72,14 @@ export default function CodBattlePassPlanner() {
       `[Call of Duty Battle Pass Pacing]`,
       `Progress: Tier ${pacing.currentTier} → Tier ${pacing.targetTier} (${pacing.skipsOwned} skips owned)`,
       pacing.isComplete
-        ? `Status: Pass Complete! (0 tokens needed)`
-        : parsedMinutesPerToken !== null && pacing.totalHoursNeeded !== null
-          ? `Tokens Needed: ${pacing.tokensNeeded} tokens (${pacing.totalHoursNeeded} hours at ${parsedMinutesPerToken} min/token)`
-          : `Tokens Needed: ${pacing.tokensNeeded} tokens (enter min/token to compute hours)`,
+        ? `Status: Pass Complete! (Tier 100/100, 0 tokens needed)`
+        : pacing.tokensNeeded === 0
+          ? pacing.skipsOwned > 0 && pacing.currentTier < pacing.targetTier
+            ? `Status: 0 tokens needed (covered to Tier ${pacing.targetTier} with ${pacing.skipsOwned} skips; currently Tier ${pacing.currentTier}/100)`
+            : `Status: Target Tier ${pacing.targetTier} reached (0 tokens needed; currently Tier ${pacing.currentTier}/100)`
+          : parsedMinutesPerToken !== null && pacing.totalHoursNeeded !== null
+            ? `Tokens Needed: ${pacing.tokensNeeded} tokens (${pacing.totalHoursNeeded} hours at ${parsedMinutesPerToken} min/token)`
+            : `Tokens Needed: ${pacing.tokensNeeded} tokens (enter min/token to compute hours)`,
       pacing.daysNeeded !== null ? `Pace: ${pacing.daysNeeded} days needed at ${minutesPerDay} min/day` : '',
       pacing.isOnPace !== null && pacing.daysDifference !== null
         ? `Verdict: ${pacing.isOnPace ? 'ON PACE' : 'BEHIND PACE'} (${Math.abs(pacing.daysDifference)} days ${pacing.isOnPace ? 'ahead' : 'deficit'})`
@@ -325,7 +329,7 @@ export default function CodBattlePassPlanner() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                  Minutes Played Per Day
+                  Minutes Played Per Day (120m example default)
                 </label>
                 <input
                   type="number"
@@ -356,7 +360,7 @@ export default function CodBattlePassPlanner() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                Days Left in Season
+                Days Left in Season (30d example default)
               </label>
               <input
                 type="number"
@@ -367,8 +371,8 @@ export default function CodBattlePassPlanner() {
                 className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
               <p className="text-xs text-slate-400 mt-1">
-                Enter your in-game timer for the active season to test whether your daily schedule will finish the pass
-                on time.
+                Prefilled 30-day / 120-min examples — enter your active in-game season timer and daily playtime to test
+                your pace.
               </p>
             </div>
           </div>
@@ -395,7 +399,23 @@ export default function CodBattlePassPlanner() {
                 <div>
                   <div className="font-bold text-base">Pass Complete!</div>
                   <div className="text-xs text-emerald-200/90 mt-0.5">
-                    You have achieved your target tier. 0 Battle Pass tokens needed!
+                    You have reached Tier 100. 0 Battle Pass tokens needed!
+                  </div>
+                </div>
+              </div>
+            ) : pacing.tokensNeeded === 0 ? (
+              <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-200 flex items-start gap-3">
+                <CheckCircle2 className="w-6 h-6 shrink-0 mt-0.5 text-indigo-400" />
+                <div>
+                  <div className="font-bold text-base">
+                    {pacing.skipsOwned > 0 && pacing.currentTier < pacing.targetTier
+                      ? '0 Tokens Needed (Covered by Skips)'
+                      : `Target Tier ${pacing.targetTier} Reached`}
+                  </div>
+                  <div className="text-xs text-indigo-200/90 mt-0.5">
+                    {pacing.skipsOwned > 0 && pacing.currentTier < pacing.targetTier
+                      ? `You are at Tier ${pacing.currentTier} of 100, and your ${pacing.skipsOwned} tier skips cover your Tier ${pacing.targetTier} target without grinding extra tokens. Redeem skips to advance.`
+                      : `You are at Tier ${pacing.currentTier} of 100 (0 tokens needed for Tier ${pacing.targetTier}). Full Battle Pass completion requires reaching Tier 100.`}
                   </div>
                 </div>
               </div>

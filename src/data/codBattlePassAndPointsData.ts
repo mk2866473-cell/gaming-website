@@ -137,7 +137,8 @@ export function calculateBattlePassPacing(input: BattlePassInput): BattlePassPac
   const safeSkips = Math.max(0, Math.round(input.skipsOwned));
   const rawTokensNeeded = safeTarget - safeCurrent - safeSkips;
   const tokensNeeded = Math.max(0, rawTokensNeeded);
-  const isComplete = tokensNeeded === 0;
+  const isComplete = safeCurrent >= BATTLE_PASS_TOTAL_TIERS;
+  const hasZeroTokensNeeded = tokensNeeded === 0;
 
   const hasRate =
     input.minutesPerToken !== null &&
@@ -150,13 +151,13 @@ export function calculateBattlePassPacing(input: BattlePassInput): BattlePassPac
       targetTier: safeTarget,
       skipsOwned: safeSkips,
       tokensNeeded,
-      totalMinutesNeeded: isComplete ? 0 : null,
-      totalHoursNeeded: isComplete ? 0 : null,
-      daysNeeded: isComplete ? 0 : null,
+      totalMinutesNeeded: hasZeroTokensNeeded ? 0 : null,
+      totalHoursNeeded: hasZeroTokensNeeded ? 0 : null,
+      daysNeeded: hasZeroTokensNeeded ? 0 : null,
       isComplete,
-      isOnPace: isComplete ? true : null,
+      isOnPace: hasZeroTokensNeeded ? true : null,
       daysDifference: null,
-      requiredMinutesPerDay: isComplete ? 0 : null,
+      requiredMinutesPerDay: hasZeroTokensNeeded ? 0 : null,
     };
   }
 

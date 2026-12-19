@@ -28,7 +28,10 @@ export const STORM_DPS_OPTIONS: { dps: StormDpsOption; phaseHint: string }[] = [
   { dps: 10, phaseHint: 'Final storm' },
 ];
 
-export const FORTNITE_SPRINT_SPEED_MPS = 5.5;
+export const FORTNITE_RUN_SPEED_MPS = 5.48;
+export const FORTNITE_SPRINT_SPEED_MPS = 7.39;
+export const MEDKIT_CAST_TIME_SEC = 10;
+export const MEDKIT_HP_CAP = 100;
 
 export interface StormSurvivalInput {
   currentHealth: number;
@@ -50,8 +53,9 @@ export interface StormSurvivalResult {
   effectiveHpNoHeal: number;
   healthAfterBandages: number;
   bandageHpGain: number;
-  bandageCappedNotice?: string;
   medkitHpGain: number;
+  medkitsUsed: number;
+  medkitNotice?: string;
   slurpHpGain: number;
   optimalWhiteHpGain: number;
   miniShieldGain: number;
@@ -59,7 +63,6 @@ export interface StormSurvivalResult {
   minisUsedForCap: number;
   bigShieldsUsedForCap: number;
   optimalShieldGain: number;
-  miniCappedNotice?: string;
   totalOptimalHealGain: number;
   effectiveHpWithHeals: number;
   stormDpsUsed: number;
@@ -67,6 +70,8 @@ export interface StormSurvivalResult {
   survivalSecondsWithHeals: number;
   whiteHpOnlySecondsNoHeal: number;
   whiteHpOnlySecondsWithHeals: number;
+  runDistanceNoHealM: number;
+  runDistanceWithHealsM: number;
   sprintDistanceNoHealM: number;
   sprintDistanceWithHealsM: number;
 }
@@ -96,6 +101,7 @@ export function calculateStormSurvival(input: StormSurvivalInput): StormSurvival
     healthAfterBandages: 0,
     bandageHpGain: 0,
     medkitHpGain: 0,
+    medkitsUsed: 0,
     slurpHpGain: 0,
     optimalWhiteHpGain: 0,
     miniShieldGain: 0,
@@ -110,6 +116,8 @@ export function calculateStormSurvival(input: StormSurvivalInput): StormSurvival
     survivalSecondsWithHeals: 0,
     whiteHpOnlySecondsNoHeal: 0,
     whiteHpOnlySecondsWithHeals: 0,
+    runDistanceNoHealM: 0,
+    runDistanceWithHealsM: 0,
     sprintDistanceNoHealM: 0,
     sprintDistanceWithHealsM: 0,
   });
@@ -139,53 +147,61 @@ export function calculateStormSurvival(input: StormSurvivalInput): StormSurvival
     return invalid('Storm DPS must be greater than 0.', 'stormDps');
   }
 
-  const effectiveHpNoHeal = currentHealth + currentShield;
+  // Storm damage bypasses Shield completely and ticks only against white HP.
+  const effectiveHpNoHeal = currentHealth;
 
-  // Bandages: +15 HP each, but CANNOT take HP past 75!
-  // e.g. at 40 HP with 3 bandages: 40 + 3*15 = 85 -> capped at 75 not 85!
-  let healthAfterBandages = currentHealth;
-  let bandageHpGain = 0;
-  let bandageCappedNotice: string | undefined;
+  // Bandages: +15 HP each, no 75 HP cap (usable up to 100 HP max as storm ticks HP down)
+  const bandageHpGain = bandages * 15;
+  const healthAfterBandages = Math.min(100, currentHealth + bandageHpGain);
 
-  if (bandages > 0) {
-    if (currentHealth < 75) {
-      const uncappedHp = currentHealth + bandages * 15;
-      healthAfterBandages = Math.min(75, uncappedHp);
-      bandageHpGain = healthAfterBandages - currentHealth;
-      if (uncappedHp > 75) {
-        bandageCappedNotice = `HP capped at 75 max (uncapped would be ${uncappedHp})`;
-      }
+  const slurpHpGain = slurpCustomHp;
+
+  // Medkits: 10-second heal/channel time, capped at 100 HP max.
+  // Must have strictly more than (10 * stormDps) HP on a 1s tick to finish a 10s channel alive.
+  const channelDmg = stormDps * MEDKIT_CAST_TIME_SEC;
+  let medkitHpGain = 0;
+  let medkitsUsed = 0;
+  let medkitNotice: string | undefined;
+
+  if (medkits > 0) {
+    if (channelDmg >= MEDKIT_HP_CAP) {
+      medkitNotice = `Cannot complete 10s Medkit at ${stormDps} DPS (${channelDmg} storm dmg during cast).`;
     } else {
-      bandageCappedNotice = 'Cannot use bandages above 75 HP (cap reached)';
+      let availablePeakHp = Math.min(MEDKIT_HP_CAP, currentHealth + bandageHpGain + slurpHpGain);
+      if (availablePeakHp <= channelDmg) {
+        medkitNotice = `Need > ${channelDmg} HP to survive the 10s Medkit cast (currently ${availablePeakHp} max HP).`;
+      } else {
+        for (let i = 0; i < medkits; i++) {
+          const startPeak = i === 0 ? availablePeakHp : MEDKIT_HP_CAP;
+          const ticksToWait = Math.max(0, Math.floor((startPeak - channelDmg - 0.0001) / stormDps));
+          const triggerHp = startPeak - ticksToWait * stormDps;
+          const hpAtFinish = triggerHp - channelDmg;
+          if (hpAtFinish <= 0) break;
+          medkitHpGain += MEDKIT_HP_CAP - hpAtFinish;
+          medkitsUsed += 1;
+          availablePeakHp = MEDKIT_HP_CAP;
+        }
+        if (medkitsUsed > 0) {
+          medkitNotice = `${medkitsUsed}/${medkits} usable (10s cast = ${channelDmg} dmg, capped to 100 HP).`;
+        }
+      }
     }
   }
 
-  // Medkits: full heal to 100 HP (+100 HP per kit in storm survival)
-  const medkitHpGain = medkits * 100;
-  const slurpHpGain = slurpCustomHp;
   const optimalWhiteHpGain = bandageHpGain + medkitHpGain + slurpHpGain;
 
-  // Mini Shields: +25 Shield each, but CANNOT take Shield past 50!
+  // Mini Shields: +25 Shield each up to 100 max Shield (no 50 cap), but bypassed by Storm
   let shieldAfterMinis = currentShield;
   let miniShieldGain = 0;
   let minisUsedForCap = 0;
-  let miniCappedNotice: string | undefined;
 
-  if (minis > 0) {
-    if (currentShield < 50) {
-      const uncappedShield = currentShield + minis * 25;
-      shieldAfterMinis = Math.min(50, uncappedShield);
-      miniShieldGain = shieldAfterMinis - currentShield;
-      minisUsedForCap = Math.min(minis, Math.ceil((50 - currentShield) / 25));
-      if (uncappedShield > 50) {
-        miniCappedNotice = `Shield capped at 50 max (uncapped would be ${uncappedShield})`;
-      }
-    } else {
-      miniCappedNotice = 'Cannot use minis at 50+ Shield (cap reached)';
-    }
+  if (minis > 0 && currentShield < 100) {
+    shieldAfterMinis = Math.min(100, currentShield + minis * 25);
+    miniShieldGain = shieldAfterMinis - currentShield;
+    minisUsedForCap = Math.min(minis, Math.ceil((100 - currentShield) / 25));
   }
 
-  // Big Shields: +50 Shield each, up to 100 max Shield
+  // Big Shields: +50 Shield each up to 100 max Shield (bypassed by Storm)
   let shieldAfterBigs = shieldAfterMinis;
   let bigShieldGain = 0;
   let bigShieldsUsedForCap = 0;
@@ -197,14 +213,17 @@ export function calculateStormSurvival(input: StormSurvivalInput): StormSurvival
   }
 
   const optimalShieldGain = miniShieldGain + bigShieldGain;
-  const totalOptimalHealGain = optimalWhiteHpGain + optimalShieldGain;
-  const effectiveHpWithHeals = effectiveHpNoHeal + totalOptimalHealGain;
+  // Shield items do NOT extend storm survival because storm bypasses Shield
+  const totalOptimalHealGain = optimalWhiteHpGain;
+  const effectiveHpWithHeals = currentHealth + optimalWhiteHpGain;
 
   const survivalSecondsNoHeal = effectiveHpNoHeal / stormDps;
   const survivalSecondsWithHeals = effectiveHpWithHeals / stormDps;
-  const whiteHpOnlySecondsNoHeal = currentHealth / stormDps;
-  const whiteHpOnlySecondsWithHeals = (currentHealth + optimalWhiteHpGain) / stormDps;
+  const whiteHpOnlySecondsNoHeal = survivalSecondsNoHeal;
+  const whiteHpOnlySecondsWithHeals = survivalSecondsWithHeals;
 
+  const runDistanceNoHealM = survivalSecondsNoHeal * FORTNITE_RUN_SPEED_MPS;
+  const runDistanceWithHealsM = survivalSecondsWithHeals * FORTNITE_RUN_SPEED_MPS;
   const sprintDistanceNoHealM = survivalSecondsNoHeal * FORTNITE_SPRINT_SPEED_MPS;
   const sprintDistanceWithHealsM = survivalSecondsWithHeals * FORTNITE_SPRINT_SPEED_MPS;
 
@@ -215,8 +234,9 @@ export function calculateStormSurvival(input: StormSurvivalInput): StormSurvival
     effectiveHpNoHeal,
     healthAfterBandages,
     bandageHpGain,
-    bandageCappedNotice,
     medkitHpGain,
+    medkitsUsed,
+    medkitNotice,
     slurpHpGain,
     optimalWhiteHpGain,
     miniShieldGain,
@@ -224,7 +244,6 @@ export function calculateStormSurvival(input: StormSurvivalInput): StormSurvival
     minisUsedForCap,
     bigShieldsUsedForCap,
     optimalShieldGain,
-    miniCappedNotice,
     totalOptimalHealGain,
     effectiveHpWithHeals,
     stormDpsUsed: stormDps,
@@ -232,6 +251,8 @@ export function calculateStormSurvival(input: StormSurvivalInput): StormSurvival
     survivalSecondsWithHeals,
     whiteHpOnlySecondsNoHeal,
     whiteHpOnlySecondsWithHeals,
+    runDistanceNoHealM,
+    runDistanceWithHealsM,
     sprintDistanceNoHealM,
     sprintDistanceWithHealsM,
   };
@@ -272,8 +293,8 @@ export default function FortniteStormTimer() {
   const [stormDps, setStormDps] = useState<StormDpsOption>(5);
 
   // Live Countdown Timer state backed by real timestamps (Date.now())
-  const [timerInitialText, setTimerInitialText] = useState<string>('30');
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(30);
+  const [timerInitialText, setTimerInitialText] = useState<string>('20');
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(20);
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
   const [timerExpiredAlert, setTimerExpiredAlert] = useState<boolean>(false);
   const endTimeRef = useRef<number | null>(null);
@@ -366,8 +387,8 @@ export default function FortniteStormTimer() {
     endTimeRef.current = null;
     setTimerRunning(false);
     setTimerExpiredAlert(false);
-    setTimerInitialText('30');
-    setRemainingSeconds(30);
+    setTimerInitialText('20');
+    setRemainingSeconds(20);
   };
 
   const timerProgressPct =
@@ -387,7 +408,7 @@ export default function FortniteStormTimer() {
                 HP, Heals &amp; Storm Phase
               </h2>
               <p className="text-xs text-[var(--muted)] mt-0.5">
-                Heal caps enforced: Bandages cap at 75 HP, Minis cap at 50 Shield.
+                Storm ticks directly on white HP (bypasses Shield). Medkits take 10s (100 HP cap).
               </p>
             </div>
             <button
@@ -489,7 +510,7 @@ export default function FortniteStormTimer() {
                 Healing Items Carried
               </span>
               <span className="text-[11px] text-[var(--muted)]">
-                Caps: Bandages ≤ 75 HP, Minis ≤ 50 Shield
+                White HP extends storm life; Shield is bypassed
               </span>
             </div>
 
@@ -499,7 +520,7 @@ export default function FortniteStormTimer() {
                   htmlFor="fn-storm-bandages"
                   className="block text-xs text-[var(--text-soft)] mb-1"
                 >
-                  Bandages (+15 HP, cap 75)
+                  Bandages (+15 HP, up to 100)
                 </label>
                 <input
                   id="fn-storm-bandages"
@@ -514,11 +535,6 @@ export default function FortniteStormTimer() {
                     !result.valid && result.errorField === 'bandages' ? 'border-rose-500/70' : ''
                   }`}
                 />
-                {result.valid && result.bandageCappedNotice && (
-                  <p className="text-[10px] text-amber-300 mt-1">
-                    {result.bandageCappedNotice}
-                  </p>
-                )}
               </div>
 
               <div>
@@ -526,7 +542,7 @@ export default function FortniteStormTimer() {
                   htmlFor="fn-storm-medkits"
                   className="block text-xs text-[var(--text-soft)] mb-1"
                 >
-                  Medkits (Full 100 HP heal)
+                  Medkits (10s heal, 100 HP cap)
                 </label>
                 <input
                   id="fn-storm-medkits"
@@ -541,6 +557,11 @@ export default function FortniteStormTimer() {
                     !result.valid && result.errorField === 'medkits' ? 'border-rose-500/70' : ''
                   }`}
                 />
+                {result.valid && result.medkitNotice && (
+                  <p className="text-[10px] text-amber-300 mt-1">
+                    {result.medkitNotice}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -548,7 +569,7 @@ export default function FortniteStormTimer() {
                   htmlFor="fn-storm-minis"
                   className="block text-xs text-[var(--text-soft)] mb-1"
                 >
-                  Mini Shields (+25, cap 50)
+                  Mini Shields (+25, up to 100)
                 </label>
                 <input
                   id="fn-storm-minis"
@@ -563,11 +584,6 @@ export default function FortniteStormTimer() {
                     !result.valid && result.errorField === 'minis' ? 'border-rose-500/70' : ''
                   }`}
                 />
-                {result.valid && result.miniCappedNotice && (
-                  <p className="text-[10px] text-amber-300 mt-1">
-                    {result.miniCappedNotice}
-                  </p>
-                )}
               </div>
 
               <div>
@@ -633,12 +649,12 @@ export default function FortniteStormTimer() {
                   setBigShieldsText('0');
                   setSlurpText('0');
                   setStormDps(5);
-                  loadSecondsIntoTimer(30);
+                  loadSecondsIntoTimer(20);
                 }}
                 className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-left text-xs text-[var(--text-soft)] hover:border-[var(--primary)]/50 transition-colors"
               >
                 <div className="font-semibold text-[var(--text)]">100 HP + 50 Shield</div>
-                <div className="text-[11px] text-[var(--muted)]">5 DPS → 30s survival</div>
+                <div className="text-[11px] text-[var(--muted)]">5 DPS → 20s (Shield bypassed)</div>
               </button>
 
               <button
@@ -652,12 +668,12 @@ export default function FortniteStormTimer() {
                   setBigShieldsText('0');
                   setSlurpText('0');
                   setStormDps(5);
-                  loadSecondsIntoTimer(15);
+                  loadSecondsIntoTimer(17);
                 }}
                 className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-left text-xs text-[var(--text-soft)] hover:border-[var(--primary)]/50 transition-colors"
               >
                 <div className="font-semibold text-[var(--text)]">40 HP + 3 Bandages</div>
-                <div className="text-[11px] text-[var(--muted)]">Cap at 75 HP (not 85)</div>
+                <div className="text-[11px] text-[var(--muted)]">Reaches 85 HP (17s at 5 DPS)</div>
               </button>
             </div>
           </div>
@@ -683,7 +699,7 @@ export default function FortniteStormTimer() {
                 Storm Survival Estimate
               </h2>
               <span className="text-xs font-mono text-[var(--muted)] tabular-nums">
-                Effective HP ÷ {stormDps} DPS
+                White HP ÷ {stormDps} DPS (Shield Bypassed)
               </span>
             </div>
 
@@ -720,13 +736,11 @@ export default function FortniteStormTimer() {
                     <div className="text-xs text-[var(--text-soft)] flex items-center gap-1.5 tabular-nums">
                       <Footprints className="w-3.5 h-3.5 text-[var(--muted)] shrink-0" />
                       <span>
-                        ~{Math.round(result.sprintDistanceNoHealM).toLocaleString('en-US')} m sprint
-                        cover (approx. ~{FORTNITE_SPRINT_SPEED_MPS} m/s)
+                        ~{Math.round(result.runDistanceNoHealM).toLocaleString('en-US')} m run ({FORTNITE_RUN_SPEED_MPS} m/s) · ~{Math.round(result.sprintDistanceNoHealM).toLocaleString('en-US')} m sprint ({FORTNITE_SPRINT_SPEED_MPS} m/s)
                       </span>
                     </div>
                     <div className="text-[11px] text-[var(--muted)] tabular-nums">
-                      {result.effectiveHpNoHeal} effective HP ({result.currentHealthUsed} HP +{' '}
-                      {result.currentShieldUsed} Shield)
+                      {result.currentHealthUsed} white HP ({result.currentShieldUsed} Shield bypassed by storm)
                     </div>
                   </div>
 
@@ -753,22 +767,21 @@ export default function FortniteStormTimer() {
                     <div className="text-xs text-[var(--text-soft)] flex items-center gap-1.5 tabular-nums">
                       <Footprints className="w-3.5 h-3.5 text-[var(--primary-light)] shrink-0" />
                       <span>
-                        ~{Math.round(result.sprintDistanceWithHealsM).toLocaleString('en-US')} m
-                        sprint cover (approx. ~{FORTNITE_SPRINT_SPEED_MPS} m/s)
+                        ~{Math.round(result.runDistanceWithHealsM).toLocaleString('en-US')} m run ({FORTNITE_RUN_SPEED_MPS} m/s) · ~{Math.round(result.sprintDistanceWithHealsM).toLocaleString('en-US')} m sprint ({FORTNITE_SPRINT_SPEED_MPS} m/s)
                       </span>
                     </div>
                     <div className="text-[11px] text-[var(--muted)] tabular-nums">
-                      {result.effectiveHpWithHeals} total effective HP (+{result.totalOptimalHealGain}{' '}
-                      from heals)
+                      {result.effectiveHpWithHeals} storm-usable HP (+{result.totalOptimalHealGain}{' '}
+                      white HP from heals)
                     </div>
                   </div>
                 </div>
 
-                {/* Optimal Heal Breakdown (Displaying Enforced Caps) */}
+                {/* Healing & Storm Survival Breakdown */}
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 space-y-2.5 text-xs">
                   <div className="font-semibold text-[var(--text)] flex items-center gap-1.5">
                     <Zap className="w-3.5 h-3.5 text-[var(--accent)]" />
-                    Enforced Heal Caps Breakdown
+                    Healing &amp; Storm Survival Breakdown
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[var(--text-soft)] tabular-nums">
@@ -776,10 +789,10 @@ export default function FortniteStormTimer() {
                       <div>
                         Bandages:{' '}
                         <strong className="text-[var(--text)]">+{result.bandageHpGain} HP</strong>{' '}
-                        (reaches {result.healthAfterBandages} HP max, capped at 75)
+                        (up to {result.healthAfterBandages} HP, 100 HP cap)
                       </div>
                       <div>
-                        Medkits / Slurp:{' '}
+                        Medkits ({result.medkitsUsed} usable, 10s) / Slurp:{' '}
                         <strong className="text-[var(--text)]">
                           +{result.medkitHpGain + result.slurpHpGain} HP
                         </strong>
@@ -788,18 +801,18 @@ export default function FortniteStormTimer() {
 
                     <div className="space-y-1">
                       <div>
-                        Minis (cap 50):{' '}
+                        Minis (up to 100):{' '}
                         <strong className="text-[var(--text)]">
                           +{result.miniShieldGain} Shield
                         </strong>{' '}
-                        ({result.minisUsedForCap} used)
+                        ({result.minisUsedForCap} used — +0s in storm)
                       </div>
                       <div>
-                        Big Shields (cap 100):{' '}
+                        Big Shields (up to 100):{' '}
                         <strong className="text-[var(--text)]">
                           +{result.bigShieldGain} Shield
                         </strong>{' '}
-                        ({result.bigShieldsUsedForCap} used)
+                        ({result.bigShieldsUsedForCap} used — +0s in storm)
                       </div>
                     </div>
                   </div>
@@ -807,9 +820,8 @@ export default function FortniteStormTimer() {
                   <p className="text-[11px] text-[var(--muted)] flex items-start gap-1.5 pt-1 border-t border-[var(--border)]">
                     <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                     <span>
-                      Standard BR storm damage ticks directly against white HP. White-HP survival:{' '}
-                      <strong>{formatDuration(result.whiteHpOnlySecondsNoHeal)}</strong> without heals,{' '}
-                      <strong>{formatDuration(result.whiteHpOnlySecondsWithHeals)}</strong> with white HP heals.
+                      Storm damage bypasses Shield and ticks directly on white HP. Shield items do
+                      not extend storm survival.
                     </span>
                   </p>
                 </div>

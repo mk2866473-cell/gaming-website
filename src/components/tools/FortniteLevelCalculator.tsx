@@ -19,7 +19,7 @@ export default function FortniteLevelCalculator() {
     const remainderXp = rawXp % FORTNITE_CONSTANTS.XP_PER_LEVEL;
     const progressPercent = ((remainderXp / FORTNITE_CONSTANTS.XP_PER_LEVEL) * 100).toFixed(1);
     const xpToNextLevel = FORTNITE_CONSTANTS.XP_PER_LEVEL - remainderXp;
-    const battleStars = (calculatedLevel - 1) * FORTNITE_CONSTANTS.BATTLE_STARS_PER_LEVEL;
+    const levelsCompleted = calculatedLevel - 1;
 
     return {
       rawXp,
@@ -27,7 +27,7 @@ export default function FortniteLevelCalculator() {
       remainderXp,
       progressPercent,
       xpToNextLevel,
-      battleStars
+      levelsCompleted
     };
   }, [totalXp]);
 
@@ -92,12 +92,12 @@ export default function FortniteLevelCalculator() {
         </div>
 
         <div className="bg-zinc-950 border border-purple-500/40 rounded-xl p-4 text-center">
-          <span className="text-[10px] uppercase font-bold text-purple-300 block">Battle Stars Acquired</span>
+          <span className="text-[10px] uppercase font-bold text-purple-300 block">Levels Completed</span>
           <span className="text-2xl sm:text-3xl font-extrabold font-mono text-purple-300 my-1 block">
-            {stats.battleStars} <span className="text-xs font-normal text-zinc-400">Stars</span>
+            +{stats.levelsCompleted} <span className="text-xs font-normal text-zinc-400">Levels</span>
           </span>
           <span className="text-[11px] text-emerald-400 font-semibold font-mono">
-            5 Stars per level earned
+            Full 80,000 XP intervals cleared
           </span>
         </div>
       </div>

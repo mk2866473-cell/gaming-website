@@ -15,7 +15,7 @@ interface GameSensConfig {
 }
 
 const GAMES_LIST: GameSensConfig[] = [
-  { id: 'fortnite', name: 'Fortnite (Yaw 0.005555)', yaw: 0.00555555 },
+  { id: 'fortnite', name: 'Fortnite (Yaw 0.005555)', yaw: 0.005555 },
   { id: 'valorant', name: 'Valorant (Yaw 0.07)', yaw: 0.07 },
   { id: 'cs2', name: 'CS2 / CS:GO / Apex Legends / Source (Yaw 0.022)', yaw: 0.022 },
   { id: 'overwatch', name: 'Overwatch 2 / COD Warzone (Yaw 0.0066)', yaw: 0.0066 },
@@ -64,8 +64,8 @@ export default function FortniteSensitivityConverter() {
       ? `${convertedSens.toFixed(2)}%` 
       : convertedSens.toFixed(3);
 
-    const edpi = targetGameId === 'fortnite' 
-      ? (convertedSens * targetDpi / 100 * 10).toFixed(1)
+    const edpi = targetGameId === 'fortnite'
+      ? ((convertedSens * targetDpi) / 100).toFixed(1)
       : (convertedSens * targetDpi).toFixed(1);
 
     return {
@@ -73,7 +73,8 @@ export default function FortniteSensitivityConverter() {
       formattedSens,
       cm360: cm360.toFixed(1),
       inches360: (cm360 / 2.54).toFixed(1),
-      edpi
+      edpi,
+      targetGameLabel: tgtGame.name.split(' (')[0]
     };
   }, [sourceGameId, sourceSens, sourceDpi, targetGameId, targetDpi]);
 
@@ -175,7 +176,7 @@ export default function FortniteSensitivityConverter() {
             {conversion.formattedSens}
           </span>
           <span className="text-[11px] text-zinc-400 font-mono">
-            Apply in Fortnite Mouse Settings
+            Apply in {conversion.targetGameLabel} Mouse Settings
           </span>
         </div>
 

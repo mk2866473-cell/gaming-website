@@ -53,6 +53,28 @@ export default function CodSensitivityFinder() {
     return Math.min(250, val);
   }, [customMaxCmInput, parsedCustomMin]);
 
+  const customRangeWarnings = useMemo(() => {
+    if (bandChoice !== 'custom') return [];
+    const warnings: string[] = [];
+    const rawMin = parseFloat(customMinCmInput);
+    const rawMax = parseFloat(customMaxCmInput);
+    if (!Number.isFinite(rawMin) || rawMin < 5) {
+      warnings.push(`Custom Min cm/360 adjusted to ${parsedCustomMin} cm (valid minimum is 5 cm).`);
+    } else if (rawMin > 200) {
+      warnings.push(`Custom Min cm/360 adjusted to ${parsedCustomMin} cm (capped at 200 cm).`);
+    }
+    if (!Number.isFinite(rawMax)) {
+      warnings.push(`Custom Max cm/360 adjusted to ${parsedCustomMax} cm.`);
+    } else if (rawMax <= parsedCustomMin) {
+      warnings.push(
+        `Custom Max (${rawMax} cm) must exceed Min (${parsedCustomMin} cm) — adjusted to ${parsedCustomMax} cm/360.`
+      );
+    } else if (rawMax > 250) {
+      warnings.push(`Custom Max cm/360 adjusted to ${parsedCustomMax} cm (capped at 250 cm).`);
+    }
+    return warnings;
+  }, [bandChoice, customMinCmInput, customMaxCmInput, parsedCustomMin, parsedCustomMax]);
+
   // Re-generate on band change, DPI change, custom limits change, or rollNonce bump
   const result = useMemo(() => {
     // rollNonce triggers fresh re-generation
@@ -245,6 +267,16 @@ export default function CodSensitivityFinder() {
                   />
                 </div>
               </div>
+              {customRangeWarnings.length > 0 && (
+                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-start gap-2">
+                  <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    {customRangeWarnings.map((warning) => (
+                      <div key={warning}>{warning}</div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

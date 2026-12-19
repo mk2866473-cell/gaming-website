@@ -14,13 +14,13 @@ export default function FortniteEdpiCalculator() {
   const [sensXPercent, setSensXPercent] = useState<number>(6.5); // 6.5%
 
   const stats = useMemo(() => {
-    // Fortnite eDPI = DPI * (Sensitivity% / 100) * 10
-    // e.g. 800 DPI * 6.5% = 52 eDPI
-    const edpi = Math.round(dpi * (sensXPercent / 100) * 10 * 10) / 10;
+    // Fortnite eDPI = DPI * (Sensitivity% / 100)
+    // e.g. 800 DPI * 6.5% / 100 = 52 eDPI
+    const edpi = Math.round(dpi * (sensXPercent / 100) * 10) / 10;
 
     // 360 turn distance:
-    // Yaw = 0.00555555
-    const degreesPerCount = (sensXPercent / 100) * 0.00555555 * 10; // adjusted for Fortnite scale
+    // Fortnite slider yaw = 0.005555 degrees per count per 1% sensitivity
+    const degreesPerCount = sensXPercent * 0.005555;
     const cm360 = (360 / (degreesPerCount * dpi)) * 2.54;
 
     let tier = { name: 'Medium (Pro Meta)', desc: 'Balanced building, piece control & shotgun precision.', color: 'text-emerald-400' };

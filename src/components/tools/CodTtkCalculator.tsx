@@ -167,21 +167,35 @@ export default function CodTtkCalculator() {
   };
 
   const handleCopy = async () => {
+    const summaryA = resultA.isDead
+      ? `${resultA.shotsToKill} shots to kill | TTK: ${Math.round(resultA.ttkMs)} ms (${resultA.ttkSec.toFixed(3)} s)`
+      : `250+ shots (survived 250-shot simulation cap; ${resultA.allBodyShotsToKill}+ body shots estimated)`;
     const lines = [
       `Call of Duty TTK Summary (vs ${targetHp} HP):`,
-      `Profile A: ${resultA.shotsToKill} shots to kill | TTK: ${Math.round(resultA.ttkMs)} ms (${resultA.ttkSec.toFixed(3)} s) @ ${resultA.effectiveDamagePerShot} dmg, ${resultA.rpm} RPM`,
+      `Profile A: ${summaryA} @ ${resultA.effectiveDamagePerShot} dmg, ${resultA.rpm} RPM`,
     ];
     if (isCompareMode) {
+      const summaryB = resultB.isDead
+        ? `${resultB.shotsToKill} shots to kill | TTK: ${Math.round(resultB.ttkMs)} ms (${resultB.ttkSec.toFixed(3)} s)`
+        : `250+ shots (survived 250-shot simulation cap; ${resultB.allBodyShotsToKill}+ body shots estimated)`;
       lines.push(
-        `Profile B: ${resultB.shotsToKill} shots to kill | TTK: ${Math.round(resultB.ttkMs)} ms (${resultB.ttkSec.toFixed(3)} s) @ ${resultB.effectiveDamagePerShot} dmg, ${resultB.rpm} RPM`
+        `Profile B: ${summaryB} @ ${resultB.effectiveDamagePerShot} dmg, ${resultB.rpm} RPM`
       );
-      const diffMs = Math.round(resultA.ttkMs - resultB.ttkMs);
-      if (diffMs < 0) {
-        lines.push(`Comparison: Profile A is ${Math.abs(diffMs)} ms faster.`);
-      } else if (diffMs > 0) {
-        lines.push(`Comparison: Profile B is ${diffMs} ms faster.`);
+      if (!resultA.isDead && !resultB.isDead) {
+        lines.push('Comparison: Neither profile eliminated the target within 250 shots.');
+      } else if (resultA.isDead && !resultB.isDead) {
+        lines.push('Comparison: Profile A eliminates within 250 shots (Profile B requires 250+).');
+      } else if (!resultA.isDead && resultB.isDead) {
+        lines.push('Comparison: Profile B eliminates within 250 shots (Profile A requires 250+).');
       } else {
-        lines.push('Comparison: Both profiles have identical TTK.');
+        const diffMs = Math.round(resultA.ttkMs - resultB.ttkMs);
+        if (diffMs < 0) {
+          lines.push(`Comparison: Profile A is ${Math.abs(diffMs)} ms faster.`);
+        } else if (diffMs > 0) {
+          lines.push(`Comparison: Profile B is ${diffMs} ms faster.`);
+        } else {
+          lines.push('Comparison: Both profiles have identical TTK.');
+        }
       }
     }
     try {
@@ -430,19 +444,24 @@ export default function CodTtkCalculator() {
                   </div>
                   <div className="space-y-1">
                     <span className="text-[10px] text-[var(--text-muted)] font-mono">
-                      Pellets Hit
+                      Pellets Hit (max {resultA.pelletsPerShotApplied})
                     </span>
                     <input
                       type="number"
                       min="1"
-                      max="32"
+                      max={resultA.pelletsPerShotApplied}
                       value={pelletsHitA}
                       onChange={(e) => setPelletsHitA(e.target.value)}
                       className="w-full px-2.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-bold text-[var(--text)]"
                     />
                   </div>
                   <p className="col-span-2 text-[10px] text-[var(--text-muted)]">
-                    Total damage per shot = {damageInputA} dmg × {pelletsHitA} pellets = {resultA.effectiveDamagePerShot} dmg.
+                    Total damage per shot = {resultA.damagePerShot} dmg × {resultA.pelletsHitApplied} pellets = {resultA.effectiveDamagePerShot} dmg.
+                    {resultA.pelletsClamped && (
+                      <span className="ml-1 text-amber-400 font-semibold">
+                        (Clamped to {resultA.pelletsPerShotApplied} pellets fired.)
+                      </span>
+                    )}
                   </p>
                 </div>
               )}
@@ -465,7 +484,7 @@ export default function CodTtkCalculator() {
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <div className="space-y-1">
                     <span className="text-[10px] text-[var(--text-muted)] font-mono">
-                      Headshot Multiplier
+                      Headshot Multiplier (1.40× example default)
                     </span>
                     <input
                       type="number"
@@ -491,7 +510,14 @@ export default function CodTtkCalculator() {
                     />
                   </div>
                   <p className="col-span-2 text-[10px] text-[var(--text-muted)]">
-                    All-headshot STK: {resultA.allHeadshotsToKill} shots ({Math.round(resultA.allHeadshotsTtkMs)} ms).
+                    All-headshot STK:{' '}
+                    {resultA.allHeadshotsToKill > 250
+                      ? `250+ shots (${resultA.allHeadshotsToKill} exact)`
+                      : `${resultA.allHeadshotsToKill} shots (${Math.round(resultA.allHeadshotsTtkMs)} ms)`}
+                    .
+                    <span className="block text-[10px] text-[var(--text-muted)]/80 mt-0.5">
+                      1.40× is an example default — adjust to match your weapon&apos;s current headshot multiplier.
+                    </span>
                   </p>
                 </div>
               )}
@@ -527,7 +553,7 @@ export default function CodTtkCalculator() {
                   </div>
                   <div className="space-y-1">
                     <span className="text-[10px] text-[var(--text-muted)] font-mono">
-                      Burst Delay (ms)
+                      Burst Delay (ms · 150 ms example default)
                     </span>
                     <input
                       type="number"
@@ -539,6 +565,9 @@ export default function CodTtkCalculator() {
                       className="w-full px-2.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-bold text-[var(--text)]"
                     />
                   </div>
+                  <p className="col-span-2 text-[10px] text-[var(--text-muted)]/80">
+                    150 ms is an example default — adjust to your weapon&apos;s actual delay between bursts.
+                  </p>
                 </div>
               )}
             </div>
@@ -550,27 +579,56 @@ export default function CodTtkCalculator() {
               <span className="text-[10px] uppercase font-bold text-[var(--text-muted)]">
                 Shots to Kill (STK)
               </span>
-              <div className="text-3xl sm:text-4xl font-black font-mono text-[var(--text)]">
-                {resultA.shotsToKill}
+              <div
+                className={`text-3xl sm:text-4xl font-black font-mono ${
+                  resultA.isDead ? 'text-[var(--text)]' : 'text-amber-300'
+                }`}
+              >
+                {resultA.isDead ? resultA.shotsToKill : '250+'}
               </div>
               <p className="text-[10px] text-[var(--text-muted)] font-mono">
                 {resultA.effectiveDamagePerShot} dmg/shot
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
-              <span className="text-[10px] uppercase font-bold text-emerald-400">
-                Time to Kill (TTK)
-              </span>
-              <div className="text-3xl sm:text-4xl font-black font-mono text-emerald-300">
-                {Math.round(resultA.ttkMs)}
-                <span className="text-xs text-emerald-400 font-normal ml-1">ms</span>
+            {resultA.isDead ? (
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+                <span className="text-[10px] uppercase font-bold text-emerald-400">
+                  Time to Kill (TTK)
+                </span>
+                <div className="text-3xl sm:text-4xl font-black font-mono text-emerald-300">
+                  {Math.round(resultA.ttkMs)}
+                  <span className="text-xs text-emerald-400 font-normal ml-1">ms</span>
+                </div>
+                <p className="text-[10px] font-mono text-emerald-200">
+                  {resultA.ttkSec.toFixed(3)} seconds
+                </p>
               </div>
-              <p className="text-[10px] font-mono text-emerald-200">
-                {resultA.ttkSec.toFixed(3)} seconds
-              </p>
-            </div>
+            ) : (
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+                <span className="text-[10px] uppercase font-bold text-amber-400">
+                  Time to Kill (TTK)
+                </span>
+                <div className="text-2xl sm:text-3xl font-black font-mono text-amber-300">
+                  &gt;250 shots
+                </div>
+                <p className="text-[10px] font-mono text-amber-200">
+                  Target survived cap
+                </p>
+              </div>
+            )}
           </div>
+
+          {!resultA.isDead && (
+            <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                <strong>250+ Shot Simulation Cap Reached:</strong> Target survived 250 shots (
+                {resultA.shotHistory[resultA.shotHistory.length - 1]?.hpAfter.toFixed(1)} HP remaining). Increase damage
+                per shot or lower target HP.
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Weapon Profile B (Shown in Compare Mode) */}
@@ -658,17 +716,25 @@ export default function CodTtkCalculator() {
                     </div>
                     <div className="space-y-1">
                       <span className="text-[10px] text-[var(--text-muted)] font-mono">
-                        Pellets Hit
+                        Pellets Hit (max {resultB.pelletsPerShotApplied})
                       </span>
                       <input
                         type="number"
                         min="1"
-                        max="32"
+                        max={resultB.pelletsPerShotApplied}
                         value={pelletsHitB}
                         onChange={(e) => setPelletsHitB(e.target.value)}
                         className="w-full px-2.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-bold text-[var(--text)]"
                       />
                     </div>
+                    <p className="col-span-2 text-[10px] text-[var(--text-muted)]">
+                      Total damage per shot = {resultB.damagePerShot} dmg × {resultB.pelletsHitApplied} pellets = {resultB.effectiveDamagePerShot} dmg.
+                      {resultB.pelletsClamped && (
+                        <span className="ml-1 text-amber-400 font-semibold">
+                          (Clamped to {resultB.pelletsPerShotApplied} pellets fired.)
+                        </span>
+                      )}
+                    </p>
                   </div>
                 )}
               </div>
@@ -690,7 +756,7 @@ export default function CodTtkCalculator() {
                   <div className="grid grid-cols-2 gap-3 pt-1">
                     <div className="space-y-1">
                       <span className="text-[10px] text-[var(--text-muted)] font-mono">
-                        Headshot Multiplier
+                        Headshot Multiplier (1.40× example default)
                       </span>
                       <input
                         type="number"
@@ -715,6 +781,9 @@ export default function CodTtkCalculator() {
                         className="w-full px-2.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-bold text-[var(--text)]"
                       />
                     </div>
+                    <p className="col-span-2 text-[10px] text-[var(--text-muted)]/80">
+                      1.40× is an example default — adjust to match your weapon&apos;s headshot multiplier.
+                    </p>
                   </div>
                 )}
               </div>
@@ -749,7 +818,7 @@ export default function CodTtkCalculator() {
                     </div>
                     <div className="space-y-1">
                       <span className="text-[10px] text-[var(--text-muted)] font-mono">
-                        Burst Delay (ms)
+                        Burst Delay (ms · 150 ms example default)
                       </span>
                       <input
                         type="number"
@@ -761,6 +830,9 @@ export default function CodTtkCalculator() {
                         className="w-full px-2.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-bold text-[var(--text)]"
                       />
                     </div>
+                    <p className="col-span-2 text-[10px] text-[var(--text-muted)]/80">
+                      150 ms is an example default — adjust to your weapon&apos;s delay between bursts.
+                    </p>
                   </div>
                 )}
               </div>
@@ -772,27 +844,56 @@ export default function CodTtkCalculator() {
                 <span className="text-[10px] uppercase font-bold text-[var(--text-muted)]">
                   Shots to Kill (STK)
                 </span>
-                <div className="text-3xl sm:text-4xl font-black font-mono text-[var(--text)]">
-                  {resultB.shotsToKill}
+                <div
+                  className={`text-3xl sm:text-4xl font-black font-mono ${
+                    resultB.isDead ? 'text-[var(--text)]' : 'text-amber-300'
+                  }`}
+                >
+                  {resultB.isDead ? resultB.shotsToKill : '250+'}
                 </div>
                 <p className="text-[10px] text-[var(--text-muted)] font-mono">
                   {resultB.effectiveDamagePerShot} dmg/shot
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/30 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-violet-400">
-                  Time to Kill (TTK)
-                </span>
-                <div className="text-3xl sm:text-4xl font-black font-mono text-violet-300">
-                  {Math.round(resultB.ttkMs)}
-                  <span className="text-xs text-violet-400 font-normal ml-1">ms</span>
+              {resultB.isDead ? (
+                <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/30 space-y-1">
+                  <span className="text-[10px] uppercase font-bold text-violet-400">
+                    Time to Kill (TTK)
+                  </span>
+                  <div className="text-3xl sm:text-4xl font-black font-mono text-violet-300">
+                    {Math.round(resultB.ttkMs)}
+                    <span className="text-xs text-violet-400 font-normal ml-1">ms</span>
+                  </div>
+                  <p className="text-[10px] font-mono text-violet-200">
+                    {resultB.ttkSec.toFixed(3)} seconds
+                  </p>
                 </div>
-                <p className="text-[10px] font-mono text-violet-200">
-                  {resultB.ttkSec.toFixed(3)} seconds
-                </p>
-              </div>
+              ) : (
+                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+                  <span className="text-[10px] uppercase font-bold text-amber-400">
+                    Time to Kill (TTK)
+                  </span>
+                  <div className="text-2xl sm:text-3xl font-black font-mono text-amber-300">
+                    &gt;250 shots
+                  </div>
+                  <p className="text-[10px] font-mono text-amber-200">
+                    Target survived cap
+                  </p>
+                </div>
+              )}
             </div>
+
+            {!resultB.isDead && (
+              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>
+                  <strong>250+ Shot Simulation Cap Reached:</strong> Target survived 250 shots (
+                  {resultB.shotHistory[resultB.shotHistory.length - 1]?.hpAfter.toFixed(1)} HP remaining). Increase damage
+                  per shot or lower target HP.
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -814,7 +915,9 @@ export default function CodTtkCalculator() {
                 Profile A
               </span>
               <div className="text-base font-bold font-mono text-[var(--text)]">
-                {Math.round(resultA.ttkMs)} ms ({resultA.shotsToKill} shots)
+                {resultA.isDead
+                  ? `${Math.round(resultA.ttkMs)} ms (${resultA.shotsToKill} shots)`
+                  : 'N/A (250+ shots)'}
               </div>
             </div>
 
@@ -823,7 +926,9 @@ export default function CodTtkCalculator() {
                 Profile B
               </span>
               <div className="text-base font-bold font-mono text-[var(--text)]">
-                {Math.round(resultB.ttkMs)} ms ({resultB.shotsToKill} shots)
+                {resultB.isDead
+                  ? `${Math.round(resultB.ttkMs)} ms (${resultB.shotsToKill} shots)`
+                  : 'N/A (250+ shots)'}
               </div>
             </div>
 
@@ -833,19 +938,32 @@ export default function CodTtkCalculator() {
               </span>
               <div
                 className={`text-base font-bold font-mono ${
-                  resultA.ttkMs < resultB.ttkMs
+                  !resultA.isDead && !resultB.isDead
+                    ? 'text-amber-400'
+                    : resultA.isDead && !resultB.isDead
+                    ? 'text-emerald-400'
+                    : !resultA.isDead && resultB.isDead
+                    ? 'text-violet-400'
+                    : resultA.ttkMs < resultB.ttkMs
                     ? 'text-emerald-400'
                     : resultA.ttkMs > resultB.ttkMs
                     ? 'text-violet-400'
                     : 'text-[var(--text-soft)]'
                 }`}
               >
-                {Math.abs(Math.round(resultA.ttkMs - resultB.ttkMs))} ms{' '}
-                {resultA.ttkMs < resultB.ttkMs
-                  ? '(Profile A Faster)'
-                  : resultA.ttkMs > resultB.ttkMs
-                  ? '(Profile B Faster)'
-                  : '(Tie)'}
+                {!resultA.isDead && !resultB.isDead
+                  ? 'Both 250+ shots (N/A)'
+                  : resultA.isDead && !resultB.isDead
+                  ? 'Profile A faster (B is 250+ shots)'
+                  : !resultA.isDead && resultB.isDead
+                  ? 'Profile B faster (A is 250+ shots)'
+                  : `${Math.abs(Math.round(resultA.ttkMs - resultB.ttkMs))} ms ${
+                      resultA.ttkMs < resultB.ttkMs
+                        ? '(Profile A Faster)'
+                        : resultA.ttkMs > resultB.ttkMs
+                        ? '(Profile B Faster)'
+                        : '(Tie)'
+                    }`}
               </div>
             </div>
           </div>
@@ -866,10 +984,27 @@ export default function CodTtkCalculator() {
               First bullet lands at t = 0 ms. Cyclic delay = {resultA.cyclicDelayMs.toFixed(1)} ms between shots.
             </p>
           </div>
-          <span className="text-xs font-mono font-bold text-emerald-400">
-            {resultA.shotsToKill} Shots to Eliminate
-          </span>
+          {resultA.isDead ? (
+            <span className="text-xs font-mono font-bold text-emerald-400">
+              {resultA.shotsToKill} Shots to Eliminate
+            </span>
+          ) : (
+            <span className="text-xs font-mono font-bold text-amber-400">
+              250+ Shots Required (Not Eliminated)
+            </span>
+          )}
         </div>
+
+        {!resultA.isDead && (
+          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <span>
+              <strong>Simulation capped at 250 shots:</strong> The target is still alive at{' '}
+              {resultA.shotHistory[resultA.shotHistory.length - 1]?.hpAfter.toFixed(1)} HP after 250 shots (exact
+              body-shot elimination would take {resultA.allBodyShotsToKill.toLocaleString()} shots).
+            </span>
+          </div>
+        )}
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">

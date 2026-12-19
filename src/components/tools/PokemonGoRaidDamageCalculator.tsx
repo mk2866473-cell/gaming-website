@@ -14,31 +14,55 @@ export default function PokemonGoRaidDamageCalculator() {
   const [trainerCount, setTrainerCount] = useState<number>(3);
   const [attackerDps, setAttackerDps] = useState<number>(32); // average DPS per trainer
   const [weatherBoost, setWeatherBoost] = useState<boolean>(false); // +20% damage
-  const [friendshipBonus, setFriendshipBonus] = useState<'none' | 'great' | 'ultra' | 'best'>('best'); // 0%, 5%, 7%, 10%
-  const [megaBoost, setMegaBoost] = useState<boolean>(true); // +10% / 30% same type
+  const [friendshipBonus, setFriendshipBonus] = useState<'none' | 'good' | 'great' | 'ultra' | 'best'>('best'); // 0%, 3%, 5%, 7%, 10%
+  const [megaBoost, setMegaBoost] = useState<'none' | 'other_type' | 'same_type'>('other_type'); // 0%, +10% non-matching, +30% same-type (others only)
 
-  const currentBoss = RAID_BOSS_TIERS.find(t => t.tier === selectedTier) || RAID_BOSS_TIERS[2];
+  const currentBoss = RAID_BOSS_TIERS.find(t => t.tier === selectedTier) || RAID_BOSS_TIERS[3];
 
   const simulation = useMemo(() => {
-    let multiplier = 1.0;
-    if (weatherBoost) multiplier *= 1.2;
-    if (friendshipBonus === 'great') multiplier *= 1.05;
-    if (friendshipBonus === 'ultra') multiplier *= 1.07;
-    if (friendshipBonus === 'best') multiplier *= 1.10;
-    if (megaBoost) multiplier *= 1.10;
+    const weatherMult = weatherBoost ? 1.2 : 1.0;
+    const friendMult =
+      friendshipBonus === 'best'
+        ? 1.10
+        : friendshipBonus === 'ultra'
+        ? 1.07
+        : friendshipBonus === 'great'
+        ? 1.05
+        : friendshipBonus === 'good'
+        ? 1.03
+        : 1.0;
 
-    const effectiveSingleDps = attackerDps * multiplier;
-    const totalTeamDps = effectiveSingleDps * trainerCount;
+    const teammateMegaMult =
+      megaBoost === 'same_type' ? 1.30 : megaBoost === 'other_type' ? 1.10 : 1.0;
+
+    const calcTeamDps = (trainers: number) => {
+      // Friendship bonus only applies with >= 2 trainers
+      const activeFriendMult = trainers > 1 ? friendMult : 1.0;
+      const baseSingleDps = attackerDps * weatherMult * activeFriendMult;
+      if (trainers <= 1) {
+        // Mega Pokémon only boosts OTHER trainers' attackers, never your own
+        return baseSingleDps;
+      }
+      // 1 trainer brings a Mega (unboosted by own Mega) and boosts the other (N - 1) trainers
+      return baseSingleDps * (1 + (trainers - 1) * teammateMegaMult);
+    };
+
+    const totalTeamDps = calcTeamDps(trainerCount);
+    const effectiveSingleDps = totalTeamDps / trainerCount;
 
     const timeToWinSeconds = Math.round(currentBoss.bossHp / totalTeamDps);
     const timeRemaining = currentBoss.timeLimitSec - timeToWinSeconds;
     const isWin = timeToWinSeconds <= currentBoss.timeLimitSec;
 
     // Minimum trainers needed
-    const minTrainersNeeded = Math.ceil(currentBoss.bossHp / (effectiveSingleDps * currentBoss.timeLimitSec));
+    let minTrainersNeeded = 1;
+    while (minTrainersNeeded < 50 && calcTeamDps(minTrainersNeeded) * currentBoss.timeLimitSec < currentBoss.bossHp) {
+      minTrainersNeeded++;
+    }
 
-    // Solo viability
-    const soloTtw = Math.round(currentBoss.bossHp / effectiveSingleDps);
+    // Solo viability (1 trainer: no friendship bonus and no Mega self-boost)
+    const soloDps = calcTeamDps(1);
+    const soloTtw = Math.round(currentBoss.bossHp / soloDps);
     const isSoloPossible = soloTtw <= currentBoss.timeLimitSec;
 
     return {
@@ -144,39 +168,61 @@ export default function PokemonGoRaidDamageCalculator() {
             <div className="pt-3 border-t border-zinc-800 space-y-3">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Battle Modifiers</h4>
               
-              <div className="grid grid-cols-2 gap-3">
-                {/* Weather Boost */}
-                <button
-                  onClick={() => setWeatherBoost(!weatherBoost)}
-                  className={`p-3 rounded-xl border text-left text-xs transition-all ${
-                    weatherBoost ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-zinc-950 border-zinc-800 text-zinc-400'
-                  }`}
-                >
-                  <div className="font-bold">Weather Boost (+20%)</div>
-                  <div className="text-[10px] text-zinc-500">{weatherBoost ? 'Active' : 'Disabled'}</div>
-                </button>
+              {/* Weather Boost */}
+              <button
+                onClick={() => setWeatherBoost(!weatherBoost)}
+                className={`w-full p-3 rounded-xl border text-left text-xs transition-all ${
+                  weatherBoost ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-zinc-950 border-zinc-800 text-zinc-400'
+                }`}
+              >
+                <div className="font-bold">Weather Boost (+20%)</div>
+                <div className="text-[10px] text-zinc-500">{weatherBoost ? 'Active for matching move types' : 'Disabled'}</div>
+              </button>
 
-                {/* Mega Boost */}
-                <button
-                  onClick={() => setMegaBoost(!megaBoost)}
-                  className={`p-3 rounded-xl border text-left text-xs transition-all ${
-                    megaBoost ? 'bg-purple-500/20 border-purple-500 text-purple-300' : 'bg-zinc-950 border-zinc-800 text-zinc-400'
-                  }`}
-                >
-                  <div className="font-bold">Mega In Lobby (+10%)</div>
-                  <div className="text-[10px] text-zinc-500">{megaBoost ? 'Active' : 'Disabled'}</div>
-                </button>
+              {/* Mega Boost (Other Trainers Only) */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs text-zinc-400">Mega Boost (Teammates Only)</label>
+                  <span className="text-[10px] text-zinc-500">
+                    {trainerCount === 1 ? 'Solo: 0% (boosts others only)' : `Boosts ${trainerCount - 1} other trainer${trainerCount - 1 > 1 ? 's' : ''}`}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'none', label: 'None (0%)' },
+                    { id: 'other_type', label: 'Other Type (+10%)' },
+                    { id: 'same_type', label: 'Same Type (+30%)' }
+                  ].map(opt => (
+                    <button
+                      key={opt.id}
+                      onClick={() => setMegaBoost(opt.id as any)}
+                      className={`p-2.5 rounded-xl border text-center text-xs font-semibold transition-all ${
+                        megaBoost === opt.id
+                          ? 'bg-purple-500/20 border-purple-500 text-purple-300'
+                          : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Friendship */}
               <div>
-                <label className="block text-xs text-zinc-400 mb-1">Friendship Attack Bonus</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs text-zinc-400">Friendship Attack Bonus</label>
+                  {trainerCount === 1 && (
+                    <span className="text-[10px] text-zinc-500">Requires 2+ trainers</span>
+                  )}
+                </div>
                 <select
                   value={friendshipBonus}
                   onChange={e => setFriendshipBonus(e.target.value as any)}
                   className="w-full px-3 py-2 bg-zinc-950 border border-zinc-700 rounded-xl text-white text-xs"
                 >
                   <option value="none">No Friend Bonus (0%)</option>
+                  <option value="good">Good Friend (+3% Damage)</option>
                   <option value="great">Great Friend (+5% Damage)</option>
                   <option value="ultra">Ultra Friend (+7% Damage)</option>
                   <option value="best">Best Friend (+10% Damage)</option>

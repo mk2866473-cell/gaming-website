@@ -16,12 +16,24 @@ export default function PokemonGoCatchCpCalculator() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   
   // Catch probability settings
-  const [encounterLevel, setEncounterLevel] = useState<number>(20);
-  const [ballType, setBallType] = useState<'poke' | 'great' | 'ultra'>('ultra');
+  const [encounterMode, setEncounterMode] = useState<'raid' | 'weather_raid' | 'research' | 'wild'>('raid');
+  const [wildLevel, setWildLevel] = useState<number>(30);
+  const [ballType, setBallType] = useState<'premier' | 'poke' | 'great' | 'ultra'>('premier');
   const [berryType, setBerryType] = useState<'none' | 'razz' | 'golden' | 'silver'>('golden');
   const [throwQuality, setThrowQuality] = useState<'none' | 'nice' | 'great' | 'excellent'>('excellent');
   const [curveball, setCurveball] = useState<boolean>(true);
   const [medalBonus, setMedalBonus] = useState<number>(1.4); // Platinum Medal
+
+  const isRaidEncounter = encounterMode === 'raid' || encounterMode === 'weather_raid';
+  const encounterLevel =
+    encounterMode === 'raid'
+      ? 20
+      : encounterMode === 'weather_raid'
+      ? 25
+      : encounterMode === 'research'
+      ? 15
+      : wildLevel;
+  const effectiveBallType = isRaidEncounter ? 'premier' : ballType;
 
   const selectedPokemon = POKEMON_SPECIES_LIST.find(p => p.id === selectedId) || POKEMON_SPECIES_LIST[0];
 
@@ -65,18 +77,20 @@ export default function PokemonGoCatchCpCalculator() {
     const params: CatchRateParams = {
       baseCaptureRate: baseCapture,
       level: encounterLevel,
-      ballType,
+      ballType: effectiveBallType,
       berryType,
       throwQuality,
       curveball,
       medalBonus
     };
     const rate = calculateCatchProbability(params);
+    const attemptsTo95Percent =
+      rate >= 0.95 ? 1 : rate <= 0 ? Infinity : Math.ceil(Math.log(0.05) / Math.log(1 - rate));
     return {
       singleThrowPercent: (rate * 100).toFixed(1),
-      attemptsTo95Percent: Math.ceil(Math.log(0.05) / Math.log(1 - rate))
+      attemptsTo95Percent
     };
-  }, [selectedPokemon, encounterLevel, ballType, berryType, throwQuality, curveball, medalBonus]);
+  }, [selectedPokemon, encounterLevel, effectiveBallType, berryType, throwQuality, curveball, medalBonus]);
 
   return (
     <div className="space-y-8">
@@ -133,30 +147,81 @@ export default function PokemonGoCatchCpCalculator() {
 
             {/* Catch Probability Settings */}
             <div className="pt-3 border-t border-zinc-800 space-y-4">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Catch Formula Modifiers</h4>
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Encounter &amp; Catch Modifiers</h4>
 
-              {/* Pokéball Type */}
+              {/* Encounter Type */}
               <div>
-                <label className="block text-xs text-zinc-400 mb-1">Pokéball / Premier Ball</label>
-                <div className="grid grid-cols-3 gap-2">
+                <label className="block text-xs text-zinc-400 mb-1">Encounter Type (Level {encounterLevel})</label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
-                    { id: 'poke', name: 'Poké / Premier (1x)' },
-                    { id: 'great', name: 'Great Ball (1.5x)' },
-                    { id: 'ultra', name: 'Ultra Ball (2.0x)' }
-                  ].map(b => (
+                    { id: 'raid', name: 'Raid (Lv 20)' },
+                    { id: 'weather_raid', name: 'Boosted Raid (Lv 25)' },
+                    { id: 'research', name: 'Research (Lv 15)' },
+                    { id: 'wild', name: `Wild (Lv ${wildLevel})` }
+                  ].map(m => (
                     <button
-                      key={b.id}
-                      onClick={() => setBallType(b.id as any)}
+                      key={m.id}
+                      onClick={() => setEncounterMode(m.id as any)}
                       className={`p-2 rounded-xl border text-center text-xs transition-all ${
-                        ballType === b.id
+                        encounterMode === m.id
                           ? 'bg-teal-500/20 border-teal-500 text-white font-bold'
                           : 'bg-zinc-950 border-zinc-800 text-zinc-400'
                       }`}
                     >
-                      {b.name}
+                      {m.name}
                     </button>
                   ))}
                 </div>
+                {encounterMode === 'wild' && (
+                  <div className="mt-2">
+                    <div className="flex justify-between text-[11px] text-zinc-400 mb-1">
+                      <span>Wild Encounter Level</span>
+                      <span className="font-mono text-teal-400">Lv {wildLevel}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="1"
+                      max="35"
+                      step="1"
+                      value={wildLevel}
+                      onChange={e => setWildLevel(parseInt(e.target.value))}
+                      className="w-full accent-teal-500"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Pokéball Type */}
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">
+                  {isRaidEncounter ? 'Raid Ball (Premier Ball Only)' : 'Poké Ball Type'}
+                </label>
+                {isRaidEncounter ? (
+                  <div className="p-2.5 rounded-xl border border-teal-500/50 bg-teal-500/10 text-xs text-teal-200 font-semibold flex items-center justify-between">
+                    <span>Premier Ball Only (1.0x)</span>
+                    <span className="text-[11px] text-zinc-400 font-normal">Raids do not allow Great/Ultra Balls</span>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: 'poke', name: 'Poké Ball (1.0x)' },
+                      { id: 'great', name: 'Great Ball (1.5x)' },
+                      { id: 'ultra', name: 'Ultra Ball (2.0x)' }
+                    ].map(b => (
+                      <button
+                        key={b.id}
+                        onClick={() => setBallType(b.id as any)}
+                        className={`p-2 rounded-xl border text-center text-xs transition-all ${
+                          ballType === b.id
+                            ? 'bg-teal-500/20 border-teal-500 text-white font-bold'
+                            : 'bg-zinc-950 border-zinc-800 text-zinc-400'
+                        }`}
+                      >
+                        {b.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Berry Type */}
@@ -241,7 +306,10 @@ export default function PokemonGoCatchCpCalculator() {
                 {catchProbability.singleThrowPercent}%
               </div>
               <div className="text-xs text-zinc-400">
-                Guaranteed ~95% cumulative catch probability in <span className="text-amber-400 font-bold">{catchProbability.attemptsTo95Percent} throws</span>
+                Guaranteed ~95% cumulative catch probability in{' '}
+                <span className="text-amber-400 font-bold">
+                  {Number.isFinite(catchProbability.attemptsTo95Percent) ? `${catchProbability.attemptsTo95Percent} throws` : 'N/A'}
+                </span>
               </div>
             </div>
 

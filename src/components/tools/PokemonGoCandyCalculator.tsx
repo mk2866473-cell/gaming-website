@@ -139,9 +139,9 @@ export default function PokemonGoCandyCalculator() {
                   onChange={e => setBuddyDistanceKm(parseFloat(e.target.value))}
                   className="w-full px-4 py-2 bg-zinc-950 border border-zinc-700 rounded-xl text-white text-sm"
                 >
-                  <option value={1}>1 km (Magikarp, Gyarados, Pidgey)</option>
-                  <option value={3}>3 km (Starters, Machop, Gastly, Eevee)</option>
-                  <option value={5}>5 km (Dratini, Larvitar, Beldum, Lucario)</option>
+                  <option value={1}>1 km (Pikachu, Magikarp, Gyarados, Pidgey)</option>
+                  <option value={3}>3 km (Starters, Machop, Gastly)</option>
+                  <option value={5}>5 km (Eevee, Dratini, Larvitar, Beldum, Lucario)</option>
                   <option value={20}>20 km (Mewtwo, Rayquaza, Dialga, Legendaries)</option>
                 </select>
               </div>
@@ -223,9 +223,12 @@ export default function PokemonGoCandyCalculator() {
                   <span className="font-mono text-zinc-200">{calc.effectiveKmPerCandy} km</span>
                 </div>
                 <div className="flex justify-between items-center text-sm pt-1 border-t border-zinc-800">
-                  <span className="text-zinc-300 font-medium">Total Walking Required (~75% XL drop rate):</span>
+                  <span className="text-zinc-300 font-medium">Total Walking Required (~75% XL drop at Buddy Lv 31+):</span>
                   <span className="text-base font-black text-emerald-400 font-mono">~{calc.totalKmToWalk.toLocaleString()} km</span>
                 </div>
+                <p className="text-[11px] text-zinc-400 pt-1">
+                  Note: <span className="text-purple-300 font-semibold">Trainer Level 31+</span> is required to earn Candy XL from Buddy walking, catches, or transfers.
+                </p>
               </div>
             )}
           </div>

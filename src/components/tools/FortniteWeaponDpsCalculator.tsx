@@ -92,11 +92,11 @@ export function calculateWeaponDps(input: WeaponStatsInput): WeaponDpsResult {
   const dps = damageUsed * fireRateUsed;
   const headshotDps = headshotDamage * fireRateUsed;
   const damagePerMag = damageUsed * magSizeUsed;
-  const magEmptySec = magSizeUsed / fireRateUsed;
+  const magEmptySec = Math.max(0, magSizeUsed - 1) / fireRateUsed;
   const magCycleSec = magEmptySec + reloadTimeUsed;
   const sustainedDpsWithReload = magCycleSec > 0 ? damagePerMag / magCycleSec : 0;
 
-  const targets: TargetHpMetrics[] = [100, 150, 200].map((hp) => {
+  const targets: TargetHpMetrics[] = [100, 150, 200, 250].map((hp) => {
     const bodyShots = damageUsed > 0 ? Math.ceil(hp / damageUsed) : null;
     const bodyTtkSec = bodyShots !== null ? (bodyShots - 1) / fireRateUsed : null;
 
@@ -254,7 +254,7 @@ export default function FortniteWeaponDpsCalculator() {
             Fortnite Weapon DPS &amp; TTK Comparison
           </h2>
           <p className="text-xs text-[var(--muted)]">
-            Compare two custom weapon loadouts side by side on desktop or stacked on mobile across raw DPS, reload-adjusted DPS, magazine damage, and shots / time to eliminate 100, 150, and 200 effective HP.
+            Compare two custom weapon loadouts side by side on desktop or stacked on mobile across raw DPS, reload-adjusted DPS, magazine damage, and shots / time to eliminate 100, 150, 200, and 250 (Zero Build) effective HP.
           </p>
         </div>
 
@@ -571,11 +571,11 @@ export default function FortniteWeaponDpsCalculator() {
         </div>
       </div>
 
-      {/* Shots & Time to Eliminate (100 / 150 / 200 EHP) */}
+      {/* Shots & Time to Eliminate (100 / 150 / 200 / 250 EHP) */}
       <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h3 className="text-sm font-bold text-[var(--text)]">
-            Shots &amp; Time to Eliminate (100 / 150 / 200 Effective HP)
+            Shots &amp; Time to Eliminate (100 / 150 / 200 / 250 Zero Build HP)
           </h3>
           <span className="text-[11px] font-mono text-[var(--muted)]">
             TTK = (Shots − 1) ÷ Fire Rate
@@ -784,7 +784,7 @@ export default function FortniteWeaponDpsCalculator() {
           <p>
             <strong className="text-[var(--text)]">Formulas Used:</strong>{' '}
             <span className="font-mono break-words">
-              DPS = Damage × Fire Rate • Burst DPS incl. Reload = (Damage × Mag) ÷ (Mag ÷ Fire Rate + Reload) • Damage/Mag = Damage × Mag
+              DPS = Damage × Fire Rate • Burst DPS incl. Reload = (Damage × Mag) ÷ ((Mag − 1) ÷ Fire Rate + Reload) • Damage/Mag = Damage × Mag
             </span>
           </p>
           <p className="text-[11px] font-mono text-[var(--muted)] break-words">

@@ -13,7 +13,7 @@ export default function FortniteSessionTimer() {
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'match' | 'reboot'>('match');
-  const [rebootSeconds, setRebootSeconds] = useState<number>(250); // 250s standard reboot card timer
+  const [rebootSeconds, setRebootSeconds] = useState<number>(270); // 270s standard reboot card timer
   const [isRebootRunning, setIsRebootRunning] = useState<boolean>(false);
 
   // Match Timer interval
@@ -48,6 +48,7 @@ export default function FortniteSessionTimer() {
     let currentPhase: StormPhase = FORTNITE_STORM_PHASES[0];
     let isShrinking = false;
     let timeRemainingInState = 0;
+    let isFinished = false;
 
     for (const phase of FORTNITE_STORM_PHASES) {
       // 1. Wait duration
@@ -71,6 +72,14 @@ export default function FortniteSessionTimer() {
       accumulatedTime = shrinkEnd;
     }
 
+    // Prevent looping to Phase 1 when match exceeds final circle
+    if (elapsedSeconds >= accumulatedTime) {
+      currentPhase = FORTNITE_STORM_PHASES[FORTNITE_STORM_PHASES.length - 1];
+      isShrinking = false;
+      timeRemainingInState = 0;
+      isFinished = true;
+    }
+
     const mins = Math.floor(elapsedSeconds / 60);
     const secs = elapsedSeconds % 60;
     const formattedMatchTime = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
@@ -79,7 +88,8 @@ export default function FortniteSessionTimer() {
       currentPhase,
       isShrinking,
       timeRemainingInState,
-      formattedMatchTime
+      formattedMatchTime,
+      isFinished
     };
   }, [elapsedSeconds]);
 
@@ -103,7 +113,7 @@ export default function FortniteSessionTimer() {
           }`}
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reboot Card Expiration (250s)</span>
+          <span>Reboot Card Expiration (270s)</span>
         </button>
       </div>
 
@@ -145,20 +155,34 @@ export default function FortniteSessionTimer() {
             <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-center">
               <span className="text-[10px] uppercase font-bold text-zinc-400 block">Current Storm Zone</span>
               <span className="text-2xl font-extrabold font-mono text-white my-1 block">
-                Phase {currentMatchStatus.currentPhase.phase} / 9
+                Phase {currentMatchStatus.currentPhase.phase} / 12
               </span>
-              <span className={`text-xs font-bold ${currentMatchStatus.isShrinking ? 'text-rose-400 animate-pulse' : 'text-emerald-400'}`}>
-                {currentMatchStatus.isShrinking ? '⚠️ Storm Shrinking' : '⏳ Zone Waiting'}
+              <span className={`text-xs font-bold ${
+                currentMatchStatus.isFinished
+                  ? 'text-purple-400'
+                  : currentMatchStatus.isShrinking
+                    ? 'text-rose-400 animate-pulse'
+                    : 'text-emerald-400'
+              }`}>
+                {currentMatchStatus.isFinished
+                  ? '🏁 Final Storm Closed'
+                  : currentMatchStatus.isShrinking
+                    ? '⚠️ Storm Shrinking'
+                    : '⏳ Zone Waiting'}
               </span>
             </div>
 
             <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-center">
               <span className="text-[10px] uppercase font-bold text-zinc-400 block">Next Phase Transition In</span>
               <span className="text-2xl font-extrabold font-mono text-cyan-400 my-1 block">
-                {currentMatchStatus.timeRemainingInState}s
+                {currentMatchStatus.isFinished ? '0s' : `${currentMatchStatus.timeRemainingInState}s`}
               </span>
               <span className="text-[11px] text-zinc-500 font-mono">
-                {currentMatchStatus.isShrinking ? 'Until next circle revealed' : 'Until zone starts closing'}
+                {currentMatchStatus.isFinished
+                  ? 'Match completed'
+                  : currentMatchStatus.isShrinking
+                    ? 'Until next circle revealed'
+                    : 'Until zone starts closing'}
               </span>
             </div>
 
@@ -191,10 +215,10 @@ export default function FortniteSessionTimer() {
               {isRebootRunning ? 'Pause' : 'Start Reboot Card Timer'}
             </button>
             <button
-              onClick={() => { setIsRebootRunning(false); setRebootSeconds(250); }}
+              onClick={() => { setIsRebootRunning(false); setRebootSeconds(270); }}
               className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-semibold flex items-center gap-2"
             >
-              <RotateCcw className="w-4 h-4" /> Reset (250s)
+              <RotateCcw className="w-4 h-4" /> Reset (270s)
             </button>
           </div>
         </div>

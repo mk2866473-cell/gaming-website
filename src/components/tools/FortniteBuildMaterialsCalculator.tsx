@@ -87,19 +87,19 @@ export const MATERIAL_TYPES: MaterialTypeInfo[] = [
   {
     id: 'wood',
     name: 'Wood',
-    approxWallHpLabel: '~200 HP (approx.)',
+    approxWallHpLabel: '150 HP (fully built)',
     roleNote: 'Fastest initial build speed; ideal for ramp rushes and quick cover edits.',
   },
   {
     id: 'brick',
     name: 'Brick',
-    approxWallHpLabel: '~300 HP (approx.)',
+    approxWallHpLabel: '400 HP (fully built)',
     roleNote: 'Balanced mid-game durability; good for multi-level towers and rotations.',
   },
   {
     id: 'metal',
     name: 'Metal',
-    approxWallHpLabel: '~400+ HP (approx.)',
+    approxWallHpLabel: '600 HP (fully built)',
     roleNote: 'Highest finished HP; best reserved for final defensive boxes and tarping.',
   },
 ];
@@ -995,9 +995,9 @@ export default function FortniteBuildMaterialsCalculator() {
                 <p>
                   Every wall, floor, ramp, and roof piece costs <strong>10 materials</strong>, with a{' '}
                   <strong>500-material cap per type</strong> (1,500 total across Wood, Brick, and Metal).
-                  Edited or freshly placed walls build up over time to roughly{' '}
-                  <strong>~200 HP (Wood)</strong>, <strong>~300 HP (Brick)</strong>, and{' '}
-                  <strong>~400+ HP (Metal)</strong> (values are approximate and vary slightly by piece shape and patch).
+                  Edited or freshly placed walls build up to fully built health values of{' '}
+                  <strong>150 HP (Wood)</strong>, <strong>400 HP (Stone / Brick)</strong>, and{' '}
+                  <strong>600 HP (Metal)</strong>.
                 </p>
                 <p className="text-[11px] text-[var(--muted)]">
                   Farming estimates divide total required materials by your chosen mats/min rate and will vary based on harvesting nodes, POI density, and mode rules.

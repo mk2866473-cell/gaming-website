@@ -10,12 +10,21 @@ import {
 import { calculateTotalPowerUpCost } from '../../data/pokemonGoData';
 import { PokeballIcon } from '../GameIcons';
 
+type PokemonInvestmentType = 'normal' | 'lucky' | 'shadow' | 'purified' | 'lucky_purified';
+
+const SECOND_MOVE_CANDY_BY_DUST: Record<number, number> = {
+  10000: 25,
+  50000: 50,
+  75000: 75,
+  100000: 100
+};
+
 interface PlannedPokemon {
   id: string;
   name: string;
   startLevel: number;
   targetLevel: number;
-  type: 'normal' | 'lucky' | 'shadow' | 'purified';
+  type: PokemonInvestmentType;
   unlockSecondMove: boolean;
   secondMoveCost: number; // 10k, 50k, 75k, 100k
 }
@@ -34,7 +43,7 @@ export default function PokemonGoStardustCalculator() {
   const [newName, setNewName] = useState<string>('');
   const [newStartLvl, setNewStartLvl] = useState<number>(20);
   const [newTargetLvl, setNewTargetLvl] = useState<number>(40);
-  const [newType, setNewType] = useState<'normal' | 'lucky' | 'shadow' | 'purified'>('normal');
+  const [newType, setNewType] = useState<PokemonInvestmentType>('normal');
   const [newSecondMove, setNewSecondMove] = useState<boolean>(false);
   const [newSecondMoveCost, setNewSecondMoveCost] = useState<number>(75000);
 
@@ -62,29 +71,37 @@ export default function PokemonGoStardustCalculator() {
   const totals = useMemo(() => {
     let powerUpDust = 0;
     let secondMoveDust = 0;
+    let powerUpCandy = 0;
+    let secondMoveCandy = 0;
     let totalCandy = 0;
     let totalXlCandy = 0;
 
     const perPokemonBreakdown = team.map(p => {
-      const isLucky = p.type === 'lucky';
+      const isLucky = p.type === 'lucky' || p.type === 'lucky_purified';
       const isShadow = p.type === 'shadow';
-      const isPurified = p.type === 'purified';
+      const isPurified = p.type === 'purified' || p.type === 'lucky_purified';
 
       const cost = calculateTotalPowerUpCost(p.startLevel, p.targetLevel, isLucky, isShadow, isPurified);
       let moveDust = 0;
+      let moveCandy = 0;
       if (p.unlockSecondMove) {
-        moveDust = isShadow ? Math.floor(p.secondMoveCost * 1.2) : isPurified ? Math.floor(p.secondMoveCost * 0.8) : p.secondMoveCost;
+        const moveMult = isShadow ? 1.2 : isPurified ? 0.8 : 1.0;
+        const baseCandy = SECOND_MOVE_CANDY_BY_DUST[p.secondMoveCost] ?? 50;
+        moveDust = Math.ceil(Math.round(p.secondMoveCost * moveMult * 1000) / 1000);
+        moveCandy = Math.ceil(Math.round(baseCandy * moveMult * 1000) / 1000);
       }
 
       powerUpDust += cost.stardust;
       secondMoveDust += moveDust;
-      totalCandy += cost.candy;
+      powerUpCandy += cost.candy;
+      secondMoveCandy += moveCandy;
+      totalCandy += cost.candy + moveCandy;
       totalXlCandy += cost.xlCandy;
 
       return {
         ...p,
         dustCost: cost.stardust + moveDust,
-        candyCost: cost.candy,
+        candyCost: cost.candy + moveCandy,
         xlCandyCost: cost.xlCandy
       };
     });
@@ -99,6 +116,8 @@ export default function PokemonGoStardustCalculator() {
       perPokemonBreakdown,
       powerUpDust,
       secondMoveDust,
+      powerUpCandy,
+      secondMoveCandy,
       grandTotalDust,
       totalCandy,
       totalXlCandy,
@@ -145,11 +164,12 @@ export default function PokemonGoStardustCalculator() {
                       {p.name}
                       <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                         p.type === 'lucky' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' :
+                        p.type === 'lucky_purified' ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30' :
                         p.type === 'shadow' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' :
                         p.type === 'purified' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' :
                         'bg-zinc-800 text-zinc-400'
                       }`}>
-                        {p.type}
+                        {p.type === 'lucky_purified' ? 'Lucky+Purified' : p.type}
                       </span>
                     </div>
                     <div className="text-xs text-zinc-400 mt-1">
@@ -192,13 +212,14 @@ export default function PokemonGoStardustCalculator() {
                 />
                 <select
                   value={newType}
-                  onChange={e => setNewType(e.target.value as any)}
+                  onChange={e => setNewType(e.target.value as PokemonInvestmentType)}
                   className="px-3.5 py-2 bg-zinc-950 border border-zinc-700 rounded-xl text-white text-sm"
                 >
                   <option value="normal">Normal (Standard)</option>
-                  <option value="lucky">Lucky (50% Stardust off)</option>
+                  <option value="lucky">Lucky (0.5x Power-Up Dust)</option>
                   <option value="shadow">Shadow (+20% Cost)</option>
-                  <option value="purified">Purified (10% Discount)</option>
+                  <option value="purified">Purified (0.9x Power-Up, 0.8x 2nd Move)</option>
+                  <option value="lucky_purified">Lucky + Purified (0.45x Dust, Purified Discounts)</option>
                 </select>
               </div>
 
@@ -242,13 +263,13 @@ export default function PokemonGoStardustCalculator() {
                 {newSecondMove && (
                   <select
                     value={newSecondMoveCost}
-                    onChange={e => setNewSecondMoveCost(parseInt(e.target.value))}
+                    onChange={e => setNewSecondMoveCost(parseInt(e.target.value, 10))}
                     className="px-2 py-1 bg-zinc-900 border border-zinc-700 rounded text-xs text-white"
                   >
-                    <option value={10000}>10,000 Dust (Starters)</option>
-                    <option value={50000}>50,000 Dust (Standard)</option>
-                    <option value={75000}>75,000 Dust (Rare/PvP)</option>
-                    <option value={100000}>100,000 Dust (Legendary)</option>
+                    <option value={10000}>10,000 Dust + 25 Candy (Starters)</option>
+                    <option value={50000}>50,000 Dust + 50 Candy (Standard)</option>
+                    <option value={75000}>75,000 Dust + 75 Candy (Rare/PvP)</option>
+                    <option value={100000}>100,000 Dust + 100 Candy (Legendary)</option>
                   </select>
                 )}
               </div>
@@ -287,11 +308,14 @@ export default function PokemonGoStardustCalculator() {
             <div className="grid grid-cols-2 gap-3 text-center">
               <div className="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800">
                 <div className="text-xs text-zinc-400">Regular Candies</div>
-                <div className="text-xl font-bold text-white font-mono mt-1">{totals.totalCandy}</div>
+                <div className="text-xl font-bold text-white font-mono mt-1">{totals.totalCandy.toLocaleString()}</div>
+                <div className="text-[10px] text-zinc-500 mt-0.5">
+                  Power-ups: {totals.powerUpCandy} &bull; 2nd Moves: {totals.secondMoveCandy}
+                </div>
               </div>
               <div className="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800">
                 <div className="text-xs text-zinc-400">Candy XL</div>
-                <div className="text-xl font-bold text-purple-400 font-mono mt-1">{totals.totalXlCandy}</div>
+                <div className="text-xl font-bold text-purple-400 font-mono mt-1">{totals.totalXlCandy.toLocaleString()}</div>
               </div>
             </div>
 

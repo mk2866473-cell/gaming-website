@@ -12,23 +12,28 @@ import { CP_MULTIPLIERS, POWER_UP_COSTS, calculateTotalPowerUpCost } from '../..
 export default function PokemonGoLevelCalculator() {
   const [startLevel, setStartLevel] = useState<number>(20);
   const [targetLevel, setTargetLevel] = useState<number>(40);
-  const [pokemonType, setPokemonType] = useState<'normal' | 'lucky' | 'shadow' | 'purified'>('normal');
+  const [pokemonType, setPokemonType] = useState<'normal' | 'lucky' | 'shadow' | 'purified' | 'lucky_purified'>('normal');
   const [stardustCostPerPowerUp, setStardustCostPerPowerUp] = useState<number>(2500);
 
   // Estimate current level by stardust cost
   const estimatedLevelRange = useMemo(() => {
     const matches = POWER_UP_COSTS.filter(c => c.stardust === stardustCostPerPowerUp);
     if (matches.length > 0) {
-      return `Level ${matches[0].levelRange[0]} - ${matches[matches.length - 1].levelRange[1]}`;
+      const minLvl = matches[0].levelRange[0];
+      const maxLvl = matches[matches.length - 1].levelRange[1];
+      if (stardustCostPerPowerUp === 10000) {
+        return `Level ${minLvl} - ${maxLvl} (39–39.5: 15 Candy • 40–40.5: 10 XL)`;
+      }
+      return `Level ${minLvl} - ${maxLvl}`;
     }
     return 'Custom';
   }, [stardustCostPerPowerUp]);
 
   const calc = useMemo(() => {
     const validTarget = Math.max(startLevel + 0.5, targetLevel);
-    const isLucky = pokemonType === 'lucky';
+    const isLucky = pokemonType === 'lucky' || pokemonType === 'lucky_purified';
     const isShadow = pokemonType === 'shadow';
-    const isPurified = pokemonType === 'purified';
+    const isPurified = pokemonType === 'purified' || pokemonType === 'lucky_purified';
 
     const cost = calculateTotalPowerUpCost(startLevel, validTarget, isLucky, isShadow, isPurified);
     const cpmStart = CP_MULTIPLIERS[startLevel] || 0.5974;
@@ -76,23 +81,24 @@ export default function PokemonGoLevelCalculator() {
               <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
                 Pokémon Classification
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {[
                   { id: 'normal', name: 'Regular', desc: '100% standard' },
-                  { id: 'lucky', name: 'Lucky', desc: '50% dust off' },
-                  { id: 'shadow', name: 'Shadow', desc: '+20% cost' },
-                  { id: 'purified', name: 'Purified', desc: '10% discount' }
+                  { id: 'lucky', name: 'Lucky', desc: '0.5x dust' },
+                  { id: 'shadow', name: 'Shadow', desc: '1.2x cost' },
+                  { id: 'purified', name: 'Purified', desc: '0.9x cost' },
+                  { id: 'lucky_purified', name: 'Lucky+Purified', desc: '0.45x dust' }
                 ].map(type => (
                   <button
                     key={type.id}
-                    onClick={() => setPokemonType(type.id as any)}
+                    onClick={() => setPokemonType(type.id as 'normal' | 'lucky' | 'shadow' | 'purified' | 'lucky_purified')}
                     className={`p-2.5 rounded-xl border text-center transition-all ${
                       pokemonType === type.id
                         ? 'bg-blue-500/20 border-blue-500 text-white font-bold'
                         : 'bg-zinc-950/60 border-zinc-800 text-zinc-400 hover:border-zinc-700'
                     }`}
                   >
-                    <div className="text-sm">{type.name}</div>
+                    <div className="text-xs sm:text-sm">{type.name}</div>
                     <div className="text-[10px] text-zinc-500">{type.desc}</div>
                   </button>
                 ))}
@@ -152,18 +158,38 @@ export default function PokemonGoLevelCalculator() {
               <select
                 value={stardustCostPerPowerUp}
                 onChange={e => {
-                  const dust = parseInt(e.target.value);
+                  const dust = parseInt(e.target.value, 10);
                   setStardustCostPerPowerUp(dust);
                   const found = POWER_UP_COSTS.find(c => c.stardust === dust);
-                  if (found) setStartLevel(found.levelRange[0]);
+                  if (found) {
+                    setStartLevel(found.levelRange[0]);
+                    if (targetLevel <= found.levelRange[0]) {
+                      setTargetLevel(Math.min(50, found.levelRange[0] + 0.5));
+                    }
+                  }
                 }}
                 className="w-full px-4 py-2 bg-zinc-950 border border-zinc-700 rounded-xl text-white text-sm"
               >
-                {[200, 400, 600, 800, 1000, 1300, 1600, 1900, 2200, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000, 9000, 10000].map(cost => (
-                  <option key={cost} value={cost}>
-                    {cost.toLocaleString()} Stardust per power-up
-                  </option>
-                ))}
+                {[200, 400, 600, 800, 1000, 1300, 1600, 1900, 2200, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000, 13000, 14000, 15000].map(cost => {
+                  const mult =
+                    pokemonType === 'shadow'
+                      ? 1.2
+                      : pokemonType === 'lucky_purified'
+                        ? 0.45
+                        : pokemonType === 'lucky'
+                          ? 0.5
+                          : pokemonType === 'purified'
+                            ? 0.9
+                            : 1;
+                  const displayedCost = Math.ceil(Math.round(cost * mult * 1000) / 1000);
+                  return (
+                    <option key={cost} value={cost}>
+                      {mult === 1
+                        ? `${cost.toLocaleString()} Stardust per power-up`
+                        : `${displayedCost.toLocaleString()} Stardust (${cost.toLocaleString()} base)`}
+                    </option>
+                  );
+                })}
               </select>
               <div className="text-xs text-zinc-500 mt-1">
                 Estimated current bracket: <span className="text-blue-400 font-medium">{estimatedLevelRange}</span>
@@ -188,7 +214,15 @@ export default function PokemonGoLevelCalculator() {
                   {calc.stardust.toLocaleString()}
                 </div>
                 <div className="text-[11px] text-zinc-500">
-                  {pokemonType === 'lucky' ? '50% Lucky discount applied' : 'Standard dust'}
+                  {pokemonType === 'lucky_purified'
+                    ? '0.45x Lucky + Purified dust applied'
+                    : pokemonType === 'lucky'
+                      ? '50% Lucky dust discount applied'
+                      : pokemonType === 'shadow'
+                        ? '1.2x Shadow cost applied'
+                        : pokemonType === 'purified'
+                          ? '0.9x Purified discount applied'
+                          : 'Standard dust'}
                 </div>
               </div>
 

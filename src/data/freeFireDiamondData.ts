@@ -264,73 +264,78 @@ export function solveFreeFireDiamondPacks(
 
   if (validPacks.length === 0) return null;
 
-  const memo = new Map<number, SolverCandidate>();
+  const maxD = goalDiamonds + 6000;
+  // minCost[d] = min cost in minor units to get >= d diamonds
+  const minCost = new Int32Array(maxD + 1).fill(1e9);
+  const parent = new Int32Array(maxD + 1).fill(-1);
+  const packUsed = new Array(maxD + 1).fill(null);
+  minCost[0] = 0;
 
-  const solveRemaining = (rem: number): SolverCandidate => {
-    if (rem <= 0) {
-      return {
-        costMinor: 0,
-        totalDiamonds: 0,
-        packCount: 0,
-        counts: new Map<string, number>(),
-      };
+  for (let d = 0; d <= goalDiamonds; d++) {
+    if (minCost[d] === 1e9) continue;
+    const curCost = minCost[d];
+    for (const p of validPacks) {
+      const nextD = Math.min(maxD, d + p.totalDiamonds);
+      const nextCost = curCost + p.priceMinor;
+      if (nextCost < minCost[nextD]) {
+        minCost[nextD] = nextCost;
+        parent[nextD] = d;
+        packUsed[nextD] = p;
+      }
     }
+  }
 
-    const cached = memo.get(rem);
-    if (cached) return cached;
+  // Find optimal d >= goalDiamonds with min cost (and tie-break on least diamonds, then fewest packs)
+  let bestCost = 1e9;
+  let bestD = goalDiamonds;
+  let bestPacksCount = 1e9;
 
-    let best: SolverCandidate | null = null;
-
-    // Branch A: Pick cheapest single pack covering >= rem
-    const overshootPacks = validPacks.filter((p) => p.totalDiamonds >= rem);
-    for (const p of overshootPacks) {
-      const candidate: SolverCandidate = {
-        costMinor: p.priceMinor,
-        totalDiamonds: p.totalDiamonds,
-        packCount: 1,
-        counts: new Map([[p.id, 1]]),
-      };
-      best = pickBetterCandidate(best, candidate);
+  for (let d = goalDiamonds; d <= maxD; d++) {
+    if (minCost[d] !== 1e9) {
+      if (minCost[d] < bestCost) {
+        bestCost = minCost[d];
+        bestD = d;
+        // count packs for tie-break
+        let pc = 0;
+        let curr = d;
+        while (curr > 0 && parent[curr] !== -1) {
+          pc++;
+          curr = parent[curr];
+        }
+        bestPacksCount = pc;
+      } else if (minCost[d] === bestCost) {
+        let pc = 0;
+        let curr = d;
+        while (curr > 0 && parent[curr] !== -1) {
+          pc++;
+          curr = parent[curr];
+        }
+        if (d < bestD || (d === bestD && pc < bestPacksCount)) {
+          bestD = d;
+          bestPacksCount = pc;
+        }
+      }
     }
+  }
 
-    // Branch B: Take largest pack <= rem (and if remaining > smallest, continue greedily)
-    const underPacks = validPacks.filter((p) => p.totalDiamonds <= rem);
-    if (underPacks.length > 0) {
-      const largestUnder = underPacks[underPacks.length - 1];
-      // Peel whole multiples when rem is very large to keep recursion O(tiers)
-      const mult =
-        rem > largestUnder.totalDiamonds * 2
-          ? Math.floor((rem - largestUnder.totalDiamonds) / largestUnder.totalDiamonds)
-          : 1;
-      const sub = solveRemaining(rem - mult * largestUnder.totalDiamonds);
-      const branchB: SolverCandidate = {
-        costMinor: mult * largestUnder.priceMinor + sub.costMinor,
-        totalDiamonds: mult * largestUnder.totalDiamonds + sub.totalDiamonds,
-        packCount: mult + sub.packCount,
-        counts: mergeCounts(sub.counts, largestUnder.id, mult),
-      };
-      best = pickBetterCandidate(best, branchB);
-    } else if (!best) {
-      // No pack >= rem and no pack <= rem (impossible since validPacks.length > 0)
-      const smallest = validPacks[0];
-      const needed = Math.ceil(rem / smallest.totalDiamonds);
-      best = {
-        costMinor: needed * smallest.priceMinor,
-        totalDiamonds: needed * smallest.totalDiamonds,
-        packCount: needed,
-        counts: new Map([[smallest.id, needed]]),
-      };
+  const counts = new Map<string, number>();
+  let curr = bestD;
+  let totalPackCount = 0;
+  while (curr > 0 && parent[curr] !== -1) {
+    const p = packUsed[curr];
+    if (p) {
+      counts.set(p.id, (counts.get(p.id) ?? 0) + 1);
+      totalPackCount++;
     }
+    curr = parent[curr];
+  }
 
-    // Also allow pure repetition of smallest pack ONLY when rem <= validPacks[0].totalDiamonds (already in overshootPacks)
-    // Note: if rem < validPacks[1].totalDiamonds (e.g. 280), underPacks picks smallest (100) × mult and solves cleanly!
-
-    const resolved = best!;
-    memo.set(rem, resolved);
-    return resolved;
+  const result = {
+    costMinor: bestCost,
+    totalDiamonds: bestD,
+    packCount: totalPackCount,
+    counts,
   };
-
-  const result = solveRemaining(goalDiamonds);
   const packMap = new Map(validPacks.map((p) => [p.id, p]));
 
   const breakdown: FreeFirePackCombinationItem[] = Array.from(

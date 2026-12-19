@@ -10,7 +10,7 @@ import {
 import { PALWORLD_PALS, PalInfo } from '../../data/palworldData';
 
 export default function PalworldBaseTeamCalculator() {
-  const [baseCapacity, setBaseCapacity] = useState<number>(15); // Base Level 15 = 15 Pals, Level 20 = 20 Pals
+  const [baseCapacity, setBaseCapacity] = useState<number>(20); // Base capacity up to 30 Pals
   const [selectedPalIds, setSelectedPalIds] = useState<string[]>([
     'anubis', 'anubis', 'anubis',
     'jormuntide', 'jormuntide',
@@ -29,19 +29,21 @@ export default function PalworldBaseTeamCalculator() {
     });
   }, [selectedPalIds]);
 
-  // Aggregate suitability coverage
+  // Aggregate suitability coverage (12 total work suitabilities)
   const suitabilitiesTotal = useMemo(() => {
     const totals: Record<string, { maxLevel: number; workerCount: number }> = {
-      mining: { maxLevel: 0, workerCount: 0 },
-      handiwork: { maxLevel: 0, workerCount: 0 },
       kindling: { maxLevel: 0, workerCount: 0 },
       watering: { maxLevel: 0, workerCount: 0 },
       planting: { maxLevel: 0, workerCount: 0 },
       electricity: { maxLevel: 0, workerCount: 0 },
-      transporting: { maxLevel: 0, workerCount: 0 },
-      cooling: { maxLevel: 0, workerCount: 0 },
+      handiwork: { maxLevel: 0, workerCount: 0 },
+      gathering: { maxLevel: 0, workerCount: 0 },
       lumbering: { maxLevel: 0, workerCount: 0 },
-      medicine: { maxLevel: 0, workerCount: 0 }
+      mining: { maxLevel: 0, workerCount: 0 },
+      medicine: { maxLevel: 0, workerCount: 0 },
+      cooling: { maxLevel: 0, workerCount: 0 },
+      transporting: { maxLevel: 0, workerCount: 0 },
+      farming: { maxLevel: 0, workerCount: 0 }
     };
 
     teamPals.forEach(p => {
@@ -76,11 +78,11 @@ export default function PalworldBaseTeamCalculator() {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-xs font-semibold text-blue-400 mb-2">
               <Users className="w-3.5 h-3.5" />
-              Base Automation & Production Roster
+              Base Automation & Production Roster (Up to 30 Pals)
             </div>
             <h2 className="text-xl font-bold text-white">Palworld Base Team & Worker Suitability Calculator</h2>
             <p className="text-sm text-zinc-400 mt-1">
-              Optimize your 15 to 20 Pal base roster to ensure max-tier coverage across Mining Lv.4, Handiwork Lv.4, Kindling Lv.4, and Watering Lv.4.
+              Optimize up to a 30-Pal base roster across all 12 work suitabilities including Gathering and Farming (natural up to Lv.8, max Lv.10 with upgrades).
             </p>
           </div>
         </div>
@@ -90,15 +92,15 @@ export default function PalworldBaseTeamCalculator() {
         {/* Left: Current Team & Add Pals */}
         <div className="lg:col-span-7 space-y-6">
           <div className="p-6 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
                 <Users className="w-5 h-5 text-blue-400" />
                 Base Working Roster ({selectedPalIds.length} / {baseCapacity} Assigned)
               </h3>
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-zinc-400">Base Level Limit:</span>
-                {[15, 20].map(cap => (
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-xs text-zinc-400">Capacity:</span>
+                {[15, 20, 25, 30].map(cap => (
                   <button
                     key={cap}
                     onClick={() => setBaseCapacity(cap)}
@@ -142,7 +144,8 @@ export default function PalworldBaseTeamCalculator() {
                   { id: 'jormuntide-ignis', name: '+ Jormuntide Ignis (Kindling 4)' },
                   { id: 'astegon', name: '+ Astegon (Mining 4)' },
                   { id: 'lyleen', name: '+ Lyleen (Planting 4 / Hand 3)' },
-                  { id: 'grizzbolt', name: '+ Grizzbolt (Electricity 3)' }
+                  { id: 'grizzbolt', name: '+ Grizzbolt (Electricity 3)' },
+                  { id: 'mozzarina', name: '+ Mozzarina (Farming 1)' }
                 ].map(p => (
                   <button
                     key={p.id}
@@ -163,13 +166,13 @@ export default function PalworldBaseTeamCalculator() {
           <div className="p-6 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-5">
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Award className="w-5 h-5 text-amber-400" />
-              Base Skill Coverage Matrix
+              12 Work Suitabilities (Natural to 8, Max 10)
             </h3>
 
             {/* Suitability Badges */}
-            <div className="space-y-2.5">
+            <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
               {Object.entries(suitabilitiesTotal).map(([skill, data]) => (
-                <div key={skill} className="p-3 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-between text-xs">
+                <div key={skill} className="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-between text-xs">
                   <div className="capitalize font-semibold text-zinc-200 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-blue-500"></span>
                     {skill}
@@ -191,7 +194,7 @@ export default function PalworldBaseTeamCalculator() {
 
             {/* Recommendation */}
             <div className="p-3.5 rounded-xl bg-blue-950/20 border border-blue-500/30 text-xs text-zinc-300">
-              <span className="font-bold text-blue-400">Base Tip:</span> Jormuntide Ignis provides Kindling 4, speeding up cake baking and metal smelting by over 800% compared to Kindling 2 pals.
+              <span className="font-bold text-blue-400">Base Tip:</span> Kindling Lv.4 provides roughly 3x the work speed of Kindling Lv.2 (240 vs 80 base work speed) for smelting and cake baking.
             </div>
           </div>
         </div>

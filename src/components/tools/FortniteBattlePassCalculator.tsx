@@ -26,8 +26,8 @@ export default function FortniteBattlePassCalculator() {
     const requiredLevelsPerDay = (levelsRemaining / daysLeft).toFixed(2);
     const requiredXpPerDay = Math.round((levelsRemaining * FORTNITE_CONSTANTS.XP_PER_LEVEL) / daysLeft);
 
-    // Expected level today if progressing evenly
-    const expectedLevelToday = Math.round((daysPassed / totalDays) * tgt);
+    // Expected level today if progressing evenly (+1 start at Level 1 on day 0)
+    const expectedLevelToday = Math.min(tgt, Math.round(1 + (daysPassed / totalDays) * (tgt - 1)));
     const levelDifference = cur - expectedLevelToday;
     const isOnTrack = levelDifference >= 0;
 

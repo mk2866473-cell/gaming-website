@@ -122,7 +122,7 @@ export default function ApexSensitivityConverter() {
       return {
         ...spec,
         sens,
-        edpi: sens * parsedTgtDpi,
+        edpi: key === 'fortnite' ? (sens * parsedTgtDpi) / 100 : sens * parsedTgtDpi,
       };
     });
 
@@ -377,7 +377,9 @@ export default function ApexSensitivityConverter() {
                     <td className="py-2.5 px-3 font-semibold text-white whitespace-nowrap">{item.label}</td>
                     <td className="py-2.5 px-3 text-zinc-400">{item.notes}</td>
                     <td className="py-2.5 px-3 text-right font-mono font-bold text-rose-300">{formatted}</td>
-                    <td className="py-2.5 px-3 text-right font-mono text-zinc-300">{Math.round(item.edpi)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-zinc-300">
+                      {item.id === 'fortnite' ? item.edpi.toFixed(1) : Math.round(item.edpi)}
+                    </td>
                     <td className="py-2.5 px-3 text-right">
                       <button
                         type="button"

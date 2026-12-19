@@ -5,7 +5,7 @@
 
 // === VERIFIED DATA §4 - BO7 XP & PRESTIGE ===
 // One full cycle (levels 1–55) = 1,153,000 XP; every one of the 10 Prestiges costs the same.
-// Prestige Master: after the 11th cycle the curve is flat — every level from 56 to 1,000 costs exactly 48,000 XP (944 flat levels).
+// Prestige Master: after the 11th cycle (Level 56 entry) the curve is flat — each of the 944 level-ups from Level 57 to 1,000 costs exactly 48,000 XP.
 // Milestone totals (total account XP from a brand-new account):
 // Prestige 1 1,153,000 · P2 2,306,000 · P3 3,459,000 · P4 4,612,000 · P5 5,765,000 ·
 // P6 6,918,000 · P7 8,071,000 · P8 9,224,000 · P9 10,377,000 · P10 11,530,000 ·
@@ -18,7 +18,7 @@ export const BO7_CYCLE_XP = 1_153_000;
 export const BO7_PM_FLAT_LEVEL_XP = 48_000;
 export const BO7_PRESTIGE_MASTER_XP = 12_683_000;
 export const BO7_MAX_XP = 57_995_000;
-export const BO7_PM_TOTAL_FLAT_LEVELS = 944; // 56 to 1,000 inclusive
+export const BO7_PM_TOTAL_FLAT_LEVELS = 944; // 944 flat level-ups after Level 56 entry (Levels 57–1,000)
 
 export interface Bo7Milestone {
   id: string;

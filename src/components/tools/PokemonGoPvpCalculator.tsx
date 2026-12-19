@@ -33,6 +33,7 @@ export default function PokemonGoPvpCalculator() {
     // Calculate user build
     let userMaxLevel = 1;
     let userCp = 10;
+    let userRawProduct = 0;
     let userProduct = 0;
     let userAtk = 0;
     let userDef = 0;
@@ -45,10 +46,11 @@ export default function PokemonGoPvpCalculator() {
         const a = (selectedPokemon.baseAttack + atkIv) * cpm;
         const d = (selectedPokemon.baseDefense + defIv) * cpm;
         const h = Math.floor((selectedPokemon.baseStamina + staIv) * cpm);
-        const prod = Math.round(a * d * h / 1000);
+        const rawProd = a * d * h;
 
-        if (prod > userProduct) {
-          userProduct = prod;
+        if (rawProd > userRawProduct || (rawProd === userRawProduct && cp > userCp)) {
+          userRawProduct = rawProd;
+          userProduct = Math.round(rawProd / 1000);
           userMaxLevel = lvl;
           userCp = cp;
           userAtk = Math.round(a * 10) / 10;
@@ -58,9 +60,9 @@ export default function PokemonGoPvpCalculator() {
       }
     }
 
-    // Performance vs Rank 1
-    const percentOfMax = rank1Build.statProduct > 0 
-      ? ((userProduct / rank1Build.statProduct) * 100).toFixed(2)
+    // Performance vs Rank 1 (capped at 100.00%)
+    const percentOfMax = rank1Build.rawStatProduct > 0
+      ? Math.min(100, (userRawProduct / rank1Build.rawStatProduct) * 100).toFixed(2)
       : '100.00';
 
     return {
@@ -247,10 +249,12 @@ export default function PokemonGoPvpCalculator() {
               {/* Optimal Rank 1 */}
               <div className="p-4 rounded-xl bg-gradient-to-br from-amber-950/40 to-zinc-950 border border-amber-500/40 space-y-2">
                 <div className="text-xs uppercase text-amber-400 font-semibold flex items-center gap-1">
-                  <Award className="w-3.5 h-3.5" /> Optimal Rank #1 (0/15/15)
+                  <Award className="w-3.5 h-3.5" /> Optimal Rank #1 ({analysis.rank1Build.atkIv}/{analysis.rank1Build.defIv}/{analysis.rank1Build.staIv})
                 </div>
                 <div className="text-2xl font-black text-amber-400 font-mono">{analysis.rank1Build.bestCp} CP</div>
-                <div className="text-xs text-zinc-400">Ideal Level: <span className="font-bold text-white">Lvl {analysis.rank1Build.bestLevel}</span></div>
+                <div className="text-xs text-zinc-400">
+                  Ideal Level: <span className="font-bold text-white">Lvl {analysis.rank1Build.bestLevel}{analysis.rank1Build.bestLevel === 51 ? ' (Best Buddy)' : ''}</span>
+                </div>
 
                 <div className="pt-2 border-t border-zinc-800 text-[11px] space-y-1 text-zinc-400">
                   <div>Atk: <span className="text-zinc-200 font-mono">{analysis.rank1Build.atk}</span></div>

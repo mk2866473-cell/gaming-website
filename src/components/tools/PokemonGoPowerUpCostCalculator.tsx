@@ -7,17 +7,17 @@ import React, { useState, useMemo } from 'react';
 import { 
   Sparkles, Zap, Shield, Heart, ArrowRight, Layers, Trophy, Check, Table
 } from 'lucide-react';
-import { POWER_UP_COSTS, calculateTotalPowerUpCost, getPowerUpCostForLevel } from '../../data/pokemonGoData';
+import { calculateTotalPowerUpCost, getAdjustedPowerUpCostForLevel } from '../../data/pokemonGoData';
 
 export default function PokemonGoPowerUpCostCalculator() {
   const [fromLevel, setFromLevel] = useState<number>(1);
   const [toLevel, setToLevel] = useState<number>(50);
-  const [modifier, setModifier] = useState<'normal' | 'lucky' | 'shadow' | 'purified'>('normal');
+  const [modifier, setModifier] = useState<'normal' | 'lucky' | 'shadow' | 'purified' | 'lucky_purified'>('normal');
 
   const summary = useMemo(() => {
-    const isLucky = modifier === 'lucky';
+    const isLucky = modifier === 'lucky' || modifier === 'lucky_purified';
     const isShadow = modifier === 'shadow';
-    const isPurified = modifier === 'purified';
+    const isPurified = modifier === 'purified' || modifier === 'lucky_purified';
 
     const fullCost = calculateTotalPowerUpCost(fromLevel, toLevel, isLucky, isShadow, isPurified);
 
@@ -31,29 +31,14 @@ export default function PokemonGoPowerUpCostCalculator() {
     }[] = [];
 
     for (let lvl = fromLevel; lvl < toLevel; lvl += 0.5) {
-      const base = getPowerUpCostForLevel(lvl);
-      let dust = base.stardust;
-      let cnd = base.candy;
-      let xl = base.xlCandy;
-
-      if (isLucky) dust = Math.floor(dust * 0.5);
-      if (isShadow) {
-        dust = Math.floor(dust * 1.2);
-        cnd = Math.floor(cnd * 1.2);
-        xl = Math.floor(xl * 1.2);
-      }
-      if (isPurified) {
-        dust = Math.floor(dust * 0.9);
-        cnd = Math.floor(cnd * 0.9);
-        xl = Math.floor(xl * 0.9);
-      }
+      const stepCost = getAdjustedPowerUpCostForLevel(lvl, isLucky, isShadow, isPurified);
 
       stepsTable.push({
         levelStart: lvl,
         levelEnd: lvl + 0.5,
-        stardust: dust,
-        candy: cnd,
-        xlCandy: xl
+        stardust: stepCost.stardust,
+        candy: stepCost.candy,
+        xlCandy: stepCost.xlCandy
       });
     }
 
@@ -100,12 +85,15 @@ export default function PokemonGoPowerUpCostCalculator() {
                   { id: 'normal', name: 'Regular (100%)' },
                   { id: 'lucky', name: 'Lucky (50% Stardust)' },
                   { id: 'shadow', name: 'Shadow (+20% Cost)' },
-                  { id: 'purified', name: 'Purified (10% Discount)' }
+                  { id: 'purified', name: 'Purified (10% Discount)' },
+                  { id: 'lucky_purified', name: 'Lucky + Purified (0.45x Dust)' }
                 ].map(item => (
                   <button
                     key={item.id}
-                    onClick={() => setModifier(item.id as any)}
+                    onClick={() => setModifier(item.id as 'normal' | 'lucky' | 'shadow' | 'purified' | 'lucky_purified')}
                     className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all ${
+                      item.id === 'lucky_purified' ? 'col-span-2' : ''
+                    } ${
                       modifier === item.id
                         ? 'bg-emerald-500/20 border-emerald-500 text-white'
                         : 'bg-zinc-950/60 border-zinc-800 text-zinc-400 hover:border-zinc-700'

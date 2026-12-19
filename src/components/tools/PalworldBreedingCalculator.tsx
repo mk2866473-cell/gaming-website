@@ -138,7 +138,8 @@ export default function PalworldBreedingCalculator() {
             <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Meta Breeding Combos:</span>
             <div className="flex flex-wrap gap-2">
               {[
-                { name: 'Penking + Bushi = Anubis', a: 'penking', b: 'bushio' },
+                { name: 'Kitsun + Nyafia = Kitsun Noct', a: 'kitsun', b: 'nyafia' },
+                { name: 'Lyleen + Menasting = Lyleen Noct', a: 'lyleen', b: 'menasting' },
                 { name: 'Suzaku + Relaxaurus = Astegon', a: 'suzaku', b: 'relaxaurus' },
                 { name: 'Mossanda + Rayhound = Grizzbolt', a: 'mossanda', b: 'rayhound' },
                 { name: 'Vanwyrm + Anubis = Faleris', a: 'vanwyrm', b: 'anubis' },

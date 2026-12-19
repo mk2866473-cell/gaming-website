@@ -30,19 +30,19 @@ export const BUDDY_DISTANCE_GROUPS: BuddyDistanceGroup[] = [
     km: 1,
     label: '1 km',
     category: 'Fast / Common Evolutions',
-    examples: 'Examples: Magikarp, Gyarados, Pidgey, Caterpie',
+    examples: 'Examples: Pikachu, Magikarp, Gyarados, Pidgey, Caterpie',
   },
   {
     km: 3,
     label: '3 km',
     category: 'Starters & Most Species',
-    examples: 'Examples: Bulbasaur, Charmander, Squirtle, Pikachu, Eevee',
+    examples: 'Examples: Bulbasaur, Charmander, Squirtle, Machop, Gastly',
   },
   {
     km: 5,
     label: '5 km',
     category: 'Rarer & Pseudo-Legendaries',
-    examples: 'Examples: Dratini, Larvitar, Beldum, Bagon, Riolu',
+    examples: 'Examples: Eevee, Dratini, Larvitar, Beldum, Bagon, Riolu',
   },
   {
     km: 20,
@@ -669,7 +669,7 @@ export default function PokemonGoBuddyDistanceCalculator() {
                     <strong className="text-[var(--text)]">Daily Buddy Candy Cap (Approximate):</strong> Pokémon GO enforces an approximate rolling daily candy-earning cap of around <strong>~40 km of walking per 24 hours</strong> across your buddies. The exact cutoff can vary slightly with distance tracking and rolling windows rather than a fixed per-species candy cap.
                   </div>
                   <div className="text-[var(--muted)]">
-                    Tip: You can make a buddy <strong>Excited</strong> (halving candy distance) either immediately with a Poffin or for free by earning emotion points every 30 minutes (playing, feeding berries, taking snapshots, and battling).
+                    Tip: You can make a buddy <strong>Excited</strong> (halving candy distance) either immediately with a Poffin or for free by earning emotion points every 30 minutes (playing, feeding berries, taking snapshots, and battling). Trainers at <strong>Level 31+</strong> also have a chance to earn Candy XL per buddy walk interval (~75% chance at Buddy Level 31+).
                   </div>
                 </div>
               </div>
