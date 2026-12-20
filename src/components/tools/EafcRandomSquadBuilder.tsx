@@ -14,7 +14,7 @@ import {
   SquadRollMode,
   SquadSlotAssignment,
   formatSpineBriefLabel,
-  rerollSingleSlotBrief,
+  rerollSquadSlot,
   rollSquadBriefs,
 } from '../../data/eafcSquadAndEvolutionData';
 
@@ -122,11 +122,7 @@ export default function EafcRandomSquadBuilder({
 
   const handleRerollSlot = (slotIndex: number) => {
     setSlots((prev) =>
-      prev.map((slot, idx) =>
-        idx === slotIndex
-          ? rerollSingleSlotBrief(selectedFormation, slotIndex, rollConfig)
-          : slot
-      )
+      rerollSquadSlot(prev, selectedFormation, slotIndex, rollConfig)
     );
   };
 
@@ -321,7 +317,8 @@ export default function EafcRandomSquadBuilder({
                     League Spine Mode (+{leagueSpinePoints} ={' '}
                     {LEAGUE_SPINE_THRESHOLDS[leagueSpinePoints]} players):
                   </strong>{' '}
-                  Verified league thresholds grant +1 at 3 players, +2 at 5 players, and +3 at 8 players. {LEAGUE_SPINE_THRESHOLDS[leagueSpinePoints]} slots below are assigned to your league spine.
+                  Verified league thresholds grant +1 at 3 players, +2 at 5 players, and +3 at 8 players.{' '}
+                  {briefCounts['spine-league']} of {LEAGUE_SPINE_THRESHOLDS[leagueSpinePoints]} slots below are assigned to your league spine (single-slot re-rolls preserve this spine total).
                 </span>
               ) : (
                 <span>
@@ -329,7 +326,8 @@ export default function EafcRandomSquadBuilder({
                     Nation Spine Mode (+{nationSpinePoints} ={' '}
                     {NATION_SPINE_THRESHOLDS[nationSpinePoints]} players):
                   </strong>{' '}
-                  Verified nation thresholds grant +1 at 2 players, +2 at 5 players, and +3 at 8 players. {NATION_SPINE_THRESHOLDS[nationSpinePoints]} slots below are assigned to your nation spine.
+                  Verified nation thresholds grant +1 at 2 players, +2 at 5 players, and +3 at 8 players.{' '}
+                  {briefCounts['spine-nation']} of {NATION_SPINE_THRESHOLDS[nationSpinePoints]} slots below are assigned to your nation spine (single-slot re-rolls preserve this spine total).
                 </span>
               )}
             </div>

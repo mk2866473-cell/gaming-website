@@ -11,6 +11,7 @@ import {
   calculateGenshinIncomePlan,
   GenshinIncomePlannerInput
 } from '../../data/genshinIncomeData';
+import { CAPTURING_RADIANCE_NOTE } from '../../data/genshinWishSimData';
 
 export default function GenshinPrimogemWishIncomePlanner() {
   const [currentPrimogems, setCurrentPrimogems] = useState<number>(0);
@@ -89,12 +90,17 @@ export default function GenshinPrimogemWishIncomePlanner() {
         </button>
       </div>
 
-      {/* Scope Disclaimer Notice */}
-      <div className="bg-[#070b19] border border-indigo-950 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs text-slate-300">
-        <Compass className="w-4 h-4 text-cyan-400 shrink-0" />
-        <span>
-          <strong className="text-white">Scope Note:</strong> Character Event banner only — the weapon banner&apos;s Epitomized Path is not modelled.
-        </span>
+      {/* Scope & Capturing Radiance Disclaimer Notice */}
+      <div className="bg-[#070b19] border border-indigo-950 rounded-2xl px-4 py-3 flex items-start gap-2.5 text-xs text-slate-300">
+        <Compass className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <div>
+            <strong className="text-white">Scope Note:</strong> Character Event banner only — the weapon banner&apos;s Epitomized Path is not modelled.
+          </div>
+          <div className="text-slate-400">
+            <strong className="text-slate-200">Capturing Radiance:</strong> {CAPTURING_RADIANCE_NOTE}
+          </div>
+        </div>
       </div>
 
       {/* Inputs Grid */}
@@ -415,7 +421,8 @@ export default function GenshinPrimogemWishIncomePlanner() {
                 <div className="flex justify-between items-center py-1.5 border-b border-indigo-950/60 text-rose-300 font-bold">
                   <span>Shortfall to 100% Guarantee:</span>
                   <span className="font-mono text-sm">
-                    {result.shortfallPulls} pulls ({result.shortfallPrimogems.toLocaleString('en-US')} primos)
+                    {result.shortfallPulls} pulls ({result.shortfallPrimogems.toLocaleString('en-US')} primos
+                    {result.leftoverPrimogems > 0 ? `, after −${result.leftoverPrimogems} leftover` : ''})
                   </span>
                 </div>
 
@@ -478,8 +485,8 @@ export default function GenshinPrimogemWishIncomePlanner() {
               <div className="flex items-start gap-2 bg-[#070b19] border border-indigo-950 p-3 rounded-xl">
                 <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
-                  <strong className="text-white">Note on Averages:</strong> The average case (≈93.5 pulls from zero pity with no guarantee) represents what typically happens across thousands of players. It is{' '}
-                  <strong className="text-amber-300">an average, not a guarantee</strong>. If the character is a must-have, always budget against the worst case.
+                  <strong className="text-white">Note on Averages:</strong> The average case (≈93.5 pulls from zero pity with no guarantee) uses the 50/50 baseline and represents what typically happens across thousands of players. {CAPTURING_RADIANCE_NOTE} It is{' '}
+                  <strong className="text-amber-300">an average, not a guarantee</strong> — if the character is a must-have, always budget against the worst case.
                 </p>
               </div>
 

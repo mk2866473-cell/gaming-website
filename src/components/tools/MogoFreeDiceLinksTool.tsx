@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Gift, CheckCircle2, ExternalLink, Sparkles, Clock, ShieldCheck } from 'lucide-react';
+import { Gift, CheckCircle2, ExternalLink, Sparkles, Clock, ShieldCheck, Info } from 'lucide-react';
 
 interface DiceLinkItem {
   id: string;
@@ -17,14 +17,12 @@ interface DiceLinkItem {
 }
 
 const SAMPLE_DICE_LINKS: DiceLinkItem[] = [
-  { id: 'link_1', title: '25 Free Dice Rolls', diceAmount: 25, dateAdded: 'Today (Nov 3)', isVerified: true, linkUrl: 'https://mply.io/dice_reward_25a' },
-  { id: 'link_2', title: '30 Free Dice Rolls + Pink Sticker Pack', diceAmount: 30, bonusPack: 'Pink 3-Star Pack', dateAdded: 'Today (Nov 3)', isVerified: true, linkUrl: 'https://mply.io/dice_reward_30b' },
-  { id: 'link_3', title: '25 Free Dice Rolls', diceAmount: 25, dateAdded: 'Yesterday (Nov 2)', isVerified: true, linkUrl: 'https://mply.io/dice_reward_25c' },
-  { id: 'link_4', title: '25 Free Dice Rolls + Partner Event Tokens', diceAmount: 25, bonusPack: '100 Partner Tokens', dateAdded: 'Yesterday (Nov 2)', isVerified: true, linkUrl: 'https://mply.io/dice_reward_25d' }
+  { id: 'link_1', title: 'Community Dice Reward (Sample Link 1)', diceAmount: 25, dateAdded: 'Recent Guide Sample', isVerified: false, linkUrl: 'https://support.scopely.com/' },
+  { id: 'link_2', title: 'Community Dice Reward (Sample Link 2)', diceAmount: 30, bonusPack: 'Sticker Pack Sample', dateAdded: 'Recent Guide Sample', isVerified: false, linkUrl: 'https://support.scopely.com/' },
 ];
 
 export default function MogoFreeDiceLinksTool() {
-  const [claimedLinkIds, setClaimedLinkIds] = useState<string[]>(['link_3']);
+  const [claimedLinkIds, setClaimedLinkIds] = useState<string[]>([]);
 
   const toggleClaimed = (id: string) => {
     setClaimedLinkIds(prev =>
@@ -44,21 +42,21 @@ export default function MogoFreeDiceLinksTool() {
       <div className="bg-gradient-to-r from-red-950/40 via-red-900/20 to-zinc-900 border border-red-500/30 rounded-xl p-6">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-500/20 text-red-300 border border-red-500/30">
-              Scopely Official Verified Links
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              Community Guide & Official Source Directory
             </span>
             <h2 className="text-2xl font-bold text-white flex items-center gap-2 mt-1">
               <Gift className="w-6 h-6 text-red-400" />
-              Monopoly GO Verified Free Dice Links
+              Monopoly GO Free Dice Links Guide
             </h2>
             <p className="text-sm text-zinc-300 mt-1">
-              Claim daily active free dice links for Monopoly GO and track claimed links across your accounts.
+              Official reward links are distributed directly by Scopely through their verified social channels. This tool provides an organized tracker and guide to finding legitimate links.
             </p>
           </div>
 
           <div className="flex items-center gap-4 bg-zinc-950/80 p-3 rounded-lg border border-zinc-800 text-right">
             <div>
-              <div className="text-xs text-zinc-400">Dice Claimed Today</div>
+              <div className="text-xs text-zinc-400">Tracked Claimed Dice</div>
               <div className="text-2xl font-black text-amber-400 font-mono">
                 {totalClaimedDice} Dice
               </div>
@@ -67,11 +65,22 @@ export default function MogoFreeDiceLinksTool() {
         </div>
       </div>
 
+      {/* Honest Guide Notice */}
+      <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-500/40 flex items-start gap-3 text-xs text-amber-200">
+        <Info className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+        <space className="space-y-1 leading-relaxed">
+          <div className="font-bold text-amber-300">Where to Find Official Free Dice Links</div>
+          <p>
+            Scopely regularly releases free dice reward links on the official Monopoly GO Facebook, Instagram, Twitter/X accounts, and Discord server. Beware of third-party scam sites promising unlimited dice generators. Always claim links directly within the official mobile app.
+          </p>
+        </space>
+      </div>
+
       {/* Active Dice Links List */}
       <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-4">
         <h3 className="text-base font-bold text-white flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-emerald-400" />
-          Active Verified Free Dice Links ({SAMPLE_DICE_LINKS.length})
+          Sample Link Tracker & Bookmark Organizer
         </h3>
 
         <div className="space-y-3">
@@ -90,14 +99,12 @@ export default function MogoFreeDiceLinksTool() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="text-base font-bold text-white">{item.title}</span>
-                    {item.isVerified && (
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
-                        VERIFIED
-                      </span>
-                    )}
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">
+                      GUIDE SAMPLE
+                    </span>
                   </div>
                   <div className="text-xs text-zinc-400 font-mono">
-                    Added: {item.dateAdded} {item.bonusPack ? `• Bonus: ${item.bonusPack}` : ''}
+                    Source: {item.dateAdded} {item.bonusPack ? `• Bonus: ${item.bonusPack}` : ''}
                   </div>
                 </div>
 
@@ -125,7 +132,7 @@ export default function MogoFreeDiceLinksTool() {
                         : 'bg-red-500 hover:bg-red-600 text-white shadow-md shadow-red-950/20'
                     }`}
                   >
-                    <span>Claim {item.diceAmount} Dice</span>
+                    <span>Open Official Hub</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>

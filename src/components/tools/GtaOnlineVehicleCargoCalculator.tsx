@@ -226,6 +226,17 @@ export default function GtaOnlineVehicleCargoCalculator() {
             </div>
           )}
 
+          {saleMode === 'collection' && !result.isCollectionValid && (
+            <div className="bg-amber-950/40 border border-amber-500/40 rounded-xl px-4 py-2.5 flex items-center gap-2 text-xs text-amber-200">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>
+                Collection Bonus requires exact set size: select {collectionSize} total cars (currently{' '}
+                {result.totalCars}) to earn +
+                {formatUsd(VEHICLE_CARGO_COLLECTION_BONUSES[collectionSize])}.
+              </span>
+            </div>
+          )}
+
           {/* Per-Range Car Inputs */}
           {VEHICLE_CARGO_RANGES.map((r) => {
             const count = countById[r.id];
@@ -311,12 +322,28 @@ export default function GtaOnlineVehicleCargoCalculator() {
                 </span>
               </div>
               {saleMode === 'collection' && (
-                <div className="col-span-2 bg-cyan-950/30 border border-cyan-500/40 p-3 rounded-xl flex items-center justify-between">
-                  <span className="text-cyan-300 text-[11px] uppercase font-bold">
+                <div
+                  className={`col-span-2 p-3 rounded-xl flex items-center justify-between gap-2 border ${
+                    result.isCollectionValid
+                      ? 'bg-cyan-950/30 border-cyan-500/40'
+                      : 'bg-amber-950/30 border-amber-500/40'
+                  }`}
+                >
+                  <span
+                    className={`text-[11px] uppercase font-bold ${
+                      result.isCollectionValid ? 'text-cyan-300' : 'text-amber-300'
+                    }`}
+                  >
                     Collection Bonus ({collectionSize}-Car Set)
                   </span>
-                  <span className="text-cyan-200 font-bold text-sm">
-                    +{formatUsd(result.collectionBonus)}
+                  <span
+                    className={`font-bold text-sm ${
+                      result.isCollectionValid ? 'text-cyan-200' : 'text-amber-200'
+                    }`}
+                  >
+                    {result.isCollectionValid
+                      ? `+${formatUsd(result.collectionBonus)}`
+                      : `$0 (Need ${collectionSize} Cars)`}
                   </span>
                 </div>
               )}

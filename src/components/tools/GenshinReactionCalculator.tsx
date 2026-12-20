@@ -6,13 +6,15 @@
 import React, { useMemo, useState } from 'react';
 import { Flame, Layers, RotateCcw, Shield, Sparkles, Zap } from 'lucide-react';
 
-export type ReactionFamily = 'amplifying' | 'transformative';
+export type ReactionFamily = 'amplifying' | 'transformative' | 'additive';
 
 export type GenshinReactionId =
   | 'vaporize_1_5'
   | 'vaporize_2_0'
   | 'melt_1_5'
   | 'melt_2_0'
+  | 'aggravate'
+  | 'spread'
   | 'overloaded'
   | 'superconduct'
   | 'electro_charged'
@@ -151,6 +153,24 @@ export const GENSHIN_REACTIONS: GenshinReactionMeta[] = [
     triggerNote: 'Pyro triggers on Cryo aura',
     dmgElement: 'Pyro',
   },
+  {
+    id: 'spread',
+    name: 'Spread (Dendro on Quicken)',
+    shortLabel: 'Spread (1.25×)',
+    family: 'additive',
+    multiplier: 1.25,
+    triggerNote: 'Dendro triggers on Quickened aura',
+    dmgElement: 'Dendro',
+  },
+  {
+    id: 'aggravate',
+    name: 'Aggravate (Electro on Quicken)',
+    shortLabel: 'Aggravate (1.15×)',
+    family: 'additive',
+    multiplier: 1.15,
+    triggerNote: 'Electro triggers on Quickened aura',
+    dmgElement: 'Electro',
+  },
 ];
 
 export interface LevelBaseDamageAnchor {
@@ -159,35 +179,42 @@ export interface LevelBaseDamageAnchor {
 }
 
 /**
- * Standard Genshin Impact Transformative Reaction Level Multiplier anchors (Lv 1–90).
- * Intermediate integer levels are linearly interpolated between 10-level anchors.
+ * Exact Genshin Impact Character Level Multiplier table for Levels 1–90
+ * used by Transformative and Catalyze (Aggravate / Spread) reactions.
+ * Index 0 is NaN (unused); indices 1..90 map 1-to-1 to Character Level 1..90.
  */
-export const LEVEL_BASE_DAMAGE_TABLE: LevelBaseDamageAnchor[] = [
-  { level: 1, baseDamage: 17.17 },
-  { level: 10, baseDamage: 34.14 },
-  { level: 20, baseDamage: 80.58 },
-  { level: 30, baseDamage: 136.29 },
-  { level: 40, baseDamage: 207.38 },
-  { level: 50, baseDamage: 323.6 },
-  { level: 60, baseDamage: 492.88 },
-  { level: 70, baseDamage: 765.64 },
-  { level: 80, baseDamage: 1077.44 },
-  { level: 90, baseDamage: 1446.85 },
+export const LEVEL_BASE_DAMAGE_BY_LEVEL: number[] = [
+  Number.NaN, // Level 0 (unused)
+  17.165606, 18.535048, 19.904854, 21.274902, 22.6454,
+  24.649612, 26.640642, 28.868587, 31.36768, 34.143345,
+  37.201, 40.66, 44.446667, 48.56352, 53.74848,
+  59.081898, 64.420044, 69.72446, 75.12314, 80.58478,
+  86.11203, 91.70374, 97.24463, 102.812645, 108.40956,
+  113.20169, 118.102905, 122.97932, 129.72733, 136.29291,
+  142.67085, 149.02902, 155.41699, 161.8255, 169.10631,
+  176.51808, 184.07274, 191.70952, 199.55692, 207.38205,
+  215.3989, 224.16566, 233.50217, 243.35057, 256.06308,
+  268.5435, 281.52606, 295.01364, 309.0672, 323.6016,
+  336.75754, 350.5303, 364.4827, 378.61917, 398.6004,
+  416.39825, 434.387, 452.95105, 472.60623, 492.8849,
+  513.56854, 539.1032, 565.51056, 592.53876, 624.4434,
+  651.47015, 679.4968, 707.79407, 736.67145, 765.64026,
+  794.7734, 824.67737, 851.1578, 877.74207, 914.2291,
+  946.74677, 979.4114, 1011.223, 1044.7917, 1077.4437,
+  1109.9976, 1142.9766, 1176.3695, 1210.1844, 1253.8357,
+  1288.9528, 1325.4841, 1363.4569, 1405.0974, 1446.8535,
 ];
+
+export const LEVEL_BASE_DAMAGE_TABLE: LevelBaseDamageAnchor[] = [
+  1, 10, 20, 30, 40, 50, 60, 70, 80, 90,
+].map((level) => ({
+  level,
+  baseDamage: LEVEL_BASE_DAMAGE_BY_LEVEL[level],
+}));
 
 export function getLevelBaseDamage(level: number): number {
   const clamped = Math.min(90, Math.max(1, Math.round(Number.isFinite(level) ? level : 90)));
-
-  for (let i = 0; i < LEVEL_BASE_DAMAGE_TABLE.length; i++) {
-    const cur = LEVEL_BASE_DAMAGE_TABLE[i];
-    if (cur.level === clamped) return cur.baseDamage;
-    const next = LEVEL_BASE_DAMAGE_TABLE[i + 1];
-    if (next && clamped > cur.level && clamped < next.level) {
-      const t = (clamped - cur.level) / (next.level - cur.level);
-      return cur.baseDamage + t * (next.baseDamage - cur.baseDamage);
-    }
-  }
-  return LEVEL_BASE_DAMAGE_TABLE[LEVEL_BASE_DAMAGE_TABLE.length - 1].baseDamage;
+  return LEVEL_BASE_DAMAGE_BY_LEVEL[clamped] ?? LEVEL_BASE_DAMAGE_BY_LEVEL[90];
 }
 
 export function calculatePiecewiseResMultiplier(enemyResPct: number): {
@@ -223,7 +250,11 @@ export function getEmDiminishingReturnsTable(family: ReactionFamily): EmMileston
   const milestones = [0, 200, 500, 1000];
   return milestones.map((em) => {
     const bonusFraction =
-      family === 'amplifying' ? (2.78 * em) / (em + 1400) : (16 * em) / (em + 2000);
+      family === 'amplifying'
+        ? (2.78 * em) / (em + 1400)
+        : family === 'additive'
+        ? (5 * em) / (em + 1200)
+        : (16 * em) / (em + 2000);
     return {
       em,
       bonusPct: bonusFraction * 100,
@@ -374,6 +405,45 @@ export function calculateGenshinReaction(input: GenshinReactionInput): GenshinRe
     };
   }
 
+  if (reaction.family === 'additive') {
+    // Catalyze additive reaction (Aggravate 1.15× / Spread 1.25×):
+    // Flat Base DMG Bonus = ReactionMult × LevelMultiplier × (1 + (5 × EM) / (EM + 1200) + Bonus%)
+    const emBonusFraction = (5 * emUsed) / (emUsed + 1200);
+    const emBonusPct = emBonusFraction * 100;
+    const emFactor = 1 + emBonusFraction;
+    const totalScaleFactor = 1 + emBonusFraction + reactionBonusFraction;
+    const baseScaleNoEm = 1 + reactionBonusFraction;
+
+    const damageAtZeroEm = reaction.multiplier * levelBaseDamage * baseScaleNoEm;
+    const finalDamage = reaction.multiplier * levelBaseDamage * totalScaleFactor;
+    const emDamageGain = finalDamage - damageAtZeroEm;
+    const emShareOfTotalPct = finalDamage > 0 ? (emDamageGain / finalDamage) * 100 : 0;
+
+    return {
+      valid: true,
+      reaction,
+      characterLevelUsed,
+      emUsed,
+      reactionBonusPctUsed,
+      enemyResPctUsed,
+      preReactionHitDmgUsed,
+      levelBaseDamage,
+      emBonusFraction,
+      emBonusPct,
+      emFactor,
+      reactionBonusFraction,
+      totalScaleFactor,
+      totalAmplifyingMultiplier: reaction.multiplier,
+      resMult,
+      resBranchLabel,
+      damageAtZeroEm,
+      finalDamage,
+      emDamageGain,
+      emShareOfTotalPct,
+      diminishingReturns,
+    };
+  }
+
   // Transformative reaction
   const emBonusFraction = (16 * emUsed) / (emUsed + 2000);
   const emBonusPct = emBonusFraction * 100;
@@ -464,7 +534,9 @@ export default function GenshinReactionCalculator() {
 
   const amplifyingReactions = GENSHIN_REACTIONS.filter((r) => r.family === 'amplifying');
   const transformativeReactions = GENSHIN_REACTIONS.filter((r) => r.family === 'transformative');
+  const additiveReactions = GENSHIN_REACTIONS.filter((r) => r.family === 'additive');
   const isAmplifying = result.reaction.family === 'amplifying';
+  const isAdditive = result.reaction.family === 'additive';
 
   return (
     <div className="space-y-6">
@@ -496,14 +568,14 @@ export default function GenshinReactionCalculator() {
             <span className="block text-xs font-semibold text-[var(--text-soft)]">
               1. Reaction Family
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => {
-                  if (isAmplifying) setReactionId('hyperbloom');
+                  if (isAmplifying || isAdditive) setReactionId('hyperbloom');
                 }}
                 className={`rounded-xl border p-3 text-left transition-colors ${
-                  !isAmplifying
+                  !isAmplifying && !isAdditive
                     ? 'border-[var(--primary)] bg-[var(--primary)]/15'
                     : 'border-[var(--border)] bg-[var(--bg)] hover:border-[var(--primary)]/40'
                 }`}
@@ -512,7 +584,26 @@ export default function GenshinReactionCalculator() {
                   Transformative (9)
                 </div>
                 <p className="text-[11px] text-[var(--muted)] mt-1 leading-snug">
-                  Flat reaction hit from Level, EM, and Enemy RES. Cannot Crit; ignores ATK &amp; DEF.
+                  Flat hit from Level, EM, and Enemy RES. Cannot Crit; ignores ATK &amp; DEF.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isAdditive) setReactionId('aggravate');
+                }}
+                className={`rounded-xl border p-3 text-left transition-colors ${
+                  isAdditive
+                    ? 'border-[var(--primary)] bg-[var(--primary)]/15'
+                    : 'border-[var(--border)] bg-[var(--bg)] hover:border-[var(--primary)]/40'
+                }`}
+              >
+                <div className="text-xs font-semibold text-[var(--text)]">
+                  Catalyze (2)
+                </div>
+                <p className="text-[11px] text-[var(--muted)] mt-1 leading-snug">
+                  Aggravate &amp; Spread add flat Base DMG from Level + EM before DMG% &amp; Crit.
                 </p>
               </button>
 
@@ -531,7 +622,7 @@ export default function GenshinReactionCalculator() {
                   Amplifying (4)
                 </div>
                 <p className="text-[11px] text-[var(--muted)] mt-1 leading-snug">
-                  Multiplies your triggering hit (1.5× or 2.0×) scaled by EM; keeps ATK &amp; Crit.
+                  Multiplies triggering hit (1.5× or 2.0×) scaled by EM; keeps ATK &amp; Crit.
                 </p>
               </button>
             </div>
@@ -558,6 +649,13 @@ export default function GenshinReactionCalculator() {
                   </option>
                 ))}
               </optgroup>
+              <optgroup label="Catalyze / Additive (Aggravate & Spread Base DMG Bonus)">
+                {additiveReactions.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.shortLabel}
+                  </option>
+                ))}
+              </optgroup>
               <optgroup label="Amplifying (Multiplies Triggering Hit by 1.5× / 2.0× + EM)">
                 {amplifyingReactions.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -568,7 +666,7 @@ export default function GenshinReactionCalculator() {
             </select>
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]">
               <span className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-medium text-[var(--text-soft)]">
-                {isAmplifying ? 'Amplifying' : 'Transformative'}
+                {isAmplifying ? 'Amplifying' : isAdditive ? 'Catalyze / Additive' : 'Transformative'}
               </span>
               <span>
                 {result.reaction.triggerNote} • Deals {result.reaction.dmgElement} DMG
@@ -777,7 +875,7 @@ export default function GenshinReactionCalculator() {
               Reaction Output
             </h2>
             <span className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-soft)]">
-              {isAmplifying ? 'Amplifying Formula' : 'Transformative Formula'}
+              {isAmplifying ? 'Amplifying Formula' : isAdditive ? 'Catalyze Formula' : 'Transformative Formula'}
             </span>
           </div>
 
@@ -795,7 +893,11 @@ export default function GenshinReactionCalculator() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-xl border border-[var(--primary)]/40 bg-[var(--primary)]/10 p-4">
                   <div className="text-xs text-[var(--text-soft)]">
-                    {isAmplifying ? 'Final Amplified Hit DMG' : 'Final Reaction Damage'}
+                    {isAmplifying
+                      ? 'Final Amplified Hit DMG'
+                      : isAdditive
+                      ? 'Flat Additive Base DMG Bonus'
+                      : 'Final Reaction Damage'}
                   </div>
                   <div
                     data-testid="gi-rxn-final-dmg"
@@ -806,6 +908,8 @@ export default function GenshinReactionCalculator() {
                   <div className="text-[11px] text-[var(--muted)] mt-0.5 tabular-nums">
                     {isAmplifying
                       ? `${result.totalAmplifyingMultiplier.toFixed(3)}× total reaction mult`
+                      : isAdditive
+                      ? `Added to ${result.reaction.dmgElement} Base DMG (${result.reaction.multiplier.toFixed(2)}×)`
                       : `${result.reaction.dmgElement} DMG • ${result.reaction.multiplier.toFixed(2)}× base`}
                   </div>
                 </div>
@@ -825,16 +929,24 @@ export default function GenshinReactionCalculator() {
 
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
                   <div className="text-xs text-[var(--muted)]">
-                    {isAmplifying ? 'Total Reaction Multiplier' : 'Enemy RES Multiplier'}
+                    {isAmplifying
+                      ? 'Total Reaction Multiplier'
+                      : isAdditive
+                      ? 'Level Base × Reaction Mult'
+                      : 'Enemy RES Multiplier'}
                   </div>
                   <div className="mt-1.5 text-2xl sm:text-3xl font-bold font-mono text-[var(--text)] tabular-nums">
                     {isAmplifying
                       ? `${result.totalAmplifyingMultiplier.toFixed(3)}×`
+                      : isAdditive
+                      ? formatNumber(result.levelBaseDamage * result.reaction.multiplier, 1)
                       : `${result.resMult.toFixed(3)}×`}
                   </div>
                   <div className="text-[11px] text-[var(--muted)] mt-0.5 tabular-nums">
                     {isAmplifying
                       ? `${result.reaction.multiplier}× base × ${result.totalScaleFactor.toFixed(4)}`
+                      : isAdditive
+                      ? `Pre-DMG%, Crit, DEF & RES`
                       : result.resBranchLabel}
                   </div>
                 </div>
@@ -870,6 +982,29 @@ export default function GenshinReactionCalculator() {
                       </strong>
                     </p>
                   </div>
+                ) : isAdditive ? (
+                  <div className="space-y-1.5 text-xs text-[var(--text-soft)] font-mono tabular-nums">
+                    <p className="break-words">
+                      EM Factor = 1 + 5 × {result.emUsed} / ({result.emUsed} + 1200) ={' '}
+                      <strong className="text-[var(--text)]">
+                        {result.emFactor.toFixed(4)}× (+{result.emBonusPct.toFixed(2)}%)
+                      </strong>
+                    </p>
+                    <p className="break-words">
+                      Flat Base Bonus = {result.reaction.multiplier}× × {result.levelBaseDamage.toFixed(2)} (Lv{' '}
+                      {result.characterLevelUsed}) × ({result.emFactor.toFixed(4)} +{' '}
+                      {result.reactionBonusFraction.toFixed(2)}) ={' '}
+                      <strong className="text-[var(--primary-light)]">
+                        +{formatNumber(result.finalDamage, 1)} Base DMG
+                      </strong>
+                    </p>
+                    <p className="text-[11px] text-[var(--muted)] font-sans flex items-center gap-1.5 pt-0.5">
+                      <Shield className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        Added to your hit&apos;s Base DMG before Elemental DMG%, Crit, DEF, and Enemy RES ({result.resMult.toFixed(3)}×). EM adds {result.emShareOfTotalPct.toFixed(1)}% of this flat bonus.
+                      </span>
+                    </p>
+                  </div>
                 ) : (
                   <div className="space-y-1.5 text-xs text-[var(--text-soft)] font-mono tabular-nums">
                     <p className="break-words">
@@ -901,7 +1036,7 @@ export default function GenshinReactionCalculator() {
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[var(--text)]">
-                    EM Diminishing Returns ({isAmplifying ? 'Amplifying' : 'Transformative'} Curve)
+                    EM Diminishing Returns ({isAmplifying ? 'Amplifying' : isAdditive ? 'Catalyze / Additive' : 'Transformative'} Curve)
                   </span>
                   <span className="text-[11px] text-[var(--muted)]">
                     Click an EM benchmark to test
@@ -944,7 +1079,7 @@ export default function GenshinReactionCalculator() {
                     Character Level Base Damage Table (Lv 1–90)
                   </div>
                   <span className="text-[11px] text-[var(--muted)]">
-                    10-level published anchors (interpolated in between)
+                    Exact per-level game table (Lv {result.characterLevelUsed}: {result.levelBaseDamage.toFixed(2)})
                   </span>
                 </div>
 

@@ -33,13 +33,13 @@ export interface TradeOfferItem {
 
 export const VARIANT_MULTIPLIERS: Record<PS99Variant, { label: string; mult: number; badgeColor: string }> = {
   regular: { label: 'Regular', mult: 1.0, badgeColor: 'bg-zinc-800 text-zinc-300' },
-  golden: { label: 'Golden', mult: 1.25, badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
-  rainbow: { label: 'Rainbow', mult: 1.75, badgeColor: 'bg-gradient-to-r from-red-500/20 via-yellow-500/20 to-blue-500/20 text-cyan-200 border-cyan-400/40' },
-  shiny: { label: 'Shiny', mult: 1.6, badgeColor: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40' },
-  shiny_rainbow: { label: 'Shiny Rainbow', mult: 2.8, badgeColor: 'bg-gradient-to-r from-fuchsia-500/30 via-cyan-500/30 to-amber-500/30 text-amber-200 border-amber-300/50' }
+  golden: { label: 'Golden', mult: 4.0, badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+  rainbow: { label: 'Rainbow', mult: 8.0, badgeColor: 'bg-gradient-to-r from-red-500/20 via-yellow-500/20 to-blue-500/20 text-cyan-200 border-cyan-400/40' },
+  shiny: { label: 'Shiny', mult: 10.0, badgeColor: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40' },
+  shiny_rainbow: { label: 'Shiny Rainbow', mult: 18.0, badgeColor: 'bg-gradient-to-r from-fuchsia-500/30 via-cyan-500/30 to-amber-500/30 text-amber-200 border-amber-300/50' }
 };
 
-// Verified PS99 Trading Values & RAP Data (2026 Active Market)
+// Sample / Estimated PS99 Trading Values & RAP Data (Community Plaza Benchmarks — Always Check In-Game Terminal)
 export const PS99_ITEMS_DATABASE: PS99Item[] = [
   // TITANICS
   {
@@ -363,22 +363,6 @@ export const PS99_ITEMS_DATABASE: PS99Item[] = [
     borderColor: 'border-cyan-400',
     glowColor: 'shadow-cyan-500/30',
     canHaveVariants: true
-  },
-  {
-    id: 'huge-scam-rock',
-    name: 'Huge Ghost Fox (RAP Manipulated)',
-    category: 'huge',
-    value: 70000000, // True Value 70M
-    rap: 195000000,  // Fake RAP 195M!
-    demand: 2.5,
-    trend: 'manipulated',
-    rarity: 'Huge',
-    icon: '🦊',
-    bgGradient: 'from-rose-950/40 via-red-900/30 to-zinc-900',
-    borderColor: 'border-rose-500',
-    glowColor: 'shadow-rose-500/30',
-    canHaveVariants: true,
-    notes: 'RAP MANIPULATED! Recent kiosk fake auctions pumped RAP by 178% over true liquidity value.'
   },
 
   // EXCLUSIVES

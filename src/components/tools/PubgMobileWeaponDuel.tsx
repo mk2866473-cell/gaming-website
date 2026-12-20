@@ -27,6 +27,8 @@ export default function PubgMobileWeaponDuel() {
   const [rightWeaponId, setRightWeaponId] = useState<string>('m416');
   const [armorLevel, setArmorLevel] = useState<PubgArmorLevel>(2);
   const [hitZone, setHitZone] = useState<PubgHitZone>('chest');
+  const [leftPelletsHit, setLeftPelletsHit] = useState<number>(9);
+  const [rightPelletsHit, setRightPelletsHit] = useState<number>(9);
 
   const leftWeapon = useMemo(() => getWeaponById(leftWeaponId), [leftWeaponId]);
   const rightWeapon = useMemo(
@@ -41,8 +43,10 @@ export default function PubgMobileWeaponDuel() {
         rightWeapon,
         armorLevel,
         hitZone,
+        leftPelletsHit: leftWeapon.weaponClass === 'Shotgun' ? leftPelletsHit : 1,
+        rightPelletsHit: rightWeapon.weaponClass === 'Shotgun' ? rightPelletsHit : 1,
       }),
-    [leftWeapon, rightWeapon, armorLevel, hitZone]
+    [leftWeapon, rightWeapon, armorLevel, hitZone, leftPelletsHit, rightPelletsHit]
   );
 
   const allArmorComparisons = useMemo(
@@ -53,14 +57,18 @@ export default function PubgMobileWeaponDuel() {
           rightWeapon,
           armorLevel: tier.level,
           hitZone,
+          leftPelletsHit: leftWeapon.weaponClass === 'Shotgun' ? leftPelletsHit : 1,
+          rightPelletsHit: rightWeapon.weaponClass === 'Shotgun' ? rightPelletsHit : 1,
         })
       ),
-    [leftWeapon, rightWeapon, hitZone]
+    [leftWeapon, rightWeapon, hitZone, leftPelletsHit, rightPelletsHit]
   );
 
   const handleSwap = () => {
     setLeftWeaponId(rightWeaponId);
     setRightWeaponId(leftWeaponId);
+    setLeftPelletsHit(rightPelletsHit);
+    setRightPelletsHit(leftPelletsHit);
   };
 
   const applyDuelPreset = (leftId: string, rightId: string, lv: PubgArmorLevel) => {
@@ -68,6 +76,8 @@ export default function PubgMobileWeaponDuel() {
     setRightWeaponId(rightId);
     setArmorLevel(lv);
     setHitZone('chest');
+    setLeftPelletsHit(9);
+    setRightPelletsHit(9);
   };
 
   return (
@@ -167,7 +177,7 @@ export default function PubgMobileWeaponDuel() {
 
         {/* Weapon Selectors */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
+          <div className="space-y-2.5">
             <label
               htmlFor="duel-weapon-a"
               className="block text-xs font-bold text-[var(--text-soft)]"
@@ -190,9 +200,36 @@ export default function PubgMobileWeaponDuel() {
                 </option>
               ))}
             </select>
+
+            {leftWeapon.weaponClass === 'Shotgun' &&
+              leftWeapon.pelletDamage &&
+              leftWeapon.pelletCount && (
+                <div className="p-3 rounded-xl bg-[var(--surface-raised)] border border-[var(--border)] space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <label
+                      htmlFor="duel-pellets-a"
+                      className="font-bold text-[var(--text-soft)]"
+                    >
+                      Weapon A Pellets Landed ({leftWeapon.pelletDamage} base dmg/pellet)
+                    </label>
+                    <span className="font-mono font-bold text-[var(--accent)] tabular-nums">
+                      {leftPelletsHit} / {leftWeapon.pelletCount}
+                    </span>
+                  </div>
+                  <input
+                    id="duel-pellets-a"
+                    type="range"
+                    min={1}
+                    max={leftWeapon.pelletCount}
+                    value={leftPelletsHit}
+                    onChange={(e) => setLeftPelletsHit(parseInt(e.target.value, 10))}
+                    className="w-full accent-[var(--primary)] cursor-pointer"
+                  />
+                </div>
+              )}
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2.5">
             <label
               htmlFor="duel-weapon-b"
               className="block text-xs font-bold text-[var(--text-soft)]"
@@ -215,6 +252,33 @@ export default function PubgMobileWeaponDuel() {
                 </option>
               ))}
             </select>
+
+            {rightWeapon.weaponClass === 'Shotgun' &&
+              rightWeapon.pelletDamage &&
+              rightWeapon.pelletCount && (
+                <div className="p-3 rounded-xl bg-[var(--surface-raised)] border border-[var(--border)] space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <label
+                      htmlFor="duel-pellets-b"
+                      className="font-bold text-[var(--text-soft)]"
+                    >
+                      Weapon B Pellets Landed ({rightWeapon.pelletDamage} base dmg/pellet)
+                    </label>
+                    <span className="font-mono font-bold text-[var(--accent)] tabular-nums">
+                      {rightPelletsHit} / {rightWeapon.pelletCount}
+                    </span>
+                  </div>
+                  <input
+                    id="duel-pellets-b"
+                    type="range"
+                    min={1}
+                    max={rightWeapon.pelletCount}
+                    value={rightPelletsHit}
+                    onChange={(e) => setRightPelletsHit(parseInt(e.target.value, 10))}
+                    className="w-full accent-[var(--primary)] cursor-pointer"
+                  />
+                </div>
+              )}
           </div>
         </div>
       </div>
@@ -281,10 +345,13 @@ export default function PubgMobileWeaponDuel() {
             </div>
 
             {metrics.usedFallbackChest && (
-              <p className="text-xs text-amber-200">
-                Using Chest Core (1.0×) — 217G {hitZone} multiplier not
-                specified for {metrics.weapon.weaponClass}.
-              </p>
+              <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>
+                  217G model-assumption {hitZone} multiplier is not specified for{' '}
+                  {metrics.weapon.weaponClass}; displaying Chest Core (1.0×) fallback.
+                </span>
+              </div>
             )}
 
             <div className="grid grid-cols-2 gap-3">
@@ -295,6 +362,12 @@ export default function PubgMobileWeaponDuel() {
                 <div className="text-xl font-extrabold font-mono tabular-nums text-[var(--accent)] mt-0.5">
                   {metrics.damagePerHitDisplay}
                 </div>
+                {metrics.weapon.weaponClass === 'Shotgun' &&
+                  metrics.weapon.pelletCount && (
+                    <div className="text-[11px] font-mono text-[var(--text-soft)] tabular-nums mt-0.5">
+                      {metrics.pelletsCounted}/{metrics.weapon.pelletCount} pellets
+                    </div>
+                  )}
               </div>
               <div className="p-3 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)]">
                 <div className="text-[11px] text-[var(--text-soft)]">

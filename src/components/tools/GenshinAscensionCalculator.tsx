@@ -21,6 +21,8 @@ export interface AscensionPhaseCost {
   phase: 1 | 2 | 3 | 4 | 5 | 6;
   levelRangeLabel: string;
   mora: number;
+  expRequired: number;
+  levelingMora: number;
   slivers: number;
   fragments: number;
   chunks: number;
@@ -58,10 +60,19 @@ export interface GenshinAscensionResult {
   };
   localSpecialty: number;
   bossMaterials: number;
+  totalExp: number;
+  includesPhase0Leveling: boolean;
   approxHerosWit: number;
   approxLevelingMora: number;
 }
 
+export const PHASE_0_LEVELING = {
+  levelRangeLabel: '1 → 20',
+  expRequired: 120175,
+  levelingMora: 24035,
+};
+
+export const TOTAL_EXP_1_TO_90 = 8362650;
 export const TOTAL_HEROS_WIT_1_TO_90 = 419;
 export const APPROX_LEVELING_MORA_1_TO_90 = 1672530;
 
@@ -90,6 +101,8 @@ export const ASCENSION_PHASE_COSTS: AscensionPhaseCost[] = [
     phase: 1,
     levelRangeLabel: '20 → 40',
     mora: 20000,
+    expRequired: 578325,
+    levelingMora: 115665,
     slivers: 1,
     fragments: 0,
     chunks: 0,
@@ -98,12 +111,14 @@ export const ASCENSION_PHASE_COSTS: AscensionPhaseCost[] = [
     uncommon: 0,
     rare: 0,
     localSpecialty: 3,
-    bossMaterials: 2,
+    bossMaterials: 0,
   },
   {
     phase: 2,
     levelRangeLabel: '40 → 50',
     mora: 40000,
+    expRequired: 579100,
+    levelingMora: 115820,
     slivers: 0,
     fragments: 3,
     chunks: 0,
@@ -112,12 +127,14 @@ export const ASCENSION_PHASE_COSTS: AscensionPhaseCost[] = [
     uncommon: 0,
     rare: 0,
     localSpecialty: 10,
-    bossMaterials: 4,
+    bossMaterials: 2,
   },
   {
     phase: 3,
     levelRangeLabel: '50 → 60',
     mora: 60000,
+    expRequired: 854125,
+    levelingMora: 170825,
     slivers: 0,
     fragments: 6,
     chunks: 0,
@@ -126,12 +143,14 @@ export const ASCENSION_PHASE_COSTS: AscensionPhaseCost[] = [
     uncommon: 12,
     rare: 0,
     localSpecialty: 20,
-    bossMaterials: 8,
+    bossMaterials: 4,
   },
   {
     phase: 4,
     levelRangeLabel: '60 → 70',
     mora: 80000,
+    expRequired: 1195925,
+    levelingMora: 239185,
     slivers: 0,
     fragments: 0,
     chunks: 3,
@@ -140,12 +159,14 @@ export const ASCENSION_PHASE_COSTS: AscensionPhaseCost[] = [
     uncommon: 18,
     rare: 0,
     localSpecialty: 30,
-    bossMaterials: 12,
+    bossMaterials: 8,
   },
   {
     phase: 5,
     levelRangeLabel: '70 → 80',
     mora: 100000,
+    expRequired: 1611875,
+    levelingMora: 322375,
     slivers: 0,
     fragments: 0,
     chunks: 6,
@@ -154,12 +175,14 @@ export const ASCENSION_PHASE_COSTS: AscensionPhaseCost[] = [
     uncommon: 0,
     rare: 12,
     localSpecialty: 45,
-    bossMaterials: 20,
+    bossMaterials: 12,
   },
   {
     phase: 6,
     levelRangeLabel: '80 → 90',
     mora: 120000,
+    expRequired: 3423125,
+    levelingMora: 684625,
     slivers: 0,
     fragments: 0,
     chunks: 0,
@@ -214,6 +237,14 @@ export function calculateGenshinAscension(
   let rare = 0;
   let localSpecialty = 0;
   let bossMaterials = 0;
+  let totalExp = 0;
+  let exactLevelingMora = 0;
+
+  const includesPhase0Leveling = currentPhaseUsed === 0 && targetPhaseUsed > 0;
+  if (includesPhase0Leveling) {
+    totalExp += PHASE_0_LEVELING.expRequired;
+    exactLevelingMora += PHASE_0_LEVELING.levelingMora;
+  }
 
   for (const row of phasesIncluded) {
     totalMora += row.mora;
@@ -226,12 +257,14 @@ export function calculateGenshinAscension(
     rare += row.rare;
     localSpecialty += row.localSpecialty;
     bossMaterials += row.bossMaterials;
+    totalExp += row.expRequired;
+    exactLevelingMora += row.levelingMora;
   }
 
   const phasesCount = phasesIncluded.length;
   const sliverEquivalent = slivers + fragments * 3 + chunks * 9 + gemstones * 27;
-  const approxHerosWit = Math.round((phasesCount / 6) * TOTAL_HEROS_WIT_1_TO_90);
-  const approxLevelingMora = Math.round((phasesCount / 6) * APPROX_LEVELING_MORA_1_TO_90);
+  const approxHerosWit = Math.ceil(totalExp / 20000);
+  const approxLevelingMora = exactLevelingMora;
 
   return {
     currentPhaseUsed,
@@ -253,6 +286,8 @@ export function calculateGenshinAscension(
     },
     localSpecialty,
     bossMaterials,
+    totalExp,
+    includesPhase0Leveling,
     approxHerosWit,
     approxLevelingMora,
   };
@@ -587,27 +622,31 @@ export default function GenshinAscensionCalculator() {
             </div>
           </div>
 
-          {/* Character EXP Books Estimate */}
+          {/* Character EXP Books (Per-Phase Exact Table) */}
           <div className="rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/5 p-4 space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-[var(--text)] flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4 text-[var(--primary-light)]" />
-                Character EXP Books Estimate (Approximate)
+                Character EXP &amp; Hero&apos;s Wit (Per-Phase Table)
               </h3>
               <span className="text-[11px] font-medium px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--bg)] text-[var(--muted)]">
-                Approximate · Scaled by phases
+                Exact per-phase EXP curve
               </span>
             </div>
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <div className="text-2xl font-bold text-[var(--primary-light)] tabular-nums">
-                ≈ {formatNumber(result.approxHerosWit)} Hero&apos;s Wit
+                {formatNumber(result.approxHerosWit)} Hero&apos;s Wit
               </div>
               <div className="text-xs text-[var(--text-soft)] tabular-nums">
-                Est. EXP Mora: ≈ {formatNumber(result.approxLevelingMora)}
+                {formatNumber(result.totalExp)} EXP · Leveling Mora: {formatNumber(result.approxLevelingMora)}
               </div>
             </div>
             <p className="text-xs text-[var(--muted)]">
-              Based on ≈ {TOTAL_HEROS_WIT_1_TO_90} purple Hero&apos;s Wit books total from level 1 to 90, scaled across the {result.phasesCount} selected phase{result.phasesCount === 1 ? '' : 's'} ({result.phasesCount}/6). Actual EXP curve skews heavier in later levels (80→90).
+              Summed from Genshin&apos;s exact per-phase level EXP table (1 Hero&apos;s Wit = 20,000 EXP; 1 Mora per 5 EXP
+              {result.includesPhase0Leveling
+                ? `, including Lv. 1→20 pre-ascension ${formatNumber(PHASE_0_LEVELING.expRequired)} EXP`
+                : ''}
+              ). Combined Ascension + Leveling Mora: {formatNumber(result.totalMora + result.approxLevelingMora)}.
             </p>
           </div>
         </section>
@@ -686,9 +725,15 @@ export default function GenshinAscensionCalculator() {
 
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                   <div className="text-[var(--muted)]">
-                    Mora:{' '}
+                    Asc. Mora:{' '}
                     <span className="text-[var(--text)] font-medium tabular-nums">
                       {formatNumber(row.mora)}
+                    </span>
+                  </div>
+                  <div className="text-[var(--muted)]">
+                    EXP / Wit:{' '}
+                    <span className="text-[var(--text)] font-medium tabular-nums">
+                      {Math.ceil(row.expRequired / 20000)} ({formatNumber(row.levelingMora)} Mora)
                     </span>
                   </div>
                   <div className="text-[var(--muted)]">
@@ -697,7 +742,7 @@ export default function GenshinAscensionCalculator() {
                   <div className="text-[var(--muted)]">
                     Enemy: <span className="text-[var(--text)] font-medium">{enemyText}</span>
                   </div>
-                  <div className="text-[var(--muted)]">
+                  <div className="text-[var(--muted)] col-span-2">
                     Local:{' '}
                     <span className="text-[var(--text)] font-medium tabular-nums">
                       {row.localSpecialty}
@@ -721,7 +766,8 @@ export default function GenshinAscensionCalculator() {
                 <th className="py-2 pr-3 font-medium">Status</th>
                 <th className="py-2 pr-3 font-medium">Phase</th>
                 <th className="py-2 pr-3 font-medium">Level Range</th>
-                <th className="py-2 pr-3 font-medium">Mora</th>
+                <th className="py-2 pr-3 font-medium">Asc. Mora</th>
+                <th className="py-2 pr-3 font-medium">EXP (Hero&apos;s Wit / Mora)</th>
                 <th className="py-2 pr-3 font-medium">Gems</th>
                 <th className="py-2 pr-3 font-medium">Enemy Drops</th>
                 <th className="py-2 pr-3 font-medium">Local</th>
@@ -779,6 +825,9 @@ export default function GenshinAscensionCalculator() {
                     </td>
                     <td className="py-2.5 pr-3 whitespace-nowrap tabular-nums">
                       {formatNumber(row.mora)}
+                    </td>
+                    <td className="py-2.5 pr-3 whitespace-nowrap tabular-nums">
+                      {Math.ceil(row.expRequired / 20000)} Wit ({formatNumber(row.levelingMora)})
                     </td>
                     <td className="py-2.5 pr-3 whitespace-nowrap">{gemText}</td>
                     <td className="py-2.5 pr-3 whitespace-nowrap">{enemyText}</td>

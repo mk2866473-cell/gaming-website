@@ -34,25 +34,27 @@ export const STREAK_BONUS_TIERS: StreakBonusStep[] = [
   { streakCount: 3, bonusTrophies: 2, label: '+2 Trophy Bonus' },
   { streakCount: 4, bonusTrophies: 3, label: '+3 Trophy Bonus' },
   { streakCount: 5, bonusTrophies: 4, label: '+4 Trophy Bonus' },
-  { streakCount: 6, bonusTrophies: 5, label: '+5 Max Streak Cap' },
+  { streakCount: 6, bonusTrophies: 5, label: '+5 Trophy Bonus' },
+  { streakCount: 7, bonusTrophies: 6, label: '+6 Trophy Bonus' },
+  { streakCount: 8, bonusTrophies: 7, label: '+7 Trophy Bonus' },
+  { streakCount: 9, bonusTrophies: 8, label: '+8 Trophy Bonus' },
+  { streakCount: 10, bonusTrophies: 9, label: '+9 Trophy Bonus' },
+  { streakCount: 11, bonusTrophies: 10, label: '+10 Max Streak Cap' },
 ];
 
-export function getStreakBonus(currentStreak: number): number {
+export function getStreakBonus(currentStreak: number, trophies: number = 0): number {
+  if (trophies >= 2000) return 0; // Win streaks turn off at 2,000+ trophies (Prestige 2+)
   if (currentStreak <= 1) return 0;
-  if (currentStreak === 2) return 1;
-  if (currentStreak === 3) return 2;
-  if (currentStreak === 4) return 3;
-  if (currentStreak === 5) return 4;
-  return 5; // Capped at +5 bonus trophies per win
+  if (currentStreak >= 11) return 10; // Capped at +10 bonus trophies per win
+  return currentStreak - 1;
 }
 
 export function getEstimatedBaseWin(trophies: number, mode: StreakMode): number {
-  if (trophies >= 1000) return 5;
-  if (trophies >= 900) return 6;
-  if (trophies >= 800) return 7;
-  if (mode === 'solo-showdown') return 9; // Average top-2 finish
-  if (mode === 'duo-showdown') return 8;
-  return 8; // Standard 3v3 base
+  if (trophies >= 2000) return 6; // Prestige 2+ competitive bracket
+  if (trophies >= 1500) return 8;
+  if (mode === 'solo-showdown') return 10; // Top-1 finish
+  if (mode === 'duo-showdown') return 9;
+  return 10; // Standard 3v3 base win below 2,000 trophies
 }
 
 export function getEstimatedLossPenalty(trophies: number, mode: StreakMode): number {
@@ -76,7 +78,7 @@ export default function BrawlStarsWinStreakCalculator() {
   const [copied, setCopied] = useState<boolean>(false);
 
   // Quick preset targets
-  const targetPresets = [750, 800, 900, 1000, 1250];
+  const targetPresets = [800, 1000, 1500, 2000, 3000];
 
   // Core streak calculations
   const calculation = useMemo(() => {
@@ -108,7 +110,7 @@ export default function BrawlStarsWinStreakCalculator() {
 
     for (let i = 1; i <= totalWinsSimulated; i++) {
       activeStreak += 1;
-      const bonus = getStreakBonus(activeStreak);
+      const bonus = getStreakBonus(activeStreak, simulatedTrophiesWithStreak);
       const totalGain = baseWin + bonus;
 
       simulatedTrophiesWithStreak += totalGain;
@@ -142,7 +144,7 @@ export default function BrawlStarsWinStreakCalculator() {
       winsToTargetWithStreak++;
       simTargetStreak++;
       const currentWinBase = getEstimatedBaseWin(simTargetTrophies, mode);
-      const bonus = getStreakBonus(simTargetStreak);
+      const bonus = getStreakBonus(simTargetStreak, simTargetTrophies);
       simTargetTrophies += currentWinBase + bonus;
     }
 
@@ -152,7 +154,7 @@ export default function BrawlStarsWinStreakCalculator() {
 
     // Risk / Loss analysis
     // If you lose the NEXT match after activeStreak
-    const nextBonusIfWon = getStreakBonus(startingStreak + 1);
+    const nextBonusIfWon = getStreakBonus(startingStreak + 1, validCurrent);
     const opportunityCostOfLoss = lossPenalty + (baseWin + nextBonusIfWon);
 
     return {
@@ -199,7 +201,7 @@ export default function BrawlStarsWinStreakCalculator() {
       `• Next Win Yields: +${calculation.baseWin + calculation.nextBonusIfWon} trophies (+${calculation.nextBonusIfWon} streak bonus)`,
       `• A Loss Drops: -${calculation.lossPenalty} trophies and RESETS streak to 0`,
       `• Swing / Opportunity Cost of Loss: ${calculation.opportunityCostOfLoss} trophies`,
-      `*Streak bonuses cap at +5 per win (Streak 6+). Values are estimates based on standard trophy brackets.*`,
+      `*Streak bonuses cap at +10 per win (Streak 11+). Active below 2,000 trophies (Prestige 2).*`,
     ].join('\n');
 
     navigator.clipboard.writeText(text);
@@ -225,7 +227,7 @@ export default function BrawlStarsWinStreakCalculator() {
             Brawl Stars Win Streak Trophy Multiplier Calculator
           </p>
           <p className="text-slate-400 leading-relaxed">
-            Win Streaks grant up to <strong>+5 bonus trophies per win</strong> starting from your 2nd consecutive victory (Streak 2: +1, Streak 3: +2, Streak 4: +3, Streak 5: +4, Streak 6+: +5 MAX). Calculate how fast your streak accelerates your trophy push and evaluate the cost of losing.
+            Win Streaks grant up to <strong>+10 bonus trophies per win</strong> starting from your 2nd consecutive victory (Streak 2: +1 up to Streak 11+: +10 MAX). Active below 2,000 trophies (Prestige 2). Calculate how fast your streak accelerates your trophy push and evaluate the cost of losing.
           </p>
         </div>
       </div>
@@ -352,7 +354,7 @@ export default function BrawlStarsWinStreakCalculator() {
                     : 'bg-zinc-800/60 border-zinc-700/60 text-slate-300 hover:bg-zinc-700'
                 }`}
               >
-                3v3 Modes (+8 Base)
+                3v3 Modes (+10 Base)
               </button>
               <button
                 type="button"
@@ -466,7 +468,7 @@ export default function BrawlStarsWinStreakCalculator() {
                 <Flame className="w-3.5 h-3.5 text-amber-400" />
                 Win Streak Bonus Tiers
               </h3>
-              <span className="text-[11px] text-slate-500">Max +5 Trophy Cap</span>
+              <span className="text-[11px] text-slate-500">Max +10 Trophy Cap (Below 2,000 Trophies)</span>
             </div>
 
             <div className="space-y-1.5">
@@ -601,7 +603,7 @@ export default function BrawlStarsWinStreakCalculator() {
           * Win Streak Mechanics Disclaimer
         </p>
         <p>
-          Brawl Stars Win Streak bonuses cap at +5 extra trophies per win (at Streak 6 and higher). Streak bonuses apply to standard ladder matches and stop awarding bonus trophies once a brawler passes seasonal threshold rules (e.g. 1,000+ trophies). In Solo Showdown, ranks 1–4 are treated as victories for maintaining streaks. Trophy gains and losses are reference estimates that vary by specific rank bracket.
+          Brawl Stars Win Streak bonuses cap at +10 extra trophies per win (at Streak 11 and higher). Streak bonuses apply below 2,000 trophies (Prestige 2) and turn off at 2,000+ trophies under the Prestige system. In Solo Showdown, ranks 1–4 are treated as victories for maintaining streaks. Trophy gains and losses are reference estimates that vary by specific rank bracket.
         </p>
       </div>
     </div>

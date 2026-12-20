@@ -180,7 +180,7 @@ export const GAMES: GameInfo[] = [
     name: 'Wuthering Waves',
     shortName: 'WuWa',
     tagline: 'Echo tuning evaluator, 80 pity & Astrite planner, S0-S6 dupes, ascension mats, Shell Credit & Sonata builder',
-    description: 'Comprehensive suite of 6 Wuthering Waves tools: Echo Tuning Sub-Stat Evaluator with God-Roll scores, 80 Hard Pity & Astrite Farming Planner, Resonance Chain S0-S6 DPS multipliers, Resonator Ascension & Forte Material Calculator, Shell Credit Spend Optimizer, and Team Rotation & Sonata Effect Synergy Builder.',
+    description: 'Comprehensive suite of 9 Wuthering Waves tools: Echo Tuning Sub-Stat Evaluator with God-Roll scores, 80 Hard Pity & Astrite Farming Planner, Resonance Chain S0-S6 DPS multipliers, Resonator Ascension & Forte Material Calculator, Shell Credit Spend Optimizer, Team Rotation & Sonata Effect Synergy Builder, Damage Calculator, Convene Simulator, and Reset Timers.',
     color: 'from-cyan-950/60 to-zinc-950',
     borderColor: 'border-cyan-500/30',
     accentColor: 'text-cyan-400',

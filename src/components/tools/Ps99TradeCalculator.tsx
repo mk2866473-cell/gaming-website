@@ -266,7 +266,7 @@ export default function Ps99TradeCalculator() {
   };
 
   // Quick Presets
-  const loadPreset = (type: 'huge-cat' | 'titanic-trade' | 'rap-scam' | 'balanced') => {
+  const loadPreset = (type: 'huge-cat' | 'titanic-trade' | 'huge-upgrade' | 'balanced') => {
     if (type === 'huge-cat') {
       setYourOffer([
         { uid: 'p-1', itemId: 'huge-happy-rock', variant: 'regular', quantity: 15 },
@@ -286,14 +286,14 @@ export default function Ps99TradeCalculator() {
         { uid: 'p-5', itemId: 'titanic-dominus-astra', variant: 'regular', quantity: 1 }
       ]);
       setTheirGems(0);
-    } else if (type === 'rap-scam') {
-      // Demonstrates RAP manipulation trap: item looks high RAP (195M) but real value is 70M
+    } else if (type === 'huge-upgrade') {
       setYourOffer([
-        { uid: 'p-6', itemId: 'huge-poseidon-corgi', variant: 'regular', quantity: 1 }
+        { uid: 'p-6', itemId: 'huge-happy-rock', variant: 'golden', quantity: 2 },
+        { uid: 'p-7', itemId: 'pop-cat', variant: 'regular', quantity: 1 }
       ]);
-      setYourGems(0);
+      setYourGems(10000000);
       setTheirOffer([
-        { uid: 'p-7', itemId: 'huge-scam-rock', variant: 'regular', quantity: 1 }
+        { uid: 'p-8', itemId: 'huge-poseidon-corgi', variant: 'regular', quantity: 1 }
       ]);
       setTheirGems(0);
     } else if (type === 'balanced') {
@@ -335,7 +335,7 @@ Outcome: [${tradeStats.outcomeBadge}] - ${tradeStats.verdictTitle}
 Your Value: ${formatGems(tradeStats.yourTotalValue)} (RAP: ${formatGems(tradeStats.yourTotalRap)})
 Their Value: ${formatGems(tradeStats.theirTotalValue)} (RAP: ${formatGems(tradeStats.theirTotalRap)})
 Net Difference: ${tradeStats.valueDiff >= 0 ? '+' : ''}${formatGems(tradeStats.valueDiff)} (${tradeStats.percentDiff.toFixed(1)}%)
-Calculated on PS99 Trade Value & WFL Calculator (2026 Verified Market)`;
+Calculated on PS99 Trade Value & WFL Calculator (Estimated Market Sample — Verify Live RAP in Plaza)`;
 
     navigator.clipboard.writeText(text);
     setCopiedSummary(true);
@@ -374,7 +374,7 @@ Calculated on PS99 Trade Value & WFL Calculator (2026 Verified Market)`;
 
     ctx.font = '16px "Plus Jakarta Sans", sans-serif';
     ctx.fillStyle = '#94a3b8';
-    ctx.fillText('Verified 2026 Market Values & RAP Analysis • Auto Win/Fair/Lose System', 60, 120);
+    ctx.fillText('Sample Market Estimates & RAP Analysis • Always verify live in-game Plaza terminal values', 60, 120);
 
     // Big Outcome Badge in Center
     ctx.fillStyle = tradeStats.outcome === 'WIN' ? '#10b981' : tradeStats.outcome === 'LOSE' ? '#f43f5e' : '#f59e0b';
@@ -477,13 +477,13 @@ Calculated on PS99 Trade Value & WFL Calculator (2026 Verified Market)`;
               <Sparkles className="w-4 h-4 text-amber-400" />
               <span>ROBLOX PET SIMULATOR 99</span>
               <span className="text-zinc-600">·</span>
-              <span className="text-emerald-400 font-mono">2026 ACTIVE MARKET VERIFIED</span>
+              <span className="text-amber-400 font-mono">SAMPLE PLAZA ESTIMATE — CHECK LIVE RAP</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               PS99 Trade Value & WFL Calculator
             </h1>
             <p className="text-sm text-slate-300 max-w-2xl">
-              Compare <strong className="text-sky-300">Your Offer</strong> vs <strong className="text-purple-300">Their Offer</strong> with instant RAP vs true trading value check, automated <strong className="text-emerald-300">WIN / FAIR / LOSE</strong> badges, and scam manipulation alerts.
+              Compare <strong className="text-sky-300">Your Offer</strong> vs <strong className="text-purple-300">Their Offer</strong> with sample trading value ratios, automated <strong className="text-emerald-300">WIN / FAIR / LOSE</strong> badges, and market alerts.
             </p>
           </div>
 
@@ -502,10 +502,10 @@ Calculated on PS99 Trade Value & WFL Calculator (2026 Verified Market)`;
               Preset: Titanic Flex
             </button>
             <button
-              onClick={() => loadPreset('rap-scam')}
-              className="px-3 py-1.5 text-xs font-medium text-rose-300 bg-rose-950/40 hover:bg-rose-900/40 border border-rose-600/40 rounded-lg transition-all"
+              onClick={() => loadPreset('huge-upgrade')}
+              className="px-3 py-1.5 text-xs font-medium text-emerald-300 bg-emerald-950/40 hover:bg-emerald-900/40 border border-emerald-600/40 rounded-lg transition-all"
             >
-              Preset: RAP Scam Trap
+              Preset: Huge Upgrade
             </button>
           </div>
         </div>
@@ -1060,7 +1060,7 @@ Calculated on PS99 Trade Value & WFL Calculator (2026 Verified Market)`;
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
                   <span>Add Item to {searchTargetSide === 'you' ? 'Your Offer' : 'Their Offer'}</span>
                 </h3>
-                <span className="text-xs text-slate-400">Search from verified 2026 Pet Simulator 99 items</span>
+                <span className="text-xs text-slate-400">Search from sample Pet Simulator 99 catalog (verify live in-game RAP)</span>
               </div>
               <button
                 onClick={() => setSearchTargetSide(null)}

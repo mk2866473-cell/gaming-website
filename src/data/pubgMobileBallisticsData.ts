@@ -246,7 +246,7 @@ export const PUBG_VERIFIED_WEAPONS: ReadonlyArray<PubgWeaponSpec> = [
     fireIntervalSec: 0.1,
     fireRateLabel: 'semi (0.100s)',
     headMultiplierModel: null,
-    limbMultiplierModel: 0.6,
+    limbMultiplierModel: null,
   },
   {
     id: 'sks',
@@ -259,7 +259,7 @@ export const PUBG_VERIFIED_WEAPONS: ReadonlyArray<PubgWeaponSpec> = [
     fireIntervalSec: 0.1,
     fireRateLabel: 'semi/auto (0.100s)',
     headMultiplierModel: null,
-    limbMultiplierModel: 0.6,
+    limbMultiplierModel: null,
   },
   {
     id: 'mk14',
@@ -272,7 +272,7 @@ export const PUBG_VERIFIED_WEAPONS: ReadonlyArray<PubgWeaponSpec> = [
     fireIntervalSec: 0.09,
     fireRateLabel: '0.090s auto (~667 RPM)',
     headMultiplierModel: null,
-    limbMultiplierModel: 0.6,
+    limbMultiplierModel: null,
   },
   {
     id: 'slr',
@@ -286,7 +286,7 @@ export const PUBG_VERIFIED_WEAPONS: ReadonlyArray<PubgWeaponSpec> = [
     fireRateLabel: 'semi (0.100s)',
     conflictNote: 'PC guide lists 56; shipped at 58 (2+ sources agree).',
     headMultiplierModel: null,
-    limbMultiplierModel: 0.6,
+    limbMultiplierModel: null,
   },
   {
     id: 'qbu',
@@ -299,7 +299,7 @@ export const PUBG_VERIFIED_WEAPONS: ReadonlyArray<PubgWeaponSpec> = [
     fireIntervalSec: 0.1,
     fireRateLabel: 'semi (0.100s)',
     headMultiplierModel: null,
-    limbMultiplierModel: 0.6,
+    limbMultiplierModel: null,
   },
   {
     id: 'vss',
@@ -312,7 +312,7 @@ export const PUBG_VERIFIED_WEAPONS: ReadonlyArray<PubgWeaponSpec> = [
     fireIntervalSec: 0.086,
     fireRateLabel: '0.086s (~698 RPM)',
     headMultiplierModel: null,
-    limbMultiplierModel: 0.6,
+    limbMultiplierModel: null,
   },
   {
     id: 'kar98k',
@@ -364,7 +364,7 @@ export const PUBG_VERIFIED_WEAPONS: ReadonlyArray<PubgWeaponSpec> = [
     fireIntervalSec: 0.075,
     fireRateLabel: '800 RPM (0.075s)',
     headMultiplierModel: null,
-    limbMultiplierModel: 0.6,
+    limbMultiplierModel: null,
   },
   {
     id: 's686',
@@ -379,7 +379,7 @@ export const PUBG_VERIFIED_WEAPONS: ReadonlyArray<PubgWeaponSpec> = [
     fireIntervalSec: null,
     fireRateLabel: 'pump/double',
     headMultiplierModel: null,
-    limbMultiplierModel: 0.6,
+    limbMultiplierModel: null,
   },
   {
     id: 's12k',
@@ -394,7 +394,7 @@ export const PUBG_VERIFIED_WEAPONS: ReadonlyArray<PubgWeaponSpec> = [
     fireIntervalSec: 0.25,
     fireRateLabel: 'semi (0.25s)',
     headMultiplierModel: null,
-    limbMultiplierModel: 0.6,
+    limbMultiplierModel: null,
   },
   {
     id: 'crossbow',
@@ -407,7 +407,7 @@ export const PUBG_VERIFIED_WEAPONS: ReadonlyArray<PubgWeaponSpec> = [
     fireIntervalSec: null,
     fireRateLabel: 'single shot',
     headMultiplierModel: null,
-    limbMultiplierModel: 0.6,
+    limbMultiplierModel: null,
   },
 ];
 
@@ -507,7 +507,11 @@ export function calculateWeaponBallistics(params: {
     weapon.fireIntervalSec !== null ? weapon.fireIntervalSec * 1000 : null;
 
   const ttkMs =
-    fireIntervalMs !== null ? (shotsToKill - 1) * fireIntervalMs : null;
+    shotsToKill === 1
+      ? 0
+      : fireIntervalMs !== null
+        ? (shotsToKill - 1) * fireIntervalMs
+        : null;
 
   const dps =
     weapon.rpm !== null ? (rawDamagePerHit * weapon.rpm) / 60 : null;
@@ -545,17 +549,21 @@ export function compareWeaponsDuel(params: {
   rightWeapon: PubgWeaponSpec;
   armorLevel: PubgArmorLevel;
   hitZone?: PubgHitZone;
+  leftPelletsHit?: number;
+  rightPelletsHit?: number;
 }): PubgWeaponDuelResult {
   const hitZone = params.hitZone ?? 'chest';
   const left = calculateWeaponBallistics({
     weapon: params.leftWeapon,
     armorLevel: params.armorLevel,
     hitZone,
+    pelletsHit: params.leftPelletsHit,
   });
   const right = calculateWeaponBallistics({
     weapon: params.rightWeapon,
     armorLevel: params.armorLevel,
     hitZone,
+    pelletsHit: params.rightPelletsHit,
   });
 
   if (left.ttkMs === null || right.ttkMs === null) {

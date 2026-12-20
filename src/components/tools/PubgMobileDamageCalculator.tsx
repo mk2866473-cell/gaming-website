@@ -284,9 +284,13 @@ export default function PubgMobileDamageCalculator() {
                 <h3 className="text-lg font-bold text-[var(--text)] mt-0.5">
                   {weapon.name} vs.{' '}
                   {hitZone === 'head'
-                    ? PUBG_ARMOR_TIERS[armorLevel].helmetLabel
+                    ? activeMetrics.usedFallbackChest
+                      ? `${PUBG_ARMOR_TIERS[armorLevel].vestLabel} (Chest Fallback)`
+                      : PUBG_ARMOR_TIERS[armorLevel].helmetLabel
                     : hitZone === 'limbs'
-                      ? 'Limbs (No Vest Mitigation)'
+                      ? activeMetrics.usedFallbackChest
+                        ? `${PUBG_ARMOR_TIERS[armorLevel].vestLabel} (Chest Fallback)`
+                        : 'Limbs (No Vest Mitigation)'
                       : PUBG_ARMOR_TIERS[armorLevel].vestLabel}
                 </h3>
               </div>
@@ -299,10 +303,13 @@ export default function PubgMobileDamageCalculator() {
             </div>
 
             {activeMetrics.usedFallbackChest && (
-              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
-                217G model-assumption {hitZone} multiplier is not published for{' '}
-                {weapon.weaponClass} weapons; displaying verified Chest Core (1.0×)
-                numbers instead.
+              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>
+                  217G model-assumption {hitZone} multiplier is not published for{' '}
+                  {weapon.weaponClass} weapons; displaying verified Chest Core (1.0×)
+                  numbers instead.
+                </span>
               </div>
             )}
 
@@ -347,9 +354,11 @@ export default function PubgMobileDamageCalculator() {
                   {activeMetrics.ttkFormatted}
                 </div>
                 <div className="text-[11px] font-mono text-[var(--text-soft)] tabular-nums mt-0.5">
-                  {activeMetrics.fireIntervalMs !== null
-                    ? `${activeMetrics.shotsToKill - 1} × ${activeMetrics.fireIntervalMs.toFixed(1)}ms`
-                    : 'No interval'}
+                  {activeMetrics.shotsToKill === 1
+                    ? '1-shot kill (0 ms)'
+                    : activeMetrics.fireIntervalMs !== null
+                      ? `${activeMetrics.shotsToKill - 1} × ${activeMetrics.fireIntervalMs.toFixed(1)}ms`
+                      : 'No interval'}
                 </div>
               </div>
 
@@ -516,6 +525,11 @@ export default function PubgMobileDamageCalculator() {
                   >
                     <td className="py-2.5 pr-3 font-semibold text-[var(--text)]">
                       <div>{m.weapon.name}</div>
+                      {m.usedFallbackChest && (
+                        <div className="text-[11px] font-normal text-amber-300">
+                          Chest Core fallback (1.0×) — {hitZone} multiplier not specified for {m.weapon.weaponClass}
+                        </div>
+                      )}
                       {m.weapon.conflictNote && (
                         <div className="text-[11px] font-normal text-amber-300">
                           {m.weapon.conflictNote}

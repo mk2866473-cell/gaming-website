@@ -32,9 +32,20 @@ export interface KdStatsResult {
   avgDamage: number | null;
   targetTotalKillsRequired: number;
   additionalKillsNeeded: number;
+  validationErrors: string[];
+  validationWarnings: string[];
 }
 
 export function calculateKdStats(raw: KdStatsInput): KdStatsResult {
+  const hasNegative =
+    raw.matches < 0 ||
+    raw.wins < 0 ||
+    raw.kills < 0 ||
+    raw.deaths < 0 ||
+    raw.headshots < 0 ||
+    raw.totalDamage < 0 ||
+    raw.targetKd < 0;
+
   const matches = Math.max(0, Math.round(raw.matches || 0));
   const wins = Math.max(0, Math.round(raw.wins || 0));
   const kills = Math.max(0, Math.round(raw.kills || 0));
@@ -43,11 +54,43 @@ export function calculateKdStats(raw: KdStatsInput): KdStatsResult {
   const totalDamage = Math.max(0, Number(raw.totalDamage) || 0);
   const targetKd = Math.max(0, Number(raw.targetKd) || 0);
 
+  const validationErrors: string[] = [];
+  const validationWarnings: string[] = [];
+
+  if (hasNegative) {
+    validationErrors.push('Stat values cannot be negative; clamped to 0.');
+  }
+  if (wins > matches) {
+    validationErrors.push(
+      `Wins (${wins.toLocaleString()}) cannot exceed Matches Played (${matches.toLocaleString()}).`
+    );
+  }
+  if (headshots > kills) {
+    validationErrors.push(
+      `Headshots (${headshots.toLocaleString()}) cannot exceed Total Kills (${kills.toLocaleString()}).`
+    );
+  }
+  if (matches > 0 && wins + deaths > matches) {
+    validationWarnings.push(
+      `Wins + Deaths (${(wins + deaths).toLocaleString()}) exceed Matches Played (${matches.toLocaleString()}) — check against Matches − Wins.`
+    );
+  }
+  if (matches === 0 && (kills > 0 || deaths > 0 || totalDamage > 0)) {
+    validationWarnings.push(
+      'Matches Played is 0 while kills, deaths, or damage are greater than 0.'
+    );
+  }
+  if (targetKd <= 0) {
+    validationWarnings.push('Enter a Target KD Goal greater than 0.');
+  }
+
   const kdZeroDeathsNote = deaths === 0;
   const kdRatio = kdZeroDeathsNote ? kills : kills / deaths;
 
-  const winPercent = matches > 0 ? (wins / matches) * 100 : null;
-  const headshotPercent = kills > 0 ? (headshots / kills) * 100 : null;
+  const winPercent =
+    matches > 0 && wins <= matches ? (wins / matches) * 100 : null;
+  const headshotPercent =
+    kills > 0 && headshots <= kills ? (headshots / kills) * 100 : null;
   const avgDamage = matches > 0 ? totalDamage / matches : null;
 
   const targetTotalKillsRequired =
@@ -72,6 +115,8 @@ export function calculateKdStats(raw: KdStatsInput): KdStatsResult {
     avgDamage,
     targetTotalKillsRequired,
     additionalKillsNeeded,
+    validationErrors,
+    validationWarnings,
   };
 }
 
@@ -91,6 +136,7 @@ export interface PubgRankTierRow {
 
 export const PUBG_RANK_SEASON_META = {
   seasonLabel: 'Season 28+ / v4.2+ (Jan 2026 — Editable, Re-verify Each Season)',
+  reverifyBadgeLabel: 'Re-verify thresholds & gates each season',
   bronzeSilverConflictNote:
     'Bronze/Silver floor thresholds vary across published sources (Bronze: 1,000 vs 1,200 vs 1,500; Silver: 1,700 vs 1,800). Defaults use the most-published 1,000 / 1,700 pair; because this table is editable and calculations start from your actual current RP, this does not affect your push math.',
   noFormulaDisclaimer:
@@ -293,6 +339,7 @@ export interface LuckySpinResult {
   medianSpinsNoPity: number | null;
   medianCostNoPityUc: number | null;
   pityGuaranteeSpins: number | null;
+  pityGuaranteeReached: boolean;
   worstCaseRemainingSpins: number | null;
   worstCaseRemainingCostUc: number | null;
   worstCaseTotalFromZeroCostUc: number | null;
@@ -365,8 +412,17 @@ export function calculateLuckySpinMetrics(raw: LuckySpinInput): LuckySpinResult 
   const spinsAlreadyDone = Math.max(0, Math.round(raw.spinsAlreadyDone || 0));
   const targetSpins = Math.max(1, Math.round(raw.targetSpins || 1));
 
-  const probabilityAtLeastOneInTarget =
-    p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(1 - p, targetSpins);
+  const pityGuaranteeReached =
+    pityGuaranteeSpins !== null &&
+    spinsAlreadyDone + targetSpins >= pityGuaranteeSpins;
+
+  const probabilityAtLeastOneInTarget = pityGuaranteeReached
+    ? 1
+    : p <= 0
+      ? 0
+      : p >= 1
+        ? 1
+        : 1 - Math.pow(1 - p, targetSpins);
 
   const targetSpinsCostUc = computeSpinRangeCostUc(
     spinsAlreadyDone,
@@ -452,6 +508,7 @@ export function calculateLuckySpinMetrics(raw: LuckySpinInput): LuckySpinResult 
     medianSpinsNoPity,
     medianCostNoPityUc,
     pityGuaranteeSpins,
+    pityGuaranteeReached,
     worstCaseRemainingSpins,
     worstCaseRemainingCostUc,
     worstCaseTotalFromZeroCostUc,

@@ -114,10 +114,13 @@ export function calculateGenshinIncomePlan(input: GenshinIncomePlannerInput): Ge
 
   const isGuaranteedCovered = totalPulls >= worstCasePullsNeeded;
   const shortfallPulls = Math.max(0, worstCasePullsNeeded - totalPulls);
-  const shortfallPrimogems = shortfallPulls * PRIMOS_PER_WISH;
+  const shortfallPrimogems =
+    shortfallPulls > 0
+      ? Math.max(0, shortfallPulls * PRIMOS_PER_WISH - leftoverPrimogems)
+      : 0;
 
   const dailyRate = (input.commissionsOn ? COMMISSIONS_PER_DAY : 0) + (input.welkinOn ? WELKIN_PER_DAY : 0);
-  const extraDaysNeeded = shortfallPulls > 0
+  const extraDaysNeeded = shortfallPrimogems > 0
     ? (dailyRate > 0 ? Math.ceil(shortfallPrimogems / dailyRate) : null)
     : 0;
 

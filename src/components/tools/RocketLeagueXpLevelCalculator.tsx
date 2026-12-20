@@ -20,6 +20,7 @@ const STANDARD_XP_PER_LEVEL = 20000;
 const EST_XP_PER_WEEKLY_CHALLENGE = 15000;
 const EST_XP_PER_SEASON_CHALLENGE = 15000;
 const EST_DAILY_WIN_BONUS_XP = 2000;
+const SEASON_DAYS = 84;
 
 interface MatchPreset {
   id: string;
@@ -73,6 +74,37 @@ function getCumulativeXpBetweenLevels(
     total += getEstimatedXpForLevel(lvl);
   }
   return total;
+}
+
+function solveMilestoneTiming(
+  rawXp: number,
+  effectiveDailyXp: number,
+  seasonChallengePoolXp: number
+): { days: number; netMatchAndWeeklyXp: number; seasonApplied: number } {
+  if (rawXp <= 0) {
+    return { days: 0, netMatchAndWeeklyXp: 0, seasonApplied: 0 };
+  }
+  const seasonDailyRate = seasonChallengePoolXp / SEASON_DAYS;
+  const maxXpWithinSeason = effectiveDailyXp * SEASON_DAYS + seasonChallengePoolXp;
+  if (seasonChallengePoolXp > 0 && rawXp <= maxXpWithinSeason) {
+    const combinedRate = effectiveDailyXp + seasonDailyRate;
+    const days = combinedRate > 0 ? rawXp / combinedRate : Infinity;
+    const seasonApplied = Number.isFinite(days)
+      ? Math.min(seasonChallengePoolXp, Math.round(seasonDailyRate * days))
+      : 0;
+    return {
+      days,
+      netMatchAndWeeklyXp: Math.max(0, rawXp - seasonApplied),
+      seasonApplied,
+    };
+  }
+  const remainingAfterSeason = Math.max(0, rawXp - seasonChallengePoolXp);
+  const days = effectiveDailyXp > 0 ? remainingAfterSeason / effectiveDailyXp : Infinity;
+  return {
+    days,
+    netMatchAndWeeklyXp: remainingAfterSeason,
+    seasonApplied: seasonChallengePoolXp,
+  };
 }
 
 function formatNumber(n: number): string {
@@ -132,7 +164,11 @@ export default function RocketLeagueXpLevelCalculator() {
         ? 0
         : Math.max(0, STANDARD_XP_PER_LEVEL - safeXpProgress) +
           Math.max(0, tiersRemaining - 1) * STANDARD_XP_PER_LEVEL;
-    const netXpForTargetTier = Math.max(0, rawXpForTargetTier - seasonChallengePoolXp);
+    const tierTiming = solveMilestoneTiming(
+      rawXpForTargetTier,
+      effectiveDailyXp,
+      seasonChallengePoolXp
+    );
 
     // Target Level XP calculation
     const rawXpForTargetLevel = getCumulativeXpBetweenLevels(
@@ -140,25 +176,11 @@ export default function RocketLeagueXpLevelCalculator() {
       safeXpProgress,
       targetLevel
     );
-    const netXpForTargetLevel = Math.max(0, rawXpForTargetLevel - seasonChallengePoolXp);
-
-    const daysToTargetTier =
-      tiersRemaining === 0
-        ? 0
-        : netXpForTargetTier === 0
-        ? 0
-        : effectiveDailyXp > 0
-        ? netXpForTargetTier / effectiveDailyXp
-        : Infinity;
-
-    const daysToTargetLevel =
-      targetLevel <= currentLevel
-        ? 0
-        : netXpForTargetLevel === 0
-        ? 0
-        : effectiveDailyXp > 0
-        ? netXpForTargetLevel / effectiveDailyXp
-        : Infinity;
+    const levelTiming = solveMilestoneTiming(
+      rawXpForTargetLevel,
+      effectiveDailyXp,
+      seasonChallengePoolXp
+    );
 
     const matchesToNextLevel =
       avgXpPerMatch > 0 ? Math.ceil(xpToNextLevel / avgXpPerMatch) : Infinity;
@@ -178,11 +200,12 @@ export default function RocketLeagueXpLevelCalculator() {
       seasonChallengePoolXp,
       tiersRemaining,
       rawXpForTargetTier,
-      netXpForTargetTier,
+      netXpForTargetTier: tierTiming.netMatchAndWeeklyXp,
+      seasonAppliedToTargetTier: tierTiming.seasonApplied,
       rawXpForTargetLevel,
-      netXpForTargetLevel,
-      daysToTargetTier,
-      daysToTargetLevel,
+      netXpForTargetLevel: levelTiming.netMatchAndWeeklyXp,
+      daysToTargetTier: tierTiming.days,
+      daysToTargetLevel: levelTiming.days,
       matchesToNextLevel,
     };
   }, [
@@ -224,15 +247,11 @@ export default function RocketLeagueXpLevelCalculator() {
           ? 0
           : Math.max(0, STANDARD_XP_PER_LEVEL - safeXpProgress) +
             Math.max(0, tiersLeft - 1) * STANDARD_XP_PER_LEVEL;
-      const netXp = Math.max(0, rawXp - calculations.seasonChallengePoolXp);
-      const days =
-        tiersLeft === 0
-          ? 0
-          : netXp === 0
-          ? 0
-          : calculations.effectiveDailyXp > 0
-          ? netXp / calculations.effectiveDailyXp
-          : Infinity;
+      const timing = solveMilestoneTiming(
+        rawXp,
+        calculations.effectiveDailyXp,
+        calculations.seasonChallengePoolXp
+      );
 
       const status =
         m.tier <= currentTier
@@ -245,9 +264,10 @@ export default function RocketLeagueXpLevelCalculator() {
         ...m,
         tiersLeft,
         rawXp,
-        netXp,
-        days,
-        etaDate: days === 0 ? 'Reached' : addDaysLabel(days),
+        netXp: timing.netMatchAndWeeklyXp,
+        seasonApplied: timing.seasonApplied,
+        days: timing.days,
+        etaDate: timing.days === 0 ? 'Reached' : addDaysLabel(timing.days),
         status,
       };
     });
@@ -265,7 +285,7 @@ export default function RocketLeagueXpLevelCalculator() {
       <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 px-4 py-3 flex items-start gap-2.5 text-xs text-amber-200">
         <Info className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
         <p className="leading-relaxed">
-          <span className="font-bold">Community-Estimated XP Model:</span> All XP figures, daily win bonuses (~2,000 est. XP), challenge payouts (~15,000 est. XP), and tier thresholds (20,000 est. XP per tier/level 20+) are estimates and shift during 2XP events, Party XP boosts, and Rocket Pass Premium progression.
+          <span className="font-bold">Community-Estimated XP Model:</span> All XP figures, daily win bonuses (~2,000 est. XP), challenge payouts (~15,000 est. XP, paced across a ~12-week / 84-day season rather than deducted all on Day 1), early-level thresholds (Levels 1–19 use an approximated 1,500–19,000 est. XP ramp), and Tier / Level 20+ thresholds (20,000 est. XP) are estimates and shift with 2XP events and Pass boosts.
         </p>
       </div>
 
@@ -297,7 +317,8 @@ export default function RocketLeagueXpLevelCalculator() {
 
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-zinc-300">
-                XP Progress (0–{formatNumber(currentLevelCap - 1)})
+                XP Progress (0–{formatNumber(currentLevelCap - 1)}
+                {currentLevel < 20 ? ' · Est. Early Ramp' : ''})
               </span>
               <input
                 type="number"
@@ -492,7 +513,8 @@ export default function RocketLeagueXpLevelCalculator() {
             </div>
             <div className="flex items-center justify-between text-xs text-zinc-400">
               <span>
-                Progress: {formatNumber(safeXpProgress)} / {formatNumber(currentLevelCap)} XP
+                Progress: {formatNumber(safeXpProgress)} / {formatNumber(currentLevelCap)} est. XP
+                {currentLevel < 20 ? ' (Early-Level Est. Curve)' : ''}
               </span>
               <span>
                 ~{Number.isFinite(calculations.matchesToNextLevel) ? calculations.matchesToNextLevel : '—'} matches
@@ -577,7 +599,9 @@ export default function RocketLeagueXpLevelCalculator() {
             <div className="text-[11px] text-zinc-400 pt-1 border-t border-zinc-800/80 flex flex-wrap justify-between gap-2">
               <span>Matches + Wins: {formatNumber(calculations.weeklyMatchAndWinXp)} XP/wk</span>
               <span>Weekly Ch.: {formatNumber(calculations.weeklyChallengeXp)} XP/wk</span>
-              <span>Season Pool: -{formatNumber(calculations.seasonChallengePoolXp)} XP</span>
+              <span>
+                Season Pool ({SEASON_DAYS}d pace): {formatNumber(calculations.seasonChallengePoolXp)} XP
+              </span>
             </div>
           </div>
         </div>
@@ -593,7 +617,7 @@ export default function RocketLeagueXpLevelCalculator() {
             </h3>
           </div>
           <span className="text-xs text-zinc-400">
-            Includes {seasonChallengesPlanned} Season Challenges ({formatNumber(calculations.seasonChallengePoolXp)} est. XP)
+            Includes {seasonChallengesPlanned} Season Challenges ({formatNumber(calculations.seasonChallengePoolXp)} est. XP, paced over 12 wks)
           </span>
         </div>
 

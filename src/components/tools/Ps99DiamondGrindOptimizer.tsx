@@ -84,6 +84,14 @@ export default function Ps99DiamondGrindOptimizer() {
           </div>
         </div>
 
+        {/* Benchmark Disclaimer Banner */}
+        <div className="mt-4 p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-200">
+          <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong>Estimated Community Benchmark:</strong> Diamond yield per hour and weekly projections are community estimates based on optimal endgame farming setups and may vary depending on server latency, pet stats, and potion tiers.
+          </p>
+        </div>
+
         {/* Quick Projections Grid */}
         <div className="mt-6 pt-5 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">

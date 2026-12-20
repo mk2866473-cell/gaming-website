@@ -221,7 +221,7 @@ export default function Ps99MasteryCalculator() {
 
           {/* Quick Presets / Verified Self-Tests */}
           <div>
-            <label className="text-[10px] uppercase text-slate-400 font-mono block mb-2">Verified Wiki Self-Tests</label>
+            <label className="text-[10px] uppercase text-slate-400 font-mono block mb-2">Verified Mastery Self-Tests</label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 type="button"
@@ -229,7 +229,7 @@ export default function Ps99MasteryCalculator() {
                 className="px-3 py-2 text-xs font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition text-left cursor-pointer"
               >
                 <div className="font-bold text-amber-300">Eggs: L1 → L50</div>
-                <div className="text-[10px] text-slate-400">101,333 XP = 253,333 eggs</div>
+                <div className="text-[10px] text-slate-400">195k XP = 487.5k eggs</div>
               </button>
               <button
                 type="button"
@@ -237,7 +237,7 @@ export default function Ps99MasteryCalculator() {
                 className="px-3 py-2 text-xs font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition text-left cursor-pointer"
               >
                 <div className="font-bold text-sky-300">Fishing: L1 → L99</div>
-                <div className="text-[10px] text-slate-400">13,034,431 XP = 521,378 casts</div>
+                <div className="text-[10px] text-slate-400">2.2M XP = 88,000 casts</div>
               </button>
               <button
                 type="button"
@@ -245,7 +245,7 @@ export default function Ps99MasteryCalculator() {
                 className="px-3 py-2 text-xs font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition text-left cursor-pointer"
               >
                 <div className="font-bold text-indigo-300">Chests: L1 → L99</div>
-                <div className="text-[10px] text-slate-400">13,034,431 XP = 4,345 chests</div>
+                <div className="text-[10px] text-slate-400">2.2M XP = 734 chests</div>
               </button>
             </div>
           </div>

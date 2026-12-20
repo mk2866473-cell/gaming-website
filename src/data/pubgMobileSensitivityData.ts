@@ -859,9 +859,9 @@ export const PUBG_TABLET_GYRO_STRATEGIES: ReadonlyArray<{
   },
   {
     id: 'bgmisensi_cap',
-    label: 'bgmisensitivity Tablet Cap (TPP Gyro Capped 200–260%)',
+    label: 'bgmisensitivity Tablet Cap (Capped at 260%)',
     summary:
-      'Uses the damped touch factor on gyroscope and caps No Scope / Aim gyroscope rows at the 260% upper tablet threshold (200–260% range).',
+      'Uses the damped touch factor on gyroscope and caps No Scope / Aim gyroscope rows at 260% max (200–260% upper tablet threshold).',
   },
 ];
 
@@ -1163,8 +1163,8 @@ export function convertPubgDeviceSensitivity(
       refRow.id === 'fpp_aim';
 
     if (targetIsTablet && tabletGyroStrategy === 'bgmisensi_cap' && isNoScopeOrAim) {
-      rawGyro = Math.min(260, Math.max(200, rawGyro));
-      rawAdsGyro = Math.min(260, Math.max(200, rawAdsGyro));
+      rawGyro = Math.min(260, rawGyro);
+      rawAdsGyro = Math.min(260, rawAdsGyro);
     }
 
     const gyroCell = evaluateAndClampCell(

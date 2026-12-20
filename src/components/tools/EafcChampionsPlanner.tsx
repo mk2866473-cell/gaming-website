@@ -218,11 +218,12 @@ export default function EafcChampionsPlanner() {
                 <span className="text-2xl font-extrabold font-mono text-violet-300 tabular-nums mt-1 block">
                   {selectedRank.tokens}
                 </span>
-                {nextRankRow && (
-                  <span className="text-[11px] text-[var(--muted)] font-mono">
-                    {nextRankRow.wins}W: +{nextRankRow.tokens - selectedRank.tokens}
-                  </span>
-                )}
+                <span className="text-[11px] text-[var(--muted)] font-mono block">
+                  {nextRankRow
+                    ? `${nextRankRow.wins}W: +${nextRankRow.tokens - selectedRank.tokens} · `
+                    : ''}
+                  Seasons 1–2 payout (verify later seasons)
+                </span>
               </div>
 
               <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4">
@@ -315,7 +316,7 @@ export default function EafcChampionsPlanner() {
                 <p className="text-xs text-[var(--muted)] font-mono">
                   {liveRun.matchesRemaining} match{liveRun.matchesRemaining === 1 ? '' : 'es'} left ·{' '}
                   {liveRun.currentRow.coins.toLocaleString()} coins · {liveRun.currentRow.tokens}{' '}
-                  tokens (Seasons 1–2)
+                  Champions Tokens (Seasons 1–2)
                 </p>
               </div>
 
@@ -327,8 +328,8 @@ export default function EafcChampionsPlanner() {
                   {liveRun.bestRow.wins} Wins ({liveRun.bestRow.rank})
                 </div>
                 <p className="text-xs text-emerald-200/80 font-mono">
-                  {liveRun.bestRow.coins.toLocaleString()} coins · {liveRun.bestRow.tokens} tokens
-                  (Seasons 1–2) · {liveRun.bestRow.cqpBack} CQP
+                  {liveRun.bestRow.coins.toLocaleString()} coins · {liveRun.bestRow.tokens}{' '}
+                  Champions Tokens (Seasons 1–2) · {liveRun.bestRow.cqpBack} CQP
                 </p>
               </div>
 
@@ -340,7 +341,8 @@ export default function EafcChampionsPlanner() {
                   {liveRun.worstRow.wins} Wins ({liveRun.worstRow.rank})
                 </div>
                 <p className="text-xs text-[var(--muted)] font-mono">
-                  Guaranteed if 0 of {liveRun.matchesRemaining} remaining won
+                  {liveRun.worstRow.tokens} Champions Tokens (Seasons 1–2) · Guaranteed if 0 of{' '}
+                  {liveRun.matchesRemaining} won
                 </p>
               </div>
             </div>
@@ -543,7 +545,7 @@ export default function EafcChampionsPlanner() {
             </h3>
           </div>
           <span className="text-[11px] font-mono text-[var(--muted)]">
-            Tokens column: Seasons 1–2
+            Tokens column: Champions Tokens (Seasons 1–2 only — verify later seasons in-game)
           </span>
         </div>
 

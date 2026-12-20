@@ -11,8 +11,10 @@ import {
   Trophy, MousePointer, HelpCircle, ChevronRight, CheckCircle2
 } from 'lucide-react';
 
+import { HELLDIVERS_WEAPONS } from '../../utils/helldiversData';
+
 export type WeaponCategory = 'assault' | 'smg' | 'shotgun' | 'support';
-export type StanceType = 'standing' | 'crouch' | 'prone' | 'bipod';
+export type StanceType = 'standing' | 'crouch' | 'prone';
 
 export interface WeaponRecoilData {
   id: string;
@@ -31,157 +33,27 @@ export interface WeaponRecoilData {
   icon: string;
 }
 
-export const RECOIL_WEAPONS: WeaponRecoilData[] = [
-  // Assault Rifles
-  {
-    id: 'liberator',
-    name: 'AR-23 Liberator',
-    category: 'assault',
-    categoryName: 'Assault Rifle',
-    verticalRecoil: 15,
-    horizontalRecoil: 10,
-    recoveryTime: 0.20,
-    magSize: 45,
-    patternDescription: 'Straight vertical climb with slight rightward drift',
-    recommendedStance: 'Standing or Crouched',
-    mouseControlGuide: 'Pull straight DOWN by 15% and nudge slightly LEFT after shot 3.',
-    mouseVector: { dx: -3, dy: 15, arrow: '↙' },
-    difficultyStars: 2,
-    icon: '🔫'
-  },
-  {
-    id: 'tenderizer',
-    name: 'AR-61 Tenderizer',
-    category: 'assault',
-    categoryName: 'Assault Rifle',
-    verticalRecoil: 22,
-    horizontalRecoil: 12,
-    recoveryTime: 0.30,
-    magSize: 30,
-    patternDescription: 'Upward burst with right-leaning zigzag horizontal deviation',
-    recommendedStance: 'Crouched',
-    mouseControlGuide: 'Pull DOWN firmly 22% speed and weave LEFT during sustained burst.',
-    mouseVector: { dx: -5, dy: 22, arrow: '↙' },
-    difficultyStars: 3,
-    icon: '💥'
-  },
-  {
-    id: 'adjudicator',
-    name: 'BR-14 Adjudicator',
-    category: 'assault',
-    categoryName: 'Battle Rifle',
-    verticalRecoil: 28,
-    horizontalRecoil: 18,
-    recoveryTime: 0.45,
-    magSize: 30,
-    patternDescription: 'Heavy upward kick accompanied by aggressive left-right violent shake',
-    recommendedStance: 'Crouched or Prone',
-    mouseControlGuide: 'Pull DOWN hard (28% speed) and hold mouse tightly to center horizontal shake.',
-    mouseVector: { dx: 0, dy: 28, arrow: '↓' },
-    difficultyStars: 4,
-    icon: '⚡'
-  },
-  {
-    id: 'breaker',
-    name: 'SG-225 Breaker',
-    category: 'shotgun',
-    categoryName: 'Shotgun',
-    verticalRecoil: 35,
-    horizontalRecoil: 5,
-    recoveryTime: 0.50,
-    magSize: 16,
-    patternDescription: 'Massive single-frame vertical jump with zero horizontal drift',
-    recommendedStance: 'Standing (Pacing shots)',
-    mouseControlGuide: 'Pace your trigger clicks or pull DOWN sharply between individual shell discharges.',
-    mouseVector: { dx: 0, dy: 35, arrow: '↓' },
-    difficultyStars: 3,
-    icon: '🎯'
-  },
-
-  // SMGs
-  {
-    id: 'knight',
-    name: 'MP-98 Knight',
-    category: 'smg',
-    categoryName: 'SMG',
-    verticalRecoil: 12,
-    horizontalRecoil: 15,
-    recoveryTime: 0.18,
-    magSize: 50,
-    patternDescription: 'Low vertical kick with wide horizontal spray pattern at 1380 RPM',
-    recommendedStance: 'Crouched',
-    mouseControlGuide: 'Slight DOWN pull with active counter-steering against rapid side-to-side drift.',
-    mouseVector: { dx: 0, dy: 12, arrow: '↓' },
-    difficultyStars: 3,
-    icon: '⚡'
-  },
-  {
-    id: 'defender',
-    name: 'SMG-37 Defender',
-    category: 'smg',
-    categoryName: 'SMG',
-    verticalRecoil: 18,
-    horizontalRecoil: 10,
-    recoveryTime: 0.22,
-    magSize: 45,
-    patternDescription: 'Ultra-predictable linear vertical climb with almost no sway',
-    recommendedStance: 'Standing / One-Handed',
-    mouseControlGuide: 'Smooth, constant DOWN pull. Easiest full-auto spray control in game.',
-    mouseVector: { dx: 0, dy: 18, arrow: '↓' },
-    difficultyStars: 1,
-    icon: '🛡️'
-  },
-
-  // Machine Guns / Support
-  {
-    id: 'stalwart',
-    name: 'M-105 Stalwart',
-    category: 'support',
-    categoryName: 'Support Weapon',
-    verticalRecoil: 10,
-    horizontalRecoil: 20,
-    recoveryTime: 0.25,
-    magSize: 150,
-    patternDescription: 'Gentle vertical rise with steady horizontal sway during mag dumps',
-    recommendedStance: 'Crouch with Bipod',
-    mouseControlGuide: 'Light DOWN pressure. Tap firing at long range negates horizontal spread.',
-    mouseVector: { dx: 0, dy: 10, arrow: '↓' },
-    difficultyStars: 2,
-    icon: '🔥'
-  },
-  {
-    id: 'machine-gun',
-    name: 'MG-43 Machine Gun',
-    category: 'support',
-    categoryName: 'Support Weapon',
-    verticalRecoil: 25,
-    horizontalRecoil: 25,
-    recoveryTime: 0.40,
-    magSize: 100,
-    patternDescription: 'Severe upward climb combined with unpredictable wild horizontal bloom',
-    recommendedStance: 'Must Crouch / Prone',
-    mouseControlGuide: 'Crouch first! Pull DOWN 25% speed and brace mouse pad for wide bursts.',
-    mouseVector: { dx: -4, dy: 25, arrow: '↙' },
-    difficultyStars: 4,
-    icon: '💣'
-  },
-  {
-    id: 'heavy-machine-gun',
-    name: 'MG-206 Heavy Machine Gun',
-    category: 'support',
-    categoryName: 'Support Weapon',
-    verticalRecoil: 40,
-    horizontalRecoil: 30,
-    recoveryTime: 0.60,
-    magSize: 75,
-    patternDescription: 'Extreme violent upward jump and heavy horizontal weapon sway',
-    recommendedStance: 'Prone Mandatory',
-    mouseControlGuide: 'ALWAYS go Prone before firing! Pull DOWN with full arm motion.',
-    mouseVector: { dx: -6, dy: 40, arrow: '↙' },
-    difficultyStars: 5,
-    icon: '☠️'
-  }
-];
+export const RECOIL_WEAPONS: WeaponRecoilData[] = HELLDIVERS_WEAPONS.filter(
+  (w) => w.toolScopes.includes('recoil') && w.recoilProfile
+).map((w) => {
+  const rp = w.recoilProfile!;
+  return {
+    id: w.id,
+    name: w.name,
+    category: rp.category,
+    categoryName: rp.categoryName,
+    verticalRecoil: rp.verticalRecoil,
+    horizontalRecoil: rp.horizontalRecoil,
+    recoveryTime: rp.recoveryTime,
+    magSize: w.magSize,
+    patternDescription: rp.patternDescription,
+    recommendedStance: rp.recommendedStance,
+    mouseControlGuide: rp.mouseControlGuide,
+    mouseVector: rp.mouseVector,
+    difficultyStars: rp.difficultyStars,
+    icon: rp.icon,
+  };
+});
 
 export interface ShotPoint {
   shotNumber: number;
@@ -192,7 +64,7 @@ export interface ShotPoint {
 export default function HelldiversRecoilVisualizer() {
   // Primary Weapon Selection
   const [selectedCategory, setSelectedCategory] = useState<WeaponCategory | 'all'>('all');
-  const [selectedWeaponId, setSelectedWeaponId] = useState<string>('liberator');
+  const [selectedWeaponId, setSelectedWeaponId] = useState<string>('ar-23-liberator');
 
   // Stance & Attachments
   const [stance, setStance] = useState<StanceType>('standing');
@@ -205,7 +77,7 @@ export default function HelldiversRecoilVisualizer() {
 
   // Compare Mode State
   const [isCompareMode, setIsCompareMode] = useState<boolean>(false);
-  const [compareWeaponId, setCompareWeaponId] = useState<string>('adjudicator');
+  const [compareWeaponId, setCompareWeaponId] = useState<string>('br-14-adjudicator');
 
   // Interactive Recoil Control Challenge State
   const [isChallengeActive, setIsChallengeActive] = useState<boolean>(false);
@@ -225,7 +97,7 @@ export default function HelldiversRecoilVisualizer() {
 
   // Active Compare Weapon
   const compareWeapon = useMemo(() => {
-    return RECOIL_WEAPONS.find(w => w.id === compareWeaponId) || RECOIL_WEAPONS[2];
+    return RECOIL_WEAPONS.find(w => w.id === compareWeaponId) || RECOIL_WEAPONS[2] || RECOIL_WEAPONS[0];
   }, [compareWeaponId]);
 
   // Filtered Weapon List
@@ -239,7 +111,6 @@ export default function HelldiversRecoilVisualizer() {
     switch (stance) {
       case 'crouch': return 0.80; // -20%
       case 'prone': return 0.60;  // -40%
-      case 'bipod': return 0.40;  // -60%
       case 'standing':
       default: return 1.0;
     }
@@ -267,11 +138,11 @@ export default function HelldiversRecoilVisualizer() {
 
       // Horizontal drift direction (some drift right, some shake both)
       let dirX = 0;
-      if (weapon.id === 'liberator' || weapon.id === 'tenderizer') {
+      if (weapon.id.includes('liberator') || weapon.id.includes('tenderizer')) {
         dirX = 0.35; // drift right
-      } else if (weapon.id === 'adjudicator' || weapon.id === 'machine-gun') {
+      } else if (weapon.id.includes('adjudicator') || weapon.id.includes('machine-gun')) {
         dirX = (i % 2 === 0 ? 0.8 : -0.8); // zigzag
-      } else if (weapon.id === 'knight' || weapon.id === 'stalwart') {
+      } else if (weapon.id.includes('knight') || weapon.id.includes('stalwart')) {
         dirX = Math.sin(i * 0.8) * 0.9;
       } else {
         dirX = ((seed % 10) - 5) / 10;
@@ -704,8 +575,7 @@ export default function HelldiversRecoilVisualizer() {
             {[
               { id: 'standing', label: 'Standing (0%)', factor: '-0%' },
               { id: 'crouch', label: 'Crouch (-20%)', factor: '-20%' },
-              { id: 'prone', label: 'Prone (-40%)', factor: '-40%' },
-              { id: 'bipod', label: 'Bipod (-60%)', factor: '-60%' }
+              { id: 'prone', label: 'Prone (-40%)', factor: '-40%' }
             ].map(s => (
               <button
                 key={s.id}

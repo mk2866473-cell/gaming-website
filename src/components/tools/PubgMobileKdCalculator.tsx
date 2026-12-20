@@ -4,7 +4,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { Calculator, Info, RotateCcw } from 'lucide-react';
+import { AlertTriangle, Calculator, Info, RotateCcw } from 'lucide-react';
 import { calculateKdStats } from '../../data/pubgMobileStatsAndSpinData';
 
 export default function PubgMobileKdCalculator() {
@@ -260,13 +260,38 @@ export default function PubgMobileKdCalculator() {
             <input
               id="kd-target"
               type="number"
-              min={0}
+              min={0.1}
               step={0.1}
               value={targetKdInput}
               onChange={(e) => setTargetKdInput(e.target.value)}
               className="w-full px-3.5 py-2.5 bg-[var(--surface-raised)] border border-[var(--border)] rounded-xl text-base font-bold font-mono tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--primary)]"
             />
           </div>
+
+          {(stats.validationErrors.length > 0 || stats.validationWarnings.length > 0) && (
+            <div className="space-y-2">
+              {stats.validationErrors.length > 0 && (
+                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/35 text-xs text-red-200 space-y-1">
+                  {stats.validationErrors.map((err) => (
+                    <div key={err} className="flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                      <span>{err}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {stats.validationWarnings.length > 0 && (
+                <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 space-y-1">
+                  {stats.validationWarnings.map((warn) => (
+                    <div key={warn} className="flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                      <span>{warn}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Right: Output KPIs & Target Kills Breakdown */}
@@ -294,14 +319,18 @@ export default function PubgMobileKdCalculator() {
                   Win %
                 </div>
                 <div className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-[var(--text)] mt-1">
-                  {stats.winPercent !== null
-                    ? `${stats.winPercent.toFixed(2)}%`
-                    : 'N/A'}
+                  {stats.wins > stats.matches
+                    ? 'Invalid'
+                    : stats.winPercent !== null
+                      ? `${stats.winPercent.toFixed(2)}%`
+                      : 'N/A'}
                 </div>
                 <div className="text-[11px] font-mono text-[var(--text-soft)] mt-1">
-                  {stats.matches > 0
-                    ? `${stats.wins.toLocaleString()} / ${stats.matches.toLocaleString()} matches`
-                    : 'Enter matches > 0'}
+                  {stats.wins > stats.matches
+                    ? 'Wins exceed Matches'
+                    : stats.matches > 0
+                      ? `${stats.wins.toLocaleString()} / ${stats.matches.toLocaleString()} matches`
+                      : 'Enter matches > 0'}
                 </div>
               </div>
 
@@ -310,14 +339,18 @@ export default function PubgMobileKdCalculator() {
                   Headshot %
                 </div>
                 <div className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-[var(--text)] mt-1">
-                  {stats.headshotPercent !== null
-                    ? `${stats.headshotPercent.toFixed(2)}%`
-                    : 'N/A'}
+                  {stats.headshots > stats.kills
+                    ? 'Invalid'
+                    : stats.headshotPercent !== null
+                      ? `${stats.headshotPercent.toFixed(2)}%`
+                      : 'N/A'}
                 </div>
                 <div className="text-[11px] font-mono text-[var(--text-soft)] mt-1">
-                  {stats.kills > 0
-                    ? `${stats.headshots.toLocaleString()} / ${stats.kills.toLocaleString()} kills`
-                    : 'Enter kills > 0'}
+                  {stats.headshots > stats.kills
+                    ? 'Headshots exceed Kills'
+                    : stats.kills > 0
+                      ? `${stats.headshots.toLocaleString()} / ${stats.kills.toLocaleString()} kills`
+                      : 'Enter kills > 0'}
                 </div>
               </div>
 

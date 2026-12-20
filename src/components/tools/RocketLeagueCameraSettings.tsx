@@ -49,6 +49,18 @@ export const DEFAULT_RL_CAMERA: CameraSettingsConfig = {
   invertSwivel: false,
 };
 
+export const IN_GAME_DEFAULT_RL_CAMERA: CameraSettingsConfig = {
+  fov: 90,
+  distance: 240,
+  height: 100,
+  angle: -5,
+  stiffness: 0.0,
+  swivelSpeed: 2.5,
+  transitionSpeed: 1.0,
+  ballCamMode: 'Toggle',
+  invertSwivel: false,
+};
+
 export const PRO_CAMERA_PRESETS: ProPreset[] = [
   {
     id: 'zen',
@@ -234,7 +246,7 @@ const SETTING_GUIDES: SettingMeta[] = [
 
 export default function RocketLeagueCameraSettings() {
   const [settings, setSettings] = useState<CameraSettingsConfig>(DEFAULT_RL_CAMERA);
-  const [activePresetId, setActivePresetId] = useState<string | null>('zen');
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const updateNumeric = (key: SettingMeta['key'], value: number) => {
@@ -247,9 +259,14 @@ export default function RocketLeagueCameraSettings() {
     setActivePresetId(preset.id);
   };
 
-  const resetDefaults = () => {
+  const resetProBaseline = () => {
     setSettings(DEFAULT_RL_CAMERA);
-    setActivePresetId('zen');
+    setActivePresetId(null);
+  };
+
+  const loadInGameDefault = () => {
+    setSettings(IN_GAME_DEFAULT_RL_CAMERA);
+    setActivePresetId(null);
   };
 
   const formattedString = useMemo(() => {
@@ -314,16 +331,24 @@ export default function RocketLeagueCameraSettings() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 self-start md:self-auto">
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
             <span className="text-xs bg-zinc-800 text-zinc-300 px-3 py-1.5 rounded-full border border-zinc-700 font-mono">
               {inRangeCount}/7 Pro-Range Aligned
             </span>
             <button
               type="button"
-              onClick={resetDefaults}
+              onClick={loadInGameDefault}
+              className="px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold border border-zinc-700 cursor-pointer"
+              title="Load Rocket League's fresh-install in-game defaults (90° FOV, 240 Distance, 0.00 Stiffness)"
+            >
+              Game Default (90°)
+            </button>
+            <button
+              type="button"
+              onClick={resetProBaseline}
               className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold flex items-center gap-1.5 border border-zinc-700 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Reset
+              <RotateCcw className="w-3.5 h-3.5" /> Reset (Pro Baseline)
             </button>
           </div>
         </div>
@@ -333,6 +358,12 @@ export default function RocketLeagueCameraSettings() {
           <div className="space-y-1 min-w-0">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
               Your Current Camera Settings String
+              {activePresetId && (
+                <span className="ml-2 text-amber-300 normal-case">
+                  • Loaded:{' '}
+                  {PRO_CAMERA_PRESETS.find((p) => p.id === activePresetId)?.player} (Approx.)
+                </span>
+              )}
             </div>
             <div className="text-xs sm:text-sm font-mono text-sky-300 break-all">
               {formattedString}
@@ -602,14 +633,14 @@ export default function RocketLeagueCameraSettings() {
           <div>
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Users className="w-5 h-5 text-sky-400" />
-              Pro Player Camera Presets Database
+              Pro Player Camera Presets Database (Approx.)
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Click any row to load those exact values into the camera builder above
+              Click any row to load those approximate pro settings into the camera builder above
             </p>
           </div>
           <span className="text-[11px] bg-amber-950/60 text-amber-300 border border-amber-700/50 px-2.5 py-1 rounded-full">
-            Approximate / Community-Reported RLCS Presets
+            Approx. / Community-Reported RLCS Presets
           </span>
         </div>
 
@@ -642,7 +673,7 @@ export default function RocketLeagueCameraSettings() {
                   >
                     <td className="py-2.5 px-3 font-sans font-bold text-white">
                       {p.player}{' '}
-                      <span className="text-[10px] text-zinc-500 font-normal">({p.region})</span>
+                      <span className="text-[10px] text-zinc-500 font-normal">({p.region} · Approx.)</span>
                     </td>
                     <td className="py-2.5 px-3 font-sans text-zinc-400">{p.playstyle}</td>
                     <td className="py-2.5 px-3">{p.settings.fov}</td>
@@ -660,7 +691,7 @@ export default function RocketLeagueCameraSettings() {
                             : 'bg-zinc-800 text-sky-400 hover:bg-zinc-700'
                         }`}
                       >
-                        {isSelected ? 'Loaded' : 'Load Preset'}
+                        {isSelected ? 'Loaded (Approx.)' : 'Load Approx.'}
                       </span>
                     </td>
                   </tr>

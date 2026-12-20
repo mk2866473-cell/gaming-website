@@ -146,16 +146,22 @@ export function calculateEnergyRecharge(input: EnergyRechargeInput): EnergyRecha
   const totalParticleBaseEnergy =
     sameElementEnergyBase + otherElementEnergyBase + neutralOrbsEnergyBase;
 
-  // Base energy per rotation before ER scaling
+  // Total base energy per rotation (particles + unscaled flat energy)
   const baseEnergy = totalParticleBaseEnergy + flatEnergy;
 
-  // Energy gained per rotation = baseEnergy × (current ER / 100)
+  // Energy gained per rotation = (particle base × ER multiplier) + flat energy (unscaled by ER%)
   const erMultiplier = currentErPct / 100;
-  const energyPerRotation = baseEnergy * erMultiplier;
+  const energyPerRotation = totalParticleBaseEnergy * erMultiplier + flatEnergy;
 
   // Total ER stat needed to burst every rotation:
-  // burstCost ÷ baseEnergy, expressed as total in-game ER stat (e.g. 180%)
-  const rawErNeeded = baseEnergy > 0 ? (burstCost / baseEnergy) * 100 : Infinity;
+  // (burstCost - flatEnergy) ÷ totalParticleBaseEnergy, expressed as total in-game ER stat (e.g. 180%)
+  const erScaledBurstCost = Math.max(0, burstCost - flatEnergy);
+  const rawErNeeded =
+    erScaledBurstCost === 0
+      ? 100
+      : totalParticleBaseEnergy > 0
+      ? (erScaledBurstCost / totalParticleBaseEnergy) * 100
+      : Infinity;
   // In-game baseline ER is 100%
   const totalErNeededPct = Number.isFinite(rawErNeeded) ? Math.max(100, rawErNeeded) : 999;
   const bonusErNeededPct = Math.max(0, totalErNeededPct - 100);
@@ -283,15 +289,19 @@ export default function GenshinEnergyRechargeCalculator() {
 
     return sortedCounts.map((count) => {
       const sameEnergy = count * 3.0 * fieldMult;
-      const rowBase =
-        sameEnergy +
-        result.otherElementEnergyBase +
-        result.neutralOrbsEnergyBase +
-        result.flatEnergyUsed;
-      const erNeeded = rowBase > 0 ? (result.burstCostUsed / rowBase) * 100 : 999;
+      const rowParticleBase =
+        sameEnergy + result.otherElementEnergyBase + result.neutralOrbsEnergyBase;
+      const rowBase = rowParticleBase + result.flatEnergyUsed;
+      const erScaledCost = Math.max(0, result.burstCostUsed - result.flatEnergyUsed);
+      const erNeeded =
+        erScaledCost === 0
+          ? 100
+          : rowParticleBase > 0
+          ? (erScaledCost / rowParticleBase) * 100
+          : 999;
       const clampedErNeeded = Math.max(100, erNeeded);
       const isUnreachable = clampedErNeeded > 300;
-      const energyAtCurrentEr = rowBase * (result.currentErPctUsed / 100);
+      const energyAtCurrentEr = rowParticleBase * (result.currentErPctUsed / 100) + result.flatEnergyUsed;
       const rotationsNeeded = energyAtCurrentEr > 0 ? result.burstCostUsed / energyAtCurrentEr : Infinity;
 
       let statusLabel = '';
@@ -809,7 +819,7 @@ export default function GenshinEnergyRechargeCalculator() {
                   </div>
                   <p className="text-[var(--text-soft)]">
                     {result.isUnreachableInOneRotation
-                      ? `With ${result.baseEnergy.toFixed(1)} base energy generated, bursting every single rotation requires ${result.totalErNeededPct.toFixed(0)}% total ER (+${result.bonusErNeededPct.toFixed(1)}% bonus), which cannot realistically be reached on standard Genshin builds (~250–300% practical cap). At ${result.currentErPctUsed.toFixed(0)}% total ER, you generate ${result.energyPerRotation.toFixed(1)} energy per rotation and need ${Math.ceil(result.rotationsToBurst)} full rotations to fill your ${result.burstCostUsed}-energy burst. To achieve a 1-rotation burst, run a battery teammate (same element) or equip Favonius weapons.`
+                      ? `With ${result.totalParticleBaseEnergy.toFixed(1)} particle base energy and ${result.flatEnergyUsed.toFixed(1)} unscaled flat energy, bursting every single rotation requires ${result.totalParticleBaseEnergy > 0 ? `${result.totalErNeededPct.toFixed(0)}% total ER (+${result.bonusErNeededPct.toFixed(1)}% bonus)` : 'more particle energy'}, which cannot realistically be reached on standard Genshin builds (~250–300% practical cap). At ${result.currentErPctUsed.toFixed(0)}% total ER, you generate ${result.energyPerRotation.toFixed(1)} energy per rotation and need ${result.rotationsToBurst < Infinity ? Math.ceil(result.rotationsToBurst) : '∞'} rotations to fill your ${result.burstCostUsed}-energy burst. To achieve a 1-rotation burst, run a battery teammate (same element) or equip Favonius weapons.`
                       : result.isBurstReadyPerRotation
                       ? `You generate ${result.energyPerRotation.toFixed(1)} energy per rotation, giving a surplus of +${result.energySurplusOrDeficit.toFixed(1)} energy beyond the ${result.burstCostUsed} burst cost.`
                       : `You generate ${result.energyPerRotation.toFixed(1)} / ${result.burstCostUsed} energy per rotation. You need an additional +${(result.totalErNeededPct - result.currentErPctUsed).toFixed(0)}% ER (or ${(result.burstCostUsed - result.energyPerRotation).toFixed(1)} flat energy / Favonius procs) to burst seamlessly every rotation.`}
@@ -868,26 +878,34 @@ export default function GenshinEnergyRechargeCalculator() {
 
                 <div className="text-xs text-[var(--text-soft)] font-mono tabular-nums leading-relaxed pt-1 border-t border-[var(--border)]">
                   <div>
-                    Base Energy = {result.totalParticleBaseEnergy.toFixed(1)} (particles) +{' '}
-                    {result.flatEnergyUsed.toFixed(1)} (flat) ={' '}
-                    <strong className="text-[var(--text)]">{result.baseEnergy.toFixed(1)}</strong>
+                    Particle Base = {result.totalParticleBaseEnergy.toFixed(1)} · Flat Energy (unscaled by ER%) ={' '}
+                    <strong className="text-[var(--text)]">{result.flatEnergyUsed.toFixed(1)}</strong>
                   </div>
                   <div>
-                    Energy at {result.currentErPctUsed.toFixed(0)}% ER = {result.baseEnergy.toFixed(1)} ×{' '}
-                    {(result.currentErPctUsed / 100).toFixed(2)} ={' '}
+                    Energy at {result.currentErPctUsed.toFixed(0)}% ER = ({result.totalParticleBaseEnergy.toFixed(1)} ×{' '}
+                    {(result.currentErPctUsed / 100).toFixed(2)}) + {result.flatEnergyUsed.toFixed(1)} ={' '}
                     <strong className="text-[var(--primary-light)]">
                       {result.energyPerRotation.toFixed(1)} Energy
                     </strong>{' '}
                     {result.energyPerRotation < result.burstCostUsed && (
                       <span className="text-[var(--muted)]">
-                        (→ {result.rotationsToBurst.toFixed(1)} rotations, fills in {Math.ceil(result.rotationsToBurst)} rotations)
+                        (→ {result.rotationsToBurst < Infinity ? `${result.rotationsToBurst.toFixed(1)} rotations, fills in ${Math.ceil(result.rotationsToBurst)} rotations` : '0 energy/rotation'})
                       </span>
                     )}
                   </div>
                   <div>
-                    ER Needed = {result.burstCostUsed} ÷ {result.baseEnergy.toFixed(1)} ={' '}
-                    <strong className="text-[var(--text)]">{result.totalErNeededPct.toFixed(1)}% total ER</strong>{' '}
-                    ({result.bonusErNeededPct.toFixed(1)}% bonus)
+                    ER Needed = ({result.burstCostUsed} − {result.flatEnergyUsed.toFixed(1)}) ÷{' '}
+                    {result.totalParticleBaseEnergy.toFixed(1)} ={' '}
+                    <strong className="text-[var(--text)]">
+                      {result.flatEnergyUsed >= result.burstCostUsed
+                        ? '100.0% total ER (covered by flat energy)'
+                        : result.totalParticleBaseEnergy > 0
+                        ? `${result.totalErNeededPct.toFixed(1)}% total ER`
+                        : 'Unreachable (0 particle energy)'}
+                    </strong>{' '}
+                    {result.totalParticleBaseEnergy > 0 && result.flatEnergyUsed < result.burstCostUsed && (
+                      <span>({result.bonusErNeededPct.toFixed(1)}% bonus)</span>
+                    )}
                   </div>
                 </div>
               </div>

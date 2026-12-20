@@ -15,120 +15,18 @@ import {
   Trash2,
   Unlock,
 } from 'lucide-react';
-import { BRAWLERS_DATABASE, BrawlerClass, BrawlerSpec } from './BrawlStarsBrawlerCounterPicker';
+import {
+  BRAWL_STARS_ROSTER,
+  CanonicalBrawler,
+  BrawlerClass,
+  BrawlerRarity,
+} from "../../utils/brawlStarsData";
 
-export type BrawlerRarity = 'Starting / Rare' | 'Super Rare' | 'Epic' | 'Mythic' | 'Legendary';
+export type { BrawlerRarity };
+export type ChallengeDifficulty = "Casual" | "Competitive" | "Hardcore";
+export type EnrichedBrawler = CanonicalBrawler;
 
-export type ChallengeDifficulty = 'Casual' | 'Competitive' | 'Hardcore';
-
-interface EnrichedBrawler extends BrawlerSpec {
-  rarity: BrawlerRarity;
-  gadgets: [string, string];
-  starPowers: [string, string];
-}
-
-const RARITY_BY_ID: Record<string, BrawlerRarity> = {
-  shelly: 'Starting / Rare',
-  colt: 'Starting / Rare',
-  bull: 'Starting / Rare',
-  barley: 'Starting / Rare',
-  poco: 'Starting / Rare',
-  rosa: 'Starting / Rare',
-  'el-primo': 'Starting / Rare',
-  dynamike: 'Super Rare',
-  rico: 'Super Rare',
-  tick: 'Super Rare',
-  frank: 'Epic',
-  bibi: 'Epic',
-  edgar: 'Epic',
-  piper: 'Epic',
-  angelo: 'Epic',
-  belle: 'Epic',
-  nani: 'Epic',
-  mandy: 'Epic',
-  colette: 'Epic',
-  emz: 'Epic',
-  griff: 'Epic',
-  mortis: 'Mythic',
-  fang: 'Mythic',
-  melodie: 'Mythic',
-  surge: 'Legendary',
-  chester: 'Legendary',
-  spike: 'Legendary',
-  leon: 'Legendary',
-  kenji: 'Legendary',
-  sandy: 'Legendary',
-  gale: 'Epic',
-  lou: 'Mythic',
-  'mr-p': 'Mythic',
-  byron: 'Mythic',
-  max: 'Mythic',
-  buster: 'Mythic',
-};
-
-const KIT_LABELS_BY_ID: Record<
-  string,
-  { gadgets: [string, string]; starPowers: [string, string] }
-> = {
-  shelly: {
-    gadgets: ['Fast Forward', 'Clay Pigeons'],
-    starPowers: ['Shell Shock', 'Band-Aid'],
-  },
-  colt: {
-    gadgets: ['Speedloader', 'Silver Bullet'],
-    starPowers: ['Slick Boots', 'Magnum Special'],
-  },
-  frank: {
-    gadgets: ['Active Noise Canceling', 'Irresistible Attraction'],
-    starPowers: ['Power Grab', 'Sponge'],
-  },
-  edgar: {
-    gadgets: ['Let’s Fly', 'Hardcore'],
-    starPowers: ['Hard Landing', 'Fisticuffs'],
-  },
-  piper: {
-    gadgets: ['Auto Aimer', 'Homemade Recipe'],
-    starPowers: ['Ambush', 'Snappy Sniping'],
-  },
-  mortis: {
-    gadgets: ['Combo Spinner', 'Survival Shovel'],
-    starPowers: ['Creepy Harvest', 'Coiled Snake'],
-  },
-  gale: {
-    gadgets: ['Spring Ejector', 'Twister'],
-    starPowers: ['Blustery Blow', 'Freezing Snow'],
-  },
-  colette: {
-    gadgets: ['Na-ah!', 'Gotcha!'],
-    starPowers: ['Push It', 'Mass Tax'],
-  },
-  dynamike: {
-    gadgets: ['Fidget Spinner', 'Satchel Charge'],
-    starPowers: ['Dyna-Jump', 'Demolition'],
-  },
-  leon: {
-    gadgets: ['Clone Projector', 'Lollipop Drop'],
-    starPowers: ['Smoke Trails', 'Invisiheal'],
-  },
-  surge: {
-    gadgets: ['Power Surge', 'Power Shield'],
-    starPowers: ['To the Max!', 'Serve Ice Cold'],
-  },
-  fang: {
-    gadgets: ['Corn-Fu', 'Roundhouse Kick'],
-    starPowers: ['Fresh Kicks', 'Divine Soles'],
-  },
-};
-
-const ENRICHED_BRAWLERS: EnrichedBrawler[] = BRAWLERS_DATABASE.map((b) => {
-  const customKit = KIT_LABELS_BY_ID[b.id];
-  return {
-    ...b,
-    rarity: RARITY_BY_ID[b.id] ?? 'Epic',
-    gadgets: customKit?.gadgets ?? [`${b.name} Gadget #1`, `${b.name} Gadget #2`],
-    starPowers: customKit?.starPowers ?? [`${b.name} Star Power #1`, `${b.name} Star Power #2`],
-  };
-});
+const ENRICHED_BRAWLERS: EnrichedBrawler[] = BRAWL_STARS_ROSTER;
 
 const GEARS_POOL = [
   'Damage Gear (+15% below 50% HP)',
@@ -216,11 +114,13 @@ const CLASS_OPTIONS: Array<'All' | BrawlerClass> = [
 
 const RARITY_OPTIONS: Array<'All' | BrawlerRarity> = [
   'All',
-  'Starting / Rare',
+  'Starting',
+  'Rare',
   'Super Rare',
   'Epic',
   'Mythic',
   'Legendary',
+  'Ultra Legendary',
 ];
 
 const DIFFICULTY_OPTIONS: Array<'All' | ChallengeDifficulty> = [

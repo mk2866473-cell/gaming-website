@@ -74,18 +74,18 @@ export const BRAWL_STARS_TOOLS: ToolItem[] = [
     formulaExplained: {
       title: 'How Brawl Stars Net Trophy Pace & Grind Time Are Calculated',
       details:
-        'Estimated Net Trophies per Match = (Win Rate × Est. Win Gain) − ((1 − Win Rate) × Est. Loss Penalty) + (Win Rate × Avg Streak Bonus below 1,000 trophies). Matches Needed divides your remaining trophy gap by net trophies per match, and Days Needed divides Matches Needed by your daily match count. All trophy gain/loss swings vary by trophy bracket, Showdown placement, and seasonal updates.'
+        'Estimated Net Trophies per Match = (Win Rate × Est. Win Gain) − ((1 − Win Rate) × Est. Loss Penalty) + (Win Rate × Avg Streak Bonus below 2,000 trophies). Matches Needed divides your remaining trophy gap by net trophies per match, and Days Needed divides Matches Needed by your daily match count. Standard 3v3 base win below 2,000 trophies is +10 under the Prestige system.'
     },
     faqs: [
       {
-        question: 'How many trophies is Tier Max (Rank 50) in Brawl Stars?',
+        question: 'How do Prestige ranks work in Brawl Stars?',
         answer:
-          'Under Brawl Stars’ 50-tier trophy rework, Brawler Tiers advance every 20 trophies up to Tier Max at 1,000 trophies. Trophies earned above 1,000 contribute toward seasonal Trophy Boxes before resetting back to 1,000.'
+          'Under Brawl Stars’ Prestige update, seasonal trophy resets and the old 50-tier system are replaced: every 1,000 trophies unlocks a permanent Prestige milestone (Prestige 1 at 1,000 with Gold Title, Prestige 2 at 2,000 with Neon Title) with permanent checkpoint floor protection.'
       },
       {
         question: 'What win rate do I need to climb trophies at high ranks?',
         answer:
-          'When a 3v3 win awards +8 and a loss deducts -7, your break-even win rate without streaks is 7 ÷ (8 + 7) = 46.7%, while pushing quickly past 800–1,000 typically feels best at a 55%–65%+ win rate.'
+          'When a 3v3 win awards +10 and a loss deducts -8, your break-even win rate without streaks is 8 ÷ (10 + 8) = 44.4%, while win streaks award up to +10 bonus trophies below 2,000 trophies (Prestige 2).'
       },
       {
         question: 'Does Solo Showdown calculate trophies differently than 3v3?',
@@ -430,9 +430,9 @@ export const BRAWL_STARS_TOOLS: ToolItem[] = [
     },
     faqs: [
       {
-        question: 'How many Mastery points are needed for Gold III in Brawl Stars?',
+        question: 'How does the new Records system replace Mastery in Brawl Stars?',
         answer:
-          'Standard Brawler Mastery tracks reach Silver III at roughly 5,800 points, Gold I (Pin) at 10,300 points, Gold II (Player Icon) at 16,800 points, and Gold III (Mastery Title) at 24,800 points—labeled as estimates since Supercell can adjust track values.'
+          'On June 24, 2025, Supercell officially replaced Mastery with the Records progression system. Brawlers now advance via win milestones (20 to 300 wins = 920 total Record Points) feeding global Record Levels and Battle Card cosmetic frames, while Brawler Titles moved to Prestige 1 (1,000 Trophies).'
       },
       {
         question: 'How much does Star Player boost Mastery points?',
@@ -867,13 +867,13 @@ export const BRAWL_STARS_TOOLS: ToolItem[] = [
     formulaExplained: {
       title: 'How Brawl Stars Win Streak Bonuses & Progression Multipliers Work',
       details:
-        'Win streak bonuses activate on your 2nd consecutive victory with +1 bonus trophy, scaling up to +2 at Streak 3, +3 at Streak 4, +4 at Streak 5, and capped at +5 bonus trophies per win for Streak 6 and higher. A defeat resets the active streak back to 0 and subtracts standard rank loss penalties.'
+        'Win streak bonuses activate on your 2nd consecutive victory with +1 bonus trophy, scaling by +1 per win up to a maximum cap of +10 bonus trophies per win at Streak 11 and higher. Win streaks apply below 2,000 trophies (Prestige 2) and turn off at 2,000+ trophies. A defeat resets the active streak back to 0.'
     },
     faqs: [
       {
         question: 'What is the maximum win streak bonus in Brawl Stars?',
         answer:
-          'The win streak bonus caps at +5 bonus trophies per victory, which is reached at a 6-win streak and maintained on every subsequent win until a defeat occurs.'
+          'The win streak bonus caps at +10 bonus trophies per victory, which is reached at an 11-win streak and maintained on every subsequent win until a defeat occurs.'
       },
       {
         question: 'Does a draw break your win streak in 3v3 modes?',
@@ -886,9 +886,9 @@ export const BRAWL_STARS_TOOLS: ToolItem[] = [
           'In Solo Showdown, finishing in ranks 1st through 4th counts as a victory and advances your win streak. Finishing 5th is generally neutral or mild loss depending on trophy bracket, while 6th through 10th breaks your streak.'
       },
       {
-        question: 'Do win streak bonuses apply above 1,000 trophies?',
+        question: 'Do win streak bonuses apply above 2,000 trophies?',
         answer:
-          'In seasonal competitive ranks (1,000+ trophies), Supercell caps or disables win streak bonus trophies to preserve high-tier matchmaking integrity and seasonal trophy box scoring.'
+          'Under the Prestige system, win streak bonuses apply below 2,000 trophies (Prestige 2) and turn off at 2,000+ trophies to preserve high-tier competitive matchmaking integrity.'
       }
     ],
     proTips: [

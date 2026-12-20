@@ -44,10 +44,11 @@ const LEGENDS: ApexLegendSpec[] = [
   { id: 'crypto', name: 'Crypto', legendClass: 'Recon', roleTag: 'Drone / EMP', mobility: 25, control: 65, info: 100, sustain: 45, rotation: 35, summary: 'Instant Beacon scan, safe banner grab & 50-shield Drone EMP' },
   { id: 'seer', name: 'Seer', legendClass: 'Recon', roleTag: 'Cancel / Micro Scan', mobility: 45, control: 55, info: 95, sustain: 30, rotation: 35, summary: 'Heartbeat sensor + Exhibit ultimate zone wallhack' },
   { id: 'vantage', name: 'Vantage', legendClass: 'Recon', roleTag: 'Long-Range Pick', mobility: 70, control: 40, info: 80, sustain: 25, rotation: 45, summary: 'Echo jump mobility + Sniper’s Mark 15% team damage amp' },
+  { id: 'sparrow', name: 'Sparrow', legendClass: 'Recon', roleTag: 'Remote Scan / Trap', mobility: 65, control: 65, info: 95, sustain: 30, rotation: 50, summary: 'Double Jump agility + Tracker Dart remote Beacon scan & Stinger Bolt' },
 
   // Support
   { id: 'newcastle', name: 'Newcastle', legendClass: 'Support', roleTag: 'Mobile Cover / Rez', mobility: 50, control: 85, info: 25, sustain: 95, rotation: 45, summary: 'Mobile Shield + Shielded Drag Revive + Castle Wall fort' },
-  { id: 'lifeline', name: 'Lifeline', legendClass: 'Support', roleTag: 'Hands-Free Reset', mobility: 40, control: 40, info: 25, sustain: 100, rotation: 30, summary: 'D.O.C. Drone auto-revive + Halo Shield reset sustain' },
+  { id: 'lifeline', name: 'Lifeline', legendClass: 'Support', roleTag: 'Hands-Free Reset', mobility: 45, control: 55, info: 25, sustain: 100, rotation: 35, summary: 'Combat Glide + D.O.C. Follow Heal + 360° D.O.C. Halo Shield dome' },
   { id: 'conduit', name: 'Conduit', legendClass: 'Support', roleTag: 'Shield Surge / Zoning', mobility: 60, control: 75, info: 25, sustain: 95, rotation: 40, summary: 'Radiant Transfer mid-fight temp shields + Energy Barricade' },
   { id: 'loba', name: 'Loba', legendClass: 'Support', roleTag: 'Black Market Loot', mobility: 75, control: 30, info: 40, sustain: 75, rotation: 50, summary: 'Burglar’s Bracelet flank + unlimited endgame ammo/shields' },
   { id: 'gibraltar', name: 'Gibraltar', legendClass: 'Support', roleTag: 'Dome Reset / Fortified', mobility: 25, control: 80, info: 25, sustain: 90, rotation: 35, summary: '360° Dome of Protection + Defensive Bombardment endgame zone' },
@@ -135,7 +136,7 @@ export default function ApexLegendTeamBuilder() {
     const warnings: string[] = [];
     const ids = new Set(squadIds);
 
-    if (ids.has('bangalore') && (ids.has('bloodhound') || ids.has('seer') || ids.has('crypto'))) {
+    if (ids.has('bangalore') && (ids.has('bloodhound') || ids.has('seer') || ids.has('crypto') || ids.has('sparrow'))) {
       synergies.push('Smoke & Scan Combo: Bangalore smoke blocks enemy lines while Recon scans grant free beams.');
     }
     if ((ids.has('horizon') || ids.has('ash')) && (ids.has('fuse') || ids.has('caustic') || ids.has('maggie'))) {

@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Compass, Copy, RotateCcw } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { AlertCircle, Check, ChevronLeft, ChevronRight, Compass, Copy, RotateCcw } from 'lucide-react';
 import {
   EAFC_PLAYSTYLE_QUIZ_QUESTIONS,
   EAFC_QUIZ_ARCHETYPES,
@@ -17,6 +17,8 @@ export default function EafcPlaystyleQuiz() {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [result, setResult] = useState<EafcPlaystyleQuizResult | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   const totalQuestions = EAFC_PLAYSTYLE_QUIZ_QUESTIONS.length;
   const currentQuestion = EAFC_PLAYSTYLE_QUIZ_QUESTIONS[questionIdx];
@@ -47,10 +49,17 @@ export default function EafcPlaystyleQuiz() {
     setQuestionIdx(0);
     setResult(null);
     setCopied(false);
+    setCopyError(null);
   };
 
   const handleCopyResult = async () => {
     if (!result) return;
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+    setCopyError(null);
+
     const text = [
       "What's Your EA FC Playstyle? — Quiz Result",
       `Main Archetype: ${result.topArchetype.name} — ${result.topArchetype.description}`,
@@ -58,12 +67,16 @@ export default function EafcPlaystyleQuiz() {
     ].join('\n');
 
     try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard unavailable');
+      }
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      setCopied(false);
+      setCopyError('Could not copy quiz result automatically — clipboard permission was denied or unavailable.');
+      copyTimerRef.current = window.setTimeout(() => setCopyError(null), 4000);
     }
   };
 
@@ -189,7 +202,7 @@ export default function EafcPlaystyleQuiz() {
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
-                  <span>{copied ? 'Copied' : 'Copy Result'}</span>
+                  <span>{copied ? 'Copied' : copyError ? 'Copy Failed' : 'Copy Result'}</span>
                 </button>
                 <button
                   type="button"
@@ -201,6 +214,25 @@ export default function EafcPlaystyleQuiz() {
                 </button>
               </div>
             </div>
+
+            {copyError && (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-200"
+              >
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                  <span>{copyError}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCopyError(null)}
+                  className="text-[11px] font-semibold text-rose-300 hover:underline shrink-0 cursor-pointer"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
 
             <p className="text-sm text-[var(--text-soft)] leading-relaxed pt-3 border-t border-[var(--border)]">
               {result.topArchetype.description}

@@ -45,12 +45,12 @@ const TIER_PERCENTAGES_BY_PLAYLIST: Record<RlPlaylistId, number[]> = {
     0.55, 0.23, 0.09, 0.03,
   ],
   snowday: [
-    1.0, 1.7, 2.5, 4.0, 5.8, 7.7, 9.2, 10.3, 10.7, 10.2, 9.3, 8.1, 6.1, 4.5, 3.2, 2.4, 1.5, 0.9,
-    0.55, 0.23, 0.09, 0.03,
+    0.7, 1.25, 2.1, 3.4, 5.0, 6.8, 8.6, 9.8, 10.8, 10.65, 9.7, 8.2, 6.7, 5.1, 3.8, 2.9, 1.95, 1.2,
+    0.82, 0.34, 0.14, 0.05,
   ],
   tournaments: [
-    0.55, 0.95, 1.5, 2.5, 4.0, 5.5, 7.0, 8.4, 9.6, 10.2, 10.2, 9.4, 8.0, 6.5, 5.1, 4.4, 2.9, 1.6,
-    1.05, 0.42, 0.18, 0.05,
+    0.35, 0.65, 1.15, 1.95, 3.1, 4.5, 6.1, 7.7, 9.0, 10.1, 10.6, 10.2, 9.4, 7.9, 6.3, 4.8, 3.1,
+    1.65, 0.9, 0.36, 0.14, 0.05,
   ],
 };
 
@@ -268,7 +268,7 @@ export default function RocketLeagueRankDistribution() {
       <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 px-4 py-3 flex items-start gap-2.5 text-xs text-amber-200">
         <Info className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
         <p className="leading-relaxed">
-          <span className="font-bold">Community Estimates:</span> Rank distribution percentages and MMR cutoffs are community-reported estimates derived from Psyonix/Epic seasonal distribution trends. Exact percentages shift every season, playlist, and MMR reset.
+          <span className="font-bold">Official-Based vs Estimated Distributions:</span> Core &amp; Extra Mode shares (2v2, 3v3, 1v1, Rumble, Hoops, Dropshot, Snowday) are rounded seasonal estimates derived from Psyonix/Epic official end-of-season distributions. <span className="font-bold">Scheduled Tournaments</span> has no official Psyonix % table and uses a separate rough community estimate.
         </p>
       </div>
 
@@ -404,7 +404,13 @@ export default function RocketLeagueRankDistribution() {
           )}
 
           <p className="text-[11px] text-zinc-400 leading-relaxed pt-1 border-t border-zinc-800/80">
-            {activePlaylist.description} Tip: click any bar or row below to jump straight to that rank.
+            {activePlaylist.description}{' '}
+            <span className="text-amber-300 font-semibold">
+              {playlistId === 'tournaments'
+                ? '(Rough Unverified Estimate — no official Psyonix Tournament % release.)'
+                : '(Historical Psyonix seasonal distribution estimate.)'}
+            </span>{' '}
+            Tip: click any bar or row below to jump straight to that rank.
           </p>
         </div>
 

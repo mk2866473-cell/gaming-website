@@ -103,7 +103,9 @@ export default function PubgMobileEmulatorSensitivityConverter() {
   };
 
   const compareScopeRow = PUBG_EMULATOR_GAMELOOP_PRESETS.find((r) => r.id === compareScopeId)!;
-  const compareEditable = scopeValues[compareScopeId];
+  const effectiveCompareId: EditableScopeId =
+    compareScopeId === '6x' && zoom6xMode === '3x' ? '3x' : compareScopeId;
+  const compareEditable = scopeValues[effectiveCompareId];
   const strictHalvedFrom400 = Math.round(compareEditable.dpi400 / 2);
   const strictThirdFrom400 = Math.round(compareEditable.dpi400 / 3);
 
@@ -124,11 +126,12 @@ export default function PubgMobileEmulatorSensitivityConverter() {
       '',
       `Per-Scope ADS (${selectedDpi} DPI) [1–300%]`,
       ...PUBG_EMULATOR_GAMELOOP_PRESETS.map((row) => {
-        const label =
-          row.id === '6x' && zoom6xMode === '3x'
-            ? '6x (Set for Zoomed-Down 3x)'
-            : row.label;
-        return `  ${label}: ${scopeValues[row.id][dpiKey]}%`;
+        const is6xZoomed3x = row.id === '6x' && zoom6xMode === '3x';
+        const label = is6xZoomed3x
+          ? '6x (Set for Zoomed-Down 3x)'
+          : row.label;
+        const effectiveRowId: EditableScopeId = is6xZoomed3x ? '3x' : row.id;
+        return `  ${label}: ${scopeValues[effectiveRowId][dpiKey]}%`;
       }),
       '',
       `Save & Upload In-Game: ${PUBG_SOURCED_GUIDANCE.cloudShareCodePath}`,
@@ -451,9 +454,10 @@ export default function PubgMobileEmulatorSensitivityConverter() {
             </thead>
             <tbody className="divide-y divide-[var(--border)] text-sm">
               {PUBG_EMULATOR_GAMELOOP_PRESETS.map((row) => {
-                const current = scopeValues[row.id];
-                const activeVal = current[dpiKey];
                 const is6xZoomed3x = row.id === '6x' && zoom6xMode === '3x';
+                const effectiveRowId: EditableScopeId = is6xZoomed3x ? '3x' : row.id;
+                const current = scopeValues[effectiveRowId];
+                const activeVal = current[dpiKey];
                 return (
                   <tr key={row.id} className="hover:bg-[var(--surface)]/50 transition-colors">
                     <td className="py-3 px-4">
@@ -468,7 +472,7 @@ export default function PubgMobileEmulatorSensitivityConverter() {
                       )}
                       {is6xZoomed3x && (
                         <div className="text-[10px] font-mono text-[var(--accent)] mt-0.5">
-                          Compare against 3x preset ({current.dpi400}/{current.dpi800}/{current.dpi1200} at 3x: {scopeValues['3x'][dpiKey]}%)
+                          Using 3x value ({current.dpi400}/{current.dpi800}/{current.dpi1200}% across 400/800/1200 DPI · active {selectedDpi} DPI: {activeVal}%)
                         </div>
                       )}
                     </td>
@@ -493,7 +497,7 @@ export default function PubgMobileEmulatorSensitivityConverter() {
                             max={300}
                             value={current[colKey]}
                             onChange={(e) =>
-                              handleUpdateCell(row.id, colKey, parseInt(e.target.value, 10))
+                              handleUpdateCell(effectiveRowId, colKey, parseInt(e.target.value, 10))
                             }
                             className={`w-16 px-2 py-1 rounded-md text-right text-sm font-mono tabular-nums focus:outline-none ${
                               isColActive
@@ -509,7 +513,7 @@ export default function PubgMobileEmulatorSensitivityConverter() {
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => handleUpdateCell(row.id, dpiKey, activeVal - 5)}
+                          onClick={() => handleUpdateCell(effectiveRowId, dpiKey, activeVal - 5)}
                           aria-label={`Decrease ${row.label} at ${selectedDpi} DPI by 5%`}
                           className="w-7 h-7 rounded-md bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] text-[var(--text-soft)] hover:text-white inline-flex items-center justify-center cursor-pointer"
                         >
@@ -520,7 +524,7 @@ export default function PubgMobileEmulatorSensitivityConverter() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => handleUpdateCell(row.id, dpiKey, activeVal + 5)}
+                          onClick={() => handleUpdateCell(effectiveRowId, dpiKey, activeVal + 5)}
                           aria-label={`Increase ${row.label} at ${selectedDpi} DPI by 5%`}
                           className="w-7 h-7 rounded-md bg-[var(--surface)] hover:bg-[var(--surface-raised)] border border-[var(--border)] text-[var(--text-soft)] hover:text-white inline-flex items-center justify-center cursor-pointer"
                         >

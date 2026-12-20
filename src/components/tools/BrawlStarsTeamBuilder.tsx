@@ -611,7 +611,7 @@ export default function BrawlStarsTeamBuilder() {
               aria-label="Search brawlers"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search 36 brawlers by name, class, or role..."
+              placeholder="Search 111 brawlers by name, class, or role..."
               className="w-full rounded-xl bg-zinc-950 border border-zinc-800 pl-9 pr-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-amber-500 focus:outline-none"
             />
           </div>

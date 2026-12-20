@@ -64,24 +64,58 @@ export function calculateSeasonPassPlan(input: SeasonPassInput): SeasonPassResul
   const targetTotalSp = targetLevel * SEASON_PASS_SP_PER_LEVEL;
   const rawRemainingSp = Math.max(0, targetTotalSp - currentTotalSp);
 
-  // Premium boosts at Level 11 and Level 25 apply only when they fall strictly inside the remaining climb
-  // (currentLevel < boostLevel < targetLevel) and are marked unclaimed.
+  // Premium boosts at Level 11 and Level 25 only apply if the player has not passed them yet
+  // (currentLevel <= boostLevel) and the target goes strictly beyond that level (targetLevel > boostLevel).
   const boost11Eligible =
-    currentLevel < SEASON_PASS_BOOST_LVL_11.level && targetLevel > SEASON_PASS_BOOST_LVL_11.level;
+    currentLevel <= SEASON_PASS_BOOST_LVL_11.level && targetLevel > SEASON_PASS_BOOST_LVL_11.level;
   const boost25Eligible =
-    currentLevel < SEASON_PASS_BOOST_LVL_25.level && targetLevel > SEASON_PASS_BOOST_LVL_25.level;
+    currentLevel <= SEASON_PASS_BOOST_LVL_25.level && targetLevel > SEASON_PASS_BOOST_LVL_25.level;
 
-  const boost11AppliedSp =
-    input.premiumOwned && input.boost11Unclaimed && boost11Eligible
-      ? SEASON_PASS_BOOST_LVL_11.sp
-      : 0;
-  const boost25AppliedSp =
-    input.premiumOwned && input.boost25Unclaimed && boost25Eligible
-      ? SEASON_PASS_BOOST_LVL_25.sp
-      : 0;
+  // Chronological SP walk: you must first earn all SP up to each eligible unclaimed boost level
+  // before that +2,500 SP payout activates and advances your total toward targetTotalSp.
+  let positionSp = currentTotalSp;
+  let spToEarn = 0;
+  let boost11AppliedSp = 0;
+  let boost25AppliedSp = 0;
+
+  if (positionSp < targetTotalSp) {
+    if (input.premiumOwned && input.boost11Unclaimed && boost11Eligible) {
+      const trigger11Sp = SEASON_PASS_BOOST_LVL_11.level * SEASON_PASS_SP_PER_LEVEL;
+      if (positionSp < trigger11Sp) {
+        spToEarn += trigger11Sp - positionSp;
+        positionSp = trigger11Sp;
+      }
+      boost11AppliedSp = Math.min(
+        SEASON_PASS_BOOST_LVL_11.sp,
+        Math.max(0, targetTotalSp - positionSp)
+      );
+      positionSp += SEASON_PASS_BOOST_LVL_11.sp;
+    }
+
+    if (
+      positionSp < targetTotalSp &&
+      input.premiumOwned &&
+      input.boost25Unclaimed &&
+      boost25Eligible
+    ) {
+      const trigger25Sp = SEASON_PASS_BOOST_LVL_25.level * SEASON_PASS_SP_PER_LEVEL;
+      if (positionSp < trigger25Sp) {
+        spToEarn += trigger25Sp - positionSp;
+        positionSp = trigger25Sp;
+      }
+      boost25AppliedSp = Math.min(
+        SEASON_PASS_BOOST_LVL_25.sp,
+        Math.max(0, targetTotalSp - positionSp)
+      );
+      positionSp += SEASON_PASS_BOOST_LVL_25.sp;
+    }
+
+    if (positionSp < targetTotalSp) {
+      spToEarn += targetTotalSp - positionSp;
+    }
+  }
 
   const totalBoostSubtractedSp = boost11AppliedSp + boost25AppliedSp;
-  const spToEarn = Math.max(0, rawRemainingSp - totalBoostSubtractedSp);
   const isComplete = spToEarn === 0;
 
   const hasRate =

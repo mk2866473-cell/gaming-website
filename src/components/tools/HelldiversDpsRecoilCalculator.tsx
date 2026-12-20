@@ -10,13 +10,19 @@ import {
   Award, Shield, HelpCircle, AlertTriangle, Layers, RotateCcw
 } from 'lucide-react';
 
+import {
+  HELLDIVERS_ENEMIES,
+  HELLDIVERS_WEAPONS,
+} from '../../utils/helldiversData';
+
 export type FireMode = 'auto' | 'burst' | 'single';
 
 export interface WeaponDpsData {
   id: string;
   name: string;
   shortName: string;
-  damage: number; // Single shot or full pellet cluster
+  damage: number; // Single shot / pellet cluster, or DPS if isContinuousBeam
+  isContinuousBeam?: boolean;
   pelletCount?: number;
   rpm: number;
   magSize: number;
@@ -26,7 +32,11 @@ export interface WeaponDpsData {
   spread: number; // in mrad (milliradians)
   ergonomics: number; // 0-100 (handling)
   armorPen: 'Light' | 'Medium' | 'Medium Explosive' | 'Heavy Explosive';
-  damageType: 'Kinetic Ballistic' | 'Energy Laser' | 'Plasma Explosive' | 'Heavy Shell';
+  damageType:
+    | 'Kinetic Ballistic'
+    | 'Energy Laser'
+    | 'Plasma Explosive'
+    | 'Heavy Shell';
   dropOffStartMeters: number;
   dropOffEndMeters: number;
   minDamagePercent: number; // at 100m
@@ -36,206 +46,45 @@ export interface WeaponDpsData {
   soundType: 'rifle' | 'shotgun' | 'laser' | 'explosive' | 'plasma';
 }
 
-export const WEAPONS_CATALOG: WeaponDpsData[] = [
-  {
-    id: 'sg-225-breaker',
-    name: 'SG-225 Breaker',
-    shortName: 'Breaker',
-    damage: 400, // 50 x 8 pellets
-    pelletCount: 8,
-    rpm: 300,
-    magSize: 13,
-    reloadTime: 2.7,
-    verticalRecoil: 50,
-    horizontalRecoil: 40,
-    spread: 45,
-    ergonomics: 60,
-    armorPen: 'Light',
-    damageType: 'Kinetic Ballistic',
-    dropOffStartMeters: 15,
-    dropOffEndMeters: 60,
-    minDamagePercent: 40,
-    isMeta: true,
-    tier: 'S-Tier',
-    description: 'High-burst automatic shotgun delivering 400 damage per shell. Shreds unarmored flesh in seconds.',
-    soundType: 'shotgun'
-  },
-  {
-    id: 'las-16-sickle',
-    name: 'LAS-16 Sickle',
-    shortName: 'Sickle',
-    damage: 55,
-    rpm: 750,
-    magSize: 85, // continuous shots before heat sink overload
-    reloadTime: 2.0,
-    verticalRecoil: 15,
-    horizontalRecoil: 10,
-    spread: 5,
-    ergonomics: 85,
-    armorPen: 'Light',
-    damageType: 'Energy Laser',
-    dropOffStartMeters: 40,
-    dropOffEndMeters: 100,
-    minDamagePercent: 85,
-    isMeta: true,
-    tier: 'S-Tier',
-    description: 'The golden standard meta assault rifle: 750 RPM laser beam with near-zero recoil and infinite battery.',
-    soundType: 'laser'
-  },
-  {
-    id: 'plas-1-scorcher',
-    name: 'PLAS-1 Scorcher',
-    shortName: 'Scorcher',
-    damage: 250,
-    rpm: 200,
-    magSize: 15,
-    reloadTime: 2.8,
-    verticalRecoil: 45,
-    horizontalRecoil: 25,
-    spread: 8,
-    ergonomics: 60,
-    armorPen: 'Medium Explosive',
-    damageType: 'Plasma Explosive',
-    dropOffStartMeters: 35,
-    dropOffEndMeters: 100,
-    minDamagePercent: 90,
-    isMeta: true,
-    tier: 'S-Tier',
-    description: 'Explosive plasma rounds that pierce medium armor and bypass Automaton Scout Strider faceplates.',
-    soundType: 'plasma'
-  },
-  {
-    id: 'ar-23-liberator',
-    name: 'AR-23 Liberator',
-    shortName: 'Liberator',
-    damage: 70,
-    rpm: 640,
-    magSize: 45,
-    reloadTime: 2.1,
-    verticalRecoil: 30,
-    horizontalRecoil: 15,
-    spread: 10,
-    ergonomics: 70,
-    armorPen: 'Light',
-    damageType: 'Kinetic Ballistic',
-    dropOffStartMeters: 25,
-    dropOffEndMeters: 75,
-    minDamagePercent: 60,
-    tier: 'A-Tier',
-    description: 'Standard issue Super Earth rifle with 45-round magazines, balanced fire rate, and snappy handling.',
-    soundType: 'rifle'
-  },
-  {
-    id: 'ar-61-tenderizer',
-    name: 'AR-61 Tenderizer',
-    shortName: 'Tenderizer',
-    damage: 95,
-    rpm: 400,
-    magSize: 35,
-    reloadTime: 2.5,
-    verticalRecoil: 40,
-    horizontalRecoil: 20,
-    spread: 6,
-    ergonomics: 75,
-    armorPen: 'Light',
-    damageType: 'Kinetic Ballistic',
-    dropOffStartMeters: 30,
-    dropOffEndMeters: 80,
-    minDamagePercent: 70,
-    tier: 'A-Tier',
-    description: 'Heavy assault rifle firing 95-damage high-caliber cartridges with tight grouping and precision.',
-    soundType: 'rifle'
-  },
-  {
-    id: 'ar-23p-liberator-penetrator',
-    name: 'AR-23P Liberator Penetrator',
-    shortName: 'Penetrator',
-    damage: 75,
-    rpm: 320,
-    magSize: 30,
-    reloadTime: 2.3,
-    verticalRecoil: 35,
-    horizontalRecoil: 18,
-    spread: 8,
-    ergonomics: 65,
-    armorPen: 'Medium',
-    damageType: 'Kinetic Ballistic',
-    dropOffStartMeters: 30,
-    dropOffEndMeters: 80,
-    minDamagePercent: 65,
-    tier: 'A-Tier',
-    description: 'Armor-piercing rounds capable of directly puncturing Hive Guards and Automaton Devastators.',
-    soundType: 'rifle'
-  },
-  {
-    id: 'sg-8s-slugger',
-    name: 'SG-8S Slugger',
-    shortName: 'Slugger',
-    damage: 300,
-    rpm: 80,
-    magSize: 8,
-    reloadTime: 3.2,
-    verticalRecoil: 70,
-    horizontalRecoil: 30,
-    spread: 15,
-    ergonomics: 45,
-    armorPen: 'Medium',
-    damageType: 'Heavy Shell',
-    dropOffStartMeters: 20,
-    dropOffEndMeters: 60,
-    minDamagePercent: 50,
-    tier: 'A-Tier',
-    description: 'Single solid shotgun slug delivering 300 kinetic punch. Can blow through wooden doors and armor.',
-    soundType: 'shotgun'
-  },
-  {
-    id: 'r-36-eruptor',
-    name: 'R-36 Eruptor',
-    shortName: 'Eruptor',
-    damage: 550,
-    rpm: 30,
-    magSize: 5,
-    reloadTime: 3.5,
-    verticalRecoil: 90,
-    horizontalRecoil: 40,
-    spread: 5,
-    ergonomics: 30,
-    armorPen: 'Heavy Explosive',
-    damageType: 'Heavy Shell',
-    dropOffStartMeters: 50,
-    dropOffEndMeters: 100,
-    minDamagePercent: 95,
-    tier: 'S-Tier',
-    description: 'Bolt-action heavy explosive cannon. Shrapnel obliterates swarms and collapses fabricators.',
-    soundType: 'explosive'
-  },
-  {
-    id: 'las-5-scythe',
-    name: 'LAS-5 Scythe',
-    shortName: 'Scythe',
-    damage: 350,
-    rpm: 100,
-    magSize: 100,
-    reloadTime: 2.0,
-    verticalRecoil: 5,
-    horizontalRecoil: 3,
-    spread: 2,
-    ergonomics: 90,
-    armorPen: 'Light',
-    damageType: 'Energy Laser',
-    dropOffStartMeters: 50,
-    dropOffEndMeters: 100,
-    minDamagePercent: 90,
-    tier: 'B-Tier',
-    description: 'Continuous continuous-beam energy laser with pinpoint surgical accuracy and no recoil.',
-    soundType: 'laser'
-  }
-];
+export const WEAPONS_CATALOG: WeaponDpsData[] = HELLDIVERS_WEAPONS.filter(
+  (w) => w.toolScopes.includes('dps')
+).map((w) => ({
+  id: w.id,
+  name: w.name,
+  shortName: w.shortName,
+  damage: w.damage,
+  isContinuousBeam: w.isContinuousBeam,
+  pelletCount: w.pelletCount,
+  rpm: w.rpm,
+  magSize: w.magSize,
+  reloadTime: w.reloadTime,
+  verticalRecoil: w.verticalRecoil,
+  horizontalRecoil: w.horizontalRecoil,
+  spread: w.spread,
+  ergonomics: w.ergonomics,
+  armorPen: w.dpsArmorPen,
+  damageType:
+    w.damageType === 'Flame' ? 'Plasma Explosive' : w.damageType,
+  dropOffStartMeters: w.dropOffStartMeters,
+  dropOffEndMeters: w.dropOffEndMeters,
+  minDamagePercent: w.minDamagePercent,
+  isMeta: w.isMeta,
+  tier: w.tier,
+  description: w.description,
+  soundType: w.soundType === 'flame' ? 'plasma' : w.soundType,
+}));
+
+const BILE_TITAN_REF = HELLDIVERS_ENEMIES.find((e) => e.id === 'bile-titan');
+const HULK_REF = HELLDIVERS_ENEMIES.find((e) => e.id === 'hulk');
+const BILE_TITAN_WEAKSPOT_HP = BILE_TITAN_REF?.weakspotHp ?? 2500;
+const HULK_EYE_WEAKSPOT_HP = HULK_REF?.weakspotHp ?? 750;
 
 export default function HelldiversDpsRecoilCalculator() {
   // Weapon 1 & Weapon 2 (Compare Mode)
-  const [selectedWeapon1Id, setSelectedWeapon1Id] = useState<string>('sg-225-breaker');
-  const [selectedWeapon2Id, setSelectedWeapon2Id] = useState<string>('las-16-sickle');
+  const [selectedWeapon1Id, setSelectedWeapon1Id] =
+    useState<string>('sg-225-breaker');
+  const [selectedWeapon2Id, setSelectedWeapon2Id] =
+    useState<string>('las-16-sickle');
   const [isCompareMode, setIsCompareMode] = useState<boolean>(false);
   const [fireMode, setFireMode] = useState<FireMode>('auto');
   const [isCopied, setIsCopied] = useState<boolean>(false);
@@ -245,55 +94,79 @@ export default function HelldiversDpsRecoilCalculator() {
 
   // Active Weapon 1
   const weapon1 = useMemo(() => {
-    return WEAPONS_CATALOG.find(w => w.id === selectedWeapon1Id) || WEAPONS_CATALOG[0];
+    return (
+      WEAPONS_CATALOG.find((w) => w.id === selectedWeapon1Id) ||
+      WEAPONS_CATALOG[0]
+    );
   }, [selectedWeapon1Id]);
 
   // Active Weapon 2 (for Compare Mode)
   const weapon2 = useMemo(() => {
-    return WEAPONS_CATALOG.find(w => w.id === selectedWeapon2Id) || WEAPONS_CATALOG[1];
+    return (
+      WEAPONS_CATALOG.find((w) => w.id === selectedWeapon2Id) ||
+      WEAPONS_CATALOG[1]
+    );
   }, [selectedWeapon2Id]);
 
   // Calculations Helper for any weapon
   const computeStats = (w: WeaponDpsData) => {
-    // Fire Mode RPM scaling:
-    // Auto: 100% RPM
-    // Burst: 85% effective RPM (slight trigger delay)
-    // Single: 60% effective RPM (semi-auto tap limit)
     let effectiveRpm = w.rpm;
-    if (fireMode === 'burst') effectiveRpm = Math.round(w.rpm * 0.85);
-    else if (fireMode === 'single') effectiveRpm = Math.min(300, Math.round(w.rpm * 0.60));
+    if (!w.isContinuousBeam) {
+      if (fireMode === 'burst') effectiveRpm = Math.round(w.rpm * 0.85);
+      else if (fireMode === 'single')
+        effectiveRpm = Math.min(300, Math.round(w.rpm * 0.6));
+    }
 
-    // 1. Burst DPS = (Damage * RPM) / 60
-    const burstDps = Math.round((w.damage * effectiveRpm) / 60);
+    // Continuous beam weapons (e.g. LAS-5 Scythe) report direct DPS (350 DPS), not per-shot damage
+    const burstDps = w.isContinuousBeam
+      ? w.damage
+      : Math.round((w.damage * effectiveRpm) / 60);
 
-    // 2. Mag Dump Time = (Mag Size / RPM) * 60
-    const magDumpTime = Number(((w.magSize / effectiveRpm) * 60).toFixed(2));
+    const magDumpTime = w.isContinuousBeam
+      ? 8.0
+      : Number(((w.magSize / effectiveRpm) * 60).toFixed(2));
 
-    // 3. Sustained DPS = (Damage * Mag Size) / (Mag Dump Time + Reload Time)
     const totalCycleTime = magDumpTime + w.reloadTime;
-    const totalMagDamage = w.damage * w.magSize;
+    const totalMagDamage = w.isContinuousBeam
+      ? w.damage * magDumpTime
+      : w.damage * w.magSize;
     const sustainedDps = Math.round(totalMagDamage / totalCycleTime);
 
-    // 4. Recoil Score = (Vertical + Horizontal) / 2
-    const recoilScore = Math.round((w.verticalRecoil + w.horizontalRecoil) / 2);
+    const recoilScore = Math.round(
+      (w.verticalRecoil + w.horizontalRecoil) / 2
+    );
     let recoilRating = 'Low (Laser)';
     if (recoilScore > 55) recoilRating = 'High (Heavy Kick)';
     else if (recoilScore >= 30) recoilRating = 'Medium (Balanced)';
 
-    // 5. Time to Kill Bile Titan (2,500 HP sack / head exposed)
-    // Shots Needed = Math.ceil(2500 / Damage)
-    const shotsToKillTitan = Math.ceil(2500 / w.damage);
-    const magsNeededTitan = Math.ceil(shotsToKillTitan / w.magSize);
-    const reloadsNeededTitan = Math.max(0, magsNeededTitan - 1);
-    const firingTimeTitan = (shotsToKillTitan - 1) / (effectiveRpm / 60);
-    const ttkBileTitan = Number((firingTimeTitan + (reloadsNeededTitan * w.reloadTime)).toFixed(1));
+    // Time to Kill Bile Titan Underbelly Sacs (derived from helldiversData.ts)
+    const shotsToKillTitan = w.isContinuousBeam
+      ? Math.ceil(BILE_TITAN_WEAKSPOT_HP / w.damage)
+      : Math.ceil(BILE_TITAN_WEAKSPOT_HP / w.damage);
+    const ttkBileTitan = w.isContinuousBeam
+      ? Number((BILE_TITAN_WEAKSPOT_HP / w.damage).toFixed(1))
+      : (() => {
+          const magsNeededTitan = Math.ceil(shotsToKillTitan / w.magSize);
+          const reloadsNeededTitan = Math.max(0, magsNeededTitan - 1);
+          const firingTimeTitan =
+            (shotsToKillTitan - 1) / (effectiveRpm / 60);
+          return Number(
+            (firingTimeTitan + reloadsNeededTitan * w.reloadTime).toFixed(1)
+          );
+        })();
 
-    // 6. Time to Kill Hulk Eye Weakspot (1,500 HP / 2x weakspot = 750 effective)
-    const shotsToKillHulk = Math.ceil(750 / w.damage);
-    const magsNeededHulk = Math.ceil(shotsToKillHulk / w.magSize);
-    const reloadsNeededHulk = Math.max(0, magsNeededHulk - 1);
-    const firingTimeHulk = (shotsToKillHulk - 1) / (effectiveRpm / 60);
-    const ttkHulk = Number((firingTimeHulk + (reloadsNeededHulk * w.reloadTime)).toFixed(1));
+    // Time to Kill Hulk Eye Weakspot (derived from helldiversData.ts)
+    const shotsToKillHulk = Math.ceil(HULK_EYE_WEAKSPOT_HP / w.damage);
+    const ttkHulk = w.isContinuousBeam
+      ? Number((HULK_EYE_WEAKSPOT_HP / w.damage).toFixed(1))
+      : (() => {
+          const magsNeededHulk = Math.ceil(shotsToKillHulk / w.magSize);
+          const reloadsNeededHulk = Math.max(0, magsNeededHulk - 1);
+          const firingTimeHulk = (shotsToKillHulk - 1) / (effectiveRpm / 60);
+          return Number(
+            (firingTimeHulk + reloadsNeededHulk * w.reloadTime).toFixed(1)
+          );
+        })();
 
     return {
       effectiveRpm,
@@ -305,7 +178,7 @@ export default function HelldiversDpsRecoilCalculator() {
       shotsToKillTitan,
       ttkBileTitan,
       shotsToKillHulk,
-      ttkHulk
+      ttkHulk,
     };
   };
 
@@ -583,7 +456,7 @@ export default function HelldiversDpsRecoilCalculator() {
             >
               {WEAPONS_CATALOG.map(w => (
                 <option key={w.id} value={w.id}>
-                  {w.name} — {w.damage} Dmg, {w.rpm} RPM ({w.tier})
+                  {w.name} — {w.isContinuousBeam ? `${w.damage} DPS` : `${w.damage} Dmg, ${w.rpm} RPM`} ({w.tier})
                 </option>
               ))}
             </select>
@@ -615,7 +488,7 @@ export default function HelldiversDpsRecoilCalculator() {
               >
                 {WEAPONS_CATALOG.map(w => (
                   <option key={w.id} value={w.id}>
-                    {w.name} — {w.damage} Dmg, {w.rpm} RPM ({w.tier})
+                    {w.name} — {w.isContinuousBeam ? `${w.damage} DPS` : `${w.damage} Dmg, ${w.rpm} RPM`} ({w.tier})
                   </option>
                 ))}
               </select>
@@ -643,7 +516,9 @@ export default function HelldiversDpsRecoilCalculator() {
             </div>
           )}
           <span className="text-[10px] font-mono text-zinc-500 block">
-            (Damage {weapon1.damage} × {stats1.effectiveRpm} RPM) / 60
+            {weapon1.isContinuousBeam
+              ? `Continuous Laser Beam (${weapon1.damage} DPS)`
+              : `(Damage ${weapon1.damage} × ${stats1.effectiveRpm} RPM) / 60`}
           </span>
         </div>
 
@@ -674,7 +549,7 @@ export default function HelldiversDpsRecoilCalculator() {
             {stats1.ttkBileTitan} <span className="text-xs font-sans text-zinc-400">sec</span>
           </div>
           <div className="text-xs font-mono text-zinc-300">
-            vs Hulk Eye Visor: <strong className="text-white">{stats1.ttkHulk}s</strong> ({stats1.shotsToKillHulk} shots)
+            vs Hulk Eye Visor: <strong className="text-white">{stats1.ttkHulk}s</strong> ({stats1.shotsToKillHulk} {weapon1.isContinuousBeam ? 'sec beam' : 'shots'})
           </div>
           {isCompareMode && (
             <div className="text-xs font-mono pt-1 border-t border-zinc-800 text-cyan-300">
@@ -682,7 +557,7 @@ export default function HelldiversDpsRecoilCalculator() {
             </div>
           )}
           <span className="text-[10px] font-mono text-zinc-500 block">
-            Bile Titan (2,500 HP Flesh / Sack)
+            Bile Titan ({BILE_TITAN_WEAKSPOT_HP.toLocaleString()} HP Sac / {BILE_TITAN_REF?.baseHp.toLocaleString() ?? '3,500'} Main)
           </span>
         </div>
       </div>
@@ -936,7 +811,7 @@ export default function HelldiversDpsRecoilCalculator() {
                 {WEAPONS_CATALOG.filter(w => w.tier === 'S-Tier').map(w => (
                   <div key={w.id} className="bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 flex justify-between items-center text-xs">
                     <span className="font-bold text-white">{w.name}</span>
-                    <span className="font-mono text-[#FFE900]">{Math.round((w.damage * w.rpm) / 60)} DPS</span>
+                    <span className="font-mono text-[#FFE900]">{w.isContinuousBeam ? w.damage : Math.round((w.damage * w.rpm) / 60)} DPS</span>
                   </div>
                 ))}
               </div>
@@ -954,7 +829,7 @@ export default function HelldiversDpsRecoilCalculator() {
                 {WEAPONS_CATALOG.filter(w => w.tier === 'A-Tier').map(w => (
                   <div key={w.id} className="bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 flex justify-between items-center text-xs">
                     <span className="font-bold text-white">{w.name}</span>
-                    <span className="font-mono text-amber-400">{Math.round((w.damage * w.rpm) / 60)} DPS</span>
+                    <span className="font-mono text-amber-400">{w.isContinuousBeam ? w.damage : Math.round((w.damage * w.rpm) / 60)} DPS</span>
                   </div>
                 ))}
               </div>
@@ -972,7 +847,7 @@ export default function HelldiversDpsRecoilCalculator() {
                 {WEAPONS_CATALOG.filter(w => w.tier === 'B-Tier').map(w => (
                   <div key={w.id} className="bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 flex justify-between items-center text-xs">
                     <span className="font-bold text-white">{w.name}</span>
-                    <span className="font-mono text-cyan-400">{Math.round((w.damage * w.rpm) / 60)} DPS</span>
+                    <span className="font-mono text-cyan-400">{w.isContinuousBeam ? w.damage : Math.round((w.damage * w.rpm) / 60)} DPS</span>
                   </div>
                 ))}
               </div>

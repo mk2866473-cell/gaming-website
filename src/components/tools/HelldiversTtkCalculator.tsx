@@ -11,6 +11,11 @@ import {
   Flame, Award, CheckCircle2, RotateCcw, Info
 } from 'lucide-react';
 
+import {
+  HELLDIVERS_ENEMIES,
+  HELLDIVERS_WEAPONS,
+} from '../../utils/helldiversData';
+
 export type FactionType = 'Terminids' | 'Automatons';
 
 export interface WeaponData {
@@ -18,6 +23,7 @@ export interface WeaponData {
   name: string;
   shortName: string;
   damage: number;
+  isContinuousBeam?: boolean;
   rpm: number;
   magSize: number;
   reloadTime: number; // in seconds
@@ -40,351 +46,37 @@ export interface EnemyData {
   tacticalNote: string;
 }
 
-export const ALL_WEAPONS: WeaponData[] = [
-  {
-    id: 'sg-225-breaker',
-    name: 'SG-225 Breaker',
-    shortName: 'Breaker',
-    damage: 400,
-    rpm: 300,
-    magSize: 13,
-    reloadTime: 2.7,
-    apLevel: 1,
-    apLabel: 'Light AP (1)',
-    damageType: 'Kinetic Shotgun',
-    tier: 'S-Tier'
-  },
-  {
-    id: 'las-16-sickle',
-    name: 'LAS-16 Sickle',
-    shortName: 'Sickle',
-    damage: 55,
-    rpm: 750,
-    magSize: 85,
-    reloadTime: 2.0,
-    apLevel: 1,
-    apLabel: 'Light AP (1)',
-    damageType: 'Energy Laser',
-    tier: 'S-Tier'
-  },
-  {
-    id: 'plas-1-scorcher',
-    name: 'PLAS-1 Scorcher',
-    shortName: 'Scorcher',
-    damage: 250,
-    rpm: 200,
-    magSize: 15,
-    reloadTime: 2.8,
-    apLevel: 2,
-    apLabel: 'Medium Explosive (2)',
-    damageType: 'Plasma Explosive',
-    tier: 'S-Tier'
-  },
-  {
-    id: 'r-36-eruptor',
-    name: 'R-36 Eruptor',
-    shortName: 'Eruptor',
-    damage: 550,
-    rpm: 30,
-    magSize: 5,
-    reloadTime: 3.5,
-    apLevel: 3,
-    apLabel: 'Heavy Explosive (3)',
-    damageType: 'Heavy Shell',
-    tier: 'S-Tier'
-  },
-  {
-    id: 'sg-8s-slugger',
-    name: 'SG-8S Slugger',
-    shortName: 'Slugger',
-    damage: 300,
-    rpm: 80,
-    magSize: 8,
-    reloadTime: 3.2,
-    apLevel: 2,
-    apLabel: 'Medium AP (2)',
-    damageType: 'Heavy Shell',
-    tier: 'A-Tier'
-  },
-  {
-    id: 'ar-23-liberator',
-    name: 'AR-23 Liberator',
-    shortName: 'Liberator',
-    damage: 70,
-    rpm: 640,
-    magSize: 45,
-    reloadTime: 2.1,
-    apLevel: 1,
-    apLabel: 'Light AP (1)',
-    damageType: 'Kinetic Rifle',
-    tier: 'A-Tier'
-  },
-  {
-    id: 'ar-61-tenderizer',
-    name: 'AR-61 Tenderizer',
-    shortName: 'Tenderizer',
-    damage: 95,
-    rpm: 400,
-    magSize: 35,
-    reloadTime: 2.5,
-    apLevel: 1,
-    apLabel: 'Light AP (1)',
-    damageType: 'Kinetic Rifle',
-    tier: 'A-Tier'
-  },
-  {
-    id: 'ar-23p-liberator-penetrator',
-    name: 'AR-23P Liberator Penetrator',
-    shortName: 'Liberator Pen',
-    damage: 75,
-    rpm: 320,
-    magSize: 30,
-    reloadTime: 2.3,
-    apLevel: 2,
-    apLabel: 'Medium AP (2)',
-    damageType: 'Kinetic AP',
-    tier: 'A-Tier'
-  },
-  {
-    id: 'las-5-scythe',
-    name: 'LAS-5 Scythe',
-    shortName: 'Scythe',
-    damage: 350,
-    rpm: 100,
-    magSize: 60,
-    reloadTime: 2.0,
-    apLevel: 1,
-    apLabel: 'Light AP (1)',
-    damageType: 'Continuous Beam',
-    tier: 'B-Tier'
-  },
-  {
-    id: 'jar-5-dominator',
-    name: 'JAR-5 Dominator',
-    shortName: 'Dominator',
-    damage: 275,
-    rpm: 250,
-    magSize: 15,
-    reloadTime: 3.4,
-    apLevel: 2,
-    apLabel: 'Medium AP (2)',
-    damageType: 'Rocket Jet',
-    tier: 'S-Tier'
-  },
-  {
-    id: 'ac-8-autocannon',
-    name: 'AC-8 Autocannon (Support)',
-    shortName: 'Autocannon',
-    damage: 420,
-    rpm: 220,
-    magSize: 10,
-    reloadTime: 2.5,
-    apLevel: 3,
-    apLabel: 'Heavy AP (3)',
-    damageType: 'Heavy Explosive Shell',
-    tier: 'S-Tier'
-  },
-  {
-    id: 'las-99-quasar',
-    name: 'LAS-99 Quasar Cannon (Support)',
-    shortName: 'Quasar Cannon',
-    damage: 950,
-    rpm: 12,
-    magSize: 1,
-    reloadTime: 5.0,
-    apLevel: 4,
-    apLabel: 'Anti-Tank (4)',
-    damageType: 'Heavy Energy Charge',
-    tier: 'S-Tier'
-  }
-];
+export const ALL_WEAPONS: WeaponData[] = HELLDIVERS_WEAPONS.filter((w) =>
+  w.toolScopes.includes('ttk')
+).map((w) => ({
+  id: w.id,
+  name: w.name,
+  shortName: w.shortName,
+  damage: w.damage,
+  isContinuousBeam: w.isContinuousBeam,
+  rpm: w.rpm,
+  magSize: w.magSize,
+  reloadTime: w.reloadTime,
+  apLevel: w.apLevel,
+  apLabel: `${w.apLabel} (${w.apLevel})`,
+  damageType: w.isContinuousBeam ? 'Continuous Beam' : w.damageType,
+  tier: w.tier,
+}));
 
-// 15 Enemies with official 2026 data
-export const ALL_ENEMIES: EnemyData[] = [
-  // BUGS (Terminids)
-  {
-    id: 'scavenger',
-    name: 'Scavenger',
-    faction: 'Terminids',
-    baseHp: 150,
-    armorLevel: 1,
-    weakspotName: 'Center Torso',
-    weakspotMultiplier: 1.5,
-    weakspotHint: 'Shoot center mass. Extremely fragile swarmer.',
-    weakspotCoordinates: { x: 50, y: 50 },
-    tacticalNote: 'Dies to any stray bullet; avoid wasting high caliber ammo.'
-  },
-  {
-    id: 'warrior',
-    name: 'Warrior',
-    faction: 'Terminids',
-    baseHp: 400,
-    armorLevel: 2,
-    weakspotName: 'Head / Eye cluster',
-    weakspotMultiplier: 1.8,
-    weakspotHint: 'Aim directly for the skull between the scythe arms.',
-    weakspotCoordinates: { x: 50, y: 30 },
-    tacticalNote: 'Decapitated Warriors can still sprint blindly for 2.5 seconds.'
-  },
-  {
-    id: 'hive-guard',
-    name: 'Hive Guard',
-    faction: 'Terminids',
-    baseHp: 800,
-    armorLevel: 3,
-    weakspotName: 'Underbelly / Rear unarmored flesh',
-    weakspotMultiplier: 2.0,
-    weakspotHint: 'Flank its armored carapace or use Medium AP through front plate.',
-    weakspotCoordinates: { x: 50, y: 70 },
-    tacticalNote: 'Hunkers down when shot; grenades or flanking bypasses shield.'
-  },
-  {
-    id: 'stalker',
-    name: 'Stalker',
-    faction: 'Terminids',
-    baseHp: 1000,
-    armorLevel: 2,
-    weakspotName: 'Head & Face',
-    weakspotMultiplier: 2.0,
-    weakspotHint: 'Shoot directly in the glowing head before tongue lashing.',
-    weakspotCoordinates: { x: 50, y: 35 },
-    tacticalNote: 'Priority #1 threat. Rush its nest immediately when spotted.'
-  },
-  {
-    id: 'bile-spewer',
-    name: 'Bile Spewer',
-    faction: 'Terminids',
-    baseHp: 1000,
-    armorLevel: 2,
-    weakspotName: 'Green Glowing Bile Sac',
-    weakspotMultiplier: 2.0,
-    weakspotHint: 'Pop the bulbous green abdomen for explosive splash damage.',
-    weakspotCoordinates: { x: 50, y: 65 },
-    tacticalNote: 'Mortar artillery posture renders them immobile for easy kills.'
-  },
-  {
-    id: 'charger',
-    name: 'Charger',
-    faction: 'Terminids',
-    baseHp: 2500,
-    armorLevel: 5,
-    weakspotName: 'Head (60% weak) & Glowing Green Butt',
-    weakspotMultiplier: 2.0,
-    weakspotHint: 'Anti-Tank rocket to head for 1-shot; or shoot glowing butt from behind.',
-    weakspotCoordinates: { x: 30, y: 40 },
-    tacticalNote: 'Sidestep charge into rocks to stun, then mag-dump into tail flesh.'
-  },
-  {
-    id: 'bile-titan',
-    name: 'Bile Titan',
-    faction: 'Terminids',
-    baseHp: 6000,
-    armorLevel: 6,
-    weakspotName: 'Forehead Visor & Green Belly Sacs',
-    weakspotMultiplier: 2.0,
-    weakspotHint: 'Hit forehead during vomit animation with Quasar/EAT or pop both bile sacs.',
-    weakspotCoordinates: { x: 50, y: 25 },
-    tacticalNote: 'Blowing out the underbelly permanently disables its spit attack.'
-  },
-  {
-    id: 'impaler',
-    name: 'Impaler',
-    faction: 'Terminids',
-    baseHp: 4000,
-    armorLevel: 5,
-    weakspotName: 'Exposed Fleshy Face',
-    weakspotMultiplier: 2.5,
-    weakspotHint: 'When tentacles burrow into ground, its armored face opens completely!',
-    weakspotCoordinates: { x: 50, y: 45 },
-    tacticalNote: 'Do not shoot the shell; wait until tentacles deploy to melt the soft head.'
-  },
-
-  // BOTS (Automatons)
-  {
-    id: 'bot-trooper',
-    name: 'Bot Trooper',
-    faction: 'Automatons',
-    baseHp: 150,
-    armorLevel: 1,
-    weakspotName: 'Glowing Red Visor (Head)',
-    weakspotMultiplier: 2.0,
-    weakspotHint: 'Headshot is instant 1-tap with any firearm.',
-    weakspotCoordinates: { x: 50, y: 25 },
-    tacticalNote: 'Kill flare-carrying troopers first to prevent bot dropships.'
-  },
-  {
-    id: 'commissar',
-    name: 'Commissar',
-    faction: 'Automatons',
-    baseHp: 250,
-    armorLevel: 1,
-    weakspotName: 'Red Eye Visor (Head)',
-    weakspotMultiplier: 2.0,
-    weakspotHint: 'Headshot or sword arm dismemberment.',
-    weakspotCoordinates: { x: 50, y: 25 },
-    tacticalNote: 'Carries high-priority red flare pistol. Eliminate on sight.'
-  },
-  {
-    id: 'devastator',
-    name: 'Devastator (Heavy / Rocket)',
-    faction: 'Automatons',
-    baseHp: 1000,
-    armorLevel: 3,
-    weakspotName: 'Small Red Head (70% weak)',
-    weakspotMultiplier: 2.2,
-    weakspotHint: 'Aim for the tiny glowing red skull; head HP is only 150!',
-    weakspotCoordinates: { x: 50, y: 28 },
-    tacticalNote: 'Shooting the rocket pods on shoulders disables its volley.'
-  },
-  {
-    id: 'hulk',
-    name: 'Hulk (Bruiser / Scorcher)',
-    faction: 'Automatons',
-    baseHp: 2000,
-    armorLevel: 5,
-    weakspotName: 'Slit Eye (150% weak) & Rear Vents (200% weak)',
-    weakspotMultiplier: 2.2,
-    weakspotHint: 'Autocannon/Anti-Materiel 2-tap to glowing red eye; or flank orange vents.',
-    weakspotCoordinates: { x: 50, y: 35 },
-    tacticalNote: 'Stun grenades freeze the Hulk for 5 seconds for easy eye shots.'
-  },
-  {
-    id: 'tank',
-    name: 'Annihilator Tank',
-    faction: 'Automatons',
-    baseHp: 3500,
-    armorLevel: 5,
-    weakspotName: 'Rear Glowing Radiator Vents',
-    weakspotMultiplier: 2.5,
-    weakspotHint: 'Flank behind the turret and mag dump into the glowing orange heat sink.',
-    weakspotCoordinates: { x: 50, y: 60 },
-    tacticalNote: 'Turret traverses slowly; sprint around its side to get behind it.'
-  },
-  {
-    id: 'scout-strider',
-    name: 'Scout Strider',
-    faction: 'Automatons',
-    baseHp: 1500,
-    armorLevel: 3,
-    weakspotName: 'Pilot Back & Leg Joint Joints',
-    weakspotMultiplier: 2.0,
-    weakspotHint: 'Flank to shoot the exposed pilot or use Scorcher/Plasma on front shield.',
-    weakspotCoordinates: { x: 50, y: 40 },
-    tacticalNote: 'Scorcher plasma explosion bypasses the front steel shield plate.'
-  },
-  {
-    id: 'gunship',
-    name: 'Automaton Gunship',
-    faction: 'Automatons',
-    baseHp: 1000,
-    armorLevel: 4,
-    weakspotName: '4 Jet Thruster Engines',
-    weakspotMultiplier: 2.0,
-    weakspotHint: 'Concentrate fire on a single jet engine (Armor 3) with Laser Cannon/AC.',
-    weakspotCoordinates: { x: 30, y: 50 },
-    tacticalNote: 'Destroying just ONE engine immediately causes the gunship to crash.'
-  }
-];
+export const ALL_ENEMIES: EnemyData[] = HELLDIVERS_ENEMIES.filter((e) =>
+  e.toolScopes.includes('ttk')
+).map((e) => ({
+  id: e.id,
+  name: e.name,
+  faction: e.faction,
+  baseHp: e.baseHp,
+  armorLevel: e.armorLevel,
+  weakspotName: e.weakspotName,
+  weakspotMultiplier: e.weakspotMultiplier,
+  weakspotHint: e.weakspotHint,
+  weakspotCoordinates: e.weakspotCoordinates,
+  tacticalNote: e.tacticalNote,
+}));
 
 export default function HelldiversTtkCalculator() {
   // Navigation Tabs: 1 = TTK Calculator, 2 = Enemy Health List, 3 = Weapon vs Enemy Matrix
@@ -412,31 +104,31 @@ export default function HelldiversTtkCalculator() {
   }, [selectedWeaponId]);
 
   const currentEnemy = useMemo(() => {
-    return ALL_ENEMIES.find(e => e.id === selectedEnemyId) || ALL_ENEMIES[5]; // Charger default
+    return (
+      ALL_ENEMIES.find((e) => e.id === selectedEnemyId) ||
+      ALL_ENEMIES.find((e) => e.id === 'charger') ||
+      ALL_ENEMIES[0]
+    );
   }, [selectedEnemyId]);
 
-  // Difficulty HP Multiplier:
-  // Diff 7-9 Helldive is baseline 1.0 (as specified in 2026 data); Lower diffs = 0.85x
-  const effectiveEnemyHp = useMemo(() => {
-    return difficultyTier === 'helldive' ? currentEnemy.baseHp : Math.round(currentEnemy.baseHp * 0.85);
-  }, [currentEnemy, difficultyTier]);
+  // Helldivers 2 enemy HP is fixed across all difficulties (only spawn rates/types change)
+  const effectiveEnemyHp = currentEnemy.baseHp;
 
   // TTK Calculation Core Function
-  const calculateTtkForWeapon = (weapon: WeaponData, enemy: EnemyData, isWeakspot: boolean, hp: number) => {
-    // 1. Weakspot Multiplier
+  const calculateTtkForWeapon = (
+    weapon: WeaponData,
+    enemy: EnemyData,
+    isWeakspot: boolean,
+    hp: number
+  ) => {
     const weakMultiplier = isWeakspot ? enemy.weakspotMultiplier : 1.0;
 
-    // 2. Armor Penetration Logic
-    // If weapon AP < enemy armor: damage penalty (0.1x ricochet)
-    // If weapon AP == enemy armor: glance (0.5x)
-    // If weapon AP > enemy armor: full penetration (1.0x)
     let armorMultiplier = 1.0;
     if (weapon.apLevel < enemy.armorLevel) {
-      // If hitting weakspot and weakspot has lower armor, allow penetration
       if (isWeakspot && enemy.armorLevel >= 4 && weapon.apLevel >= 2) {
-        armorMultiplier = 0.5; // Medium can damage weak spots like Hulk vent or Charger butt
+        armorMultiplier = 0.5;
       } else {
-        armorMultiplier = 0.1; // Deflection
+        armorMultiplier = 0.1;
       }
     } else if (weapon.apLevel === enemy.armorLevel) {
       armorMultiplier = 0.5;
@@ -444,26 +136,57 @@ export default function HelldiversTtkCalculator() {
       armorMultiplier = 1.0;
     }
 
-    const effectiveDamagePerShot = Math.max(1, weapon.damage * weakMultiplier * armorMultiplier);
-    const shotsToKill = Math.ceil(hp / effectiveDamagePerShot);
+    const effectiveDamagePerShot = Math.max(
+      1,
+      weapon.damage * weakMultiplier * armorMultiplier
+    );
 
-    // Calculate TTK including firing cadence and reload pauses
-    // First shot fires at t=0s, so firing time is (shots - 1) / (RPM / 60)
-    const timeBetweenShots = (shotsToKill > 1) ? ((shotsToKill - 1) / (weapon.rpm / 60)) : 0;
-    
-    // Reloads needed
+    if (weapon.isContinuousBeam) {
+      const continuousBurnSeconds = hp / effectiveDamagePerShot;
+      const beamCycleWindow = 8.0; // Continuous heatsink burn before cooldown/swap
+      const reloadsNeeded = Math.floor(
+        Math.max(0, continuousBurnSeconds - 0.01) / beamCycleWindow
+      );
+      const totalTtkSeconds = Number(
+        (continuousBurnSeconds + reloadsNeeded * weapon.reloadTime).toFixed(2)
+      );
+      return {
+        effectiveDamagePerShot: Math.round(effectiveDamagePerShot),
+        shotsToKill: Math.max(1, Math.ceil(continuousBurnSeconds)),
+        reloadsNeeded,
+        totalTtkSeconds,
+        armorPenetrationVerdict:
+          armorMultiplier === 1.0
+            ? 'Full Penetration'
+            : armorMultiplier === 0.5
+              ? 'Partial Penetration'
+              : 'Heavy Deflection (Ricochet)',
+      };
+    }
+
+    const shotsToKill = Math.ceil(hp / effectiveDamagePerShot);
+    const timeBetweenShots =
+      shotsToKill > 1 ? (shotsToKill - 1) / (weapon.rpm / 60) : 0;
+
     const magCapacity = weapon.magSize;
     const reloadsNeeded = Math.floor((shotsToKill - 1) / magCapacity);
     const reloadDelay = reloadsNeeded * weapon.reloadTime;
 
-    const totalTtkSeconds = Number((timeBetweenShots + reloadDelay).toFixed(2));
+    const totalTtkSeconds = Number(
+      (timeBetweenShots + reloadDelay).toFixed(2)
+    );
 
     return {
       effectiveDamagePerShot: Math.round(effectiveDamagePerShot),
       shotsToKill,
       reloadsNeeded,
       totalTtkSeconds,
-      armorPenetrationVerdict: armorMultiplier === 1.0 ? 'Full Penetration' : armorMultiplier === 0.5 ? 'Partial Penetration' : 'Heavy Deflection (Ricochet)'
+      armorPenetrationVerdict:
+        armorMultiplier === 1.0
+          ? 'Full Penetration'
+          : armorMultiplier === 0.5
+            ? 'Partial Penetration'
+            : 'Heavy Deflection (Ricochet)',
     };
   };
 
@@ -597,7 +320,7 @@ export default function HelldiversTtkCalculator() {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-              Difficulty Scale:
+              Difficulty (Fixed Enemy HP):
             </span>
             <div className="flex items-center gap-1 bg-zinc-950 p-1 rounded-lg border border-zinc-800">
               <button
@@ -606,7 +329,7 @@ export default function HelldiversTtkCalculator() {
                   difficultyTier === 'normal' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                Diff 1–6 (0.85x HP)
+                Diff 1–6 (Fixed HP)
               </button>
               <button
                 onClick={() => setDifficultyTier('helldive')}
@@ -614,7 +337,7 @@ export default function HelldiversTtkCalculator() {
                   difficultyTier === 'helldive' ? 'bg-[#FFE900] text-black font-black' : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                Helldive 7–9 (Full HP)
+                Helldive 7–10 (Fixed HP)
               </button>
             </div>
           </div>
@@ -664,7 +387,7 @@ export default function HelldiversTtkCalculator() {
               >
                 {ALL_WEAPONS.map(w => (
                   <option key={w.id} value={w.id}>
-                    {w.name} — {w.damage} Dmg ({w.apLabel})
+                    {w.name} — {w.isContinuousBeam ? `${w.damage} DPS` : `${w.damage} Dmg`} ({w.apLabel})
                   </option>
                 ))}
               </select>
@@ -672,12 +395,12 @@ export default function HelldiversTtkCalculator() {
               {/* Weapon Stats Chips */}
               <div className="grid grid-cols-3 gap-2 text-xs font-mono pt-1">
                 <div className="bg-zinc-950 p-2 rounded-lg border border-zinc-800 text-center">
-                  <span className="text-zinc-500 block text-[10px]">DAMAGE</span>
-                  <span className="text-white font-bold">{currentWeapon.damage} HP</span>
+                  <span className="text-zinc-500 block text-[10px]">{currentWeapon.isContinuousBeam ? 'BEAM OUTPUT' : 'DAMAGE'}</span>
+                  <span className="text-white font-bold">{currentWeapon.isContinuousBeam ? `${currentWeapon.damage} DPS` : `${currentWeapon.damage} HP`}</span>
                 </div>
                 <div className="bg-zinc-950 p-2 rounded-lg border border-zinc-800 text-center">
                   <span className="text-zinc-500 block text-[10px]">FIRE RATE</span>
-                  <span className="text-emerald-400 font-bold">{currentWeapon.rpm} RPM</span>
+                  <span className="text-emerald-400 font-bold">{currentWeapon.isContinuousBeam ? 'Continuous' : `${currentWeapon.rpm} RPM`}</span>
                 </div>
                 <div className="bg-zinc-950 p-2 rounded-lg border border-zinc-800 text-center">
                   <span className="text-zinc-500 block text-[10px]">MAGAZINE</span>
@@ -1122,62 +845,59 @@ export default function HelldiversTtkCalculator() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-900">
-                {ALL_WEAPONS.map(weapon => (
-                  <tr key={weapon.id} className="hover:bg-zinc-900/60 transition">
-                    <td className="py-3 px-3 font-bold text-white sticky left-0 bg-zinc-950/90 whitespace-nowrap">
-                      {weapon.shortName}
-                    </td>
-
-                    {/* Trooper */}
-                    <td className="py-3 px-2">
-                      <span className="text-emerald-400 font-bold">
-                        {calculateTtkForWeapon(weapon, ALL_ENEMIES[8], true, 150).totalTtkSeconds}s
-                      </span>
-                    </td>
-
-                    {/* Warrior */}
-                    <td className="py-3 px-2">
-                      <span className="text-emerald-400 font-bold">
-                        {calculateTtkForWeapon(weapon, ALL_ENEMIES[1], true, 400).totalTtkSeconds}s
-                      </span>
-                    </td>
-
-                    {/* Stalker */}
-                    <td className="py-3 px-2">
-                      <span className="text-amber-400 font-bold">
-                        {calculateTtkForWeapon(weapon, ALL_ENEMIES[3], true, 1000).totalTtkSeconds}s
-                      </span>
-                    </td>
-
-                    {/* Devastator */}
-                    <td className="py-3 px-2">
-                      <span className="text-amber-400 font-bold">
-                        {calculateTtkForWeapon(weapon, ALL_ENEMIES[10], true, 1000).totalTtkSeconds}s
-                      </span>
-                    </td>
-
-                    {/* Hulk */}
-                    <td className="py-3 px-2">
-                      <span className={weapon.apLevel >= 3 ? 'text-emerald-400 font-bold' : 'text-zinc-500'}>
-                        {calculateTtkForWeapon(weapon, ALL_ENEMIES[11], true, 2000).totalTtkSeconds}s
-                      </span>
-                    </td>
-
-                    {/* Charger */}
-                    <td className="py-3 px-2">
-                      <span className={weapon.apLevel >= 4 ? 'text-emerald-400 font-bold' : 'text-zinc-400'}>
-                        {calculateTtkForWeapon(weapon, ALL_ENEMIES[5], true, 2500).totalTtkSeconds}s
-                      </span>
-                    </td>
-
-                    {/* Bile Titan */}
-                    <td className="py-3 px-2">
-                      <span className={weapon.apLevel >= 4 ? 'text-emerald-400 font-bold' : 'text-rose-400'}>
-                        {calculateTtkForWeapon(weapon, ALL_ENEMIES[6], true, 6000).totalTtkSeconds}s
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {ALL_WEAPONS.map((weapon) => {
+                  const getEnemy = (id: string) =>
+                    ALL_ENEMIES.find((e) => e.id === id) || ALL_ENEMIES[0];
+                  const trooper = getEnemy('bot-trooper');
+                  const warrior = getEnemy('warrior');
+                  const stalker = getEnemy('stalker');
+                  const devastator = getEnemy('devastator');
+                  const hulk = getEnemy('hulk');
+                  const charger = getEnemy('charger');
+                  const bileTitan = getEnemy('bile-titan');
+                  return (
+                    <tr key={weapon.id} className="hover:bg-zinc-900/60 transition">
+                      <td className="py-3 px-3 font-bold text-white sticky left-0 bg-zinc-950/90 whitespace-nowrap">
+                        {weapon.shortName}
+                      </td>
+                      <td className="py-3 px-2">
+                        <span className="text-emerald-400 font-bold">
+                          {calculateTtkForWeapon(weapon, trooper, true, trooper.baseHp).totalTtkSeconds}s
+                        </span>
+                      </td>
+                      <td className="py-3 px-2">
+                        <span className="text-emerald-400 font-bold">
+                          {calculateTtkForWeapon(weapon, warrior, true, warrior.baseHp).totalTtkSeconds}s
+                        </span>
+                      </td>
+                      <td className="py-3 px-2">
+                        <span className="text-amber-400 font-bold">
+                          {calculateTtkForWeapon(weapon, stalker, true, stalker.baseHp).totalTtkSeconds}s
+                        </span>
+                      </td>
+                      <td className="py-3 px-2">
+                        <span className="text-amber-400 font-bold">
+                          {calculateTtkForWeapon(weapon, devastator, true, devastator.baseHp).totalTtkSeconds}s
+                        </span>
+                      </td>
+                      <td className="py-3 px-2">
+                        <span className={weapon.apLevel >= 3 ? 'text-emerald-400 font-bold' : 'text-zinc-500'}>
+                          {calculateTtkForWeapon(weapon, hulk, true, hulk.baseHp).totalTtkSeconds}s
+                        </span>
+                      </td>
+                      <td className="py-3 px-2">
+                        <span className={weapon.apLevel >= 4 ? 'text-emerald-400 font-bold' : 'text-zinc-400'}>
+                          {calculateTtkForWeapon(weapon, charger, true, charger.baseHp).totalTtkSeconds}s
+                        </span>
+                      </td>
+                      <td className="py-3 px-2">
+                        <span className={weapon.apLevel >= 4 ? 'text-emerald-400 font-bold' : 'text-rose-400'}>
+                          {calculateTtkForWeapon(weapon, bileTitan, true, bileTitan.baseHp).totalTtkSeconds}s
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

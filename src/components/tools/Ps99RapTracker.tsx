@@ -40,8 +40,8 @@ export default function Ps99RapTracker() {
               <TrendingUp className="w-8 h-8" />
             </div>
             <div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-2.5 py-0.5 rounded border border-emerald-500/30">
-                PET SIMULATOR 99 MARKET FEED
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400 bg-amber-950/80 px-2.5 py-0.5 rounded border border-amber-500/30">
+                SAMPLE PLAZA MARKET INDEX
               </span>
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white uppercase mt-1">
                 RAP Price Alert & Trend Tracker
@@ -56,6 +56,14 @@ export default function Ps99RapTracker() {
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Manifest Copied!' : 'Copy RAP Manifest'}
           </button>
+        </div>
+
+        {/* Disclaimer Notice */}
+        <div className="mt-4 p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-200">
+          <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong>Sample Trading Baseline:</strong> Prices displayed are community benchmark samples. Real in-game RAP fluctuates constantly based on active trading booths and terminal auctions. Always check live Plaza kiosks before trading.
+          </p>
         </div>
 
         {/* Category Tabs */}
@@ -83,7 +91,7 @@ export default function Ps99RapTracker() {
 
       {/* Items Table */}
       <div className="bg-[#0e1422] border border-slate-800 rounded-2xl p-6 space-y-4">
-        <h2 className="text-lg font-bold text-white pb-3 border-b border-slate-800">Live RAP Market Index</h2>
+        <h2 className="text-lg font-bold text-white pb-3 border-b border-slate-800">Sample Plaza RAP Benchmark (Check Live RAP In-Game)</h2>
 
         <div className="space-y-3">
           {filteredItems.map(item => (

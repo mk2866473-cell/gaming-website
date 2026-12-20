@@ -13,77 +13,42 @@ import {
   Sparkles,
   Swords,
 } from 'lucide-react';
-import { BRAWLERS_DATABASE, BrawlerSpec } from './BrawlStarsBrawlerCounterPicker';
-import { BrawlerRarity } from './BrawlStarsRandomBrawlerGenerator';
+import {
+  BRAWL_STARS_ROSTER,
+  CanonicalBrawler,
+  BrawlerRarity,
+} from "../../utils/brawlStarsData";
+import { BrawlerSpec } from "./BrawlStarsBrawlerCounterPicker";
 
 interface CombatProfile {
   hpP11: number;
   damageP11: number;
   rangeTiles: number;
-  reloadLabel: 'Very Fast' | 'Fast' | 'Normal' | 'Slow' | 'Very Slow';
-  reloadScore: number; // 0-100 (higher = faster)
-  speedLabel: 'Very Fast' | 'Fast' | 'Normal';
-  speedScore: number; // 0-100
+  reloadLabel: "Very Fast" | "Fast" | "Normal" | "Slow" | "Very Slow";
+  reloadScore: number;
+  speedLabel: "Very Fast" | "Fast" | "Normal";
+  speedScore: number;
   superSummary: string;
   rarity: BrawlerRarity;
 }
-
-const COMBAT_PROFILES: Record<string, CombatProfile> = {
-  frank: { hpP11: 14000, damageP11: 2480, rangeTiles: 6.0, reloadLabel: 'Very Fast', reloadScore: 95, speedLabel: 'Fast', speedScore: 78, superSummary: 'Stunning Shockwave (AoE Stun + Wall Break)', rarity: 'Epic' },
-  'el-primo': { hpP11: 12000, damageP11: 3040, rangeTiles: 3.0, reloadLabel: 'Very Fast', reloadScore: 95, speedLabel: 'Fast', speedScore: 78, superSummary: 'Flying Elbow Drop (Leap + Knockback)', rarity: 'Starting / Rare' },
-  bull: { hpP11: 10000, damageP11: 4400, rangeTiles: 5.0, reloadLabel: 'Normal', reloadScore: 60, speedLabel: 'Fast', speedScore: 78, superSummary: 'Bulldozer (Long Charge + Wall Break)', rarity: 'Starting / Rare' },
-  rosa: { hpP11: 10800, damageP11: 2760, rangeTiles: 3.7, reloadLabel: 'Very Fast', reloadScore: 92, speedLabel: 'Fast', speedScore: 78, superSummary: 'Strong Stuff (70% Damage Reduction Shield)', rarity: 'Starting / Rare' },
-  bibi: { hpP11: 9600, damageP11: 2800, rangeTiles: 4.0, reloadLabel: 'Very Fast', reloadScore: 92, speedLabel: 'Very Fast', speedScore: 95, superSummary: 'Spitball (Bouncing Bubblegum Orb)', rarity: 'Epic' },
-  buster: { hpP11: 10400, damageP11: 2640, rangeTiles: 6.3, reloadLabel: 'Normal', reloadScore: 62, speedLabel: 'Fast', speedScore: 78, superSummary: 'Montage (Front Projectile Blocking Shield)', rarity: 'Mythic' },
-  edgar: { hpP11: 6600, damageP11: 2160, rangeTiles: 2.3, reloadLabel: 'Very Fast', reloadScore: 96, speedLabel: 'Very Fast', speedScore: 95, superSummary: 'Vault (Obstacle Leap + Speed Burst)', rarity: 'Epic' },
-  mortis: { hpP11: 7600, damageP11: 2000, rangeTiles: 2.7, reloadLabel: 'Very Slow', reloadScore: 30, speedLabel: 'Very Fast', speedScore: 95, superSummary: 'Life Blood (Piercing Lifesteal Bat Swarm)', rarity: 'Mythic' },
-  fang: { hpP11: 8600, damageP11: 2720, rangeTiles: 9.0, reloadLabel: 'Fast', reloadScore: 76, speedLabel: 'Fast', speedScore: 78, superSummary: 'Round the World (Chain Kick Dash)', rarity: 'Mythic' },
-  leon: { hpP11: 6800, damageP11: 3840, rangeTiles: 9.7, reloadLabel: 'Normal', reloadScore: 58, speedLabel: 'Very Fast', speedScore: 95, superSummary: 'Smoke Bomb (6s Stealth Invisibility)', rarity: 'Legendary' },
-  kenji: { hpP11: 7600, damageP11: 2000, rangeTiles: 3.3, reloadLabel: 'Very Fast', reloadScore: 94, speedLabel: 'Very Fast', speedScore: 95, superSummary: 'Slashimi (Untargetable Cross Slash)', rarity: 'Legendary' },
-  melodie: { hpP11: 7200, damageP11: 1840, rangeTiles: 7.7, reloadLabel: 'Fast', reloadScore: 76, speedLabel: 'Fast', speedScore: 78, superSummary: 'Catch a Chorus (3-Charge Note Dashes)', rarity: 'Mythic' },
-  piper: { hpP11: 4800, damageP11: 3400, rangeTiles: 10.0, reloadLabel: 'Very Slow', reloadScore: 28, speedLabel: 'Normal', speedScore: 55, superSummary: 'Poppin’ (Escape Jump + Wall-Break Bombs)', rarity: 'Epic' },
-  angelo: { hpP11: 6000, damageP11: 4400, rangeTiles: 10.0, reloadLabel: 'Fast', reloadScore: 72, speedLabel: 'Very Fast', speedScore: 95, superSummary: 'In Your Element (Poison AoE + Bonus Arrow)', rarity: 'Epic' },
-  belle: { hpP11: 5200, damageP11: 2080, rangeTiles: 10.7, reloadLabel: 'Fast', reloadScore: 80, speedLabel: 'Normal', speedScore: 55, superSummary: 'Spotter (+35% Incoming Damage Mark)', rarity: 'Epic' },
-  nani: { hpP11: 4800, damageP11: 4440, rangeTiles: 10.0, reloadLabel: 'Slow', reloadScore: 46, speedLabel: 'Normal', speedScore: 55, superSummary: 'Manual Override (Steerable Exploding Peep)', rarity: 'Epic' },
-  mandy: { hpP11: 5600, damageP11: 2600, rangeTiles: 12.0, reloadLabel: 'Normal', reloadScore: 62, speedLabel: 'Normal', speedScore: 55, superSummary: 'Sugar Ray (Map-Wide Piercing Laser)', rarity: 'Epic' },
-  colette: { hpP11: 6800, damageP11: 2000, rangeTiles: 8.7, reloadLabel: 'Normal', reloadScore: 64, speedLabel: 'Normal', speedScore: 55, superSummary: 'Time to Collect (2-Way % Max HP Dash)', rarity: 'Epic' },
-  shelly: { hpP11: 7400, damageP11: 3000, rangeTiles: 7.7, reloadLabel: 'Normal', reloadScore: 68, speedLabel: 'Fast', speedScore: 78, superSummary: 'Super Shell (Heavy Knockback + Wall Break)', rarity: 'Starting / Rare' },
-  colt: { hpP11: 5600, damageP11: 4320, rangeTiles: 9.0, reloadLabel: 'Normal', reloadScore: 64, speedLabel: 'Normal', speedScore: 55, superSummary: 'Bullet Storm (Long Piercing Wall-Break Barrage)', rarity: 'Starting / Rare' },
-  spike: { hpP11: 5200, damageP11: 3240, rangeTiles: 8.0, reloadLabel: 'Slow', reloadScore: 45, speedLabel: 'Normal', speedScore: 55, superSummary: 'Stick Around! (Slowing Thorn AoE Zone)', rarity: 'Legendary' },
-  surge: { hpP11: 6600, damageP11: 2360, rangeTiles: 6.7, reloadLabel: 'Slow', reloadScore: 45, speedLabel: 'Normal', speedScore: 55, superSummary: 'Party Tricks (Jump + Permanent Tier Upgrade)', rarity: 'Legendary' },
-  chester: { hpP11: 7000, damageP11: 3840, rangeTiles: 8.3, reloadLabel: 'Normal', reloadScore: 58, speedLabel: 'Fast', speedScore: 78, superSummary: 'Random Super (Stun / Bomb / Slow / Spray / Heal)', rarity: 'Legendary' },
-  rico: { hpP11: 5600, damageP11: 3200, rangeTiles: 9.7, reloadLabel: 'Very Fast', reloadScore: 90, speedLabel: 'Normal', speedScore: 55, superSummary: 'Trick Shot (Long Bouncing Piercing Volley)', rarity: 'Super Rare' },
-  gale: { hpP11: 7600, damageP11: 2240, rangeTiles: 8.3, reloadLabel: 'Fast', reloadScore: 78, speedLabel: 'Normal', speedScore: 55, superSummary: 'Gale Force! (Wide Snowstorm Knockback)', rarity: 'Epic' },
-  lou: { hpP11: 6800, damageP11: 2640, rangeTiles: 9.3, reloadLabel: 'Fast', reloadScore: 76, speedLabel: 'Normal', speedScore: 55, superSummary: 'Can Do! (Slippery Ice Freeze Zone)', rarity: 'Mythic' },
-  emz: { hpP11: 7200, damageP11: 3120, rangeTiles: 7.0, reloadLabel: 'Slow', reloadScore: 46, speedLabel: 'Normal', speedScore: 55, superSummary: 'Caustic Charisma (Slowing Aura Ring)', rarity: 'Epic' },
-  'mr-p': { hpP11: 6800, damageP11: 2200, rangeTiles: 8.3, reloadLabel: 'Normal', reloadScore: 62, speedLabel: 'Normal', speedScore: 55, superSummary: 'Porters! (Continuous Porter Spawner Base)', rarity: 'Mythic' },
-  sandy: { hpP11: 7600, damageP11: 1800, rangeTiles: 6.0, reloadLabel: 'Normal', reloadScore: 60, speedLabel: 'Fast', speedScore: 78, superSummary: 'Sandstorm (9s Team Invisibility Zone)', rarity: 'Legendary' },
-  griff: { hpP11: 6800, damageP11: 3960, rangeTiles: 8.3, reloadLabel: 'Normal', reloadScore: 62, speedLabel: 'Normal', speedScore: 55, superSummary: 'Cashback (Returning Banknote Cone Burst)', rarity: 'Epic' },
-  tick: { hpP11: 4400, damageP11: 3840, rangeTiles: 8.7, reloadLabel: 'Very Slow', reloadScore: 28, speedLabel: 'Normal', speedScore: 55, superSummary: 'Headfirst (Homing Exploding Tick Head)', rarity: 'Super Rare' },
-  dynamike: { hpP11: 5600, damageP11: 3200, rangeTiles: 7.3, reloadLabel: 'Normal', reloadScore: 62, speedLabel: 'Fast', speedScore: 78, superSummary: 'Big Barrel o’ Boom (4,400+ Wall-Break Bomb)', rarity: 'Super Rare' },
-  barley: { hpP11: 4800, damageP11: 3160, rangeTiles: 7.3, reloadLabel: 'Slow', reloadScore: 46, speedLabel: 'Normal', speedScore: 55, superSummary: 'Last Call (5-Bottle Burning Area Salvo)', rarity: 'Starting / Rare' },
-  poco: { hpP11: 7400, damageP11: 1520, rangeTiles: 7.0, reloadLabel: 'Normal', reloadScore: 64, speedLabel: 'Normal', speedScore: 55, superSummary: 'Encore (Wide Wall-Piercing Team Heal)', rarity: 'Starting / Rare' },
-  byron: { hpP11: 4800, damageP11: 2280, rangeTiles: 10.0, reloadLabel: 'Fast', reloadScore: 78, speedLabel: 'Normal', speedScore: 55, superSummary: 'Full Treatment (Instant AoE Heal / Damage Vial)', rarity: 'Mythic' },
-  max: { hpP11: 6600, damageP11: 2560, rangeTiles: 8.3, reloadLabel: 'Very Fast', reloadScore: 92, speedLabel: 'Very Fast', speedScore: 95, superSummary: 'Let’s Go! (Teamwide Speed Boost Surge)', rarity: 'Mythic' },
-};
 
 interface FullBrawler {
   spec: BrawlerSpec;
   profile: CombatProfile;
 }
 
-const FULL_BRAWLERS: FullBrawler[] = BRAWLERS_DATABASE.map((spec) => ({
-  spec,
-  profile: COMBAT_PROFILES[spec.id] ?? {
-    hpP11: 6800,
-    damageP11: 2600,
-    rangeTiles: 7.5,
-    reloadLabel: 'Normal',
-    reloadScore: 60,
-    speedLabel: 'Normal',
-    speedScore: 60,
-    superSummary: spec.roleLabel,
-    rarity: 'Epic',
+const FULL_BRAWLERS: FullBrawler[] = BRAWL_STARS_ROSTER.map((b) => ({
+  spec: b,
+  profile: {
+    hpP11: b.hpP11,
+    damageP11: b.damageP11,
+    rangeTiles: b.rangeTiles,
+    reloadLabel: b.reloadLabel,
+    reloadScore: b.reloadScore,
+    speedLabel: b.speedLabel,
+    speedScore: b.speedScore,
+    superSummary: b.superSummary,
+    rarity: b.rarity,
   },
 }));
 

@@ -126,9 +126,20 @@ export default function ApexSensitivityConverter() {
       };
     });
 
-    // Suggested 1x optic ADS multiplier for uniform monitor feel vs hipfire (standard 1.0 or ~1.33 at 110 FOV)
-    const fovRatioScale = Math.tan(((70 * Math.PI) / 180) / 2) / Math.tan(((fov * Math.PI) / 180) / 2);
-    const monitorMatchAds1x = Math.min(1.5, Math.max(1.0, 1.0 / (fovRatioScale * 1.15)));
+    // Exact Apex Source-engine FOV & 1x ADS monitor-match trigonometry (16:9 baseline).
+    // Apex FOV 110 corresponds to cl_fovScale 1.55 (not 110/70 = 1.5714).
+    const clFovScale = fov === 110 ? 1.55 : fov / 70;
+    const tanHalfHipV = clFovScale * 0.75 * Math.tan((35 * Math.PI) / 180);
+    const tanHalfAdsV = clFovScale * 0.75 * Math.tan((30 * Math.PI) / 180);
+    const hipHfov = 2 * Math.atan((16 / 9) * tanHalfHipV);
+    const adsHfov = 2 * Math.atan((16 / 9) * tanHalfAdsV);
+
+    // 0% Monitor Distance (Focal-Length Scaling): Apex native 1.00 is already exact tan(adsV/2)/tan(hipV/2).
+    const focalLengthAds1x = 1.0;
+    // 100% Horizontal Monitor Distance (MDH 100%, 16:9): matches screen-edge mouse flicks.
+    const mdh100Ads1x = (adsHfov / hipHfov) / (tanHalfAdsV / tanHalfHipV);
+    // 1:1 360° hipfire/ADS turn distance parity.
+    const turn360Ads1x = tanHalfHipV / tanHalfAdsV;
 
     return {
       convertedSens,
@@ -137,7 +148,9 @@ export default function ApexSensitivityConverter() {
       apexSensAtTargetDpi,
       apexEdpi,
       allGameEquivalents,
-      monitorMatchAds1x,
+      focalLengthAds1x,
+      mdh100Ads1x,
+      turn360Ads1x,
       fromSpec,
       toSpec,
     };
@@ -341,8 +354,13 @@ export default function ApexSensitivityConverter() {
             onChange={(e) => setFov(Number(e.target.value))}
             className="w-full accent-rose-500 my-1"
           />
-          <div className="text-xs text-zinc-400 mt-1">
-            1× ADS match ≈ <span className="text-zinc-200 font-semibold">{calculation.monitorMatchAds1x.toFixed(2)}</span> (or standard 1.00)
+          <div className="text-xs text-zinc-400 mt-1 space-y-0.5">
+            <div>
+              0% Focal Match: <span className="text-zinc-200 font-semibold font-mono">{calculation.focalLengthAds1x.toFixed(2)}</span> · 100% MDH (16:9): <span className="text-rose-300 font-semibold font-mono">{calculation.mdh100Ads1x.toFixed(2)}</span>
+            </div>
+            <div className="text-[11px] text-zinc-500">
+              1:1 360° turn parity ≈ {calculation.turn360Ads1x.toFixed(2)}
+            </div>
           </div>
         </div>
       </div>

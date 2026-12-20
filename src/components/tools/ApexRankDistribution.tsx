@@ -151,10 +151,10 @@ export const APEX_RANK_DISTRIBUTION_DATA: TierData[] = [
     borderColor: 'border-purple-500/50',
     textColor: 'text-purple-400',
     minRp: 18000,
-    maxRp: 25000,
+    maxRp: 30000,
     totalPercentage: 1.4,
     divisions: [
-      { id: 'master-all', name: 'Master', division: '-', minRp: 18000, maxRp: 25000, percentage: 1.4 },
+      { id: 'master-all', name: 'Master (18,000+ RP)', division: '-', minRp: 18000, maxRp: 30000, percentage: 1.4 },
     ],
   },
   {
@@ -164,11 +164,11 @@ export const APEX_RANK_DISTRIBUTION_DATA: TierData[] = [
     bgColor: 'bg-red-950/40',
     borderColor: 'border-red-500/60',
     textColor: 'text-red-400',
-    minRp: 25000,
-    maxRp: 50000,
+    minRp: 18000,
+    maxRp: 0,
     totalPercentage: 0.1,
     divisions: [
-      { id: 'predator-top', name: 'Apex Predator (Top 750)', division: 'Top 750', minRp: 25000, maxRp: 50000, percentage: 0.1 },
+      { id: 'predator-top', name: 'Apex Predator (Top 750 / Platform)', division: 'Top 750', minRp: 18000, maxRp: 0, percentage: 0.1 },
     ],
   },
 ];
@@ -222,7 +222,11 @@ export default function ApexRankDistribution() {
       const divIdx = Math.min(selectedDivisionIndex, tier.divisions.length - 1);
       setSelectedDivisionIndex(divIdx);
       const targetDiv = tier.divisions[divIdx];
-      setRpInput(Math.round((targetDiv.minRp + targetDiv.maxRp) / 2));
+      if (tierId === 'master' || tierId === 'predator') {
+        setRpInput((prev) => (prev >= 18000 ? prev : 18500));
+      } else {
+        setRpInput(Math.round((targetDiv.minRp + targetDiv.maxRp) / 2));
+      }
     }
   };
 
@@ -231,7 +235,11 @@ export default function ApexRankDistribution() {
     const tier = APEX_RANK_DISTRIBUTION_DATA.find((t) => t.id === selectedTierId);
     if (tier && tier.divisions[divIndex]) {
       const targetDiv = tier.divisions[divIndex];
-      setRpInput(Math.round((targetDiv.minRp + targetDiv.maxRp) / 2));
+      if (tier.id === 'master' || tier.id === 'predator') {
+        setRpInput((prev) => (prev >= 18000 ? prev : 18500));
+      } else {
+        setRpInput(Math.round((targetDiv.minRp + targetDiv.maxRp) / 2));
+      }
     }
   };
 
@@ -239,21 +247,25 @@ export default function ApexRankDistribution() {
     const clamped = Math.max(0, Math.min(100000, newRp || 0));
     setRpInput(clamped);
 
-    // Find corresponding tier and division
+    // Master (18,000+ RP) has no fixed RP cap into Predator — Predator is dynamic Top 750 per platform
+    if (clamped >= 18000) {
+      setSelectedTierId((prev) => (prev === 'predator' ? 'predator' : 'master'));
+      setSelectedDivisionIndex(0);
+      return;
+    }
+
+    // Find corresponding tier and division below Master
     let foundTier = APEX_RANK_DISTRIBUTION_DATA[0];
     let foundDivIdx = 0;
 
     for (const tier of APEX_RANK_DISTRIBUTION_DATA) {
+      if (tier.id === 'predator' || tier.id === 'master') continue;
       if (clamped >= tier.minRp) {
         foundTier = tier;
         const divIdx = tier.divisions.findIndex(
-          (d) => clamped >= d.minRp && (clamped < d.maxRp || tier.id === 'predator')
+          (d) => clamped >= d.minRp && clamped < d.maxRp
         );
-        if (divIdx !== -1) {
-          foundDivIdx = divIdx;
-        } else {
-          foundDivIdx = tier.divisions.length - 1;
-        }
+        foundDivIdx = divIdx !== -1 ? divIdx : tier.divisions.length - 1;
       }
     }
 
@@ -273,45 +285,56 @@ export default function ApexRankDistribution() {
     const currentFlatIndex = allDivisions.findIndex((d) => d.id === currentDiv.id);
     const currentFlat = allDivisions[currentFlatIndex] || allDivisions[8];
 
+    const isUncappedTier = currentTier.id === 'master' || currentTier.id === 'predator';
+
     // Sub-division progress calculation
-    const divSpan = Math.max(1, currentDiv.maxRp - currentDiv.minRp);
-    const rpInDiv = Math.max(0, Math.min(divSpan, rpInput - currentDiv.minRp));
-    const fractionOfDiv = Math.min(1, Math.max(0, rpInDiv / divSpan));
+    const divSpan = isUncappedTier ? 1 : Math.max(1, currentDiv.maxRp - currentDiv.minRp);
+    const rpInDiv = isUncappedTier ? 1 : Math.max(0, Math.min(divSpan, rpInput - currentDiv.minRp));
+    const fractionOfDiv = isUncappedTier ? 1 : Math.min(1, Math.max(0, rpInDiv / divSpan));
 
     // Precise cumulative below %: sum below this division + fraction inside division
-    const preciseCumBelow = currentFlat.cumBelow + currentDiv.percentage * fractionOfDiv;
+    const preciseCumBelow = isUncappedTier
+      ? currentFlat.cumBelow
+      : currentFlat.cumBelow + currentDiv.percentage * fractionOfDiv;
     const preciseTopPercent = Math.max(0.1, Math.min(99.9, 100 - preciseCumBelow));
 
     // Next division and next tier RP needed
-    let rpToNextDivision = 0;
+    let rpToNextDivision: number | null = 0;
     let nextDivisionName = '';
-    let rpToNextTier = 0;
+    let rpToNextTier: number | null = 0;
     let nextTierName = '';
 
-    if (currentFlatIndex < allDivisions.length - 1) {
-      const nextDiv = allDivisions[currentFlatIndex + 1];
-      rpToNextDivision = Math.max(0, nextDiv.minRp - rpInput);
-      nextDivisionName = nextDiv.name;
+    if (currentTier.id === 'master') {
+      nextDivisionName = 'Top 750 / Platform';
+      rpToNextDivision = null;
+      nextTierName = 'Apex Predator (Top 750/platform)';
+      rpToNextTier = null;
+    } else if (currentTier.id === 'predator') {
+      nextDivisionName = 'Top 750 Held';
+      rpToNextDivision = null;
+      nextTierName = 'Dynamic Top 750 Cutoff';
+      rpToNextTier = null;
     } else {
-      nextDivisionName = 'Max Rank Reached';
-      rpToNextDivision = 0;
-    }
+      if (currentFlatIndex < allDivisions.length - 1) {
+        const nextDiv = allDivisions[currentFlatIndex + 1];
+        rpToNextDivision = Math.max(0, nextDiv.minRp - rpInput);
+        nextDivisionName = nextDiv.name;
+      }
 
-    const currentTierIndex = APEX_RANK_DISTRIBUTION_DATA.findIndex(
-      (t) => t.id === selectedTierId
-    );
-    if (currentTierIndex < APEX_RANK_DISTRIBUTION_DATA.length - 1) {
-      const nextTier = APEX_RANK_DISTRIBUTION_DATA[currentTierIndex + 1];
-      rpToNextTier = Math.max(0, nextTier.minRp - rpInput);
-      nextTierName = nextTier.name;
-    } else {
-      nextTierName = 'Top Tier';
-      rpToNextTier = 0;
+      const currentTierIndex = APEX_RANK_DISTRIBUTION_DATA.findIndex(
+        (t) => t.id === selectedTierId
+      );
+      if (currentTierIndex < APEX_RANK_DISTRIBUTION_DATA.length - 1) {
+        const nextTier = APEX_RANK_DISTRIBUTION_DATA[currentTierIndex + 1];
+        rpToNextTier = Math.max(0, nextTier.minRp - rpInput);
+        nextTierName = nextTier.name;
+      }
     }
 
     return {
       currentTier,
       currentDiv,
+      isUncappedTier,
       preciseCumBelow,
       preciseTopPercent,
       rpToNextDivision,
@@ -344,18 +367,23 @@ export default function ApexRankDistribution() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <span className="text-xs bg-zinc-800 text-zinc-300 px-3 py-1.5 rounded-full border border-zinc-700">
-              Season 20+ Ranked Ruleset
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+            <span className="text-xs bg-amber-950/70 text-amber-300 px-3 py-1.5 rounded-full border border-amber-700/50 font-medium">
+              Illustrative Estimate (Not Official Telemetry)
             </span>
             <span className="text-xs bg-red-950/80 text-red-400 px-3 py-1.5 rounded-full border border-red-800/50 font-medium">
-              Top 750 Predator
+              Predator: Dynamic Top 750 / Platform
             </span>
           </div>
         </div>
 
+        {/* Estimate & Platform Disclosure */}
+        <div className="mt-4 rounded-lg border border-amber-800/40 bg-amber-950/20 px-4 py-2.5 text-xs text-amber-200/90 leading-relaxed">
+          <strong>Estimate Note:</strong> Respawn does not publish a live ranked ladder census. Tier shares below are an <strong>illustrative distribution estimate</strong> for planning (actual splits differ across PC, PlayStation, Xbox, and Switch). <strong>Apex Predator has no fixed RP floor</strong>—it tracks the live top 750 players per platform above Master (18,000+ RP).
+        </div>
+
         {/* Preset Quick Selectors */}
-        <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
           <span className="text-zinc-500 font-medium mr-1">Quick Presets:</span>
           {[
             { label: 'Bronze IV (Base)', rp: 1000 },
@@ -364,7 +392,7 @@ export default function ApexRankDistribution() {
             { label: 'Plat IV (Threshold)', rp: 10000 },
             { label: 'Diamond IV', rp: 14000 },
             { label: 'Master (18k+)', rp: 18000 },
-            { label: 'Predator (25k+)', rp: 25000 },
+            { label: 'High Master (24k)', rp: 24000 },
           ].map((preset) => (
             <button
               key={preset.label}
@@ -406,11 +434,15 @@ export default function ApexRankDistribution() {
                         {tier.name}
                       </div>
                       <div className="text-[10px] text-zinc-500 mt-0.5">
-                        {tier.minRp.toLocaleString()} RP
+                        {tier.id === 'predator'
+                          ? 'Top 750 / Platform'
+                          : tier.id === 'master'
+                          ? '18,000+ RP'
+                          : `${tier.minRp.toLocaleString()} RP`}
                       </div>
                     </div>
                     <div className="mt-2 text-[10px] font-mono font-medium text-zinc-400">
-                      {tier.totalPercentage}%
+                      ~{tier.totalPercentage}% est.
                     </div>
                   </button>
                 );
@@ -487,17 +519,17 @@ export default function ApexRankDistribution() {
                 <div>
                   <div className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    Estimated Player Bracket
+                    Illustrative Player Bracket (Estimate)
                   </div>
                   <div className="text-3xl sm:text-4xl font-extrabold text-white mt-1 tracking-tight">
                     Top <span className="text-red-400">{stats.preciseTopPercent.toFixed(1)}%</span>
                   </div>
                   <div className="text-xs text-zinc-400 mt-1">
-                    You are ranked higher than{' '}
+                    Estimated higher than{' '}
                     <span className="text-emerald-400 font-semibold font-mono">
                       {stats.preciseCumBelow.toFixed(1)}%
                     </span>{' '}
-                    of all competitive Apex players worldwide.
+                    in this illustrative split model.
                   </div>
                 </div>
 
@@ -519,9 +551,13 @@ export default function ApexRankDistribution() {
                 <div className="flex justify-between text-xs text-zinc-400 mb-1.5 font-mono">
                   <span>{stats.currentDiv.minRp.toLocaleString()} RP</span>
                   <span className="text-zinc-200 font-medium">
-                    Division Progress: {(stats.fractionOfDiv * 100).toFixed(0)}%
+                    {stats.isUncappedTier
+                      ? 'Uncapped Master / Top 750 Predator Pool'
+                      : `Division Progress: ${(stats.fractionOfDiv * 100).toFixed(0)}%`}
                   </span>
-                  <span>{stats.currentDiv.maxRp.toLocaleString()} RP</span>
+                  <span>
+                    {stats.isUncappedTier ? 'Dynamic Top 750' : `${stats.currentDiv.maxRp.toLocaleString()} RP`}
+                  </span>
                 </div>
                 <div className="w-full bg-zinc-800 h-2.5 rounded-full overflow-hidden">
                   <div
@@ -536,13 +572,13 @@ export default function ApexRankDistribution() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="bg-zinc-950/70 border border-zinc-800/80 rounded-lg p-3.5">
                 <div className="text-[11px] text-zinc-400 uppercase tracking-wider font-medium">
-                  Cumulative Share Above
+                  Estimated Top %
                 </div>
                 <div className="text-xl font-bold font-mono text-amber-400 mt-1">
                   {stats.preciseTopPercent.toFixed(1)}%
                 </div>
                 <div className="text-[11px] text-zinc-500 mt-1">
-                  Active players above your current RP
+                  Illustrative share above your RP
                 </div>
               </div>
 
@@ -551,10 +587,16 @@ export default function ApexRankDistribution() {
                   Next Division
                 </div>
                 <div className="text-xl font-bold font-mono text-cyan-400 mt-1">
-                  +{stats.rpToNextDivision.toLocaleString()} <span className="text-xs font-normal">RP</span>
+                  {stats.rpToNextDivision !== null ? (
+                    <>
+                      +{stats.rpToNextDivision.toLocaleString()} <span className="text-xs font-normal">RP</span>
+                    </>
+                  ) : (
+                    'No Div Cap'
+                  )}
                 </div>
                 <div className="text-[11px] text-zinc-500 mt-1 truncate">
-                  To {stats.nextDivisionName}
+                  {stats.rpToNextDivision !== null ? `To ${stats.nextDivisionName}` : stats.nextDivisionName}
                 </div>
               </div>
 
@@ -563,10 +605,16 @@ export default function ApexRankDistribution() {
                   Next Major Tier
                 </div>
                 <div className="text-xl font-bold font-mono text-purple-400 mt-1">
-                  +{stats.rpToNextTier.toLocaleString()} <span className="text-xs font-normal">RP</span>
+                  {stats.rpToNextTier !== null ? (
+                    <>
+                      +{stats.rpToNextTier.toLocaleString()} <span className="text-xs font-normal">RP</span>
+                    </>
+                  ) : (
+                    'Dynamic'
+                  )}
                 </div>
                 <div className="text-[11px] text-zinc-500 mt-1 truncate">
-                  To {stats.nextTierName}
+                  {stats.nextTierName}
                 </div>
               </div>
             </div>
@@ -575,20 +623,26 @@ export default function ApexRankDistribution() {
             <div className="bg-zinc-950/50 border border-zinc-800 rounded-lg p-4 text-xs text-zinc-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <ArrowUpRight className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>
-                  At an average gain of <strong>+65 net RP/game</strong>, you need approx.{' '}
-                  <span className="text-emerald-400 font-bold font-mono">
-                    {Math.ceil(stats.rpToNextDivision / 65)} matches
-                  </span>{' '}
-                  for next division and{' '}
-                  <span className="text-purple-400 font-bold font-mono">
-                    {Math.ceil(stats.rpToNextTier / 65)} matches
-                  </span>{' '}
-                  for {stats.nextTierName}.
-                </span>
+                {stats.rpToNextTier !== null && stats.rpToNextDivision !== null ? (
+                  <span>
+                    At an average gain of <strong>+65 net RP/game</strong>, you need approx.{' '}
+                    <span className="text-emerald-400 font-bold font-mono">
+                      {Math.ceil(stats.rpToNextDivision / 65)} matches
+                    </span>{' '}
+                    for next division and{' '}
+                    <span className="text-purple-400 font-bold font-mono">
+                      {Math.ceil(stats.rpToNextTier / 65)} matches
+                    </span>{' '}
+                    for {stats.nextTierName}.
+                  </span>
+                ) : (
+                  <span>
+                    Apex Predator requires staying inside the <strong>Top 750 on your platform</strong> (PC, PlayStation, Xbox, or Switch)—the cutoff moves live each hour rather than at a fixed RP number.
+                  </span>
+                )}
               </div>
               <span className="text-[11px] text-zinc-500 shrink-0">
-                Avg top 5 + 3 KP
+                {stats.rpToNextTier !== null ? 'Avg top 5 + 3 KP' : 'Live Platform Cap'}
               </span>
             </div>
           </div>
@@ -601,10 +655,10 @@ export default function ApexRankDistribution() {
           <div>
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-red-400" />
-              Apex Legends Global Rank Population Distribution
+              Illustrative Apex Rank Population Distribution (Estimate)
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Bar chart of player base percentage by competitive rank tier
+              Indicative split estimate by tier — actual percentages vary by split and platform
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs">
@@ -679,7 +733,11 @@ export default function ApexRankDistribution() {
                     <div className="flex items-center gap-2">
                       <span className={`font-bold ${tier.textColor}`}>{tier.name}</span>
                       <span className="text-zinc-500 font-mono">
-                        ({tier.minRp.toLocaleString()} - {tier.maxRp.toLocaleString()} RP)
+                        {tier.id === 'predator'
+                          ? '(Top 750 / Platform · Dynamic RP)'
+                          : tier.id === 'master'
+                          ? '(18,000+ RP · Uncapped)'
+                          : `(${tier.minRp.toLocaleString()} - ${tier.maxRp.toLocaleString()} RP)`}
                       </span>
                       {isSelected && (
                         <span className="bg-red-950 text-red-400 border border-red-800/40 text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -756,12 +814,12 @@ export default function ApexRankDistribution() {
 
       {/* Comprehensive Rank Distribution Reference Table */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
             <Award className="w-5 h-5 text-red-400" />
-            Complete Apex Legends Ranked Tiers & Percentiles Reference
+            Apex Legends Ranked Tiers &amp; Illustrative Estimate Table
           </h3>
-          <span className="text-xs text-zinc-500">Global PC & Console Distribution</span>
+          <span className="text-xs text-amber-300/90">Illustrative Estimate (Not Official Telemetry · Varies by Platform)</span>
         </div>
 
         <div className="overflow-x-auto">
@@ -771,8 +829,8 @@ export default function ApexRankDistribution() {
                 <th className="py-3 px-3">Rank Tier / Division</th>
                 <th className="py-3 px-3">RP Range</th>
                 <th className="py-3 px-3">Division Size</th>
-                <th className="py-3 px-3">Bracket Population</th>
-                <th className="py-3 px-3">Cumulative Top %</th>
+                <th className="py-3 px-3">Est. Population</th>
+                <th className="py-3 px-3">Est. Top %</th>
                 <th className="py-3 px-3">Entry Fee</th>
                 <th className="py-3 px-3 text-right">Status</th>
               </tr>
@@ -788,6 +846,20 @@ export default function ApexRankDistribution() {
                 else if (div.tierId === 'diamond') entryCost = 80;
                 else if (div.tierId === 'master' || div.tierId === 'predator') entryCost = 100;
 
+                const isMasterOrPred = div.tierId === 'master' || div.tierId === 'predator';
+                const rangeLabel =
+                  div.tierId === 'predator'
+                    ? 'Top 750 / Platform (Dynamic)'
+                    : div.tierId === 'master'
+                    ? '18,000+ RP'
+                    : `${div.minRp.toLocaleString()} - ${div.maxRp.toLocaleString()}`;
+                const sizeLabel =
+                  div.tierId === 'predator'
+                    ? 'Dynamic Cutoff'
+                    : isMasterOrPred
+                    ? 'Uncapped'
+                    : `${(div.maxRp - div.minRp).toLocaleString()} RP`;
+
                 return (
                   <tr
                     key={div.id}
@@ -801,13 +873,13 @@ export default function ApexRankDistribution() {
                       <span className={div.textColor}>{div.name}</span>
                     </td>
                     <td className="py-2.5 px-3 text-zinc-300">
-                      {div.minRp.toLocaleString()} - {div.maxRp.toLocaleString()}
+                      {rangeLabel}
                     </td>
                     <td className="py-2.5 px-3 text-zinc-400">
-                      {(div.maxRp - div.minRp).toLocaleString()} RP
+                      {sizeLabel}
                     </td>
                     <td className="py-2.5 px-3 text-zinc-200">
-                      {div.percentage}%
+                      ~{div.percentage}%
                     </td>
                     <td className="py-2.5 px-3 text-amber-400 font-bold">
                       Top {div.topPercent.toFixed(1)}%
@@ -854,7 +926,7 @@ export default function ApexRankDistribution() {
               Diamond & Master Exclusivity
             </div>
             <p>
-              Reaching Diamond puts you in the top 7.8% of all ranked players worldwide. Master represents elite top 1.5% status, where entry cost caps at -100 RP and lobbies pit you against professional and Predator squads.
+              In illustrative split estimates, Diamond places you near the upper single-digit percentiles, while Master (18,000+ RP) sits near ~1.5% with −100 RP entry fees against top-tier Master and Predator squads.
             </p>
           </div>
           <div className="bg-zinc-950/60 border border-zinc-800/70 rounded-lg p-3.5 space-y-1.5">
@@ -863,7 +935,7 @@ export default function ApexRankDistribution() {
               Apex Predator Threshold
             </div>
             <p>
-              Predator is strictly capped at the top 750 players per platform. Because Predator RP is dynamic and continuously rises throughout each split, maintaining Predator requires constant grinding above 25,000+ RP.
+              Apex Predator has no fixed RP floor—it is strictly the top 750 players per platform (PC, PlayStation, Xbox, Switch). Because the #750 cutoff fluctuates dynamically throughout each split, holding Predator requires staying ahead of your platform&apos;s live #750 RP bar.
             </p>
           </div>
         </div>

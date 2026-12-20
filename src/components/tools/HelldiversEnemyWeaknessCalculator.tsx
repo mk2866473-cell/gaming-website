@@ -11,6 +11,11 @@ import {
   Info, ArrowLeft, ArrowRight
 } from 'lucide-react';
 
+import {
+  HELLDIVERS_ENEMIES,
+  HELLDIVERS_WEAPONS,
+} from '../../utils/helldiversData';
+
 export type Faction = 'bugs' | 'bots' | 'illuminate';
 
 export interface Weakspot {
@@ -62,420 +67,36 @@ export interface MatrixWeapon {
   apLevel: number;
 }
 
-export const MATRIX_WEAPONS: MatrixWeapon[] = [
-  { id: 'breaker', name: 'SG-225 Breaker', category: 'Primary Shotgun', apLevel: 2 },
-  { id: 'sickle', name: 'LAS-16 Sickle', category: 'Energy Rifle', apLevel: 2 },
-  { id: 'dominator', name: 'JAR-5 Dominator', category: 'Heavy Primary', apLevel: 3 },
-  { id: 'eruptor', name: 'R-36 Eruptor', category: 'Explosive Rifle', apLevel: 3 },
-  { id: 'autocannon', name: 'AC-8 Autocannon', category: 'Support Cannon', apLevel: 4 },
-  { id: 'railgun', name: 'RS-422 Railgun', category: 'Support Precision', apLevel: 5 },
-  { id: 'quasar', name: 'LAS-99 Quasar', category: 'Support Anti-Tank', apLevel: 6 },
-  { id: 'recoilless', name: 'GR-8 Recoilless Rifle', category: 'Support Heavy Rocket', apLevel: 6 },
-  { id: 'spear', name: 'FAF-14 Spear', category: 'Support Homing Missile', apLevel: 6 },
-  { id: 'flamethrower', name: 'FLAM-44 Flamethrower', category: 'Support Fire', apLevel: 3 }
-];
+export const MATRIX_WEAPONS: MatrixWeapon[] = HELLDIVERS_WEAPONS.filter((w) =>
+  w.toolScopes.includes('weaknessMatrix')
+).map((w) => ({
+  id: w.id,
+  name: w.name,
+  category: w.matrixCategory,
+  apLevel: w.matrixApLevel,
+}));
 
-export const ENEMIES_CATALOG: EnemyData[] = [
-  // TERMINIDS (BUGS)
-  {
-    id: 'charger',
-    name: 'Charger',
-    faction: 'bugs',
-    baseHp: 2500,
-    armorLevel: 5,
-    speed: 'Fast',
-    dangerRating: 'High',
-    weakspots: [
-      { label: 'Legs (Armor Strip)', multiplier: '100% after 2 AP5 shots', xPct: 35, yPct: 70, description: 'Strip heavy chitin with Quasar or Railgun, then fire primary at exposed orange flesh.' },
-      { label: 'Unarmored Rear Abdomen', multiplier: '100% Explosive / 10% Ballistic', xPct: 75, yPct: 45, description: 'Bulbous orange tail takes full explosive damage. Destroying it causes fatal bleeding.' },
-      { label: 'Head (Direct Hit)', multiplier: '100% Anti-Tank One-Shot', xPct: 20, yPct: 35, description: 'Direct Recoilless or Quasar to the forehead kills instantly.' }
-    ],
-    bestWeapons: [
-      { name: 'RS-422 Railgun', category: 'Support', effectivenessPct: 95, note: 'Strips front leg armor in 2 safe mode shots', minLevel: 20 },
-      { name: 'LAS-99 Quasar Cannon', category: 'Support', effectivenessPct: 92, note: '1 hit to head or leg strips chitin instantly', minLevel: 20 },
-      { name: 'GR-8 Recoilless Rifle', category: 'Support', effectivenessPct: 90, note: 'One-shot kill on direct forehead impact', minLevel: 8 },
-      { name: 'R-36 Eruptor', category: 'Primary', effectivenessPct: 65, note: 'Shoots rear abdomen for fast bleed-out', minLevel: 10 }
-    ],
-    worstWeapons: [
-      { name: 'Light Primaries (Liberator/Sickle)', reason: 'Deflects 100% off front and side heavy chitin' },
-      { name: 'Machine Guns', reason: 'Zero damage to frontal armor unless targeting rear' }
-    ],
-    bestStratagems: [
-      { name: 'Orbital Railcannon Strike', tier: 'S Tier', note: 'Auto-targets and one-shots Charger instantly' },
-      { name: 'Eagle 500KG Bomb', tier: 'A Tier', note: 'Lethal within 5m blast radius' },
-      { name: 'Orbital Laser', tier: 'B Tier', note: 'Burns chitin but wastes orbital duration' },
-      { name: 'Eagle Gatling Strafe', tier: 'F Tier', note: 'Completely useless against heavy armor' }
-    ],
-    tacticalTip: 'Side-step its charge at the last second, then fire Quasar or Railgun at the front leg. Switch to primary shotgun to shred the pink flesh!',
-    threeStepGuide: [
-      'Dodge the Charger’s initial rush by sprinting sideways at a 90-degree angle.',
-      'Fire an Anti-Tank shot (Quasar, Recoilless, or 2 Railgun shots) at its front leg chitin.',
-      'Unload your primary weapon (Breaker Incendiary / Dominator) directly into the exposed pink leg tissue.'
-    ],
-    h2Title: 'How to kill Charger Helldivers 2',
-    h2Content: 'To kill a Charger in Helldivers 2 fast, use heavy anti-tank support weapons like the LAS-99 Quasar Cannon, GR-8 Recoilless Rifle, or RS-422 Railgun. Target one of its front legs to strip away the armor chitin, revealing vulnerable soft flesh. Once stripped, unload your primary weapon directly into the exposed leg to kill the Charger in under 3 seconds.',
-    weakspotH2Title: 'Charger weakspot',
-    weakspotH2Content: 'The Charger has two main weakspots: its front leg chitin (which takes 100% damage once stripped by armor-penetrating weapons) and its unarmored orange rear abdomen. Destroying the rear abdomen causes the Charger to bleed out within 10 seconds.'
-  },
-  {
-    id: 'bile-titan',
-    name: 'Bile Titan',
-    faction: 'bugs',
-    baseHp: 6000,
-    armorLevel: 6,
-    speed: 'Medium',
-    dangerRating: 'Lethal',
-    weakspots: [
-      { label: 'Head (Open Mouth Spew)', multiplier: '1.5x Damage', xPct: 20, yPct: 25, description: 'Timing an Anti-Tank missile directly into its open mouth during bile spew deals massive critical damage.' },
-      { label: 'Underbelly Sacs', multiplier: '100% Unarmored', xPct: 50, yPct: 60, description: 'Pop both green glowing sacs underneath to disable its range attack and deal 2,500 damage.' }
-    ],
-    bestWeapons: [
-      { name: 'FAF-14 Spear', category: 'Support', effectivenessPct: 98, note: 'Locks onto head for 1-2 hit decapitation', minLevel: 13 },
-      { name: 'LAS-99 Quasar Cannon', category: 'Support', effectivenessPct: 90, note: '2 direct headshots kill instantly', minLevel: 20 },
-      { name: 'GR-8 Recoilless Rifle', category: 'Support', effectivenessPct: 88, note: '2 precise headshots eliminate it', minLevel: 8 },
-      { name: 'AC-8 Autocannon', category: 'Support', effectivenessPct: 70, note: 'Destroys underbelly sacs in 4 shots', minLevel: 5 }
-    ],
-    worstWeapons: [
-      { name: 'All Primary Primaries', reason: 'Deflects completely off leg and carapace armor' },
-      { name: 'Flamethrower', reason: 'Cannot reach high torso or head safely' }
-    ],
-    bestStratagems: [
-      { name: 'Eagle 500KG Bomb', tier: 'S Tier', note: 'Direct hit or landing under torso oneshots' },
-      { name: 'Orbital Railcannon Strike', tier: 'S Tier', note: 'Takes ~80% of HP and stuns titan' },
-      { name: 'Orbital Laser', tier: 'A Tier', note: 'Melt carapace over 12 seconds' }
-    ],
-    tacticalTip: 'Shoot the glowing green belly sacs first with primary or Autocannon to permanently disable its ranged acid vomit, then hit the head with Spear or 500KG!',
-    threeStepGuide: [
-      'Bait the Bile Titan into starting its acid spew animation.',
-      'Pop its lower glowing green underbelly sacs to remove its ranged attack and chop 2,500 HP.',
-      'Call down an Eagle 500KG Bomb directly beneath its body or land a Spear missile square in its forehead.'
-    ],
-    h2Title: 'How to kill Bile Titan Helldivers 2',
-    h2Content: 'Killing a Bile Titan requires heavy anti-tank stratagems or high-tier heavy support weapons. The most effective combo is throwing an Eagle 500KG Bomb directly under its legs or firing two LAS-99 Quasar Cannon / Recoilless Rifle shots into its forehead when it opens its mouth to spew acid.',
-    weakspotH2Title: 'Bile Titan weakspot',
-    weakspotH2Content: 'The primary weakspot on a Bile Titan is its head when opening its mouth to spew acid (1.5x damage multiplier). Secondary weakspots are the green sacs underneath its abdomen; destroying them disables its acid spew attack and removes nearly half its total health pool.'
-  },
-  {
-    id: 'impaler',
-    name: 'Impaler',
-    faction: 'bugs',
-    baseHp: 4000,
-    armorLevel: 5,
-    speed: 'Slow',
-    dangerRating: 'Lethal',
-    weakspots: [
-      { label: 'Exposed Face (When Tentacles Burried)', multiplier: '2.0x Damage / Armor 0', xPct: 30, yPct: 40, description: 'When tentacles dig into ground, the face shield opens revealing unarmored orange flesh.' },
-      { label: 'Tentacle Joints', multiplier: '1.0x Damage', xPct: 70, yPct: 80, description: 'Destroying active tentacles stuns the Impaler and forces it to retract.' }
-    ],
-    bestWeapons: [
-      { name: 'AC-8 Autocannon', category: 'Support', effectivenessPct: 95, note: 'Melts exposed face in 4 rapid shots', minLevel: 5 },
-      { name: 'JAR-5 Dominator', category: 'Primary', effectivenessPct: 88, note: 'Shreds fleshy face when unshielded', minLevel: 1 },
-      { name: 'LAS-99 Quasar Cannon', category: 'Support', effectivenessPct: 90, note: 'One-shots open face', minLevel: 20 }
-    ],
-    worstWeapons: [
-      { name: 'Light Primaries (Frontal)', reason: 'Deflects off heavy face plate when tentacles are retracted' }
-    ],
-    bestStratagems: [
-      { name: 'Orbital Precision Strike', tier: 'S Tier', note: 'Impaler remains stationary while burrowing' },
-      { name: 'Eagle 500KG Bomb', tier: 'S Tier', note: 'Wipes Impaler and burrowed tentacles' }
-    ],
-    tacticalTip: 'Wait for the Impaler to drive its three tentacles into the ground. Its heavy armor face plate will split open, exposing 0-armor fleshy tissue that melts to any primary weapon!',
-    threeStepGuide: [
-      'Locate the stationary Impaler by tracing tentacle roots back to the main body.',
-      'Wait for its front face shield to split open as tentacles enter the soil.',
-      'Unload an Autocannon magazine or heavy primary directly into the unarmored fleshy face.'
-    ],
-    h2Title: 'How to kill Impaler Helldivers 2',
-    h2Content: 'To eliminate an Impaler, wait until it implants its three tentacles into the dirt. This forces its heavy frontal armor plate to fold open, revealing zero-armor orange flesh. Shoot this exposed area with an Autocannon, Machine Gun, or Primary weapon to kill it in seconds.',
-    weakspotH2Title: 'Impaler weakspot',
-    weakspotH2Content: 'The Impaler’s weakspot is its inner face neck tissue, which becomes completely unarmored (Armor 0, 2.0x damage) whenever its tentacles are buried underground.'
-  },
-  {
-    id: 'stalker',
-    name: 'Stalker',
-    faction: 'bugs',
-    baseHp: 1000,
-    armorLevel: 2,
-    speed: 'Extreme',
-    dangerRating: 'Lethal',
-    weakspots: [
-      { label: 'Head', multiplier: '1.5x Damage', xPct: 25, yPct: 35, description: 'Headshots stagger Stalkers and prevent tongue lash.' },
-      { label: 'Wings / Cloaked Body', multiplier: '1.0x Damage', xPct: 60, yPct: 50, description: 'High stagger weapons stop their stealth ambush rush.' }
-    ],
-    bestWeapons: [
-      { name: 'SG-225IE Breaker Incendiary', category: 'Primary', effectivenessPct: 96, note: 'Fire sets cloaked stalkers visible', minLevel: 1 },
-      { name: 'JAR-5 Dominator', category: 'Primary', effectivenessPct: 94, note: 'High stagger knocks Stalker backward', minLevel: 1 },
-      { name: 'P-4 Senator', category: 'Secondary', effectivenessPct: 85, note: 'Heavy stopping power pistol', minLevel: 1 }
-    ],
-    worstWeapons: [
-      { name: 'DMRs / Snipers', reason: 'Hard to track fast, cloaked jumping targets in close quarters' }
-    ],
-    bestStratagems: [
-      { name: 'Guard Dog Rover', tier: 'S Tier', note: 'Auto-targets cloaked stalkers before you see them' },
-      { name: 'Eagle Cluster Bomb', tier: 'A Tier', note: 'Clears Stalker lair surrounding areas' }
-    ],
-    tacticalTip: 'Always prioritize Stalkers! Use staggering weapons like the Dominator or Punisher to break their attack animation, then follow the smoke trail to destroy their Stalker Lair hive!',
-    threeStepGuide: [
-      'Equip a high-stagger weapon (Dominator, Punisher, or Breaker Incendiary).',
-      'Aim for the head to interrupt their ragdoll tongue strike.',
-      'Trace their retreat vector straight to the Stalker Nest and seal the holes with grenades.'
-    ],
-    h2Title: 'How to kill Stalker Helldivers 2',
-    h2Content: 'Stalkers are deadly stealth predators that jump and knock players down. Kill Stalkers using high-stagger weapons like the JAR-5 Dominator, SG-225 Punisher, or SG-225IE Breaker Incendiary. Fire directly at their head to stagger them back, then trace their spawn direction to destroy the Stalker Lair.',
-    weakspotH2Title: 'Stalker weakspot',
-    weakspotH2Content: 'The Stalker weakspot is its head and neck region. Hitting the head delivers 1.5x damage and interrupts their aggressive ragdoll whip attack.'
-  },
-  {
-    id: 'bile-spewer',
-    name: 'Bile Spewer',
-    faction: 'bugs',
-    baseHp: 1000,
-    armorLevel: 2,
-    speed: 'Medium',
-    dangerRating: 'High',
-    weakspots: [
-      { label: 'Green Abdomen Sac', multiplier: '2.0x Explosive Damage', xPct: 70, yPct: 50, description: 'Blowing up the sac triggers an AoE explosion killing nearby scavengers.' },
-      { label: 'Armored Forehead', multiplier: '1.0x (Medium AP required on Diff 7+)', xPct: 25, yPct: 30, description: 'Armored Spewers require Medium AP to headshot.' }
-    ],
-    bestWeapons: [
-      { name: 'R-36 Eruptor', category: 'Primary', effectivenessPct: 98, note: 'One-shots sac causing massive explosion', minLevel: 10 },
-      { name: 'AC-8 Autocannon', category: 'Support', effectivenessPct: 95, note: '2 shots pop sac or forehead', minLevel: 5 },
-      { name: 'Grenade Pistol', category: 'Secondary', effectivenessPct: 90, note: '1 grenade pops abdomen instantly', minLevel: 1 }
-    ],
-    worstWeapons: [
-      { name: 'Light Pistols', reason: 'Low impact damage takes full mag to pop green sac' }
-    ],
-    bestStratagems: [
-      { name: 'Eagle Cluster Bomb', tier: 'S Tier', note: 'Wipes full hordes of Bile Spewers' },
-      { name: 'Orbital Gas Strike', tier: 'A Tier', note: 'Corrodes armored spewer pods' }
-    ],
-    tacticalTip: 'Use explosive weapons like the Grenade Pistol or Autocannon on their massive rear sac. The resulting explosion deals 2.0x damage and destroys surrounding bug hordes!',
-    threeStepGuide: [
-      'Maintain distance to avoid their instant-kill artillery or spew stream.',
-      'Target their swollen green rear abdomen with an explosive weapon (Eruptor, Autocannon, Grenade Pistol).',
-      'Watch the sac explode, clearing all scavengers in a 5-meter radius.'
-    ],
-    h2Title: 'How to kill Bile Spewer Helldivers 2',
-    h2Content: 'Kill Bile Spewers easily using explosive weapons. Guns like the R-36 Eruptor, AC-8 Autocannon, or Impact Grenades pop their large green rear sac in 1-2 hits, causing a massive acid explosion that kills the spewer and surrounding bugs.',
-    weakspotH2Title: 'Bile Spewer weakspot',
-    weakspotH2Content: 'The Bile Spewer’s primary weakspot is its huge green acid abdomen sac, taking 200% explosive damage.'
-  },
-  {
-    id: 'hive-guard',
-    name: 'Hive Guard',
-    faction: 'bugs',
-    baseHp: 800,
-    armorLevel: 3,
-    speed: 'Slow',
-    dangerRating: 'Medium',
-    weakspots: [
-      { label: 'Unarmored Red Belly', multiplier: '1.0x Damage', xPct: 50, yPct: 70, description: 'Shoot underneath or flank when they turtle.' },
-      { label: 'Armored Face Shield', multiplier: 'Medium AP penetrate', xPct: 25, yPct: 35, description: 'Deflects Light AP weapons when in defensive posture.' }
-    ],
-    bestWeapons: [
-      { name: 'JAR-5 Dominator', category: 'Primary', effectivenessPct: 95, note: 'Punches through front head shield', minLevel: 1 },
-      { name: 'PLAS-1 Scorcher', category: 'Primary', effectivenessPct: 92, note: 'Explosive splash bypasses armor', minLevel: 1 }
-    ],
-    worstWeapons: [
-      { name: 'AR-23 Liberator', reason: 'Deflects off frontal shield when guarded' }
-    ],
-    bestStratagems: [
-      { name: 'Eagle Airstrike', tier: 'S Tier', note: 'Wipes groups of Hive Guards' },
-      { name: 'Orbital Airburst', tier: 'A Tier', note: 'Shreds unarmored bellies' }
-    ],
-    tacticalTip: 'When a Hive Guard turtles up behind its front shields, flank around its sides or use a Medium AP weapon (Dominator / Slugger) to punch straight through.',
-    threeStepGuide: [
-      'Identify the Hive Guard entering defensive shield stance.',
-      'Equip a Medium AP weapon (JAR-5 Dominator, Scorcher) or grenade.',
-      'Fire directly through the red face plate or shoot its soft lower joints.'
-    ],
-    h2Title: 'How to kill Hive Guard Helldivers 2',
-    h2Content: 'To kill a Hive Guard in Helldivers 2, use Medium Armor Penetration weapons like the JAR-5 Dominator or PLAS-1 Scorcher. Alternatively, wait for it to turtle up and throw a grenade behind it.',
-    weakspotH2Title: 'Hive Guard weakspot',
-    weakspotH2Content: 'The Hive Guard weakspots are its soft red underbelly and leg joints which bypass its heavy frontal head shield.'
-  },
-
-  // AUTOMATONS (BOTS)
-  {
-    id: 'hulk',
-    name: 'Hulk (Bruiser / Scorcher)',
-    faction: 'bots',
-    baseHp: 2000,
-    armorLevel: 5,
-    speed: 'Medium',
-    dangerRating: 'Lethal',
-    weakspots: [
-      { label: 'Glowing Red Eye Visor', multiplier: '1.5x Critical (AP4+ required)', xPct: 45, yPct: 25, description: 'Precise Anti-Tank or Autocannon shot to the glowing eye slot kills instantly.' },
-      { label: 'Rear Glowing Vent', multiplier: '2.0x Damage (Unarmored)', xPct: 80, yPct: 40, description: 'Flamethrower or primary weapon to back heat sink destroys Hulk rapidly.' }
-    ],
-    bestWeapons: [
-      { name: 'RS-422 Railgun', category: 'Support', effectivenessPct: 98, note: '1 unsafe shot to red eye visor kills instantly', minLevel: 20 },
-      { name: 'AC-8 Autocannon', category: 'Support', effectivenessPct: 92, note: '2 double-tap shots to eye visor', minLevel: 5 },
-      { name: 'FLAM-44 Flamethrower', category: 'Support', effectivenessPct: 90, note: 'Melts rear vent or leg joints in 3s', minLevel: 3 },
-      { name: 'AMR Anti-Material Rifle', category: 'Support', effectivenessPct: 88, note: '2 headshots to red eye visor', minLevel: 2 }
-    ],
-    worstWeapons: [
-      { name: 'Light Primaries (Frontal)', reason: 'Deflects 100% off heavy steel chest plate' }
-    ],
-    bestStratagems: [
-      { name: 'Orbital Railcannon Strike', tier: 'S Tier', note: 'Auto-targets and kills instantly' },
-      { name: 'Eagle 110MM Rocket Pods', tier: 'A Tier', note: 'Locks onto Hulk top armor' },
-      { name: 'Stun Grenade', tier: 'S Tier', note: 'Freezes Hulk for 5s to easily line up eye headshots' }
-    ],
-    tacticalTip: 'Throw a Stun Grenade to freeze the Hulk in place, then take your time landing 1 Railgun or 2 Autocannon shots directly into the small glowing red eye visor!',
-    threeStepGuide: [
-      'Throw a G-23 Stun Grenade directly at the approaching Hulk’s feet to freeze it.',
-      'Aim down sights with a Railgun, Autocannon, or Anti-Material Rifle.',
-      'Shoot the glowing red eye visor slit twice to trigger an instant head detonation.'
-    ],
-    h2Title: 'How to kill Hulk Helldivers 2',
-    h2Content: 'The most effective way to kill a Hulk in Helldivers 2 is using a Stun Grenade to immobilize it, then landing 1 RS-422 Railgun shot or 2 AC-8 Autocannon / AMR shots directly into its glowing red eye visor. Alternatively, flank around and shoot its unarmored glowing rear heat vent.',
-    weakspotH2Title: 'Hulk weakspot',
-    weakspotH2Content: 'A Hulk has two primary weakspots: the glowing red eye slot on its front chest (1.5x damage, requires AP4+) and the bright orange radiator heat vents on its back (2.0x damage, unarmored).'
-  },
-  {
-    id: 'tank',
-    name: 'Annihilator Tank',
-    faction: 'bots',
-    baseHp: 3500,
-    armorLevel: 6,
-    speed: 'Slow',
-    dangerRating: 'Lethal',
-    weakspots: [
-      { label: 'Turret Rear Vents', multiplier: '2.0x Critical (Unarmored)', xPct: 75, yPct: 35, description: '3 Autocannon / Impact Grenade hits to the glowing rear vents destroys the turret.' },
-      { label: 'Top Turret Roof', multiplier: '1.0x Anti-Tank', xPct: 45, yPct: 20, description: 'Eagle Rocket Pods or Spear target top armor.' }
-    ],
-    bestWeapons: [
-      { name: 'FAF-14 Spear', category: 'Support', effectivenessPct: 98, note: 'Locks onto tank turret for 1-shot kill', minLevel: 13 },
-      { name: 'LAS-99 Quasar Cannon', category: 'Support', effectivenessPct: 90, note: '2 hits to turret or rear vent', minLevel: 20 },
-      { name: 'AC-8 Autocannon', category: 'Support', effectivenessPct: 88, note: '3 rapid shots to rear glowing heat sink', minLevel: 5 }
-    ],
-    worstWeapons: [
-      { name: 'All Primaries (Frontal)', reason: 'Sloped tank treads and frontal turret bounce all small arms' }
-    ],
-    bestStratagems: [
-      { name: 'Orbital Railcannon Strike', tier: 'S Tier', note: '100% 1-shot destruction' },
-      { name: 'Eagle 500KG Bomb', tier: 'S Tier', note: 'Destroys tank in direct blast' },
-      { name: 'Eagle 110MM Rocket Pods', tier: 'A Tier', note: 'Auto-targets tank roof armor' }
-    ],
-    tacticalTip: 'Climb on top of the tank hull! The tank cannon cannot swivel high enough to hit you, allowing you to dump Impact Grenades or Autocannon shells into its rear vents safely.',
-    threeStepGuide: [
-      'Avoid standing in front of the tank’s main cannon barrel or heavy laser sight.',
-      'Flank behind the turret or call an Orbital Railcannon / Spear.',
-      'Fire 3 Autocannon shots or 2 Impact Grenades directly into the glowing orange rear heat sink vents.'
-    ],
-    h2Title: 'How to kill Tank Helldivers 2',
-    h2Content: 'To kill an Annihilator Tank or Shredder Tank in Helldivers 2, use heavy anti-tank stratagems like the Orbital Railcannon Strike or Eagle 500KG Bomb. If using support weapons, flank the tank and fire 3 AC-8 Autocannon shots or Impact Grenades directly into the glowing orange heat vents on the back of the turret.',
-    weakspotH2Title: 'Tank weakspot',
-    weakspotH2Content: 'The main weakspot on Automaton Tanks is the glowing heat radiator vents mounted on the rear of the turret, taking 2.0x damage.'
-  },
-  {
-    id: 'factory-strider',
-    name: 'Factory Strider',
-    faction: 'bots',
-    baseHp: 3000,
-    armorLevel: 6,
-    speed: 'Slow',
-    dangerRating: 'Lethal',
-    weakspots: [
-      { label: 'Belly Hatch Doors', multiplier: '2.0x Damage when doors open to drop devastators', xPct: 50, yPct: 75, description: 'Underbelly hatch is unarmored when spawning bots. Unload Autocannon or Heavy MG into open bay.' },
-      { label: 'Chin Machine Guns', multiplier: '1.0x Destructible', xPct: 20, yPct: 50, description: 'Destroy chin turrets first with primary to make approaching safe.' },
-      { label: 'Eye Visor Slot', multiplier: '1.5x Critical', xPct: 15, yPct: 30, description: 'Heavy Anti-Tank shots to head eye slit deal lethal damage.' }
-    ],
-    bestWeapons: [
-      { name: 'AC-8 Autocannon', category: 'Support', effectivenessPct: 95, note: 'Shreds open belly hatch in 6 shots', minLevel: 5 },
-      { name: 'LAS-99 Quasar Cannon', category: 'Support', effectivenessPct: 90, note: 'Target top cannon and head eye', minLevel: 20 },
-      { name: 'HMG Heavy Machine Gun', category: 'Support', effectivenessPct: 88, note: 'High AP shreds underbelly doors', minLevel: 10 }
-    ],
-    worstWeapons: [
-      { name: 'Light Primaries', reason: 'Deflects off full heavy chassis' }
-    ],
-    bestStratagems: [
-      { name: 'Orbital Laser', tier: 'S Tier', note: 'Burns top cannon and chassis' },
-      { name: 'Eagle 500KG Bomb', tier: 'S Tier', note: '2 direct 500KGs destroy Factory Strider' },
-      { name: 'Orbital Precision Strike', tier: 'A Tier', note: 'Deals massive heavy armor damage' }
-    ],
-    tacticalTip: 'Shoot off its twin chin Gatling guns first with a primary rifle, run directly UNDER its belly, look up, and dump a full Autocannon or HMG magazine into its open dev bay!',
-    threeStepGuide: [
-      'Shoot off the two chin-mounted Gatling turrets using Medium AP primary or Autocannon.',
-      'Sprint directly beneath the Factory Strider’s belly to enter its dead zone.',
-      'Fire an Autocannon or Heavy Machine Gun into the open belly hatch doors while it drops devastators.'
-    ],
-    h2Title: 'How to kill Factory Strider Helldivers 2',
-    h2Content: 'Killing a Factory Strider (AT-AT) requires destroying its offensive weapons first. Shoot off the two front chin Gatling guns, run underneath its legs into its belly dead zone, and fire an AC-8 Autocannon or Heavy Machine Gun straight into its unarmored belly hatch doors.',
-    weakspotH2Title: 'Factory Strider weakspot',
-    weakspotH2Content: 'The Factory Strider’s primary weakspots are its underbelly hatch doors (unarmored when opening) and the red optic eye slot on its head.'
-  },
-  {
-    id: 'devastator',
-    name: 'Devastator (Rocket / Heavy)',
-    faction: 'bots',
-    baseHp: 1000,
-    armorLevel: 4,
-    speed: 'Medium',
-    dangerRating: 'High',
-    weakspots: [
-      { label: 'Exposed Unarmored Head', multiplier: '2.0x Critical One-Shot', xPct: 35, yPct: 20, description: 'Single headshot from Dominator, Diligence CS, or Senator kills instantly.' },
-      { label: 'Rocket Pods (Rocket Devastator)', multiplier: '1.0x Destructible', xPct: 65, yPct: 25, description: 'Shoot shoulder rocket pods to disarm artillery barrage.' }
-    ],
-    bestWeapons: [
-      { name: 'JAR-5 Dominator', category: 'Primary', effectivenessPct: 98, note: 'Staggers devastators and 1-shots head', minLevel: 1 },
-      { name: 'R-36 Eruptor', category: 'Primary', effectivenessPct: 95, note: 'AoE blast destroys rocket pods and stuns', minLevel: 10 },
-      { name: 'Diligence Counter Sniper', category: 'Primary', effectivenessPct: 92, note: 'One-shot headshot from 100m distance', minLevel: 1 }
-    ],
-    worstWeapons: [
-      { name: 'Spray Primaries (Liberator)', reason: 'Bounces off chest plate armor' }
-    ],
-    bestStratagems: [
-      { name: 'Eagle Cluster Bomb', tier: 'S Tier', note: 'Wipes devastator squads' },
-      { name: 'Orbital EMS Strike', tier: 'A Tier', note: 'Stuns devastators for easy headshots' }
-    ],
-    tacticalTip: 'Always aim for the tiny unarmored skull head! A single round from a precision weapon like the Diligence Counter Sniper or Dominator will pop a Devastator instantly.',
-    threeStepGuide: [
-      'Take cover behind rock pillars to block heavy laser fire or rocket salvos.',
-      'Aim precision crosshairs at the small metal head protruding above the chest plate.',
-      'Fire a single heavy primary bullet (Dominator / Diligence CS) to trigger head decapitation.'
-    ],
-    h2Title: 'How to kill Devastator Helldivers 2',
-    h2Content: 'Kill Devastators in Helldivers 2 by targeting their exposed skull head with high-precision or staggering primaries like the JAR-5 Dominator, Diligence Counter Sniper, or PLAS-1 Scorcher.',
-    weakspotH2Title: 'Devastator weakspot',
-    weakspotH2Content: 'The Devastator weakspot is its small unarmored head (2.0x critical multiplier) and shoulder rocket pods.'
-  },
-  {
-    id: 'gunship',
-    name: 'Automaton Gunship',
-    faction: 'bots',
-    baseHp: 1000,
-    armorLevel: 3,
-    speed: 'Fast',
-    dangerRating: 'High',
-    weakspots: [
-      { label: '4 Thruster Engines', multiplier: '1.0x (Medium AP required)', xPct: 25, yPct: 40, description: '2 Autocannon or Laser Cannon hits to a single engine destroys the gunship.' }
-    ],
-    bestWeapons: [
-      { name: 'AC-8 Autocannon', category: 'Support', effectivenessPct: 98, note: '2 shots to a single engine drops it', minLevel: 5 },
-      { name: 'LAS-98 Laser Cannon', category: 'Support', effectivenessPct: 95, note: 'Melts thruster engine in 1.5 seconds', minLevel: 5 },
-      { name: 'AMR Anti-Material Rifle', category: 'Support', effectivenessPct: 90, note: '4 shots to engine thruster', minLevel: 2 }
-    ],
-    worstWeapons: [
-      { name: 'Shotguns & Light Pistols', reason: 'Out of range and bullet deflection' }
-    ],
-    bestStratagems: [
-      { name: 'Rocket Sentry', tier: 'S Tier', note: 'Auto-shoots down hovering gunships' },
-      { name: 'Autocannon Sentry', tier: 'S Tier', note: 'Destroys gunships on spawn' }
-    ],
-    tacticalTip: 'Focus fire on ONE specific thruster engine! You do not need to destroy the whole hull—destroying a single engine causes the gunship to crash immediately.',
-    threeStepGuide: [
-      'Take cover behind heavy rocks to avoid rocket pod barrages.',
-      'Aim an Autocannon, Laser Cannon, or AMR directly at ONE of the four thruster engines.',
-      'Maintain continuous fire until that single thruster explodes, sending the gunship crashing.'
-    ],
-    h2Title: 'How to kill Gunship Helldivers 2',
-    h2Content: 'Shoot down Automaton Gunships using Medium AP anti-air support weapons like the AC-8 Autocannon, LAS-98 Laser Cannon, or Anti-Material Rifle. Focus all fire on a single engine thruster until it explodes.',
-    weakspotH2Title: 'Gunship weakspot',
-    weakspotH2Content: 'The weakspot on an Automaton Gunship is any of its four engine thruster nacelles.'
-  }
-];
+export const ENEMIES_CATALOG: EnemyData[] = HELLDIVERS_ENEMIES.filter((e) =>
+  e.toolScopes.includes('weakness')
+).map((e) => ({
+  id: e.id,
+  name: e.name,
+  faction: e.faction === 'Terminids' ? 'bugs' : 'bots',
+  baseHp: e.baseHp,
+  armorLevel: e.armorLevel,
+  speed: e.speed,
+  dangerRating: e.dangerRating,
+  weakspots: e.weakspots,
+  bestWeapons: e.bestWeapons,
+  worstWeapons: e.worstWeapons,
+  bestStratagems: e.bestStratagems,
+  tacticalTip: e.tacticalNote,
+  threeStepGuide: e.threeStepGuide,
+  h2Title: e.h2Title,
+  h2Content: e.h2Content,
+  weakspotH2Title: e.weakspotH2Title,
+  weakspotH2Content: e.weakspotH2Content,
+}));
 
 export default function HelldiversEnemyWeaknessCalculator() {
   // State

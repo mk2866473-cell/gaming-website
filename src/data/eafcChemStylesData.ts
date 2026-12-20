@@ -352,7 +352,7 @@ export interface ChemStyleMatchResult {
   style: EafcChemStyleDefinition;
   extraCategories: EafcStatCategory[];
   isExactPairMatch: boolean;
-  classificationLabel: 'concentrated' | 'spread';
+  classificationLabel: StyleSpreadType;
 }
 
 /**
@@ -385,8 +385,7 @@ export function findMatchingChemStyles(
     const extraCategories = style.categories.filter(
       (cat) => !uniqueSelected.includes(cat)
     );
-    const classificationLabel: 'concentrated' | 'spread' =
-      style.categories.length === 2 ? 'concentrated' : 'spread';
+    const classificationLabel: StyleSpreadType = style.spreadType;
     const isExactPairMatch =
       uniqueSelected.length === 2 &&
       style.categories.length === 2 &&

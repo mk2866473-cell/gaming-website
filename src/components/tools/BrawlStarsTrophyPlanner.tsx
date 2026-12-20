@@ -30,58 +30,40 @@ interface RankThresholdRow {
 
 const RANK_THRESHOLDS_TABLE: RankThresholdRow[] = [
   {
-    tierLabel: 'Tier 1 – 10',
+    tierLabel: '0 – 999 Trophies',
     minTrophies: 0,
-    maxTrophiesLabel: '0 – 199',
-    estWinGain3v3: '+8 (plus streaks)',
-    estLossDrop3v3: '0 to -2',
-    estShowdownTop1: '+10 (Top 4 safe)',
-    note: 'Early climb; low or zero loss penalties with bot/beginner lobbies.',
-  },
-  {
-    tierLabel: 'Tier 11 – 20',
-    minTrophies: 200,
-    maxTrophiesLabel: '200 – 399',
-    estWinGain3v3: '+8 (plus streaks)',
-    estLossDrop3v3: '-3 to -5',
+    maxTrophiesLabel: '0 – 999',
+    estWinGain3v3: '+10 (plus streaks up to +10)',
+    estLossDrop3v3: '0 to -7',
     estShowdownTop1: '+10',
-    note: 'Core progression; ~50% win rate climbs steadily with win streaks.',
+    note: 'Climb to Prestige 1. Win streaks award up to +10 bonus trophies.',
   },
   {
-    tierLabel: 'Tier 21 – 30',
-    minTrophies: 400,
-    maxTrophiesLabel: '400 – 599',
-    estWinGain3v3: '+8 (plus streaks)',
-    estLossDrop3v3: '-5 to -6',
-    estShowdownTop1: '+10',
-    note: 'Mid-ladder; Power 9+ Gadgets and Star Powers become impactful.',
-  },
-  {
-    tierLabel: 'Tier 31 – 40',
-    minTrophies: 600,
-    maxTrophiesLabel: '600 – 799',
-    estWinGain3v3: '+8 (plus streaks)',
-    estLossDrop3v3: '-6 to -7',
-    estShowdownTop1: '+10',
-    note: 'Competitive grind; maintaining 55%+ win rate speeds up push.',
-  },
-  {
-    tierLabel: 'Tier 41 – 50',
-    minTrophies: 800,
-    maxTrophiesLabel: '800 – 999',
-    estWinGain3v3: '+8 (streaks up to 1,000)',
-    estLossDrop3v3: '-7 to -8',
-    estShowdownTop1: '+10',
-    note: 'Final push to 1,000 Tier Max; Power 11 + Gears strongly favored.',
-  },
-  {
-    tierLabel: 'Tier Max (Seasonal)',
+    tierLabel: 'Prestige 1 (1,000+)',
     minTrophies: 1000,
-    maxTrophiesLabel: '1,000+',
-    estWinGain3v3: '+6 to +8 (no streak >1k)',
-    estLossDrop3v3: '-8 to -12+',
-    estShowdownTop1: '+8 to +10',
-    note: 'Trophies above 1,000 feed seasonal Trophy Boxes and reset back to 1,000.',
+    maxTrophiesLabel: '1,000 – 1,999',
+    estWinGain3v3: '+10 (plus streaks up to +10)',
+    estLossDrop3v3: '-8 to -9',
+    estShowdownTop1: '+10',
+    note: 'Permanent 1,000 floor & Gold Title unlocked. No seasonal resets!',
+  },
+  {
+    tierLabel: 'Prestige 2 (2,000+)',
+    minTrophies: 2000,
+    maxTrophiesLabel: '2,000 – 2,999',
+    estWinGain3v3: '+7 to +8 (no streaks)',
+    estLossDrop3v3: '-9 to -11',
+    estShowdownTop1: '+8 to +9',
+    note: 'Permanent 2,000 floor & Neon Title unlocked. Win streaks disabled.',
+  },
+  {
+    tierLabel: 'Prestige 3+ (3,000+)',
+    minTrophies: 3000,
+    maxTrophiesLabel: '3,000+',
+    estWinGain3v3: '+5 to +7',
+    estLossDrop3v3: '-11 to -13+',
+    estShowdownTop1: '+7 to +8',
+    note: 'Competitive master ladder with permanent 1,000-trophy checkpoint floors.',
   },
 ];
 
@@ -93,26 +75,27 @@ function getBrawlerTierInfo(trophies: number): {
   trophiesToNext: number;
 } {
   const safe = Math.max(0, Math.floor(trophies));
-  if (safe >= 1000) {
-    const nextBoxStep = Math.floor(safe / 100) * 100 + 100;
+  const prestigeNumber = Math.floor(safe / 1000);
+  const currentFloor = prestigeNumber * 1000;
+  const nextTierThreshold = (prestigeNumber + 1) * 1000;
+  const trophiesToNext = Math.max(1, nextTierThreshold - safe);
+
+  if (prestigeNumber >= 1) {
     return {
-      tierName: 'Tier Max (1,000+)',
-      tierNumber: 50,
-      currentFloor: 1000,
-      nextTierThreshold: nextBoxStep,
-      trophiesToNext: nextBoxStep - safe,
+      tierName: `Prestige ${prestigeNumber} (${safe.toLocaleString()} Trophies)`,
+      tierNumber: prestigeNumber,
+      currentFloor,
+      nextTierThreshold,
+      trophiesToNext,
     };
   }
-  const tierIndex = Math.min(49, Math.floor(safe / 20));
-  const tierNumber = tierIndex + 1;
-  const currentFloor = tierIndex * 20;
-  const nextTierThreshold = tierNumber * 20;
+
   return {
-    tierName: `Tier ${tierNumber}`,
-    tierNumber,
-    currentFloor,
-    nextTierThreshold,
-    trophiesToNext: Math.max(1, nextTierThreshold - safe),
+    tierName: `Climb to Prestige 1 (${safe}/1,000)`,
+    tierNumber: 0,
+    currentFloor: 0,
+    nextTierThreshold: 1000,
+    trophiesToNext,
   };
 }
 
@@ -130,7 +113,7 @@ export default function BrawlStarsTrophyPlanner() {
   const [targetBrawlerTrophies, setTargetBrawlerTrophies] = useState<number>(1000);
   const [currentTotalTrophies, setCurrentTotalTrophies] = useState<number>(24500);
   const [targetTotalTrophies, setTargetTotalTrophies] = useState<number>(30000);
-  const [avgGainPerWin, setAvgGainPerWin] = useState<number>(8);
+  const [avgGainPerWin, setAvgGainPerWin] = useState<number>(10);
   const [avgLossPerLoss, setAvgLossPerLoss] = useState<number>(6);
   const [winRatePct, setWinRatePct] = useState<number>(58);
   const [streakBonusAvg, setStreakBonusAvg] = useState<number>(0.8);
@@ -139,12 +122,12 @@ export default function BrawlStarsTrophyPlanner() {
   const handleModeSwitch = (nextMode: BrawlModeId) => {
     setMode(nextMode);
     if (nextMode === '3v3') {
-      setAvgGainPerWin(8);
+      setAvgGainPerWin(10);
       setAvgLossPerLoss(6);
       setStreakBonusAvg(0.8);
     } else {
       // Solo Showdown average Top-1/Top-4 vs early elimination
-      setAvgGainPerWin(7);
+      setAvgGainPerWin(10);
       setAvgLossPerLoss(5);
       setStreakBonusAvg(0.5);
     }
@@ -166,7 +149,7 @@ export default function BrawlStarsTrophyPlanner() {
     const lossProb = 1 - winProb;
 
     const effectiveStreak =
-      scope === 'brawler' && currentBrawlerTrophies >= 1000 ? 0 : Math.max(0, streakBonusAvg);
+      scope === 'brawler' && currentBrawlerTrophies >= 2000 ? 0 : Math.max(0, streakBonusAvg);
 
     const expectedWinContribution = winProb * Math.max(0, avgGainPerWin);
     const expectedLossContribution = lossProb * Math.max(0, avgLossPerLoss);
@@ -324,7 +307,7 @@ export default function BrawlStarsTrophyPlanner() {
                   className="w-full rounded-xl bg-zinc-950 border border-zinc-700 px-3 py-2.5 text-sm font-bold text-emerald-300 focus:border-amber-500 focus:outline-none"
                 />
                 <div className="flex flex-wrap gap-1.5 pt-1">
-                  {[500, 750, 1000, 1200].map((preset) => (
+                  {[1000, 2000, 3000, 5000].map((preset) => (
                     <button
                       key={preset}
                       type="button"
@@ -335,7 +318,7 @@ export default function BrawlStarsTrophyPlanner() {
                           : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white'
                       }`}
                     >
-                      {preset === 1000 ? '1,000 (Max)' : preset}
+                      {`Prestige ${preset / 1000}`}
                     </button>
                   ))}
                 </div>
@@ -502,7 +485,7 @@ export default function BrawlStarsTrophyPlanner() {
             </div>
             <div className="text-xs text-zinc-300 flex items-center justify-between">
               <span>
-                Trophies to {currentBrawlerTrophies >= 1000 ? `${brawlerTier.nextTierThreshold} Box Tier` : `Tier ${brawlerTier.tierNumber + 1}`}:
+                Trophies to {`Prestige ${brawlerTier.tierNumber + 1} (${brawlerTier.nextTierThreshold.toLocaleString()} Trophies)`}:
               </span>
               <span className="font-bold text-amber-300">
                 +{brawlerTier.trophiesToNext} trophies
@@ -607,7 +590,7 @@ export default function BrawlStarsTrophyPlanner() {
             </h3>
           </div>
           <span className="text-xs text-zinc-400">
-            20 Trophies per Tier up to 1,000 Tier Max
+            Every 1,000 Trophies = Prestige Rework (Feb 2026)
           </span>
         </div>
 
@@ -628,7 +611,7 @@ export default function BrawlStarsTrophyPlanner() {
                 const isActive =
                   scope === 'brawler' &&
                   currentBrawlerTrophies >= row.minTrophies &&
-                  (row.minTrophies === 1000 || currentBrawlerTrophies < row.minTrophies + 200);
+                  (currentBrawlerTrophies < row.minTrophies + 1000 || row.minTrophies >= 3000);
                 return (
                   <tr key={row.tierLabel} className={isActive ? 'bg-amber-950/30' : undefined}>
                     <td className="px-4 py-2.5 font-bold text-white whitespace-nowrap">

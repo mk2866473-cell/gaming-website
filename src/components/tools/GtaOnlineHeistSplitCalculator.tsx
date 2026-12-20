@@ -23,6 +23,7 @@ import {
   CASINO_HACKERS,
   CASINO_ELITE_NORMAL,
   CASINO_ELITE_HARD,
+  CASINO_REPEAT_NERF_MULTIPLIER,
   HeistCategoryId,
   HeistDifficulty,
   CasinoVaultTarget,
@@ -43,6 +44,7 @@ export default function GtaOnlineHeistSplitCalculator() {
   const [casinoGunmanId, setCasinoGunmanId] = useState<string>('karl-abolaji');
   const [casinoDriverId, setCasinoDriverId] = useState<string>('karim-denz');
   const [casinoHackerId, setCasinoHackerId] = useState<string>('avi-schwartzman');
+  const [casinoRepeatNerf, setCasinoRepeatNerf] = useState<boolean>(false);
   const [difficulty, setDifficulty] = useState<HeistDifficulty>('hard');
   const [eliteChallenge, setEliteChallenge] = useState<boolean>(false);
 
@@ -103,6 +105,7 @@ export default function GtaOnlineHeistSplitCalculator() {
     setCasinoGunmanId('karl-abolaji');
     setCasinoDriverId('karim-denz');
     setCasinoHackerId('avi-schwartzman');
+    setCasinoRepeatNerf(false);
     setDifficulty('hard');
     setEliteChallenge(false);
     setCustomGross(1500000);
@@ -111,6 +114,17 @@ export default function GtaOnlineHeistSplitCalculator() {
     setPlayerCount(4);
     setCuts([40, 20, 20, 20]);
   };
+
+  const activeEliteBonus = useMemo(() => {
+    if (category === 'original') {
+      return ORIGINAL_HEISTS.find((h) => h.id === originalHeistId)?.eliteBonus ?? 100000;
+    }
+    if (category === 'doomsday') return DOOMSDAY_ELITE_BONUS;
+    if (category === 'casino') {
+      return difficulty === 'hard' ? CASINO_ELITE_HARD : CASINO_ELITE_NORMAL;
+    }
+    return 0;
+  }, [category, originalHeistId, difficulty]);
 
   const result = useMemo(() => {
     return calculateHeistSplit({
@@ -121,6 +135,7 @@ export default function GtaOnlineHeistSplitCalculator() {
       casinoGunmanId,
       casinoDriverId,
       casinoHackerId,
+      casinoRepeatNerf,
       difficulty,
       eliteChallenge,
       customGross,
@@ -137,6 +152,7 @@ export default function GtaOnlineHeistSplitCalculator() {
     casinoGunmanId,
     casinoDriverId,
     casinoHackerId,
+    casinoRepeatNerf,
     difficulty,
     eliteChallenge,
     customGross,
@@ -296,7 +312,10 @@ export default function GtaOnlineHeistSplitCalculator() {
                 <div className="grid grid-cols-2 gap-2.5">
                   {CASINO_VAULT_TARGETS.map((target) => {
                     const isHard = difficulty === 'hard';
-                    const amount = isHard ? target.hard : target.normal;
+                    const baseAmount = isHard ? target.hard : target.normal;
+                    const amount = casinoRepeatNerf
+                      ? Math.round(baseAmount * CASINO_REPEAT_NERF_MULTIPLIER)
+                      : baseAmount;
                     return (
                       <button
                         key={target.id}
@@ -339,6 +358,33 @@ export default function GtaOnlineHeistSplitCalculator() {
                       {diff}
                     </button>
                   ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCasinoRepeatNerf(false)}
+                    className={`py-2 px-3 rounded-xl border text-left cursor-pointer transition-all ${
+                      !casinoRepeatNerf
+                        ? 'bg-emerald-600/20 border-emerald-400 text-white'
+                        : 'bg-[#0c122e] border-indigo-900/60 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <div className="text-xs font-bold">Standard Vault Base (100%)</div>
+                    <div className="text-[10px] font-mono text-slate-400">$2.115M–$3.29M Normal</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCasinoRepeatNerf(true)}
+                    className={`py-2 px-3 rounded-xl border text-left cursor-pointer transition-all ${
+                      casinoRepeatNerf
+                        ? 'bg-amber-600/20 border-amber-400 text-white'
+                        : 'bg-[#0c122e] border-indigo-900/60 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <div className="text-xs font-bold">TU 1.73 Repeat Nerf (70%)</div>
+                    <div className="text-[10px] font-mono text-amber-300">−30% repeat-run scaling</div>
+                  </button>
                 </div>
 
                 {/* Support Crew Selectors */}
@@ -503,14 +549,7 @@ export default function GtaOnlineHeistSplitCalculator() {
                         {eliteChallenge ? 'Elite Challenge: ON' : 'Elite Challenge: OFF'}
                       </div>
                       <div className="text-[10px] font-mono text-slate-400">
-                        +$
-                        {(category === 'doomsday'
-                          ? DOOMSDAY_ELITE_BONUS
-                          : difficulty === 'hard'
-                          ? CASINO_ELITE_HARD
-                          : CASINO_ELITE_NORMAL
-                        ).toLocaleString()}{' '}
-                        per player
+                        +${activeEliteBonus.toLocaleString()} per player
                       </div>
                     </div>
                     <span

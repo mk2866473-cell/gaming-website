@@ -23,7 +23,7 @@ import {
 export default function FreeFireRankPushPlanner() {
   const [currentRpInput, setCurrentRpInput] = useState<string>('2850');
   const [selectedTargetMode, setSelectedTargetMode] = useState<string>('heroic');
-  const [customTargetRpInput, setCustomTargetRpInput] = useState<string>('3200');
+  const [customTargetRpInput, setCustomTargetRpInput] = useState<string>('3500');
   const [avgRpPerMatchInput, setAvgRpPerMatchInput] = useState<string>('22');
   const [avgMinutesPerMatchInput, setAvgMinutesPerMatchInput] =
     useState<string>('12');
@@ -35,7 +35,7 @@ export default function FreeFireRankPushPlanner() {
       return Math.max(0, parseInt(customTargetRpInput, 10) || 0);
     }
     const found = FREE_FIRE_BR_RANK_TIERS.find((t) => t.id === selectedTargetMode);
-    return found ? found.floorRp : 3200;
+    return found ? found.floorRp : 3500;
   }, [selectedTargetMode, customTargetRpInput]);
 
   const result = useMemo(
@@ -64,12 +64,12 @@ export default function FreeFireRankPushPlanner() {
       | 'diamond2_to_heroic'
       | 'push_to_master'
       | 'lookup_gold4'
-      | 'lookup_3199'
+      | 'lookup_3499'
   ) => {
     if (preset === 'diamond2_to_heroic') {
       setCurrentRpInput('2850');
       setSelectedTargetMode('heroic');
-      setCustomTargetRpInput('3200');
+      setCustomTargetRpInput('3500');
       setAvgRpPerMatchInput('22');
       setAvgMinutesPerMatchInput('12');
       setMatchesPerDayInput('6');
@@ -88,9 +88,9 @@ export default function FreeFireRankPushPlanner() {
       setAvgMinutesPerMatchInput('12');
       setMatchesPerDayInput('6');
     } else {
-      setCurrentRpInput('3199');
+      setCurrentRpInput('3499');
       setSelectedTargetMode('heroic');
-      setCustomTargetRpInput('3200');
+      setCustomTargetRpInput('3500');
       setAvgRpPerMatchInput('22');
       setAvgMinutesPerMatchInput('12');
       setMatchesPerDayInput('6');
@@ -177,10 +177,10 @@ export default function FreeFireRankPushPlanner() {
         </button>
         <button
           type="button"
-          onClick={() => applyPreset('lookup_3199')}
+          onClick={() => applyPreset('lookup_3499')}
           className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--surface-raised)] hover:bg-[var(--border)] border border-[var(--border)] text-[var(--text-soft)] transition-colors cursor-pointer"
         >
-          Lookup: 3,199 RP (−1 to Heroic)
+          Lookup: 3,499 RP (−1 to Heroic)
         </button>
       </div>
 

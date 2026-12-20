@@ -60,6 +60,13 @@ interface GeneratedLoadout {
 
 type LockKey = 'car' | 'decal' | 'wheel' | 'boost' | 'trail' | 'challenge';
 
+const LICENSED_NO_DECAL_CAR_IDS = new Set([
+  'batmobile-16',
+  'skyline',
+  'battle-bus',
+  'dodge-charger',
+]);
+
 const DECAL_IDEAS = [
   'Interstellar (Clean Fade)',
   'Mainframe (Cyber Grid)',
@@ -262,10 +269,25 @@ function createLoadout(
 
   const chosenCar =
     locks?.car && prev ? prev.car : pickRandom(carPool, prev?.car);
+  const isLicensedBody = LICENSED_NO_DECAL_CAR_IDS.has(chosenCar.id);
+  const wasLicensedBody = prev ? LICENSED_NO_DECAL_CAR_IDS.has(prev.car.id) : false;
+
   const chosenTheme =
     locks?.decal && prev
       ? { name: prev.colorTheme, hex: prev.swatchHex }
       : pickRandom(COLOR_THEMES);
+
+  const decal = isLicensedBody
+    ? 'OEM / Licensed Body Only (No Universal Decals)'
+    : locks?.decal && prev && !wasLicensedBody
+    ? prev.decal
+    : pickRandom(DECAL_IDEAS, prev?.decal);
+
+  const paintFinish = isLicensedBody
+    ? 'Locked OEM / Body-Specific Finishes Only'
+    : locks?.decal && prev && !wasLicensedBody
+    ? prev.paintFinish
+    : pickRandom(PAINT_FINISH_IDEAS, prev?.paintFinish);
 
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -276,11 +298,8 @@ function createLoadout(
     }),
     car: chosenCar,
     hitbox: getHitboxById(chosenCar.hitboxId),
-    decal: locks?.decal && prev ? prev.decal : pickRandom(DECAL_IDEAS, prev?.decal),
-    paintFinish:
-      locks?.decal && prev
-        ? prev.paintFinish
-        : pickRandom(PAINT_FINISH_IDEAS, prev?.paintFinish),
+    decal,
+    paintFinish,
     wheel: locks?.wheel && prev ? prev.wheel : pickRandom(WHEEL_IDEAS, prev?.wheel),
     boost: locks?.boost && prev ? prev.boost : pickRandom(BOOST_IDEAS, prev?.boost),
     trail: locks?.trail && prev ? prev.trail : pickRandom(TRAIL_IDEAS, prev?.trail),
@@ -617,8 +636,17 @@ export default function RocketLeagueRandomCarGenerator() {
               <button
                 type="button"
                 onClick={() => handleRerollSingle('decal')}
-                className="p-1 rounded bg-zinc-950 border border-zinc-800 text-zinc-400 hover:text-white cursor-pointer"
-                title="Reroll decal & palette"
+                disabled={LICENSED_NO_DECAL_CAR_IDS.has(current.car.id)}
+                className={`p-1 rounded bg-zinc-950 border border-zinc-800 ${
+                  LICENSED_NO_DECAL_CAR_IDS.has(current.car.id)
+                    ? 'text-zinc-600 opacity-50 cursor-not-allowed'
+                    : 'text-zinc-400 hover:text-white cursor-pointer'
+                }`}
+                title={
+                  LICENSED_NO_DECAL_CAR_IDS.has(current.car.id)
+                    ? 'Licensed body — universal decals disabled'
+                    : 'Reroll decal & palette'
+                }
               >
                 <RefreshCw className="w-3 h-3" />
               </button>
@@ -631,6 +659,11 @@ export default function RocketLeagueRandomCarGenerator() {
                 style={{ backgroundColor: current.swatchHex }}
               />
               <span className="text-xs font-bold text-white">{current.colorTheme}</span>
+              {LICENSED_NO_DECAL_CAR_IDS.has(current.car.id) && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold">
+                  Licensed
+                </span>
+              )}
             </div>
             <div className="text-sm font-bold text-violet-200">{current.decal}</div>
             <div className="text-[11px] text-zinc-400 mt-1">{current.paintFinish}</div>

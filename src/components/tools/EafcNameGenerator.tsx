@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
-import { AtSign, Check, Copy, Heart, RefreshCw, Shield } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertCircle, AtSign, Check, Copy, Heart, RefreshCw, Shield } from 'lucide-react';
 import {
   EAFC_NAME_STYLES,
   EafcNameStyleId,
@@ -21,6 +21,8 @@ export default function EafcNameGenerator() {
   const [gamertags, setGamertags] = useState<GeneratedEafcNameItem[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [copiedValue, setCopiedValue] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   const runClubGeneration = () => {
     setClubNames((prev) =>
@@ -57,13 +59,23 @@ export default function EafcNameGenerator() {
   }, [selectedStyle, batchCount]);
 
   const handleCopy = async (value: string) => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+    setCopyError(null);
+
     try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard unavailable');
+      }
       await navigator.clipboard.writeText(value);
       setCopiedValue(value);
-      window.setTimeout(() => setCopiedValue(null), 1600);
+      copyTimerRef.current = window.setTimeout(() => setCopiedValue(null), 1600);
     } catch {
-      setCopiedValue(value);
-      window.setTimeout(() => setCopiedValue(null), 1600);
+      setCopiedValue(null);
+      setCopyError(`Could not copy "${value}" automatically. Your browser blocked clipboard access — please select and copy the text manually.`);
+      copyTimerRef.current = window.setTimeout(() => setCopyError(null), 4000);
     }
   };
 
@@ -282,6 +294,25 @@ export default function EafcNameGenerator() {
             </div>
           </div>
         </div>
+
+        {copyError && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-200"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <span>{copyError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCopyError(null)}
+              className="text-[11px] font-semibold text-rose-300 hover:underline shrink-0 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
       </div>
 
       {/* (1) FUT Club Names */}

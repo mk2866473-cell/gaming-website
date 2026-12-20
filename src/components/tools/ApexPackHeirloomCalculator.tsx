@@ -49,7 +49,8 @@ export default function ApexPackHeirloomCalculator() {
   const [paidBattlePasses, setPaidBattlePasses] = useState<number>(6);
   const [freeSeasons, setFreeSeasons] = useState<number>(8);
   const [boughtPacks, setBoughtPacks] = useState<number>(40);
-  const [priorHeirlooms, setPriorHeirlooms] = useState<number>(0);
+  const [priorPackShards, setPriorPackShards] = useState<number>(0);
+  const [packsAtLastDrop, setPacksAtLastDrop] = useState<string>('');
 
   const selectedRate = useMemo(
     () => DROP_RATE_OPTIONS.find((r) => r.id === dropRateId) ?? DROP_RATE_OPTIONS[0],
@@ -60,14 +61,28 @@ export default function ApexPackHeirloomCalculator() {
     const levelPacks = calcPrestigePacks(prestigeTier, accountLevel);
     const bpPacks = paidBattlePasses * 14 + freeSeasons * 7;
     const rawTotal = levelPacks + bpPacks + Math.max(0, boughtPacks);
-    const afterHeirlooms = Math.max(0, rawTotal - priorHeirlooms * 500);
+
+    const parsedLastDrop = packsAtLastDrop.trim() === '' ? null : Math.max(0, Number(packsAtLastDrop) || 0);
+    const deductedPacks =
+      priorPackShards === 0
+        ? 0
+        : parsedLastDrop !== null
+        ? parsedLastDrop
+        : priorPackShards * 500;
+
+    const rawSinceLastDrop = Math.max(0, rawTotal - deductedPacks);
+    const exceedsPityCycle = rawSinceLastDrop >= 500;
+
     return {
       levelPacks,
       bpPacks,
       rawTotal,
-      pityCandidate: Math.min(500, afterHeirlooms),
+      rawSinceLastDrop,
+      exceedsPityCycle,
+      usingConservative500: priorPackShards > 0 && parsedLastDrop === null,
+      pityCandidate: Math.min(500, rawSinceLastDrop),
     };
-  }, [prestigeTier, accountLevel, paidBattlePasses, freeSeasons, boughtPacks, priorHeirlooms]);
+  }, [prestigeTier, accountLevel, paidBattlePasses, freeSeasons, boughtPacks, priorPackShards, packsAtLastDrop]);
 
   const metrics = useMemo(() => {
     const clamped = Math.max(0, Math.min(500, packsOpened));
@@ -79,7 +94,8 @@ export default function ApexPackHeirloomCalculator() {
 
     const p = selectedRate.p;
     const alreadyHadChancePct = clamped >= 500 ? 100 : (1 - Math.pow(1 - p, clamped)) * 100;
-    const earlyRemainingChancePct = remaining <= 1 ? (remaining === 1 ? 100 : 0) : (1 - Math.pow(1 - p, remaining - 1)) * 100;
+    // Packs strictly before the guaranteed #500 pack is (remaining - 1); at remaining <= 1, 0 non-pity packs remain before #500.
+    const earlyRemainingChancePct = remaining <= 1 ? 0 : (1 - Math.pow(1 - p, remaining - 1)) * 100;
 
     return {
       clamped,
@@ -281,23 +297,58 @@ export default function ApexPackHeirloomCalculator() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase text-zinc-400 mb-1">Prior Heirlooms Pulled</label>
+              <label className="block text-[11px] font-semibold uppercase text-zinc-400 mb-1">
+                Prior Pack-Shard Drops
+              </label>
               <input
                 type="number"
                 min={0}
                 max={20}
-                value={priorHeirlooms}
-                onChange={(e) => setPriorHeirlooms(Math.max(0, Number(e.target.value) || 0))}
+                value={priorPackShards}
+                onChange={(e) => setPriorPackShards(Math.max(0, Number(e.target.value) || 0))}
                 className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-mono text-white"
               />
             </div>
+
+            {priorPackShards > 0 && (
+              <div className="col-span-2 sm:col-span-3">
+                <label className="block text-[11px] font-semibold uppercase text-zinc-400 mb-1">
+                  Lifetime Packs Opened When Last Pack-Shard Dropped (Optional)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={10000}
+                  placeholder={`Leave blank to assume ${priorPackShards * 500} (max pity per drop)`}
+                  value={packsAtLastDrop}
+                  onChange={(e) => setPacksAtLastDrop(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-mono text-white placeholder:text-zinc-500"
+                />
+                <p className="text-[11px] text-zinc-400 mt-1">
+                  Only normal Apex Pack Shard drops reset the 500-pack pity counter—Collection Event or Milestone buyouts do not reset it. If an earlier Shard dropped before 500 packs, enter your lifetime packs at that drop so post-drop progress isn&apos;t undercounted.
+                </p>
+              </div>
+            )}
           </div>
 
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 text-xs text-zinc-300 flex flex-wrap gap-4">
-            <span>Level Packs: <strong className="text-white font-mono">{estimatorResult.levelPacks}</strong></span>
-            <span>BP/Season Packs: <strong className="text-white font-mono">{estimatorResult.bpPacks}</strong></span>
-            <span>Purchased: <strong className="text-white font-mono">{boughtPacks}</strong></span>
-            <span>Estimated Pity Progress: <strong className="text-rose-300 font-mono">{estimatorResult.pityCandidate} / 500</strong></span>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 text-xs text-zinc-300 space-y-1.5">
+            <div className="flex flex-wrap gap-4">
+              <span>Level Packs: <strong className="text-white font-mono">{estimatorResult.levelPacks}</strong></span>
+              <span>BP/Season Packs: <strong className="text-white font-mono">{estimatorResult.bpPacks}</strong></span>
+              <span>Purchased: <strong className="text-white font-mono">{boughtPacks}</strong></span>
+              <span>Est. Total: <strong className="text-white font-mono">{estimatorResult.rawTotal}</strong></span>
+              <span>Est. Pity Progress: <strong className="text-rose-300 font-mono">{estimatorResult.pityCandidate} / 500</strong></span>
+            </div>
+            {estimatorResult.usingConservative500 && (
+              <p className="text-[11px] text-zinc-400">
+                Using conservative worst-case ({priorPackShards} × 500 = {priorPackShards * 500} packs deducted). Any early drop below 500 means true pity progress is higher.
+              </p>
+            )}
+            {estimatorResult.exceedsPityCycle && (
+              <p className="text-[11px] text-amber-300">
+                Estimated packs since last drop ({estimatorResult.rawSinceLastDrop}) reach 500+—either a Pack-Shard drop already reset your counter or increase Prior Pack-Shard Drops above.
+              </p>
+            )}
           </div>
         </div>
 

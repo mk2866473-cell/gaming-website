@@ -16,31 +16,20 @@ interface CraftableItem {
 }
 
 const CRAFTABLE_ITEMS: CraftableItem[] = [
-  // Medical
-  { id: 'battery', name: 'Shield Battery', category: 'Medical', cost: 20, craftSec: 5, description: 'Restores 100% of current shield armor (5.0s cast).' },
-  { id: 'medkit', name: 'Medkit', category: 'Medical', cost: 20, craftSec: 5, description: 'Restores 100% base health to full (8.0s cast).' },
-  { id: 'battery_bundle', name: 'Shield Battery (Double Pack)', category: 'Medical', cost: 35, craftSec: 6, description: '2x Shield Batteries crafted in a single cycle.' },
+  // Core Verified Medical
+  { id: 'battery', name: 'Shield Battery', category: 'Medical', cost: 20, craftSec: 5, description: 'Restores 100% of current shield armor (5.0s cast). Free 1×/player per Replicator in Season 20+ BR.' },
+  { id: 'medkit', name: 'Medkit', category: 'Medical', cost: 20, craftSec: 5, description: 'Restores 100% base health to full (8.0s cast). Free 1×/player per Replicator in Season 20+ BR.' },
 
-  // Support / Macro
-  { id: 'banner', name: 'Teammate Banner (Support)', category: 'Support', cost: 30, craftSec: 5, description: 'Crafts both expired/unrecovered teammate banners.' },
-  { id: 'mobile_beacon', name: 'Mobile Respawn Beacon', category: 'Support', cost: 50, craftSec: 7, description: 'Deployable drop-ship beacon for mid-game revives.' },
-  { id: 'ammo', name: 'Ammo Restock (2 Boxes)', category: 'Support', cost: 10, craftSec: 4, description: '60–120 rounds matching your equipped weapon.' },
-
-  // Gear & Upgrades
-  { id: 'evo_points', name: 'Evo Harvester Craft (+150 Pts)', category: 'Gear', cost: 45, craftSec: 5, description: 'Awards 150 personal Evo progression points.' },
-  { id: 'purple_backpack', name: 'Purple Backpack (16 Slots)', category: 'Gear', cost: 75, craftSec: 8, description: 'Expands inventory capacity by 4 extra inventory slots.' },
-
-  // Attachments
-  { id: 'purple_mag', name: 'Extended Magazine (Tier 3)', category: 'Attachments', cost: 45, craftSec: 6, description: 'Maximum non-mythic magazine capacity and faster reload.' },
-  { id: 'purple_stock', name: 'Standard / Sniper Stock (Tier 3)', category: 'Attachments', cost: 35, craftSec: 5, description: 'Reduces weapon holster, draw, and aim drift time.' },
-  { id: 'optic', name: 'Precision Optic (2x Bruiser / 3x Ranger)', category: 'Attachments', cost: 30, craftSec: 5, description: 'High-visibility target acquisition sight.' },
-  { id: 'hopup', name: 'Weapon Hop-Up (Gold Tier)', category: 'Attachments', cost: 50, craftSec: 7, description: 'Seasonal weapon modifier (Hammerpoint, Turbocharger, etc).' },
+  // Core Verified Support / Utility
+  { id: 'banner', name: 'Teammate Banner (Support)', category: 'Support', cost: 30, craftSec: 5, description: 'Crafts expired/unrecovered teammate banners when a Support legend is on your squad (or universal rulesets).' },
+  { id: 'mobile_beacon', name: 'Mobile Respawn Beacon', category: 'Support', cost: 50, craftSec: 7, description: 'Deployable drop-ship beacon for mid-game squad revives.' },
+  { id: 'ammo', name: 'Ammo Restock (2 Boxes)', category: 'Support', cost: 10, craftSec: 4, description: 'Ammo stack matching your equipped weapons.' },
 ];
 
 const PRESETS: { label: string; items: Record<string, number> }[] = [
   { label: 'Emergency Respawn', items: { banner: 1, mobile_beacon: 1 } },
   { label: 'Shield Batt Stack', items: { battery: 3, medkit: 1 } },
-  { label: 'Endgame Combat Kit', items: { battery: 2, purple_mag: 1, optic: 1 } },
+  { label: 'Banner + Batt Reset', items: { banner: 1, battery: 2 } },
   { label: 'Budget Reset', items: { battery: 1, medkit: 1, ammo: 1 } },
 ];
 
@@ -122,15 +111,25 @@ export default function ApexCraftingPlanner() {
 
   return (
     <div className="space-y-6 text-zinc-100">
+      {/* Weekly Rotation & Season 20+ Replicator Note */}
+      <div className="rounded-xl border border-amber-500/35 bg-amber-950/20 px-4 py-3 text-xs text-amber-200/90 leading-relaxed space-y-1">
+        <div>
+          <strong>Weekly / Daily Rotation &amp; Season 20+ Note:</strong> Standard Replicators in Season 20+ Battle Royale removed material canisters and grant <strong>1 free craft per player per Replicator</strong> (Shield Battery, Medkit, Ammo, or Support Banner). Legacy/LTM material planning uses only verified core items below—rotating attachments, optics, backpacks, and hop-ups change on daily/weekly schedules and are excluded rather than listed with fixed costs.
+        </div>
+        <div className="text-amber-300/90">
+          <strong>Evo Harvesters:</strong> Map Evo Harvesters are interacted with directly on the field and award <strong>+350 Evo points</strong> to every squadmate (matching the Evo Shield Calculator).
+        </div>
+      </div>
+
       {/* Materials Input & Quick Summary Bar */}
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <label htmlFor="apex-mats-input" className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Current Crafting Materials on Hand
+              Current Crafting Materials (Legacy / Material Modes)
             </label>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Enter your squad or personal material balance (each canister awards +25 mats).
+              Enter your material balance for legacy/LTM material-crafting modes (+25 mats per canister).
             </p>
           </div>
 
@@ -232,10 +231,10 @@ export default function ApexCraftingPlanner() {
 
       {/* Replicator Items Catalog & Quantities */}
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-white">Select Replicator Items &amp; Quantities</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-white">Verified Core Replicator Items &amp; Quantities</h2>
           <span className="text-xs text-zinc-400">
-            {calculations.itemCount} items selected ({calculations.totalCost} mats)
+            {calculations.itemCount} items selected ({calculations.totalCost} mats) · Weekly/Daily items rotate in-game
           </span>
         </div>
 

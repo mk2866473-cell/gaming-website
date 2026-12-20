@@ -595,6 +595,7 @@ export interface OriginalHeistPreset {
   hard: number;
   setupCost: number;
   exactPlayers: number;
+  eliteBonus: number;
 }
 
 export const ORIGINAL_HEISTS: OriginalHeistPreset[] = [
@@ -605,7 +606,8 @@ export const ORIGINAL_HEISTS: OriginalHeistPreset[] = [
     normal: 201250,
     hard: 251563,
     setupCost: 11500,
-    exactPlayers: 2
+    exactPlayers: 2,
+    eliteBonus: 50000
   },
   {
     id: 'prison-break',
@@ -614,7 +616,8 @@ export const ORIGINAL_HEISTS: OriginalHeistPreset[] = [
     normal: 700000,
     hard: 875000,
     setupCost: 25000,
-    exactPlayers: 4
+    exactPlayers: 4,
+    eliteBonus: 100000
   },
   {
     id: 'humane-labs-raid',
@@ -623,7 +626,8 @@ export const ORIGINAL_HEISTS: OriginalHeistPreset[] = [
     normal: 945000,
     hard: 1181250,
     setupCost: 25000,
-    exactPlayers: 4
+    exactPlayers: 4,
+    eliteBonus: 100000
   },
   {
     id: 'series-a-funding',
@@ -632,7 +636,8 @@ export const ORIGINAL_HEISTS: OriginalHeistPreset[] = [
     normal: 707000,
     hard: 883750,
     setupCost: 25000,
-    exactPlayers: 4
+    exactPlayers: 4,
+    eliteBonus: 100000
   },
   {
     id: 'pacific-standard-job',
@@ -641,7 +646,8 @@ export const ORIGINAL_HEISTS: OriginalHeistPreset[] = [
     normal: 1500000,
     hard: 1875000,
     setupCost: 25000,
-    exactPlayers: 4
+    exactPlayers: 4,
+    eliteBonus: 100000
   }
 ];
 
@@ -688,12 +694,13 @@ export interface CasinoVaultTarget {
 }
 
 export const CASINO_VAULT_TARGETS: CasinoVaultTarget[] = [
-  { id: 'cash', name: 'Cash', normal: 1480500, hard: 1628550 },
-  { id: 'artwork', name: 'Artwork', normal: 1645000, hard: 1809500 },
-  { id: 'gold', name: 'Gold', normal: 1809500, hard: 1990450 },
-  { id: 'diamonds', name: 'Diamonds', normal: 2303000, hard: 2533300, eventWeeksOnly: true }
+  { id: 'cash', name: 'Cash', normal: 2115000, hard: 2326500 },
+  { id: 'artwork', name: 'Artwork', normal: 2350000, hard: 2585000 },
+  { id: 'gold', name: 'Gold', normal: 2585000, hard: 2843500 },
+  { id: 'diamonds', name: 'Diamonds', normal: 3290000, hard: 3619000, eventWeeksOnly: true }
 ];
 
+export const CASINO_REPEAT_NERF_MULTIPLIER = 0.7;
 export const CASINO_SETUP_COST = 25000;
 export const CASINO_LESTER_PERCENT = 5;
 export const CASINO_ELITE_NORMAL = 50000;
@@ -753,6 +760,7 @@ export interface HeistSplitInput {
   casinoGunmanId?: string;
   casinoDriverId?: string;
   casinoHackerId?: string;
+  casinoRepeatNerf?: boolean;
   difficulty: HeistDifficulty;
   eliteChallenge: boolean;
   customGross?: number;
@@ -799,6 +807,8 @@ export function calculateHeistSplit(input: HeistSplitInput): HeistSplitResult {
         : input.difficulty === 'hard'
         ? preset.hard
         : preset.normal;
+    supportsElite = true;
+    elitePerPlayer = input.eliteChallenge ? preset.eliteBonus : 0;
   } else if (input.category === 'doomsday') {
     const preset =
       DOOMSDAY_HEISTS.find((h) => h.id === input.doomsdayHeistId) || DOOMSDAY_HEISTS[0];
@@ -812,9 +822,12 @@ export function calculateHeistSplit(input: HeistSplitInput): HeistSplitResult {
     const target =
       CASINO_VAULT_TARGETS.find((t) => t.id === input.casinoTargetId) || CASINO_VAULT_TARGETS[0];
     const diff = input.difficulty === 'hard' ? 'hard' : 'normal';
-    heistTitle = `Diamond Casino Heist (${target.name})`;
+    heistTitle = `Diamond Casino Heist (${target.name}${input.casinoRepeatNerf ? ' · TU 1.73 Repeat −30%' : ''})`;
     setupCost = CASINO_SETUP_COST;
-    grossTake = diff === 'hard' ? target.hard : target.normal;
+    const baseGross = diff === 'hard' ? target.hard : target.normal;
+    grossTake = input.casinoRepeatNerf
+      ? Math.round(baseGross * CASINO_REPEAT_NERF_MULTIPLIER)
+      : baseGross;
     supportsElite = true;
     elitePerPlayer = input.eliteChallenge
       ? diff === 'hard'
@@ -958,6 +971,15 @@ export const ROI_NIGHTCLUB_EXTRA_TECHNICIANS_COST = 878000;
 export const ROI_NIGHTCLUB_GROSS_PER_HOUR = 50496;
 export const ROI_NIGHTCLUB_NET_PER_HOUR = 45446;
 
+export const ROI_NIGHTCLUB_SOURCE_BUSINESS_COSTS = [
+  { label: 'MC Clubhouse (Great Chaparral)', amount: 200000 },
+  { label: 'Cocaine Lockup (Alamo Sea)', amount: 975000 },
+  { label: 'Meth Lab (Grand Senora)', amount: 910000 },
+  { label: 'Counterfeit Cash (Grand Senora)', amount: 845000 },
+  { label: 'Bunker (Paleto Forest)', amount: 1165000 },
+  { label: 'Hangar (LSIA A17, cheapest Cargo source)', amount: 1200000 }
+] as const;
+
 export const ROI_BUNKER_NO_UPGRADES_NET_PER_HOUR = 22500;
 export const ROI_BUNKER_EQUIPMENT_UPGRADE_COST = 1155000;
 export const ROI_BUNKER_STAFF_UPGRADE_COST = 598500;
@@ -993,14 +1015,15 @@ export const BUSINESS_ROI_PRESETS: BusinessRoiPresetMeta[] = [
     shortLabel: 'Nightclub (Top-5 + Upgrade)',
     locationType: 'nightclub',
     netPerHour: ROI_NIGHTCLUB_NET_PER_HOUR,
-    note: "This rate is the $50,496/hour gross of the Nightclub Profit Calculator with Tony's 10% applied."
+    note: "Rate uses $50,496/hr gross minus Tony's 10% cut ($45,446/hr net). Toggle feeder source businesses below depending on whether you already own MC Clubhouse + Cocaine/Meth/Cash/Bunker/Hangar or Cargo."
   },
   {
     id: 'bunker-no-upgrades',
     name: 'Bunker — No Upgrades (Los Santos sales)',
     shortLabel: 'Bunker (No Upgrades)',
     locationType: 'bunker',
-    netPerHour: ROI_BUNKER_NO_UPGRADES_NET_PER_HOUR
+    netPerHour: ROI_BUNKER_NO_UPGRADES_NET_PER_HOUR,
+    note: 'Assumes stolen supplies (~50% active sourcing time, $45k/hr gross). Buying $75k supplies on an unupgraded Bunker only yields 10 units ($75k Los Santos = $0 net profit).'
   },
   {
     id: 'bunker-upgraded',
@@ -1026,6 +1049,7 @@ export interface BusinessRoiComponentLine {
 export interface BusinessRoiInput {
   presetId: BusinessRoiPresetId;
   nightclubLocationId?: string;
+  includeNightclubSources?: boolean;
   bunkerLocationId?: string;
   customSetupCost?: number;
   customNetPerHour?: number;
@@ -1069,6 +1093,11 @@ export function calculateBusinessRoi(input: BusinessRoiInput): BusinessRoiResult
     components.push({ label: `Nightclub (${loc.name})`, amount: loc.cost });
     components.push({ label: 'Equipment Upgrade', amount: ROI_NIGHTCLUB_EQUIPMENT_UPGRADE_COST });
     components.push({ label: 'Extra Technicians', amount: ROI_NIGHTCLUB_EXTRA_TECHNICIANS_COST });
+    if (input.includeNightclubSources) {
+      for (const src of ROI_NIGHTCLUB_SOURCE_BUSINESS_COSTS) {
+        components.push({ label: src.label, amount: src.amount });
+      }
+    }
     netPerHour = ROI_NIGHTCLUB_NET_PER_HOUR;
   } else if (preset.id === 'bunker-no-upgrades') {
     const loc =
@@ -1147,28 +1176,32 @@ export const COOLDOWN_ACTIVITIES: CooldownActivity[] = [
   {
     id: 'payphone-hit',
     name: 'Payphone Hit',
-    cooldownMinutes: 10
+    cooldownMinutes: 10,
+    note: 'Verified 10 min since The Chop Shop update (originally 20 min at launch, temporarily 48 min in Mercenaries).'
   },
   {
     id: 'security-contract',
     name: 'Security Contract',
-    cooldownMinutes: 5
+    cooldownMinutes: 5,
+    note: '5 min Agency computer cooldown between completing and launching the next contract.'
   },
   {
     id: 'fooligan-job',
     name: 'Fooligan Job',
-    cooldownMinutes: 48
+    cooldownMinutes: 48,
+    note: '1 in-game day (48 min) cooldown between calling Dax for Freakshop work.'
   },
   {
     id: 'auto-shop-contract',
     name: 'Auto Shop Robbery Contract (same contract)',
     cooldownMinutes: 48,
-    note: 'Three contracts sit on the board, so rotating contracts avoids the wait.'
+    note: 'Three contracts sit on the board, so rotating contracts avoids the 48 min same-contract wait.'
   },
   {
     id: 'dr-dre-vip-contract',
     name: 'Dr. Dre VIP Contract (replay)',
-    cooldownMinutes: 48
+    cooldownMinutes: 48,
+    note: '1 in-game day (48 min) cooldown after finishing The Data Leaks finale before replaying.'
   }
 ];
 
@@ -1239,9 +1272,15 @@ export const BUNKER_CONFIG = {
     noUpgrades: 10,
     upgraded: 7
   },
-  supplyCostPerUnitBought: 3750,
+  supplyCostPerUnitBought: {
+    noUpgrades: 7500,
+    upgraded: 3750
+  },
   supplyBarCost: 75000,
-  unitsPerSupplyBar: 20,
+  unitsPerSupplyBar: {
+    noUpgrades: 10,
+    upgraded: 20
+  },
   singleVehicleMaxUnits: 25,
   upgradeCosts: {
     equipment: 1155000,
@@ -1264,6 +1303,8 @@ export interface BunkerCalculationResult {
   destination: BunkerSaleDestination;
   suppliesBought: boolean;
   unitValue: number;
+  supplyCostPerUnit: number;
+  unitsPerSupplyBar: number;
   gross: number;
   supplyCost: number;
   net: number;
@@ -1284,8 +1325,15 @@ export function calculateBunkerProfit(input: BunkerCalculationInput): BunkerCalc
   const unitValue =
     baseUnitValue * (input.destination === 'los-santos' ? BUNKER_CONFIG.losSantosSaleMultiplier : 1);
 
+  const supplyCostPerUnit = input.upgraded
+    ? BUNKER_CONFIG.supplyCostPerUnitBought.upgraded
+    : BUNKER_CONFIG.supplyCostPerUnitBought.noUpgrades;
+  const unitsPerSupplyBar = input.upgraded
+    ? BUNKER_CONFIG.unitsPerSupplyBar.upgraded
+    : BUNKER_CONFIG.unitsPerSupplyBar.noUpgrades;
+
   const gross = units * unitValue;
-  const supplyCost = input.suppliesBought ? units * BUNKER_CONFIG.supplyCostPerUnitBought : 0;
+  const supplyCost = input.suppliesBought ? units * supplyCostPerUnit : 0;
   const net = gross - supplyCost;
   const minsPerUnit = input.upgraded
     ? BUNKER_CONFIG.minutesPerUnit.upgraded
@@ -1311,6 +1359,8 @@ export function calculateBunkerProfit(input: BunkerCalculationInput): BunkerCalc
     destination: input.destination,
     suppliesBought: input.suppliesBought,
     unitValue,
+    supplyCostPerUnit,
+    unitsPerSupplyBar,
     gross,
     supplyCost,
     net,
@@ -1860,6 +1910,7 @@ export interface VehicleCargoCalculationResult {
   totalCars: number;
   saleMode: VehicleCargoSaleMode;
   collectionSize: VehicleCargoCollectionSize;
+  isCollectionValid: boolean;
   sourcingCost: number;
   totalGross: number;
   totalModCosts: number;
@@ -1922,8 +1973,9 @@ export function calculateVehicleCargoProfit(
   const totalCars = standard + mid + top;
   const totalGross = ranges.reduce((sum, r) => sum + r.gross, 0);
   const totalModCosts = ranges.reduce((sum, r) => sum + r.modCost, 0);
+  const isCollectionValid = !isCollection || totalCars === collectionSize;
   const collectionBonus =
-    isCollection && totalCars > 0 ? VEHICLE_CARGO_COLLECTION_BONUSES[collectionSize] : 0;
+    isCollection && totalCars === collectionSize ? VEHICLE_CARGO_COLLECTION_BONUSES[collectionSize] : 0;
   const totalNet = totalGross - totalModCosts + collectionBonus;
 
   return {
@@ -1931,6 +1983,7 @@ export function calculateVehicleCargoProfit(
     totalCars,
     saleMode: input.saleMode,
     collectionSize,
+    isCollectionValid,
     sourcingCost: VEHICLE_CARGO_CONFIG.sourcingCost,
     totalGross,
     totalModCosts,

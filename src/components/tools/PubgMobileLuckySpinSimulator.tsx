@@ -374,6 +374,11 @@ export default function PubgMobileLuckySpinSimulator() {
                 <div className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-[var(--accent)] mt-1">
                   {(result.probabilityAtLeastOneInTarget * 100).toFixed(2)}%
                 </div>
+                {result.pityGuaranteeReached && (
+                  <div className="text-[11px] font-mono font-semibold text-emerald-400 mt-1">
+                    Hard pity guarantee reached (P = 1.00)
+                  </div>
+                )}
                 <div className="text-[11px] font-mono text-[var(--text-soft)] mt-1">
                   Cost for {result.targetSpins} spins:{' '}
                   <span className="text-white font-bold">

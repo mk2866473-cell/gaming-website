@@ -326,10 +326,11 @@ export default function EafcSeasonPassPlanner() {
                 <span>Premium Pass Track (Optional)</span>
               </span>
               <p className="text-xs text-[var(--muted)]">
-                Premium grants no instant levels, but pays{' '}
-                <strong className="text-[var(--text-soft)]">2,500 SP at Level 11</strong> and{' '}
-                <strong className="text-[var(--text-soft)]">2,500 SP at Level 25</strong>.
-                Unclaimed boosts inside your remaining climb are subtracted automatically.
+                Premium grants no instant levels, and boosts only trigger after you earn the SP to
+                reach{' '}
+                <strong className="text-[var(--text-soft)]">Level 11 (+2,500 SP)</strong> and{' '}
+                <strong className="text-[var(--text-soft)]">Level 25 (+2,500 SP)</strong>{' '}
+                (when Current Level ≤ Boost Level and Target Level &gt; Boost Level).
               </p>
             </div>
 
@@ -366,7 +367,7 @@ export default function EafcSeasonPassPlanner() {
                   Level 11 Boost (+2,500 SP) still unclaimed
                   {!plan.boost11Eligible && (
                     <span className="block text-[11px] text-[var(--muted)] font-normal">
-                      Outside remaining climb (not subtracted)
+                      Outside remaining climb (requires current level ≤ 11 &amp; target &gt; 11)
                     </span>
                   )}
                 </span>
@@ -383,7 +384,7 @@ export default function EafcSeasonPassPlanner() {
                   Level 25 Boost (+2,500 SP) still unclaimed
                   {!plan.boost25Eligible && (
                     <span className="block text-[11px] text-[var(--muted)] font-normal">
-                      Outside remaining climb (not subtracted)
+                      Outside remaining climb (requires current level ≤ 25 &amp; target &gt; 25)
                     </span>
                   )}
                 </span>
@@ -417,7 +418,9 @@ export default function EafcSeasonPassPlanner() {
               {plan.isComplete
                 ? 'Pass complete — 0 SP remaining'
                 : plan.totalBoostSubtractedSp > 0
-                ? `${plan.rawRemainingSp.toLocaleString()} raw − ${plan.totalBoostSubtractedSp.toLocaleString()} Premium boosts`
+                ? `${plan.rawRemainingSp.toLocaleString()} raw − ${plan.totalBoostSubtractedSp.toLocaleString()} Premium boost${
+                    plan.boost11AppliedSp > 0 && plan.boost25AppliedSp > 0 ? 's' : ''
+                  } (earned sequentially)`
                 : `Current: ${plan.currentTotalSp.toLocaleString()} / Target: ${plan.targetTotalSp.toLocaleString()} SP`}
             </p>
           </div>

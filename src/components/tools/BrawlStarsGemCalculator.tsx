@@ -39,7 +39,7 @@ export const GEM_PACKS: GemPack[] = [
   {
     gems: 30,
     usd: 1.99,
-    eur: 2.29,
+    eur: 2.49,
     gbp: 1.99,
     cad: 2.79,
     aud: 2.99,

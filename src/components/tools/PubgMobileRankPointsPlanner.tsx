@@ -85,6 +85,9 @@ export default function PubgMobileRankPointsPlanner() {
           <h2 className="text-lg sm:text-xl font-bold text-[var(--text)]">
             Rank Points Planner &amp; Ace Promotion Gate Guide
           </h2>
+          <p className="text-xs font-mono text-amber-300">
+            {PUBG_RANK_SEASON_META.reverifyBadgeLabel}
+          </p>
         </div>
 
         <button
@@ -334,6 +337,9 @@ export default function PubgMobileRankPointsPlanner() {
               seasonal floors directly if your current season shifts.
             </p>
           </div>
+          <span className="text-[11px] font-mono font-semibold text-amber-300 shrink-0">
+            {PUBG_RANK_SEASON_META.reverifyBadgeLabel}
+          </span>
         </div>
 
         <div className="overflow-x-auto">

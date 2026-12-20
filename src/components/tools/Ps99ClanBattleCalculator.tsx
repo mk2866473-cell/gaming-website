@@ -87,6 +87,14 @@ export default function Ps99ClanBattleCalculator() {
           </div>
         </div>
 
+        {/* Benchmark Disclaimer Banner */}
+        <div className="mt-4 p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-200">
+          <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong>Estimated Community Benchmark:</strong> Points per hour and hourly contribution rates are community benchmarks that vary based on clan active roster size, farming area buffs, and active battle objectives.
+          </p>
+        </div>
+
         {/* Quick Stats Grid */}
         <div className="mt-6 pt-5 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">

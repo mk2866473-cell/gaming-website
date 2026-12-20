@@ -9,10 +9,16 @@ import {
   AlertTriangle, Info, Skull, Award, Gauge, Sparkles, TrendingUp
 } from 'lucide-react';
 
+import {
+  HELLDIVERS_ENEMIES,
+  HELLDIVERS_WEAPONS,
+} from '../../utils/helldiversData';
+
 interface WeaponData {
   id: string;
   name: string;
   damage: number;
+  isContinuousBeam?: boolean;
   rpm: number;
   type: string;
   isPopular?: boolean;
@@ -38,166 +44,147 @@ interface DifficultyData {
   color: string;
 }
 
-const WEAPONS: WeaponData[] = [
-  // Trending & top-searched weapons first as requested
-  { id: 'sickle', name: 'LAS-16 Sickle', damage: 55, rpm: 750, type: 'Energy Heat', isPopular: true, notes: 'Infinite ammo if cooled; ultra-high 750 RPM' },
-  { id: 'dominator', name: 'JAR-5 Dominator', damage: 300, rpm: 250, type: 'Jet-Propelled Explosive', isPopular: true, notes: 'Staggers Devastators; massive 300 kinetic punch' },
-  { id: 'eruptor', name: 'R-36 Eruptor', damage: 550, rpm: 25, type: 'Heavy Explosive Bolt-Action', isPopular: true, notes: '550 explosive payload; destroys bug holes & fabricators' },
-  { id: 'scorcher', name: 'PLAS-1 Scorcher', damage: 250, rpm: 200, type: 'Plasma Explosive', isPopular: true, notes: 'Penetrates scout striders & hulk rear vents' },
-  { id: 'breaker', name: 'SG-225 Breaker', damage: 400, rpm: 300, type: 'Full-Auto Shotgun', isPopular: true, notes: 'Burst champion with 400 point-blank damage' },
-  { id: 'counter-sniper', name: 'R-63CS Diligence Counter Sniper', damage: 200, rpm: 350, type: 'Marksman DMR', isPopular: true, notes: 'One-taps Automaton Devastators in the skull' },
-  { id: 'tenderizer', name: 'BR-14 Adjudicator / Tenderizer', damage: 95, rpm: 400, type: 'Heavy Assault Rifle', notes: '95 precision dmg; accurate burst tap-fire' },
-  { id: 'punisher', name: 'SG-8 Punisher', damage: 405, rpm: 80, type: 'Pump Shotgun (8 Pellets)', notes: '405 total spread dmg + heavy knockback stagger' },
-  { id: 'slugger', name: 'SG-8S Slugger', damage: 300, rpm: 80, type: 'Heavy Shotgun Slug', notes: '300 single-slug armor-piercing round' },
-  { id: 'blitzer', name: 'ARC-12 Blitzer', damage: 250, rpm: 45, type: 'Arc Shotgun', notes: 'Infinite battery arc burst; chain lightning' },
-  { id: 'liberator', name: 'AR-23 Liberator', damage: 70, rpm: 650, type: 'Standard Assault Rifle', notes: 'Reliable 70 dmg standard-issue workhorse' },
-  { id: 'liberator-concussive', name: 'AR-23C Liberator Concussive', damage: 65, rpm: 320, type: 'Concussive Stun Rifle', notes: 'Stuns enemies backwards at 320 RPM' },
-  { id: 'diligence', name: 'R-63 Diligence', damage: 125, rpm: 350, type: 'Standard Marksman DMR', notes: 'Clean 125 dmg semi-auto DMR' },
-  { id: 'spray-pray', name: 'SG-225SP Breaker Spray & Pray', damage: 48, rpm: 320, type: 'Drum Shotgun (Per Pellet)', notes: 'Clear swarms of hunters and scavengers' },
-];
+const WEAPONS: WeaponData[] = HELLDIVERS_WEAPONS.filter((w) =>
+  w.toolScopes.includes('breakpoint')
+).map((w) => ({
+  id: w.id,
+  name: w.name,
+  damage: w.damage,
+  isContinuousBeam: w.isContinuousBeam,
+  rpm: w.rpm,
+  type: w.breakpointType,
+  isPopular: w.isMeta,
+  notes: w.description,
+}));
 
-const ENEMIES: EnemyData[] = [
-  { 
-    id: 'bile-titan', 
-    name: 'Bile Titan', 
-    faction: 'Terminids (Bugs)', 
-    baseHp: 2500, 
-    weakSpotName: 'Exposed Head / Open Mouth', 
-    weakSpotMultiplier: 1.5, 
-    armorClass: 'Massive',
-    tacticalTip: 'Aim directly for the forehead or mouth while it begins its green bile spit animation.'
-  },
-  { 
-    id: 'charger', 
-    name: 'Charger / Behemoth', 
-    faction: 'Terminids (Bugs)', 
-    baseHp: 1200, 
-    weakSpotName: 'Stripped Leg Joint', 
-    weakSpotMultiplier: 2.0, 
-    armorClass: 'Heavy',
-    tacticalTip: 'Dodge the charge, strip leg chitin, then focus fire the exposed orange leg flesh for 200% dmg.'
-  },
-  { 
-    id: 'hulk', 
-    name: 'Hulk Bruiser / Scorcher', 
-    faction: 'Automatons (Bots)', 
-    baseHp: 1500, 
-    weakSpotName: 'Glowing Red Eye Visor', 
-    weakSpotMultiplier: 2.0, 
-    armorClass: 'Heavy',
-    tacticalTip: 'A single high-damage shot from Counter Sniper or Dominator to the red visor triggers an instant kill.'
-  },
-  { 
-    id: 'factory-strider', 
-    name: 'Factory Strider', 
-    faction: 'Automatons (Bots)', 
-    baseHp: 2500, 
-    weakSpotName: 'Belly Hatch / Underbelly Doors', 
-    weakSpotMultiplier: 2.0, 
-    armorClass: 'Massive',
-    tacticalTip: 'Rush beneath while the twin chin-gatlings are disabled and mag-dump into the open underbelly bays.'
-  },
-  { 
-    id: 'devastator', 
-    name: 'Devastator (Rocket / Heavy / Shield)', 
-    faction: 'Automatons (Bots)', 
-    baseHp: 350, 
-    weakSpotName: 'Unarmored Red Head', 
-    weakSpotMultiplier: 2.0, 
-    armorClass: 'Medium',
-    tacticalTip: 'Always aim for the tiny skull head. Head HP is capped at 125 HP for an instant one-tap.'
-  },
-  { 
-    id: 'berserker', 
-    name: 'Berserker (Dual Chainsaws)', 
-    faction: 'Automatons (Bots)', 
-    baseHp: 500, 
-    weakSpotName: 'Glowing Red Abdomen / Head', 
-    weakSpotMultiplier: 1.5, 
-    armorClass: 'Medium',
-    tacticalTip: 'Berserkers possess huge torso health pool; aim for the glowing red midsection wire joint.'
-  },
-  { 
-    id: 'brood-commander', 
-    name: 'Brood Commander', 
-    faction: 'Terminids (Bugs)', 
-    baseHp: 800, 
-    weakSpotName: 'Chitin Head Plate', 
-    weakSpotMultiplier: 1.5, 
-    armorClass: 'Medium',
-    tacticalTip: 'Decapitation triggers a 3-second death frenzy. Keep backing up until it collapses.'
-  },
-  { 
-    id: 'bile-spewer', 
-    name: 'Bile Spewer / Nursing Spewer', 
-    faction: 'Terminids (Bugs)', 
-    baseHp: 600, 
-    weakSpotName: 'Swollen Acid Sac (Back)', 
-    weakSpotMultiplier: 1.5, 
-    armorClass: 'Medium',
-    tacticalTip: 'Explosive weapons like Scorcher and Eruptor deal double internal splash damage to the bulbous green sac.'
-  },
-];
+const ENEMIES: EnemyData[] = HELLDIVERS_ENEMIES.filter((e) =>
+  e.toolScopes.includes('breakpoint')
+).map((e) => ({
+  id: e.id,
+  name: e.breakpointName || e.name,
+  faction:
+    e.faction === 'Terminids' ? 'Terminids (Bugs)' : 'Automatons (Bots)',
+  baseHp: e.baseHp,
+  weakSpotName: e.weakspotName,
+  weakSpotMultiplier: e.weakspotMultiplier,
+  armorClass: e.armorClass,
+  tacticalTip: e.tacticalNote,
+}));
 
 const DIFFICULTIES: DifficultyData[] = [
-  { id: 'easy', name: 'Trivial - Easy (1-3)', multiplier: 1.0, levelBadge: '1.0x Base HP', color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' },
-  { id: 'medium', name: 'Medium - Challenging (4-5)', multiplier: 1.1, levelBadge: '1.1x Scaling', color: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30' },
-  { id: 'hard', name: 'Hard - Suicide Mission (6-7)', multiplier: 1.25, levelBadge: '1.25x Elite', color: 'text-amber-400 bg-amber-500/10 border-amber-500/30' },
-  { id: 'helldive', name: 'Impossible - Helldive 9/10', multiplier: 1.5, levelBadge: '1.5x Helldive', color: 'text-rose-400 bg-rose-500/10 border-rose-500/30' },
+  {
+    id: 'easy',
+    name: 'Trivial - Easy (1-3)',
+    multiplier: 1.0,
+    levelBadge: '1.0x Fixed HP',
+    color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+  },
+  {
+    id: 'medium',
+    name: 'Medium - Challenging (4-5)',
+    multiplier: 1.0,
+    levelBadge: '1.0x Fixed HP',
+    color: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30',
+  },
+  {
+    id: 'hard',
+    name: 'Hard - Suicide Mission (6-7)',
+    multiplier: 1.0,
+    levelBadge: '1.0x Fixed HP',
+    color: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+  },
+  {
+    id: 'helldive',
+    name: 'Impossible - Super Helldive (8-10)',
+    multiplier: 1.0,
+    levelBadge: '1.0x Fixed HP',
+    color: 'text-rose-400 bg-rose-500/10 border-rose-500/30',
+  },
 ];
 
 export default function HelldiversBreakpointCalculator() {
-  const [selectedWeaponId, setSelectedWeaponId] = useState<string>('sickle');
+  const [selectedWeaponId, setSelectedWeaponId] =
+    useState<string>('las-16-sickle');
   const [selectedEnemyId, setSelectedEnemyId] = useState<string>('hulk');
-  const [selectedDifficultyId, setSelectedDifficultyId] = useState<string>('helldive');
-  const [targetHitZone, setTargetHitZone] = useState<'weakspot' | 'body'>('weakspot');
+  const [selectedDifficultyId, setSelectedDifficultyId] =
+    useState<string>('helldive');
+  const [targetHitZone, setTargetHitZone] = useState<'weakspot' | 'body'>(
+    'weakspot'
+  );
   const [copiedLink, setCopiedLink] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const shareCardRef = useRef<HTMLDivElement>(null);
 
   const selectedWeapon = useMemo(() => {
-    return WEAPONS.find(w => w.id === selectedWeaponId) || WEAPONS[0];
+    return WEAPONS.find((w) => w.id === selectedWeaponId) || WEAPONS[0];
   }, [selectedWeaponId]);
 
   const selectedEnemy = useMemo(() => {
-    return ENEMIES.find(e => e.id === selectedEnemyId) || ENEMIES[0];
+    return ENEMIES.find((e) => e.id === selectedEnemyId) || ENEMIES[0];
   }, [selectedEnemyId]);
 
   const selectedDifficulty = useMemo(() => {
-    return DIFFICULTIES.find(d => d.id === selectedDifficultyId) || DIFFICULTIES[3];
+    return (
+      DIFFICULTIES.find((d) => d.id === selectedDifficultyId) ||
+      DIFFICULTIES[3]
+    );
   }, [selectedDifficultyId]);
 
-  // Scaled Effective HP
-  const effectiveEnemyHp = Math.round(selectedEnemy.baseHp * selectedDifficulty.multiplier);
+  // Helldivers 2 enemy HP is fixed across all difficulties (only spawn counts & unit variants scale)
+  const effectiveEnemyHp = selectedEnemy.baseHp;
 
-  // Body Shots to Kill
-  const bodyDamagePerShot = selectedWeapon.damage;
-  const bodyShotsToKill = Math.ceil(effectiveEnemyHp / bodyDamagePerShot);
-
-  // Weak Spot Shots to Kill
-  const weakSpotDamagePerShot = selectedWeapon.damage * selectedEnemy.weakSpotMultiplier;
-  const weakSpotShotsToKill = Math.ceil(effectiveEnemyHp / weakSpotDamagePerShot);
-
-  // Active shots based on current Weak Spot Toggle
-  const activeShots = targetHitZone === 'weakspot' ? weakSpotShotsToKill : bodyShotsToKill;
-  const activeDamagePerShot = targetHitZone === 'weakspot' ? weakSpotDamagePerShot : bodyDamagePerShot;
-
-  // Time to Kill (TTK) calculation in seconds
-  // TTK = (Shots - 1) / (RPM / 60)
-  const calculateTtk = (shots: number, rpm: number): string => {
-    if (shots <= 1) return '0.00s (Instant)';
-    const shotsPerSecond = rpm / 60;
-    const timeInSeconds = (shots - 1) / shotsPerSecond;
-    return `${timeInSeconds.toFixed(2)}s`;
+  const getWeaponZoneMetrics = (
+    weapon: WeaponData,
+    hp: number,
+    multiplier: number
+  ) => {
+    const damageMetric = weapon.damage * multiplier;
+    if (weapon.isContinuousBeam) {
+      const burnSeconds = hp / damageMetric;
+      return {
+        shots: Math.ceil(burnSeconds),
+        damagePerHit: damageMetric,
+        ttk: `${burnSeconds.toFixed(2)}s`,
+        unitLabel: 'sec beam',
+      };
+    }
+    const shots = Math.ceil(hp / damageMetric);
+    const ttk =
+      shots <= 1
+        ? '0.00s (Instant)'
+        : `${((shots - 1) / (weapon.rpm / 60)).toFixed(2)}s`;
+    return {
+      shots,
+      damagePerHit: damageMetric,
+      ttk,
+      unitLabel: 'shots',
+    };
   };
 
-  const bodyTtk = calculateTtk(bodyShotsToKill, selectedWeapon.rpm);
-  const weakSpotTtk = calculateTtk(weakSpotShotsToKill, selectedWeapon.rpm);
+  const bodyMetrics = getWeaponZoneMetrics(selectedWeapon, effectiveEnemyHp, 1);
+  const weakSpotMetrics = getWeaponZoneMetrics(
+    selectedWeapon,
+    effectiveEnemyHp,
+    selectedEnemy.weakSpotMultiplier
+  );
+
+  const bodyDamagePerShot = bodyMetrics.damagePerHit;
+  const bodyShotsToKill = bodyMetrics.shots;
+  const weakSpotDamagePerShot = weakSpotMetrics.damagePerHit;
+  const weakSpotShotsToKill = weakSpotMetrics.shots;
+  const bodyTtk = bodyMetrics.ttk;
+  const weakSpotTtk = weakSpotMetrics.ttk;
+
+  // Active shots based on current Weak Spot Toggle
+  const activeShots =
+    targetHitZone === 'weakspot' ? weakSpotShotsToKill : bodyShotsToKill;
   const activeTtk = targetHitZone === 'weakspot' ? weakSpotTtk : bodyTtk;
 
   // Shots saved by hitting weak spot
   const shotsSaved = Math.max(0, bodyShotsToKill - weakSpotShotsToKill);
-  const ammoEfficiencyGain = Math.round(((bodyShotsToKill - weakSpotShotsToKill) / bodyShotsToKill) * 100);
+  const ammoEfficiencyGain = Math.round(
+    ((bodyShotsToKill - weakSpotShotsToKill) / bodyShotsToKill) * 100
+  );
 
   // Share text handler (Clean, professional formatting without old emojis)
   const shareText = `[Helldivers 2 Combat Breakpoint]
@@ -258,21 +245,21 @@ Calculate on GamingToolsHub: https://gamingtoolshub.com/tools/helldivers-2-damag
             <optgroup label="⭐ Trending & High Search Volume (Top Meta)">
               {WEAPONS.filter(w => w.isPopular).map(w => (
                 <option key={w.id} value={w.id}>
-                  {w.name} ({w.damage} dmg • {w.rpm} RPM)
+                  {w.name} ({w.isContinuousBeam ? `${w.damage} DPS` : `${w.damage} dmg • ${w.rpm} RPM`})
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Assault Rifles, Shotguns & DMRs">
+            <optgroup label="Assault Rifles, Shotguns, Beams & DMRs">
               {WEAPONS.filter(w => !w.isPopular).map(w => (
                 <option key={w.id} value={w.id}>
-                  {w.name} ({w.damage} dmg • {w.rpm} RPM)
+                  {w.name} ({w.isContinuousBeam ? `${w.damage} DPS` : `${w.damage} dmg • ${w.rpm} RPM`})
                 </option>
               ))}
             </optgroup>
           </select>
           <div className="pt-1 flex items-center justify-between text-[11px] font-mono text-slate-400">
             <span>Class: <strong className="text-slate-200">{selectedWeapon.type}</strong></span>
-            <span>Rate: <strong className="text-amber-400">{selectedWeapon.rpm} RPM</strong></span>
+            <span>{selectedWeapon.isContinuousBeam ? 'Beam Output:' : 'Rate:'} <strong className="text-amber-400">{selectedWeapon.isContinuousBeam ? `${selectedWeapon.damage} DPS` : `${selectedWeapon.rpm} RPM`}</strong></span>
           </div>
         </div>
 
@@ -326,7 +313,7 @@ Calculate on GamingToolsHub: https://gamingtoolshub.com/tools/helldivers-2-damag
             ))}
           </select>
           <div className="pt-1 flex items-center justify-between text-[11px] font-mono text-slate-400">
-            <span>Scaled HP: <strong className="text-white">{effectiveEnemyHp} HP</strong></span>
+            <span>Fixed HP: <strong className="text-white">{effectiveEnemyHp} HP</strong></span>
             <span className={`px-2 py-0.5 rounded border text-[10px] font-bold ${selectedDifficulty.color}`}>
               {selectedDifficulty.levelBadge}
             </span>
@@ -428,10 +415,10 @@ Calculate on GamingToolsHub: https://gamingtoolshub.com/tools/helldivers-2-damag
           <div className="bg-[#070a12] border border-amber-500/30 rounded-2xl p-5 text-center relative overflow-hidden group">
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500"></div>
             <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 block mb-1 font-semibold">
-              Shots to Kill (STK)
+              {selectedWeapon.isContinuousBeam ? 'Beam Seconds to Kill' : 'Shots to Kill (STK)'}
             </span>
             <div className="text-4xl sm:text-6xl font-black text-amber-400 font-mono tracking-tight my-2">
-              {activeShots}
+              {selectedWeapon.isContinuousBeam ? `${activeTtk}` : activeShots}
             </div>
             <p className="text-xs text-slate-400 font-mono">
               {targetHitZone === 'weakspot' ? 'Precision Weak Spot' : 'Standard Body Hits'}
@@ -448,7 +435,9 @@ Calculate on GamingToolsHub: https://gamingtoolshub.com/tools/helldivers-2-damag
               {activeTtk}
             </div>
             <p className="text-xs text-slate-400 font-mono">
-              at {selectedWeapon.rpm} RPM cyclic rate
+              {selectedWeapon.isContinuousBeam
+                ? `at ${selectedWeapon.damage} DPS continuous beam`
+                : `at ${selectedWeapon.rpm} RPM cyclic rate`}
             </p>
           </div>
 
@@ -518,14 +507,14 @@ Calculate on GamingToolsHub: https://gamingtoolshub.com/tools/helldivers-2-damag
 
               <div>
                 <div className="text-xs text-slate-400 font-mono">WEAPON LOADOUT:</div>
-                <div className="text-base font-extrabold text-white">{selectedWeapon.name} ({selectedWeapon.damage} dmg • {selectedWeapon.rpm} RPM)</div>
+                <div className="text-base font-extrabold text-white">{selectedWeapon.name} ({selectedWeapon.isContinuousBeam ? `${selectedWeapon.damage} DPS Beam` : `${selectedWeapon.damage} dmg • ${selectedWeapon.rpm} RPM`})</div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="bg-[#05070d] p-3 rounded-xl border border-slate-800">
                   <span className="text-[10px] font-mono text-slate-400 uppercase block">TARGET:</span>
                   <span className="text-sm font-bold text-amber-400">{selectedEnemy.name}</span>
-                  <span className="text-[11px] text-slate-400 block font-mono">({effectiveEnemyHp} Scaled HP)</span>
+                  <span className="text-[11px] text-slate-400 block font-mono">({effectiveEnemyHp} Fixed HP)</span>
                 </div>
 
                 <div className="bg-[#05070d] p-3 rounded-xl border border-slate-800">
@@ -610,10 +599,8 @@ Calculate on GamingToolsHub: https://gamingtoolshub.com/tools/helldivers-2-damag
             </thead>
             <tbody className="divide-y divide-slate-800/60">
               {WEAPONS.map(weapon => {
-                const wWeakDmg = weapon.damage * selectedEnemy.weakSpotMultiplier;
-                const wWeakShots = Math.ceil(effectiveEnemyHp / wWeakDmg);
-                const wBodyShots = Math.ceil(effectiveEnemyHp / weapon.damage);
-                const wWeakTtk = calculateTtk(wWeakShots, weapon.rpm);
+                const wWeak = getWeaponZoneMetrics(weapon, effectiveEnemyHp, selectedEnemy.weakSpotMultiplier);
+                const wBody = getWeaponZoneMetrics(weapon, effectiveEnemyHp, 1);
                 const isCurrent = weapon.id === selectedWeaponId;
 
                 return (
@@ -628,11 +615,11 @@ Calculate on GamingToolsHub: https://gamingtoolshub.com/tools/helldivers-2-damag
                         <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">Meta</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-300">{weapon.damage}</td>
-                    <td className="py-2.5 px-3 text-slate-400">{weapon.rpm} RPM</td>
-                    <td className="py-2.5 px-3 font-bold text-amber-400">{wWeakShots} shots</td>
-                    <td className="py-2.5 px-3 text-slate-400">{wBodyShots} shots</td>
-                    <td className="py-2.5 px-3 text-cyan-400 font-semibold">{wWeakTtk}</td>
+                    <td className="py-2.5 px-3 text-slate-300">{weapon.isContinuousBeam ? `${weapon.damage} DPS` : weapon.damage}</td>
+                    <td className="py-2.5 px-3 text-slate-400">{weapon.isContinuousBeam ? 'Beam' : `${weapon.rpm} RPM`}</td>
+                    <td className="py-2.5 px-3 font-bold text-amber-400">{weapon.isContinuousBeam ? wWeak.ttk : `${wWeak.shots} shots`}</td>
+                    <td className="py-2.5 px-3 text-slate-400">{weapon.isContinuousBeam ? wBody.ttk : `${wBody.shots} shots`}</td>
+                    <td className="py-2.5 px-3 text-cyan-400 font-semibold">{wWeak.ttk}</td>
                     <td className="py-2.5 px-3 text-right">
                       <button
                         onClick={() => setSelectedWeaponId(weapon.id)}

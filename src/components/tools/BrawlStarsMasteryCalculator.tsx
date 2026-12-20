@@ -9,12 +9,86 @@ import {
   Calendar,
   CheckCircle2,
   Coins,
+  Flame,
+  History,
+  Info,
   RotateCcw,
   Sparkles,
+  Star,
   Target,
   Trophy,
 } from 'lucide-react';
 
+// ==========================================
+// LIVE RECORDS PROGRESSION (Replaced Mastery June 24, 2025)
+// ==========================================
+export interface RecordMilestoneDef {
+  id: string;
+  tierName: string;
+  winsRequired: number;
+  recordPoints: number;
+  cumulativePoints: number;
+  reward: string;
+  rewardType: 'starr-drop' | 'frame' | 'badge';
+  description: string;
+}
+
+export const RECORD_MILESTONES: RecordMilestoneDef[] = [
+  {
+    id: 'beginner',
+    tierName: 'Beginner',
+    winsRequired: 20,
+    recordPoints: 20,
+    cumulativePoints: 20,
+    reward: 'Random Starr Drop + 20 Record Pts',
+    rewardType: 'starr-drop',
+    description: 'Initial brawler mastery milestone; awards your first Starr Drop.',
+  },
+  {
+    id: 'challenger',
+    tierName: 'Challenger',
+    winsRequired: 50,
+    recordPoints: 50,
+    cumulativePoints: 70,
+    reward: 'Random Starr Drop + 50 Record Pts',
+    rewardType: 'starr-drop',
+    description: 'Core win milestone; awards bonus Starr Drop toward progression.',
+  },
+  {
+    id: 'boss',
+    tierName: 'Boss',
+    winsRequired: 100,
+    recordPoints: 100,
+    cumulativePoints: 170,
+    reward: '100 Record Pts + Battle Card Badge',
+    rewardType: 'badge',
+    description: 'Centennial milestone; unlocks your brawler’s unique Battle Card badge.',
+  },
+  {
+    id: 'master',
+    tierName: 'Master',
+    winsRequired: 200,
+    recordPoints: 250,
+    cumulativePoints: 420,
+    reward: '250 Record Pts + Battle Card Frame',
+    rewardType: 'frame',
+    description: 'Elite milestone; unlocks a themed cosmetic frame for your profile.',
+  },
+  {
+    id: 'unstoppable',
+    tierName: 'Unstoppable',
+    winsRequired: 300,
+    recordPoints: 500,
+    cumulativePoints: 920,
+    reward: '500 Record Pts + Animated Unstoppable Frame',
+    rewardType: 'frame',
+    description: 'Max brawler completion; unlocks maximum 920 points and animated prestige frame.',
+  },
+];
+
+// ==========================================
+// HISTORICAL MASTERY TIERS (Retired June 24, 2025)
+// ==========================================
 export interface MasteryTierDef {
   id: string;
   name: string;
@@ -183,6 +257,16 @@ function formatNum(val: number): string {
 }
 
 export default function BrawlStarsMasteryCalculator() {
+  // Mode switcher: 'records' (Live) vs 'mastery' (Historical Archive)
+  const [systemMode, setSystemMode] = useState<'records' | 'mastery'>('records');
+
+  // --- Records Mode States ---
+  const [currentWins, setCurrentWins] = useState<number>(35);
+  const [targetMilestoneId, setTargetMilestoneId] = useState<string>('unstoppable');
+  const [recordWinRatePct, setRecordWinRatePct] = useState<number>(55);
+  const [recordMatchesPerDay, setRecordMatchesPerDay] = useState<number>(15);
+
+  // --- Historical Mastery Mode States ---
   const [currentPoints, setCurrentPoints] = useState<number>(1500);
   const [targetTierId, setTargetTierId] = useState<string>('gold-3');
   const [basePointsPerWin, setBasePointsPerWin] = useState<number>(60);
@@ -192,23 +276,58 @@ export default function BrawlStarsMasteryCalculator() {
   const [matchesPerDay, setMatchesPerDay] = useState<number>(15);
   const [rarityBracket, setRarityBracket] = useState<'standard' | 'high'>('high');
 
-  const resetDefaults = () => {
-    setCurrentPoints(1500);
-    setTargetTierId('gold-3');
-    setBasePointsPerWin(60);
-    setStarPlayerRatePct(20);
-    setEventMultiplier(1);
-    setWinRatePct(55);
-    setMatchesPerDay(15);
-    setRarityBracket('high');
-  };
+  // --- Records Calculation ---
+  const recordsCalc = useMemo(() => {
+    const safeWins = Math.max(0, Math.min(300, currentWins));
+    const target =
+      RECORD_MILESTONES.find((m) => m.id === targetMilestoneId) ||
+      RECORD_MILESTONES[RECORD_MILESTONES.length - 1];
 
-  const calc = useMemo(() => {
+    let currentMilestone: RecordMilestoneDef | null = null;
+    let nextMilestone: RecordMilestoneDef | null = null;
+    let currentRecordPoints = 0;
+
+    for (const m of RECORD_MILESTONES) {
+      if (safeWins >= m.winsRequired) {
+        currentMilestone = m;
+        currentRecordPoints = m.cumulativePoints;
+      } else if (!nextMilestone) {
+        nextMilestone = m;
+      }
+    }
+
+    const winsToNext = nextMilestone ? Math.max(0, nextMilestone.winsRequired - safeWins) : 0;
+    const winsToTarget = Math.max(0, target.winsRequired - safeWins);
+
+    const winProb = Math.max(0.05, Math.min(1, recordWinRatePct / 100));
+    const matchesNeeded = Math.ceil(winsToTarget / winProb);
+    const daysNeeded =
+      recordMatchesPerDay > 0 ? Math.ceil(matchesNeeded / recordMatchesPerDay) : 0;
+
+    const progressPct = Math.min(100, Math.round((safeWins / target.winsRequired) * 100));
+    const remainingPoints = Math.max(0, target.cumulativePoints - currentRecordPoints);
+
+    return {
+      safeWins,
+      target,
+      currentMilestone,
+      nextMilestone,
+      currentRecordPoints,
+      remainingPoints,
+      winsToNext,
+      winsToTarget,
+      matchesNeeded,
+      daysNeeded,
+      progressPct,
+    };
+  }, [currentWins, targetMilestoneId, recordWinRatePct, recordMatchesPerDay]);
+
+  // --- Legacy Mastery Calculation ---
+  const legacyCalc = useMemo(() => {
     const safeCurrent = Math.max(0, Math.min(24800, currentPoints));
     const targetTier =
       MASTERY_TIERS.find((t) => t.id === targetTierId) || MASTERY_TIERS[MASTERY_TIERS.length - 1];
 
-    // Determine current tier & next tier
     let achievedTier: MasteryTierDef | null = null;
     let nextTier: MasteryTierDef | null = null;
 
@@ -223,7 +342,6 @@ export default function BrawlStarsMasteryCalculator() {
     const pointsToNextTier = nextTier ? Math.max(0, nextTier.pointsRequired - safeCurrent) : 0;
     const pointsToTarget = Math.max(0, targetTier.pointsRequired - safeCurrent);
 
-    // Effective points per win (with Star Player +20% weight and event multiplier)
     const starBonusFactor = 1 + (Math.max(0, Math.min(100, starPlayerRatePct)) / 100) * 0.2;
     const estPointsPerWin = basePointsPerWin * starBonusFactor * eventMultiplier;
     const winProb = Math.max(0.05, Math.min(1, winRatePct / 100));
@@ -242,7 +360,6 @@ export default function BrawlStarsMasteryCalculator() {
         ? Math.ceil(pointsToTarget / effectiveDailyPoints)
         : 0;
 
-    // Rewards between safeCurrent and targetTier.pointsRequired
     const upcomingTiers = MASTERY_TIERS.filter(
       (t) => t.pointsRequired > safeCurrent && t.pointsRequired <= targetTier.pointsRequired
     );
@@ -258,9 +375,6 @@ export default function BrawlStarsMasteryCalculator() {
       (sum, t) => sum + (rarityBracket === 'high' ? t.creditsHigh : t.creditsStd),
       0
     );
-    const upcomingCosmetics = upcomingTiers
-      .map((t) => (t.cosmetic !== '—' ? `${t.name}: ${t.cosmetic}` : null))
-      .filter((x): x is string => Boolean(x));
 
     const targetPct =
       targetTier.pointsRequired > 0
@@ -278,14 +392,12 @@ export default function BrawlStarsMasteryCalculator() {
       estPointsPerMatch,
       winsNeeded,
       matchesNeeded,
-      rawDailyPoints,
       effectiveDailyPoints,
       hitsDailyCap,
       daysNeeded,
       remainingCoins,
       remainingPP,
       remainingCredits,
-      upcomingCosmetics,
       targetPct,
     };
   }, [
@@ -301,400 +413,485 @@ export default function BrawlStarsMasteryCalculator() {
 
   return (
     <div className="space-y-6">
-      {/* Top Quick Bracket & Event Bar */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/75 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-zinc-400 mr-1">Est. Win Bracket:</span>
-          {BRACKET_PRESETS.map((bp) => (
-            <button
-              key={bp.id}
-              type="button"
-              onClick={() => setBasePointsPerWin(bp.points)}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                basePointsPerWin === bp.points
-                  ? 'bg-amber-500 border-amber-400 text-zinc-950 font-bold'
-                  : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white'
-              }`}
-            >
-              {bp.label}
-            </button>
-          ))}
+      {/* System Mode Switcher */}
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSystemMode('records')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              systemMode === 'records'
+                ? 'bg-amber-500 text-zinc-950 shadow-md shadow-amber-500/20'
+                : 'bg-zinc-950 border border-zinc-800 text-zinc-400 hover:text-white'
+            }`}
+          >
+            <Flame className="w-3.5 h-3.5" />
+            <span>Records System (Live)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSystemMode('mastery')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              systemMode === 'mastery'
+                ? 'bg-amber-500 text-zinc-950 shadow-md shadow-amber-500/20'
+                : 'bg-zinc-950 border border-zinc-800 text-zinc-400 hover:text-white'
+            }`}
+          >
+            <History className="w-3.5 h-3.5" />
+            <span>Mastery Archive (Removed Jun 24, 2025)</span>
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={resetDefaults}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset</span>
-        </button>
-      </div>
-
-      {/* Inputs + KPIs */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Inputs */}
-        <div className="lg:col-span-6 rounded-2xl border border-zinc-800 bg-zinc-900/75 p-5 space-y-4">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <Award className="w-4 h-4 text-amber-400" />
-            <span>Mastery Progress &amp; Match Pace</span>
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="block space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-zinc-400">Current Mastery Points</span>
-                <span className="text-zinc-400 font-mono tabular-nums">
-                  {calc.achievedTier ? calc.achievedTier.name : 'Unranked'}
-                </span>
-              </div>
-              <input
-                type="number"
-                min={0}
-                max={24800}
-                value={currentPoints}
-                onChange={(e) =>
-                  setCurrentPoints(Math.max(0, Math.min(24800, Number(e.target.value) || 0)))
-                }
-                className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-mono tabular-nums focus:border-amber-500 focus:outline-none"
-              />
-            </label>
-
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-zinc-400 block">Target Mastery Tier</span>
-              <select
-                value={targetTierId}
-                onChange={(e) => setTargetTierId(e.target.value)}
-                className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-semibold focus:border-amber-500 focus:outline-none"
-              >
-                {MASTERY_TIERS.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name} ({formatNum(t.pointsRequired)} pts)
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-zinc-400 block">
-                Est. Base Points / Win
-              </span>
-              <input
-                type="number"
-                min={5}
-                max={200}
-                value={basePointsPerWin}
-                onChange={(e) =>
-                  setBasePointsPerWin(Math.max(5, Math.min(200, Number(e.target.value) || 5)))
-                }
-                className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-mono tabular-nums focus:border-amber-500 focus:outline-none"
-              />
-            </label>
-
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-zinc-400 block">
-                Estimated Win Rate (%)
-              </span>
-              <input
-                type="number"
-                min={10}
-                max={100}
-                value={winRatePct}
-                onChange={(e) =>
-                  setWinRatePct(Math.max(10, Math.min(100, Number(e.target.value) || 10)))
-                }
-                className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-mono tabular-nums focus:border-amber-500 focus:outline-none"
-              />
-            </label>
-
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-zinc-400 block">
-                Star Player Frequency (%)
-              </span>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                value={starPlayerRatePct}
-                onChange={(e) =>
-                  setStarPlayerRatePct(Math.max(0, Math.min(100, Number(e.target.value) || 0)))
-                }
-                className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-mono tabular-nums focus:border-amber-500 focus:outline-none"
-              />
-            </label>
-
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-zinc-400 block">Matches Played / Day</span>
-              <input
-                type="number"
-                min={1}
-                max={200}
-                value={matchesPerDay}
-                onChange={(e) =>
-                  setMatchesPerDay(Math.max(1, Math.min(200, Number(e.target.value) || 1)))
-                }
-                className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-mono tabular-nums focus:border-amber-500 focus:outline-none"
-              />
-            </label>
-          </div>
-
-          {/* Mastery Madness + Rarity Reward Scale */}
-          <div className="pt-3 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="space-y-1.5">
-              <span className="font-semibold text-zinc-400 block">Mastery Madness Event</span>
-              <div className="flex gap-1.5">
-                {[1, 1.5, 2].map((mult) => (
-                  <button
-                    key={mult}
-                    type="button"
-                    onClick={() => setEventMultiplier(mult)}
-                    className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer ${
-                      eventMultiplier === mult
-                        ? 'bg-violet-600 border-violet-500 text-white'
-                        : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white'
-                    }`}
-                  >
-                    {mult === 1 ? '1× Normal' : `${mult}× Event`}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <span className="font-semibold text-zinc-400 block">Brawler Reward Bracket</span>
-              <div className="flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setRarityBracket('standard')}
-                  className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer ${
-                    rarityBracket === 'standard'
-                      ? 'bg-sky-600 border-sky-500 text-white'
-                      : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white'
-                  }`}
-                >
-                  Rare–Epic
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRarityBracket('high')}
-                  className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer ${
-                    rarityBracket === 'high'
-                      ? 'bg-sky-600 border-sky-500 text-white'
-                      : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white'
-                  }`}
-                >
-                  Mythic–Leg.
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Results + Rewards Planner */}
-        <div className="lg:col-span-6 space-y-5">
-          {/* Primary Grind Output */}
-          <div className="rounded-2xl border border-amber-500/30 bg-zinc-900/80 p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="text-xs font-semibold text-zinc-400">
-                  Target Progress ({calc.targetTier.name})
-                </div>
-                <div className="text-xl font-extrabold text-white mt-0.5 font-mono tabular-nums">
-                  {formatNum(calc.safeCurrent)} / {formatNum(calc.targetTier.pointsRequired)} pts
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-xs text-zinc-400">Next Milestone</div>
-                <div className="text-sm font-bold text-amber-300 font-mono tabular-nums">
-                  {calc.nextTier
-                    ? `${calc.nextTier.name} (+${formatNum(calc.pointsToNextTier)} pts)`
-                    : 'Gold III Maxed'}
-                </div>
-              </div>
-            </div>
-
-            <div className="h-2.5 rounded-full bg-zinc-950 border border-zinc-800 overflow-hidden">
-              <div
-                className="h-full bg-amber-400 transition-all"
-                style={{ width: `${calc.targetPct}%` }}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <div className="text-[11px] text-zinc-400">Points Needed</div>
-                <div className="mt-1 text-lg font-extrabold text-amber-300 font-mono tabular-nums">
-                  {formatNum(calc.pointsToTarget)}
-                </div>
-              </div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <div className="text-[11px] text-zinc-400">Est. Wins</div>
-                <div className="mt-1 text-lg font-extrabold text-emerald-300 font-mono tabular-nums">
-                  {formatNum(calc.winsNeeded)}
-                </div>
-              </div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <div className="text-[11px] text-zinc-400">Total Matches</div>
-                <div className="mt-1 text-lg font-extrabold text-white font-mono tabular-nums">
-                  {formatNum(calc.matchesNeeded)}
-                </div>
-              </div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <div className="text-[11px] text-zinc-400 flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-sky-400" />
-                  <span>Days Needed</span>
-                </div>
-                <div className="mt-1 text-lg font-extrabold text-sky-300 font-mono tabular-nums">
-                  {calc.daysNeeded} {calc.daysNeeded === 1 ? 'day' : 'days'}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 pt-2 border-t border-zinc-800">
-              <span>
-                Est. Avg Gain:{' '}
-                <strong className="text-white font-mono tabular-nums">
-                  {calc.estPointsPerWin.toFixed(1)} pts/win
-                </strong>{' '}
-                ·{' '}
-                <strong className="text-white font-mono tabular-nums">
-                  {calc.estPointsPerMatch.toFixed(1)} pts/match
-                </strong>
-              </span>
-              <span className="font-mono tabular-nums">
-                ~{formatNum(calc.effectiveDailyPoints)} pts/day
-                {calc.hitsDailyCap ? ' (6,000 cap)' : ''}
-              </span>
-            </div>
-          </div>
-
-          {/* Rewards Planner */}
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/75 p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Coins className="w-4 h-4 text-amber-400" />
-                <span>Remaining Rewards Planner (To {calc.targetTier.name})</span>
-              </h3>
-              <span className="text-[11px] text-zinc-400">
-                {rarityBracket === 'high' ? 'Mythic / Legendary' : 'Rare / Super Rare / Epic'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <div className="text-[11px] text-zinc-400">Coins Left</div>
-                <div className="mt-1 text-base font-extrabold text-amber-300 font-mono tabular-nums">
-                  +{formatNum(calc.remainingCoins)}
-                </div>
-              </div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <div className="text-[11px] text-zinc-400">Power Points</div>
-                <div className="mt-1 text-base font-extrabold text-fuchsia-300 font-mono tabular-nums">
-                  +{formatNum(calc.remainingPP)}
-                </div>
-              </div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <div className="text-[11px] text-zinc-400">Credits Left</div>
-                <div className="mt-1 text-base font-extrabold text-sky-300 font-mono tabular-nums">
-                  +{formatNum(calc.remainingCredits)}
-                </div>
-              </div>
-            </div>
-
-            {calc.upcomingCosmetics.length > 0 && (
-              <div className="text-xs text-zinc-300 flex items-center gap-2 pt-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>Upcoming Cosmetics: {calc.upcomingCosmetics.join(' · ')}</span>
-              </div>
-            )}
-
-            <p className="text-[11px] text-zinc-400 leading-relaxed">
-              Point thresholds, reward quantities, daily cap (~6,000 pts), and per-win gains are
-              practical estimates and vary by trophy bracket, Ranked tier, Star Player rate, and
-              Supercell updates.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Mastery Tier Thresholds Table */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/75 p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-amber-400" />
-            <span>Mastery Tier Thresholds &amp; Rewards Table (Est.)</span>
-          </h3>
-          <span className="text-xs text-zinc-400">
-            Click any tier row target button to jump your goal
+        <div className="text-[11px] text-zinc-400 flex items-center gap-1.5">
+          <Info className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span>
+            {systemMode === 'records'
+              ? 'Win-based progression (20–300 wins = 920 Record Points)'
+              : 'Legacy point grind (Bronze I–Gold III, 24,800 pts)'}
           </span>
         </div>
+      </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-zinc-800 text-zinc-400">
-                <th className="py-2.5 pr-3 font-semibold">Tier</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Threshold (Est.)</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Points Remaining</th>
-                <th className="py-2.5 px-3 font-semibold">Est. Milestone Reward</th>
-                <th className="py-2.5 pl-3 font-semibold text-right">Status / Goal</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/70">
-              {MASTERY_TIERS.map((tier) => {
-                const isDone = calc.safeCurrent >= tier.pointsRequired;
-                const isGoal = tier.id === calc.targetTier.id;
-                const gap = Math.max(0, tier.pointsRequired - calc.safeCurrent);
-                const rewardText =
-                  rarityBracket === 'high' ? tier.highRarityReward : tier.standardReward;
+      {/* ============================================================== */}
+      {/* MODE 1: RECORDS SYSTEM (LIVE)                                  */}
+      {/* ============================================================== */}
+      {systemMode === 'records' && (
+        <div className="space-y-6">
+          {/* Live Records Banner */}
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4 text-xs text-amber-200 flex items-start gap-3">
+            <Trophy className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-bold text-amber-300">
+                Live Records System (Replaced Mastery on June 24, 2025)
+              </p>
+              <p className="text-zinc-300 leading-relaxed">
+                Supercell officially replaced the old Mastery point grind with <strong>Records</strong> on June 24, 2025. Brawler progression is now pure win-based (20 to 300 wins = 920 Record Points per brawler), feeding your global Record Level and Battle Card frames. Brawler Titles now unlock at <strong>Prestige 1 (1,000 Trophies)</strong>, while Coins, Power Points, and Credits were moved to Trophy Road and Starr Drops.
+              </p>
+            </div>
+          </div>
 
-                return (
-                  <tr
-                    key={tier.id}
-                    className={
-                      isGoal
-                        ? 'bg-amber-500/10 text-white'
-                        : isDone
-                        ? 'text-zinc-300'
-                        : 'text-zinc-400 hover:bg-zinc-950/60'
+          {/* Records Input + KPIs */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Left: Inputs */}
+            <div className="lg:col-span-6 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 space-y-4">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Target className="w-4 h-4 text-amber-400" />
+                <span>Brawler Record Wins &amp; Daily Match Pace</span>
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="block space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-zinc-400">Current Wins on Brawler</span>
+                    <span className="text-amber-300 font-mono font-bold">
+                      {recordsCalc.currentMilestone ? recordsCalc.currentMilestone.tierName : 'Unranked'}
+                    </span>
+                  </div>
+                  <input
+                    type="number"
+                    min={0}
+                    max={300}
+                    value={currentWins}
+                    onChange={(e) =>
+                      setCurrentWins(Math.max(0, Math.min(300, Number(e.target.value) || 0)))
                     }
+                    className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-mono tabular-nums focus:border-amber-500 focus:outline-none"
+                  />
+                  <div className="flex gap-1.5 pt-1">
+                    {[20, 50, 100, 200, 300].map((w) => (
+                      <button
+                        key={w}
+                        type="button"
+                        onClick={() => setCurrentWins(w)}
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                          currentWins === w
+                            ? 'bg-amber-500/20 border-amber-500 text-amber-300'
+                            : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white'
+                        }`}
+                      >
+                        {w}w
+                      </button>
+                    ))}
+                  </div>
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold text-zinc-400 block">Target Milestone</span>
+                  <select
+                    value={targetMilestoneId}
+                    onChange={(e) => setTargetMilestoneId(e.target.value)}
+                    className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-semibold focus:border-amber-500 focus:outline-none"
                   >
-                    <td className="py-2.5 pr-3 font-bold whitespace-nowrap">{tier.name}</td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-amber-300">
-                      {formatNum(tier.pointsRequired)} pts
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">
-                      {isDone ? '0 pts' : `+${formatNum(gap)} pts`}
-                    </td>
-                    <td className="py-2.5 px-3">{rewardText}</td>
-                    <td className="py-2.5 pl-3 text-right whitespace-nowrap">
-                      {isDone ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Unlocked</span>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setTargetTierId(tier.id)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
-                            isGoal
-                              ? 'bg-amber-500 border-amber-400 text-zinc-950'
-                              : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white'
-                          }`}
-                        >
-                          <Target className="w-3 h-3" />
-                          <span>{isGoal ? 'Target' : 'Set Goal'}</span>
-                        </button>
-                      )}
-                    </td>
+                    {RECORD_MILESTONES.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.tierName} ({m.winsRequired} wins · {m.cumulativePoints} pts)
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-zinc-400">Estimated Win Rate</span>
+                    <span className="text-white font-mono">{recordWinRatePct}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={20}
+                    max={95}
+                    step={1}
+                    value={recordWinRatePct}
+                    onChange={(e) => setRecordWinRatePct(Number(e.target.value))}
+                    className="w-full accent-amber-500 cursor-pointer"
+                  />
+                </label>
+
+                <label className="block space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-zinc-400">Matches Played / Day</span>
+                    <span className="text-white font-mono">{recordMatchesPerDay} / day</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={50}
+                    step={1}
+                    value={recordMatchesPerDay}
+                    onChange={(e) => setRecordMatchesPerDay(Number(e.target.value))}
+                    className="w-full accent-amber-500 cursor-pointer"
+                  />
+                </label>
+              </div>
+
+              <div className="pt-3 border-t border-zinc-800 text-xs text-zinc-400 flex items-center justify-between">
+                <span>Total Brawler Points: <strong>920 pts</strong></span>
+                <span>Title at: <strong className="text-amber-300">Prestige 1 (1,000 Trophies)</strong></span>
+              </div>
+            </div>
+
+            {/* Right: Results Cards */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="rounded-2xl border border-amber-500/30 bg-zinc-900/80 p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-semibold text-zinc-400">
+                      Target Milestone ({recordsCalc.target.tierName})
+                    </div>
+                    <div className="text-2xl font-black text-white mt-0.5 font-mono">
+                      {recordsCalc.safeWins} / {recordsCalc.target.winsRequired} Wins
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xs text-zinc-400">Record Points Earned</div>
+                    <div className="text-lg font-bold text-amber-300 font-mono">
+                      {recordsCalc.currentRecordPoints} / {recordsCalc.target.cumulativePoints} pts
+                    </div>
+                  </div>
+                </div>
+
+                <div className="h-2.5 rounded-full bg-zinc-950 border border-zinc-800 overflow-hidden">
+                  <div
+                    className="h-full bg-amber-400 transition-all duration-300"
+                    style={{ width: `${recordsCalc.progressPct}%` }}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                    <div className="text-[11px] text-zinc-400">Wins Needed</div>
+                    <div className="mt-1 text-lg font-extrabold text-emerald-300 font-mono">
+                      {recordsCalc.winsToTarget}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                    <div className="text-[11px] text-zinc-400">Est. Matches</div>
+                    <div className="mt-1 text-lg font-extrabold text-white font-mono">
+                      {recordsCalc.matchesNeeded}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                    <div className="text-[11px] text-zinc-400">Est. Days</div>
+                    <div className="mt-1 text-lg font-extrabold text-amber-300 font-mono">
+                      {recordsCalc.daysNeeded}d
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                    <div className="text-[11px] text-zinc-400">Points Remaining</div>
+                    <div className="mt-1 text-lg font-extrabold text-sky-300 font-mono">
+                      +{recordsCalc.remainingPoints}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80 text-xs text-zinc-300 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                    Target Reward: <strong>{recordsCalc.target.reward}</strong>
+                  </span>
+                  <span className="text-zinc-500 text-[11px]">Rank Independent</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Records Milestones Reference Table */}
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/75 p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <Award className="w-5 h-5 text-amber-400" />
+                <span>Brawl Stars Records Milestones &amp; Rewards (Live System)</span>
+              </h3>
+              <span className="text-xs text-zinc-400">Max 920 Record Points per Brawler</span>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-zinc-800">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-zinc-950 text-zinc-400">
+                  <tr className="border-b border-zinc-800">
+                    <th className="py-3 px-4 font-semibold">Milestone</th>
+                    <th className="py-3 px-4 font-semibold text-right">Wins Required</th>
+                    <th className="py-3 px-4 font-semibold text-right">Record Points</th>
+                    <th className="py-3 px-4 font-semibold">Reward Unlocked</th>
+                    <th className="py-3 px-4 font-semibold text-right">Status / Set Target</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/70 text-zinc-200">
+                  {RECORD_MILESTONES.map((m) => {
+                    const isUnlocked = recordsCalc.safeWins >= m.winsRequired;
+                    const isTarget = m.id === recordsCalc.target.id;
+                    return (
+                      <tr
+                        key={m.id}
+                        className={
+                          isTarget
+                            ? 'bg-amber-500/10 text-white'
+                            : isUnlocked
+                            ? 'text-zinc-300'
+                            : 'text-zinc-400 hover:bg-zinc-950/60'
+                        }
+                      >
+                        <td className="py-3 px-4 font-bold whitespace-nowrap">
+                          {m.tierName}
+                          {isUnlocked && (
+                            <span className="ml-2 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
+                              Unlocked
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono font-bold text-amber-300">
+                          {m.winsRequired} wins
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono">
+                          +{m.recordPoints} pts ({m.cumulativePoints} total)
+                        </td>
+                        <td className="py-3 px-4">{m.reward}</td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          {isUnlocked ? (
+                            <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Complete</span>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setTargetMilestoneId(m.id)}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
+                                isTarget
+                                  ? 'bg-amber-500 border-amber-400 text-zinc-950 font-bold'
+                                  : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white'
+                              }`}
+                            >
+                              <Target className="w-3 h-3" />
+                              <span>{isTarget ? 'Target' : 'Set Goal'}</span>
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
-      </section>
+      )}
+
+      {/* ============================================================== */}
+      {/* MODE 2: HISTORICAL MASTERY ARCHIVE (REMOVED JUNE 24, 2025)    */}
+      {/* ============================================================== */}
+      {systemMode === 'mastery' && (
+        <div className="space-y-6">
+          {/* Historical Warning Notice */}
+          <div className="rounded-2xl border border-rose-500/30 bg-rose-950/20 p-4 text-xs text-rose-200 flex items-start gap-3">
+            <History className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-bold text-rose-300">
+                Historical Archive: Mastery Track (Retired June 24, 2025)
+              </p>
+              <p className="text-zinc-300 leading-relaxed">
+                The legacy 24,800-point Mastery progression track (Bronze I through Gold III) was officially removed from Brawl Stars on June 24, 2025 and replaced with the win-based Records system. This archive calculator is preserved for historical reference and legacy progression comparison.
+              </p>
+            </div>
+          </div>
+
+          {/* Top Quick Bracket Bar */}
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/75 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-zinc-400 mr-1">Historical Win Bracket:</span>
+              {BRACKET_PRESETS.map((bp) => (
+                <button
+                  key={bp.id}
+                  type="button"
+                  onClick={() => setBasePointsPerWin(bp.points)}
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    basePointsPerWin === bp.points
+                      ? 'bg-amber-500 border-amber-400 text-zinc-950 font-bold'
+                      : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  {bp.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentPoints(1500);
+                setTargetTierId('gold-3');
+                setBasePointsPerWin(60);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset Archive</span>
+            </button>
+          </div>
+
+          {/* Inputs + KPIs */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Left: Inputs */}
+            <div className="lg:col-span-6 rounded-2xl border border-zinc-800 bg-zinc-900/75 p-5 space-y-4">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Award className="w-4 h-4 text-amber-400" />
+                <span>Historical Points &amp; Match Pace</span>
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="block space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-zinc-400">Mastery Points</span>
+                    <span className="text-zinc-400 font-mono tabular-nums">
+                      {legacyCalc.achievedTier ? legacyCalc.achievedTier.name : 'Unranked'}
+                    </span>
+                  </div>
+                  <input
+                    type="number"
+                    min={0}
+                    max={24800}
+                    value={currentPoints}
+                    onChange={(e) =>
+                      setCurrentPoints(Math.max(0, Math.min(24800, Number(e.target.value) || 0)))
+                    }
+                    className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-mono tabular-nums focus:border-amber-500 focus:outline-none"
+                  />
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold text-zinc-400 block">Target Tier</span>
+                  <select
+                    value={targetTierId}
+                    onChange={(e) => setTargetTierId(e.target.value)}
+                    className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-semibold focus:border-amber-500 focus:outline-none"
+                  >
+                    {MASTERY_TIERS.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name} ({formatNum(t.pointsRequired)} pts)
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold text-zinc-400 block">
+                    Points / Win
+                  </span>
+                  <input
+                    type="number"
+                    min={5}
+                    max={200}
+                    value={basePointsPerWin}
+                    onChange={(e) =>
+                      setBasePointsPerWin(Math.max(5, Math.min(200, Number(e.target.value) || 5)))
+                    }
+                    className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-mono tabular-nums focus:border-amber-500 focus:outline-none"
+                  />
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold text-zinc-400 block">
+                    Estimated Win Rate (%)
+                  </span>
+                  <input
+                    type="number"
+                    min={10}
+                    max={100}
+                    value={winRatePct}
+                    onChange={(e) =>
+                      setWinRatePct(Math.max(10, Math.min(100, Number(e.target.value) || 10)))
+                    }
+                    className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white font-mono tabular-nums focus:border-amber-500 focus:outline-none"
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Right: Results */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-semibold text-zinc-400">
+                      Target Milestone ({legacyCalc.targetTier.name})
+                    </div>
+                    <div className="text-xl font-extrabold text-white font-mono mt-0.5">
+                      {formatNum(legacyCalc.safeCurrent)} / {formatNum(legacyCalc.targetTier.pointsRequired)} pts
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xs text-zinc-400">Points Remaining</div>
+                    <div className="text-lg font-bold text-amber-300 font-mono">
+                      +{formatNum(legacyCalc.pointsToTarget)}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 text-center">
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                    <div className="text-[11px] text-zinc-400">Wins Needed</div>
+                    <div className="mt-1 text-base font-extrabold text-emerald-300 font-mono">
+                      {formatNum(legacyCalc.winsNeeded)}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                    <div className="text-[11px] text-zinc-400">Matches Needed</div>
+                    <div className="mt-1 text-base font-extrabold text-white font-mono">
+                      {formatNum(legacyCalc.matchesNeeded)}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                    <div className="text-[11px] text-zinc-400">Days (~6k Cap)</div>
+                    <div className="mt-1 text-base font-extrabold text-amber-300 font-mono">
+                      {legacyCalc.daysNeeded}d
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

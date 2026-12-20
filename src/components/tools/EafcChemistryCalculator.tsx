@@ -403,13 +403,9 @@ export default function EafcChemistryCalculator() {
                     <div className="text-left lg:text-right">
                       <div className="text-[11px] font-mono text-[var(--muted)]">
                         {p.inPosition ? (
-                          p.cardType === 'Regular' ? (
-                            <span>
-                              C:{res.clubPoints} N:{res.nationPoints} L:{res.leaguePoints}
-                            </span>
-                          ) : (
+                          p.cardType !== 'Regular' ? (
                             <span className="text-violet-300">{p.cardType} 3/3</span>
-                          )
+                          ) : null
                         ) : (
                           <span className="text-rose-300">0 chem (links active)</span>
                         )}

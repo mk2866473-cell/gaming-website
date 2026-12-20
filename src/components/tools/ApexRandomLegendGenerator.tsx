@@ -42,10 +42,11 @@ const ALL_LEGENDS: LegendInfo[] = [
   { id: 'crypto', name: 'Crypto', legendClass: 'Recon', title: 'Surveillance Expert', tactical: 'Surveillance Drone', ultimate: 'Drone EMP', passive: 'Neurolink', playstyle: 'Remote beacon scans, banner recovery, and 50-shield EMPs.' },
   { id: 'seer', name: 'Seer', legendClass: 'Recon', title: 'Ambush Artist', tactical: 'Focus of Attention', ultimate: 'Exhibit', passive: 'Heartseeker', playstyle: 'Audio heartbeat detection and zone wallhack domes.' },
   { id: 'vantage', name: 'Vantage', legendClass: 'Recon', title: 'Survivalist Sniper', tactical: 'Echo Relocation', ultimate: 'Sniper’s Mark', passive: 'Spotter’s Lens', playstyle: 'Bullet-drop preview and 15% team damage marks.' },
+  { id: 'sparrow', name: 'Sparrow', legendClass: 'Recon', title: 'Phantom Archer', tactical: 'Tracker Dart', ultimate: 'Stinger Bolt', passive: 'Double Jump', playstyle: 'Double-jump agility with Tracker Dart remote Survey Beacon scans and AoE shock traps.' },
 
   // Support
   { id: 'newcastle', name: 'Newcastle', legendClass: 'Support', title: 'Heroic Defender', tactical: 'Mobile Shield', ultimate: 'Castle Wall', passive: 'Retrieve the Wounded', playstyle: 'Shielded revive drag and instant fortified castle ramparts.' },
-  { id: 'lifeline', name: 'Lifeline', legendClass: 'Support', title: 'Combat Medic', tactical: 'D.O.C. Heal Drone', ultimate: 'Care Package / Halo Shield', passive: 'Combat Revive', playstyle: 'Hands-free double revives and fast reset sustains.' },
+  { id: 'lifeline', name: 'Lifeline', legendClass: 'Support', title: 'Combat Medic', tactical: 'D.O.C. Heal Drone (Follow)', ultimate: 'D.O.C. Halo Shield', passive: 'Combat Revive & Glide', playstyle: 'Hands-free drone revives, combat gliding, and 360° Halo fast-heal dome.' },
   { id: 'conduit', name: 'Conduit', legendClass: 'Support', title: 'Shield Healer', tactical: 'Radiant Transfer', ultimate: 'Energy Barricade', passive: 'Savior’s Speed', playstyle: 'Mid-fight temporary shield boosts and zone-blocking jammers.' },
   { id: 'loba', name: 'Loba', legendClass: 'Support', title: 'Translocating Thief', tactical: 'Burglar’s Best Friend', ultimate: 'Black Market Boutique', passive: 'Eye for Quality', playstyle: 'Infinite endgame ammo/shields and instant POI looting.' },
   { id: 'gibraltar', name: 'Gibraltar', legendClass: 'Support', title: 'Shielded Fortress', tactical: 'Dome of Protection', ultimate: 'Defensive Bombardment', passive: 'Gun Shield', playstyle: '360° bubble protection and heavy air-strike finishes.' },

@@ -4,11 +4,12 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Clock, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import {
   TrackedEvolution,
   computeEvolutionProgress,
   computeOverallEvolutionSummary,
+  validateSavedEvolutions,
 } from '../../data/eafcSquadAndEvolutionData';
 
 const LOCAL_STORAGE_KEY = 'eafc-evolution-tracker-v1';
@@ -29,20 +30,37 @@ const DEFAULT_STARTER_EVOLUTIONS: TrackedEvolution[] = [
   },
 ];
 
-function loadSavedEvolutions(): TrackedEvolution[] {
+interface InitialEvolutionState {
+  evolutions: TrackedEvolution[];
+  loadWarning: string | null;
+}
+
+function loadSavedEvolutions(): InitialEvolutionState {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!raw) return DEFAULT_STARTER_EVOLUTIONS;
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return DEFAULT_STARTER_EVOLUTIONS;
-    return parsed;
+    if (!raw) {
+      return { evolutions: DEFAULT_STARTER_EVOLUTIONS, loadWarning: null };
+    }
+    const parsed: unknown = JSON.parse(raw);
+    const validated = validateSavedEvolutions(parsed, DEFAULT_STARTER_EVOLUTIONS);
+    return {
+      evolutions: validated.evolutions,
+      loadWarning: validated.wasCorrupted
+        ? 'Some invalid or corrupted saved Evolution data in your browser was safely repaired.'
+        : null,
+    };
   } catch {
-    return DEFAULT_STARTER_EVOLUTIONS;
+    return {
+      evolutions: DEFAULT_STARTER_EVOLUTIONS,
+      loadWarning: 'Saved Evolution data was corrupted and reset to starter defaults.',
+    };
   }
 }
 
 export default function EafcEvolutionTracker() {
-  const [evolutions, setEvolutions] = useState<TrackedEvolution[]>(loadSavedEvolutions);
+  const [initialState] = useState<InitialEvolutionState>(() => loadSavedEvolutions());
+  const [evolutions, setEvolutions] = useState<TrackedEvolution[]>(initialState.evolutions);
+  const [loadWarning, setLoadWarning] = useState<string | null>(initialState.loadWarning);
   const [newEvolutionName, setNewEvolutionName] = useState('');
   const [newObjectiveByEvoId, setNewObjectiveByEvoId] = useState<Record<string, string>>({});
 
@@ -150,6 +168,7 @@ export default function EafcEvolutionTracker() {
 
   const handleReset = () => {
     setEvolutions(DEFAULT_STARTER_EVOLUTIONS);
+    setLoadWarning(null);
     setNewEvolutionName('');
     setNewObjectiveByEvoId({});
   };
@@ -178,6 +197,25 @@ export default function EafcEvolutionTracker() {
           <RotateCcw className="w-3.5 h-3.5" /> Reset Tracker
         </button>
       </div>
+
+      {loadWarning && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-xs text-amber-200"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>{loadWarning}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLoadWarning(null)}
+            className="text-[11px] font-semibold text-amber-300 hover:underline shrink-0 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Overall Summary KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

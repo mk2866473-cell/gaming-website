@@ -6,18 +6,14 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
-  Calendar,
   Clock,
   Coins,
   Gem,
   Hammer,
-  HelpCircle,
   Info,
   Layers,
   RotateCcw,
   Sparkles,
-  Swords,
-  TrendingUp,
 } from 'lucide-react';
 
 export type WeaponRarity = 3 | 4 | 5;
@@ -160,7 +156,6 @@ export interface WeaponEnhancementResult {
   totalMoraApprox: number;
   ascensionsPassedCount: number;
   blacksmithForgingDays: number;
-  estimatedDomainDaysRange: string;
 }
 
 // Compute cumulative XP at an arbitrary level (1 to 90) using the milestone bracket curve
@@ -223,7 +218,6 @@ export function calculateWeaponEnhancement(
     totalMoraApprox: 0,
     ascensionsPassedCount: 0,
     blacksmithForgingDays: 0,
-    estimatedDomainDaysRange: '—',
   });
 
   if (![3, 4, 5].includes(rarity)) {
@@ -302,27 +296,6 @@ export function calculateWeaponEnhancement(
   const blacksmithForgingDays =
     mysticOresNeededSolo > 0 ? Number((mysticOresNeededSolo / 30).toFixed(1)) : 0;
 
-  // Domain farming days estimate (rough guidance only):
-  // At WL8 domain IV (~20 resin/run):
-  // 5★ full 1->90 takes ~3–4 domain farming days (~500–600 resin)
-  // 4★ full 1->90 takes ~2–3 domain farming days (~360–480 resin)
-  // 3★ full 1->90 takes ~1–2 domain farming days (~200–320 resin)
-  let estimatedDomainDaysRange = '1–2 days';
-  const bracketFraction =
-    TOTAL_APPROX_XP[rarity] > 0 ? rawEstimatedXpNeeded / TOTAL_APPROX_XP[rarity] : 1;
-
-  if (rarity === 5) {
-    if (bracketFraction > 0.7) estimatedDomainDaysRange = '~3–4 days';
-    else if (bracketFraction > 0.4) estimatedDomainDaysRange = '~2–3 days';
-    else estimatedDomainDaysRange = '~1–2 days';
-  } else if (rarity === 4) {
-    if (bracketFraction > 0.7) estimatedDomainDaysRange = '~2–3 days';
-    else if (bracketFraction > 0.4) estimatedDomainDaysRange = '~1–2 days';
-    else estimatedDomainDaysRange = '~1 day';
-  } else {
-    estimatedDomainDaysRange = bracketFraction > 0.5 ? '~1–2 days' : '<1 day';
-  }
-
   return {
     valid: true,
     rarityUsed: rarity,
@@ -348,7 +321,6 @@ export function calculateWeaponEnhancement(
     totalMoraApprox,
     ascensionsPassedCount,
     blacksmithForgingDays,
-    estimatedDomainDaysRange,
   };
 }
 
@@ -785,52 +757,22 @@ export default function GenshinWeaponEnhancementCalculator() {
                 </div>
               </div>
 
-              {/* Domain Farming & Blacksmith Rough Guidance Note */}
+              {/* Blacksmith Daily Forging Limit */}
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text)]">
-                    <Calendar className="w-4 h-4 text-[var(--primary-light)]" />
-                    Domain Farming Days &amp; Blacksmith Time (Rough Guidance)
+                    <Clock className="w-4 h-4 text-purple-400" />
+                    Blacksmith Daily Forging Limit
                   </div>
-                  <span className="text-[11px] text-amber-300 font-medium">
-                    Estimated guidance only
+                  <span className="text-[11px] font-mono text-purple-300 font-semibold">
+                    ~{result.blacksmithForgingDays} forging days (at 30 ores/day)
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 space-y-1">
-                    <div className="font-semibold text-[var(--text)] flex items-center gap-1.5">
-                      <Swords className="w-3.5 h-3.5 text-rose-400" />
-                      Weapon Material Domain Farming
-                    </div>
-                    <div className="text-base font-bold font-mono text-[var(--primary-light)] tabular-nums">
-                      {result.estimatedDomainDaysRange}
-                    </div>
-                    <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-                      Rough guidance only: Weapon ascension materials rotate on specific days (Mon/Thu, Tue/Fri, Wed/Sat, all open Sun). Drop rates vary with RNG and crafting refunds.
-                    </p>
-                  </div>
-
-                  <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 space-y-1">
-                    <div className="font-semibold text-[var(--text)] flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-purple-400" />
-                      Blacksmith Daily Forging Limit
-                    </div>
-                    <div className="text-base font-bold font-mono text-purple-300 tabular-nums">
-                      ~{result.blacksmithForgingDays} forging days
-                    </div>
-                    <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-                      Rough guidance only: Forging Mystic Ores is capped at 30 ores per day (300,000 XP) across all blacksmiths.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-[var(--text-soft)] flex items-start gap-2">
-                  <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <div className="leading-relaxed">
-                    <strong className="text-amber-200">Domain farming days note:</strong> Domain farming days estimate only as rough guidance. Actual farming speed depends on world level, Condensed Resin usage, daily resin budget, and specific weekday domain rotations.
-                  </div>
-                </div>
+                <p className="text-xs text-[var(--text-soft)] leading-relaxed">
+                  Forging Mystic Enhancement Ores is capped at 30 ores per day (300,000 XP) across all blacksmiths.
+                  Weapon Domains drop ascension materials on rotating weekdays (not weapon XP ores), so resin/domain days are not estimated from XP.
+                </p>
               </div>
 
               {/* Level Milestone Progression Table */}

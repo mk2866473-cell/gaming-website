@@ -10,6 +10,7 @@ import {
   HelpCircle, ChevronRight, Layers, Box, Flame, Clock
 } from 'lucide-react';
 import { ToolItem } from '../../data/gamesAndTools';
+import { getSinglePullProb } from '../../data/genshinWishSimData';
 
 interface ModularGamingToolProps {
   tool: ToolItem;
@@ -55,15 +56,23 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
   const calculationResult = useMemo(() => {
     // 1. Genshin Wish Pity
     if (tool.id === 'genshin-pity-calculator') {
-      const currentPulls = Math.min(89, Math.max(0, val1));
-      const fates = val2;
+      const currentPulls = Math.min(89, Math.max(0, Math.floor(val1)));
+      const fates = Math.max(0, Math.floor(val2));
       const pullsToSoft = Math.max(0, 74 - currentPulls);
       const pullsToHard = Math.max(0, 90 - currentPulls);
       const guaranteedHard = toggleOption ? pullsToHard : pullsToHard + 90;
       const primosNeeded = Math.max(0, (guaranteedHard - fates) * 160);
-      const probability5Star = currentPulls < 73 
-        ? Math.min(99.9, (1 - Math.pow(1 - 0.006, currentPulls + fates)) * 100)
-        : Math.min(99.9, 32 + (currentPulls - 73) * 6.2);
+
+      // Survival product strictly over upcoming pulls (currentPulls + 1 .. min(90, currentPulls + fates))
+      // so already-spent pulls (1..currentPulls) are never double-counted.
+      let survivalProb = 1.0;
+      if (fates > 0) {
+        const endPull = Math.min(90, currentPulls + fates);
+        for (let pull = currentPulls + 1; pull <= endPull; pull++) {
+          survivalProb *= 1 - getSinglePullProb(pull);
+        }
+      }
+      const probability5Star = (1 - survivalProb) * 100;
 
       return {
         mainLabel: 'Pulls to Guaranteed 5-Star',
@@ -72,7 +81,7 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
         secondaryValue: `${primosNeeded.toLocaleString()} primos`,
         details: [
           { label: 'Pulls to Soft Pity (Pull 74)', value: `${pullsToSoft} pulls` },
-          { label: 'Estimated 5★ Drop Probability', value: `${probability5Star.toFixed(1)}%` },
+          { label: 'Next 5★ Drop Probability (Saved Fates)', value: `${probability5Star.toFixed(1)}%` },
           { label: 'Banner Guarantee Status', value: toggleOption ? 'Guaranteed Featured' : '50/50 Coin Flip' }
         ]
       };
@@ -290,8 +299,8 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
   };
 
   const handleReset = () => {
-    setVal1(tool.id.includes('vbucks') ? 2400 : 50);
-    setVal2(20);
+    setVal1(tool.id.includes('pity') ? 45 : tool.id.includes('vbucks') ? 2400 : 50);
+    setVal2(tool.id.includes('pity') ? 35 : 20);
     setToggleOption(true);
   };
 
@@ -425,7 +434,7 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
                   <input
                     type="range"
                     min={tool.id.includes('elytra') ? 1 : 0}
-                    max={tool.id.includes('elytra') ? 3 : tool.id.includes('sensitivity') ? 3200 : tool.id.includes('resin') ? 200 : 100}
+                    max={tool.id.includes('elytra') ? 3 : tool.id.includes('sensitivity') ? 3200 : tool.id.includes('resin') ? 200 : tool.id.includes('pity') ? 180 : 100}
                     step={tool.id.includes('sensitivity') ? 100 : tool.id.includes('cv') ? 0.2 : 1}
                     value={val2}
                     onChange={(e) => setVal2(parseFloat(e.target.value) || 0)}

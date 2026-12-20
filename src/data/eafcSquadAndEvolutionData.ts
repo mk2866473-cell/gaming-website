@@ -111,6 +111,7 @@ export interface SquadSlotAssignment {
   briefTitle: string;
   briefDetail: string;
   pairedPosition?: string;
+  pairedSlotIndex?: number;
 }
 
 export interface SquadRollConfig {
@@ -139,6 +140,24 @@ export function pickOtherSlotPosition(
 ): string {
   const candidates = positions.filter((_, idx) => idx !== currentIndex);
   return pickRandom(candidates, rng);
+}
+
+export function buildReciprocalClubPairBrief(
+  positions: string[],
+  slotIndex: number,
+  partnerIndex: number
+): SquadSlotAssignment {
+  const position = positions[slotIndex];
+  const partner = positions[partnerIndex];
+  return {
+    slotIndex,
+    position,
+    briefType: 'same-club-pair',
+    briefTitle: 'Same Club Pair',
+    briefDetail: `Must share a club with the ${partner} slot (Slot ${partnerIndex + 1} · reciprocal pair).`,
+    pairedPosition: partner,
+    pairedSlotIndex: partnerIndex,
+  };
 }
 
 export function buildBriefForType(
@@ -175,15 +194,11 @@ export function buildBriefForType(
   }
 
   if (briefType === 'same-club-pair') {
-    const partner = pickOtherSlotPosition(positions, slotIndex, rng);
-    return {
-      slotIndex,
-      position,
-      briefType,
-      briefTitle: 'Same Club Pair',
-      briefDetail: `Must share a club with the ${partner} slot.`,
-      pairedPosition: partner,
-    };
+    const candidates = positions
+      .map((_, idx) => idx)
+      .filter((idx) => idx !== slotIndex);
+    const partnerIndex = pickRandom(candidates, rng);
+    return buildReciprocalClubPairBrief(positions, slotIndex, partnerIndex);
   }
 
   if (briefType === 'icon-hero-wildcard') {
@@ -205,6 +220,51 @@ export function buildBriefForType(
   };
 }
 
+function shuffleIndices(indices: number[], rng: () => number): number[] {
+  const arr = [...indices];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function resolveReciprocalClubPairs(
+  slots: SquadSlotAssignment[],
+  positions: string[],
+  config: SquadRollConfig,
+  protectedSpineIndices: Set<number>,
+  rng: () => number
+): SquadSlotAssignment[] {
+  const next = [...slots];
+  const pairCandidates = shuffleIndices(
+    next
+      .filter((s) => s.briefType === 'same-club-pair' && !protectedSpineIndices.has(s.slotIndex))
+      .map((s) => s.slotIndex),
+    rng
+  );
+
+  // Clear all initial tentative same-club-pair flags first so we pair strictly 2-by-2
+  for (const idx of pairCandidates) {
+    next[idx] = buildBriefForType(
+      pickRandom(['free-pick', 'icon-hero-wildcard'], rng),
+      positions,
+      idx,
+      config,
+      rng
+    );
+  }
+
+  for (let i = 0; i + 1 < pairCandidates.length; i += 2) {
+    const a = pairCandidates[i];
+    const b = pairCandidates[i + 1];
+    next[a] = buildReciprocalClubPairBrief(positions, a, b);
+    next[b] = buildReciprocalClubPairBrief(positions, b, a);
+  }
+
+  return next;
+}
+
 export function rollSquadBriefs(
   formation: EafcFormationDefinition,
   config: SquadRollConfig,
@@ -219,11 +279,10 @@ export function rollSquadBriefs(
       : NATION_SPINE_THRESHOLDS[config.nationSpinePoints];
 
     // Pick `targetCount` random slot indices to carry the spine brief; remaining slots get secondary briefs
-    const indices = positions.map((_, i) => i);
-    for (let i = indices.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(rng() * (i + 1));
-      [indices[i], indices[j]] = [indices[j], indices[i]];
-    }
+    const indices = shuffleIndices(
+      positions.map((_, i) => i),
+      rng
+    );
     const spineSet = new Set(indices.slice(0, Math.min(positions.length, targetCount)));
     const secondaryPool: LinkBriefType[] = [
       'same-club-pair',
@@ -231,7 +290,7 @@ export function rollSquadBriefs(
       'icon-hero-wildcard',
     ];
 
-    return positions.map((_, idx) => {
+    const rawSlots = positions.map((_, idx) => {
       const type: LinkBriefType = spineSet.has(idx)
         ? isLeague
           ? 'spine-league'
@@ -239,12 +298,16 @@ export function rollSquadBriefs(
         : pickRandom(secondaryPool, rng);
       return buildBriefForType(type, positions, idx, config, rng);
     });
+
+    return resolveReciprocalClubPairs(rawSlots, positions, config, spineSet, rng);
   }
 
-  return positions.map((_, idx) => {
+  const rawSlots = positions.map((_, idx) => {
     const type = pickRandom(MIXED_BRIEF_TYPES, rng);
     return buildBriefForType(type, positions, idx, config, rng);
   });
+
+  return resolveReciprocalClubPairs(rawSlots, positions, config, new Set(), rng);
 }
 
 export function rerollSingleSlotBrief(
@@ -261,6 +324,102 @@ export function rerollSingleSlotBrief(
       : MIXED_BRIEF_TYPES;
   const type = pickRandom(pool, rng);
   return buildBriefForType(type, formation.positions, slotIndex, config, rng);
+}
+
+/**
+ * Spine-preserving + reciprocal-pair-aware single slot re-roll:
+ * - In Spine League/Nation modes, preserves the exact guaranteed spine player count
+ *   (swapping spine onto an eligible non-spine slot if a spine slot is re-rolled).
+ * - Breaks any existing same-club-pair cleanly (freeing the old partner to Free Pick).
+ * - When a slot rolls Same Club Pair, pairs it reciprocally with an eligible partner slot.
+ */
+export function rerollSquadSlot(
+  currentSlots: SquadSlotAssignment[],
+  formation: EafcFormationDefinition,
+  slotIndex: number,
+  config: SquadRollConfig,
+  rng: () => number = Math.random
+): SquadSlotAssignment[] {
+  const positions = formation.positions;
+  const next = [...currentSlots];
+  const current = next[slotIndex];
+  if (!current) return next;
+
+  const activeSpineType: LinkBriefType | null =
+    config.rollMode === 'spine-league'
+      ? 'spine-league'
+      : config.rollMode === 'spine-nation'
+      ? 'spine-nation'
+      : null;
+
+  const clearOldPartner = (idx: number) => {
+    const slot = next[idx];
+    if (slot?.briefType === 'same-club-pair' && slot.pairedSlotIndex !== undefined) {
+      const partnerIdx = slot.pairedSlotIndex;
+      if (partnerIdx !== idx && next[partnerIdx]?.briefType === 'same-club-pair') {
+        next[partnerIdx] = buildBriefForType('free-pick', positions, partnerIdx, config, rng);
+      }
+    }
+  };
+
+  // Clear any reciprocal link held by the re-rolled slot before choosing its new brief
+  clearOldPartner(slotIndex);
+
+  // If re-rolling a spine slot in spine mode, move the spine assignment to a non-spine slot first
+  if (activeSpineType && current.briefType === activeSpineType) {
+    const nonSpineIndices = next
+      .filter((s) => s.slotIndex !== slotIndex && s.briefType !== activeSpineType)
+      .map((s) => s.slotIndex);
+
+    if (nonSpineIndices.length > 0) {
+      const newSpineIdx = pickRandom(nonSpineIndices, rng);
+      clearOldPartner(newSpineIdx);
+      next[newSpineIdx] = buildBriefForType(activeSpineType, positions, newSpineIdx, config, rng);
+    }
+  }
+
+  // Determine eligible partner slots for Same Club Pair (never overwrite active spine slots in spine mode)
+  const isSlotProtectedSpine = (idx: number) =>
+    activeSpineType !== null && next[idx]?.briefType === activeSpineType;
+
+  const unpairedPartners = next
+    .filter(
+      (s) =>
+        s.slotIndex !== slotIndex &&
+        !isSlotProtectedSpine(s.slotIndex) &&
+        s.briefType !== 'same-club-pair'
+    )
+    .map((s) => s.slotIndex);
+
+  const fallbackPartners = next
+    .filter((s) => s.slotIndex !== slotIndex && !isSlotProtectedSpine(s.slotIndex))
+    .map((s) => s.slotIndex);
+
+  const eligiblePartners = unpairedPartners.length > 0 ? unpairedPartners : fallbackPartners;
+
+  const candidateTypes: LinkBriefType[] =
+    activeSpineType !== null
+      ? eligiblePartners.length > 0
+        ? ['same-club-pair', 'free-pick', 'icon-hero-wildcard']
+        : ['free-pick', 'icon-hero-wildcard']
+      : eligiblePartners.length > 0
+      ? MIXED_BRIEF_TYPES
+      : ['spine-league', 'spine-nation', 'free-pick', 'icon-hero-wildcard'];
+
+  const nonSamePool = candidateTypes.filter((t) => t !== current.briefType);
+  const chosenPool = nonSamePool.length > 0 ? nonSamePool : candidateTypes;
+  const chosenType = pickRandom(chosenPool, rng);
+
+  if (chosenType === 'same-club-pair' && eligiblePartners.length > 0) {
+    const partnerIdx = pickRandom(eligiblePartners, rng);
+    clearOldPartner(partnerIdx);
+    next[slotIndex] = buildReciprocalClubPairBrief(positions, slotIndex, partnerIdx);
+    next[partnerIdx] = buildReciprocalClubPairBrief(positions, partnerIdx, slotIndex);
+    return next;
+  }
+
+  next[slotIndex] = buildBriefForType(chosenType, positions, slotIndex, config, rng);
+  return next;
 }
 
 // ============================================================================
@@ -333,5 +492,95 @@ export function computeOverallEvolutionSummary(
     completedObjectives,
     totalObjectives,
     overallPercent,
+  };
+}
+
+export interface ParsedSavedEvolutionsResult {
+  evolutions: TrackedEvolution[];
+  wasCorrupted: boolean;
+  droppedCount: number;
+}
+
+export function validateSavedEvolutions(
+  raw: unknown,
+  fallback: TrackedEvolution[]
+): ParsedSavedEvolutionsResult {
+  if (!Array.isArray(raw)) {
+    return { evolutions: fallback, wasCorrupted: true, droppedCount: 1 };
+  }
+
+  const validEvolutions: TrackedEvolution[] = [];
+  const seenEvoIds = new Set<string>();
+  let droppedCount = 0;
+
+  for (const item of raw) {
+    if (
+      typeof item !== 'object' ||
+      item === null ||
+      Array.isArray(item) ||
+      typeof (item as Record<string, unknown>).id !== 'string' ||
+      typeof (item as Record<string, unknown>).name !== 'string' ||
+      !Array.isArray((item as Record<string, unknown>).objectives)
+    ) {
+      droppedCount += 1;
+      continue;
+    }
+
+    const record = item as Record<string, unknown>;
+    const rawId = (record.id as string).trim();
+    if (!rawId || seenEvoIds.has(rawId)) {
+      droppedCount += 1;
+      continue;
+    }
+    seenEvoIds.add(rawId);
+
+    const safeName = (record.name as string).slice(0, 60) || 'Evolution';
+    const rawObjectives = record.objectives as unknown[];
+    const validObjectives: EvolutionObjectiveItem[] = [];
+    const seenObjIds = new Set<string>();
+
+    for (const obj of rawObjectives) {
+      if (
+        typeof obj !== 'object' ||
+        obj === null ||
+        Array.isArray(obj) ||
+        typeof (obj as Record<string, unknown>).id !== 'string' ||
+        typeof (obj as Record<string, unknown>).text !== 'string' ||
+        typeof (obj as Record<string, unknown>).completed !== 'boolean'
+      ) {
+        droppedCount += 1;
+        continue;
+      }
+
+      const objRec = obj as Record<string, unknown>;
+      const objId = (objRec.id as string).trim();
+      if (!objId || seenObjIds.has(objId)) {
+        droppedCount += 1;
+        continue;
+      }
+      seenObjIds.add(objId);
+
+      validObjectives.push({
+        id: objId,
+        text: (objRec.text as string).slice(0, 120),
+        completed: objRec.completed as boolean,
+      });
+    }
+
+    validEvolutions.push({
+      id: rawId,
+      name: safeName,
+      objectives: validObjectives,
+    });
+  }
+
+  if (raw.length > 0 && validEvolutions.length === 0) {
+    return { evolutions: fallback, wasCorrupted: true, droppedCount };
+  }
+
+  return {
+    evolutions: validEvolutions,
+    wasCorrupted: droppedCount > 0,
+    droppedCount,
   };
 }

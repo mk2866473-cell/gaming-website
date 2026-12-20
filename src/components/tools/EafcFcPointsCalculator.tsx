@@ -179,7 +179,7 @@ export default function EafcFcPointsCalculator() {
             </span>
             <p className="text-xs text-[var(--muted)]">
               {priceMode === 'ea-play'
-                ? 'EA Play mode runs the solver strictly over the 7 packs with verified EA Play prices. The 18,500 FP pack has no verified EA Play price and is excluded.'
+                ? 'EA Play mode runs strictly over the 7 packs with verified EA Play prices. The 18,500 FP pack ($149.99 list) has no verified EA Play price and is excluded — verify in-store if a 10% EA Play discount (~$134.99) applies.'
                 : 'List price mode searches across all 8 verified US store FC Points packs (100 to 18,500 FP).'}
             </p>
           </div>
@@ -602,8 +602,8 @@ export default function EafcFcPointsCalculator() {
                     </td>
                     <td className="py-2.5 pr-4 font-mono">
                       {isExcludedEaPlay ? (
-                        <span className="text-[var(--muted)]">
-                          No verified EA Play price
+                        <span className="text-amber-300/90">
+                          Unverified — verify in store (~$134.99 if 10% off)
                         </span>
                       ) : (
                         <span className="text-emerald-400 font-semibold">

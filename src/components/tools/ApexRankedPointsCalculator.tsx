@@ -90,10 +90,10 @@ export const APEX_RANK_TIERS: ApexRankTier[] = [
     id: 'master',
     name: 'Master / Predator',
     minRp: 18000,
-    maxRp: 25000,
+    maxRp: 0,
     divSize: 1000,
     entryCost: 100,
-    nextTierName: 'Predator Cap',
+    nextTierName: 'Top 750 Predator (Dynamic)',
     colorClass: 'text-purple-400',
   },
 ];
@@ -125,7 +125,7 @@ export function getRankInfoFromRp(rp: number): {
   divisionLabel: string;
   divProgressPct: number;
   rpToNextDiv: number;
-  rpToNextTier: number;
+  rpToNextTier: number | null;
 } {
   const safeRp = Math.max(0, Math.floor(rp));
   const tier =
@@ -134,10 +134,10 @@ export function getRankInfoFromRp(rp: number): {
   if (tier.id === 'master') {
     return {
       tier,
-      divisionLabel: 'Master',
+      divisionLabel: 'Master (Top 750 / Platform = Predator)',
       divProgressPct: 100,
       rpToNextDiv: 0,
-      rpToNextTier: Math.max(0, 25000 - safeRp),
+      rpToNextTier: null,
     };
   }
 
@@ -193,7 +193,9 @@ export default function ApexRankedPointsCalculator() {
     const gamesToNextDiv =
       netRp > 0 && rankInfo.rpToNextDiv > 0 ? Math.ceil(rankInfo.rpToNextDiv / netRp) : null;
     const gamesToNextTier =
-      netRp > 0 && rankInfo.rpToNextTier > 0 ? Math.ceil(rankInfo.rpToNextTier / netRp) : null;
+      netRp > 0 && rankInfo.rpToNextTier !== null && rankInfo.rpToNextTier > 0
+        ? Math.ceil(rankInfo.rpToNextTier / netRp)
+        : null;
 
     return {
       entryCost,
@@ -286,9 +288,9 @@ export default function ApexRankedPointsCalculator() {
             <input
               type="range"
               min={0}
-              max={20000}
+              max={30000}
               step={100}
-              value={Math.min(20000, currentRp)}
+              value={Math.min(30000, currentRp)}
               onChange={(e) => setCurrentRp(Number(e.target.value))}
               aria-label="Current Ranked Points slider"
               className="w-full accent-rose-500 cursor-pointer"
@@ -496,7 +498,7 @@ export default function ApexRankedPointsCalculator() {
                 <span className="font-mono text-zinc-400">
                   {rankInfo.rpToNextDiv > 0
                     ? `${rankInfo.rpToNextDiv.toLocaleString()} RP to Next Division`
-                    : `${rankInfo.rpToNextTier.toLocaleString()} RP to Cap`}
+                    : 'Uncapped — Predator is Top 750 / Platform'}
                 </span>
               </div>
               <div className="h-2.5 bg-zinc-950 border border-zinc-800 rounded-full overflow-hidden">
@@ -511,7 +513,11 @@ export default function ApexRankedPointsCalculator() {
               <div className="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3.5">
                 <div className="text-zinc-400">Games to Next Division</div>
                 <div className="text-2xl font-black font-mono text-cyan-300 mt-0.5">
-                  {calc.gamesToNextDiv !== null ? `${calc.gamesToNextDiv} games` : 'Net RP ≤ 0'}
+                  {rankInfo.tier.id === 'master'
+                    ? 'Uncapped'
+                    : calc.gamesToNextDiv !== null
+                    ? `${calc.gamesToNextDiv} games`
+                    : 'Net RP ≤ 0'}
                 </div>
                 <div className="text-[11px] text-zinc-500 mt-0.5">
                   At {calc.netRp >= 0 ? `+${calc.netRp}` : calc.netRp} net RP/game
@@ -521,10 +527,16 @@ export default function ApexRankedPointsCalculator() {
               <div className="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3.5">
                 <div className="text-zinc-400">Games to {rankInfo.tier.nextTierName}</div>
                 <div className="text-2xl font-black font-mono text-emerald-400 mt-0.5">
-                  {calc.gamesToNextTier !== null ? `${calc.gamesToNextTier} games` : 'Net RP ≤ 0'}
+                  {rankInfo.rpToNextTier === null
+                    ? 'Dynamic Top 750'
+                    : calc.gamesToNextTier !== null
+                    ? `${calc.gamesToNextTier} games`
+                    : 'Net RP ≤ 0'}
                 </div>
                 <div className="text-[11px] text-zinc-500 mt-0.5">
-                  {rankInfo.rpToNextTier.toLocaleString()} RP total remaining
+                  {rankInfo.rpToNextTier === null
+                    ? 'Live cutoff per platform (PC / PS / Xbox / Switch); no fixed RP cap'
+                    : `${rankInfo.rpToNextTier.toLocaleString()} RP total remaining`}
                 </div>
               </div>
             </div>

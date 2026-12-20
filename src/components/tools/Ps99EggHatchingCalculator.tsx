@@ -16,34 +16,37 @@ export default function Ps99EggHatchingCalculator() {
   const [hasHugeHunter, setHasHugeHunter] = useState<boolean>(true);
   const [hasLuckyBargain, setHasLuckyBargain] = useState<boolean>(true);
   const [hasShinyHunter, setHasShinyHunter] = useState<boolean>(false);
-  const [activePotionTier, setActivePotionTier] = useState<number>(8); // V to VIII
+  const [activePotionTier, setActivePotionTier] = useState<number>(8);
   const [copied, setCopied] = useState(false);
 
   const results = useMemo(() => {
     const totalEggs = eggsOpenedPerHour * hoursHatching;
     
-    // Base Huge pet drop rate ~ 1 in 5,000,000 without boosts
-    // With Huge Hunter enchant and max gamepasses/potions, odds improve up to ~1 in 250,000
-    let baseHugeOdds = 5000000;
-    if (hasHugeHunter) baseHugeOdds /= 15;
-    if (activePotionTier >= 8) baseHugeOdds /= (activePotionTier * 0.4);
-    if (hasLuckyBargain) baseHugeOdds /= 1.5;
+    // Base Huge pet drop rate ~ 1 in 5,000,000 active egg base (estimated benchmark)
+    // Huge Hunter provides +25% odds per book/gamepass (multiplier 1.25)
+    // Shiny Hunter provides +60% odds (multiplier 1.60)
+    let hugeMultiplier = 1.0;
+    if (hasHugeHunter) hugeMultiplier *= 1.25;
+    if (hasLuckyBargain) hugeMultiplier *= 1.15;
+    if (activePotionTier >= 8) hugeMultiplier *= (1 + activePotionTier * 0.05);
 
-    const hugeProbabilityPct = (1 / baseHugeOdds) * 100;
-    const expectedHugeCount = totalEggs / baseHugeOdds;
+    const baseHugeOddsDenominator = Math.round(5000000 / hugeMultiplier);
+    const hugeProbabilityPct = (1 / baseHugeOddsDenominator) * 100;
+    const expectedHugeCount = totalEggs / baseHugeOddsDenominator;
 
-    // Shiny probability ~ 1 in 2,000 base, improved with Shiny Hunter
-    let baseShinyOdds = 2000;
-    if (hasShinyHunter) baseShinyOdds = 400;
+    // Shiny probability base ~1 in 2,000, with Shiny Hunter +60% (~1 in 1,250)
+    let shinyMultiplier = 1.0;
+    if (hasShinyHunter) shinyMultiplier *= 1.60;
 
-    const expectedShinyCount = totalEggs / baseShinyOdds;
+    const baseShinyOddsDenominator = Math.round(2000 / shinyMultiplier);
+    const expectedShinyCount = totalEggs / baseShinyOddsDenominator;
 
     return {
       totalEggs,
-      hugeOddsLabel: `1 in ${Math.round(baseHugeOdds).toLocaleString()}`,
+      hugeOddsLabel: `1 in ${baseHugeOddsDenominator.toLocaleString()}`,
       hugeProbabilityPct: Math.max(0.0001, Math.round(hugeProbabilityPct * 10000) / 10000),
       expectedHugeCount: Math.round(expectedHugeCount * 100) / 100,
-      shinyOddsLabel: `1 in ${baseShinyOdds.toLocaleString()}`,
+      shinyOddsLabel: `1 in ${baseShinyOddsDenominator.toLocaleString()}`,
       expectedShinyCount: Math.round(expectedShinyCount * 10) / 10
     };
   }, [eggsOpenedPerHour, hoursHatching, hasHugeHunter, hasLuckyBargain, hasShinyHunter, activePotionTier]);
@@ -73,11 +76,14 @@ export default function Ps99EggHatchingCalculator() {
             </div>
             <div>
               <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400 bg-amber-950/80 px-2.5 py-0.5 rounded border border-amber-500/30">
-                PET SIMULATOR 99 CALCULATOR
+                PET SIMULATOR 99 EGG CALCULATOR
               </span>
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white uppercase mt-1">
-                Egg Hatching Odds & Shiny Probability Calculator
+                Egg Hatching Odds & Shiny Probability
               </h1>
+              <p className="text-xs text-slate-400 mt-1">
+                Base Huge odds estimated at ~1 in 5,000,000 (Huge Hunter +25%, Shiny Hunter +60%).
+              </p>
             </div>
           </div>
 
@@ -156,7 +162,7 @@ export default function Ps99EggHatchingCalculator() {
                 max={168}
                 value={hoursHatching}
                 onChange={e => setHoursHatching(parseInt(e.target.value))}
-                className="w-full accent-amber-500"
+                className="w-full accent-amber-500 cursor-pointer"
               />
               <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
                 <span>1 Hour</span>
@@ -175,7 +181,7 @@ export default function Ps99EggHatchingCalculator() {
                     onChange={e => setHasHugeHunter(e.target.checked)}
                     className="rounded bg-slate-900 border-slate-700 text-amber-500 w-4 h-4"
                   />
-                  <span>Huge Hunter Gamepass / Enchant</span>
+                  <span>Huge Hunter (+25% odds)</span>
                 </label>
 
                 <label className="flex items-center gap-2.5 p-3 bg-[#090d16] border border-slate-800 rounded-xl text-xs text-slate-200 cursor-pointer">
@@ -185,7 +191,7 @@ export default function Ps99EggHatchingCalculator() {
                     onChange={e => setHasShinyHunter(e.target.checked)}
                     className="rounded bg-slate-900 border-slate-700 text-amber-500 w-4 h-4"
                   />
-                  <span>Shiny Hunter Enchant</span>
+                  <span>Shiny Hunter (+60% odds)</span>
                 </label>
 
                 <label className="flex items-center gap-2.5 p-3 bg-[#090d16] border border-slate-800 rounded-xl text-xs text-slate-200 cursor-pointer">
@@ -226,10 +232,10 @@ export default function Ps99EggHatchingCalculator() {
 
             <div className="bg-amber-950/40 border border-amber-500/30 rounded-xl p-4 space-y-2 text-xs text-amber-200">
               <div className="font-bold flex items-center gap-1.5 text-amber-300">
-                <Sparkles className="w-4 h-4 text-amber-400" /> RNG & Probability Notice
+                <Sparkles className="w-4 h-4 text-amber-400" /> Odds & RNG Notice
               </div>
               <p className="leading-relaxed text-slate-300 text-[11px]">
-                Hatching odds in Pet Simulator 99 are calculated independently per egg. Even with a 1 in 300,000 drop rate, RNG dictates that some players will hatch multiple Huges early while others may go over expected thresholds.
+                Base Huge odds are estimated at ~1 in 5,000,000 as developers never publicize exact secret base rates. Huge Hunter adds +25% odds per book, and Shiny Hunter adds +60% odds.
               </p>
             </div>
           </div>

@@ -664,7 +664,7 @@ export const FREE_FIRE_BR_RANK_TIERS: ReadonlyArray<FreeFireBrRankTier> = [
     label: 'Diamond I',
     floorRp: 2600,
     nextTierFloorRp: 2750,
-    spanLabel: '2,600 – 2,749 (Diamond overall 2,600–3,199)',
+    spanLabel: '2,600 – 2,749 (Diamond overall 2,600–3,499)',
     notes: '150 RP step between Diamond divisions',
   },
   {
@@ -690,18 +690,18 @@ export const FREE_FIRE_BR_RANK_TIERS: ReadonlyArray<FreeFireBrRankTier> = [
     tierGroup: 'Diamond',
     label: 'Diamond IV',
     floorRp: 3050,
-    nextTierFloorRp: 3200,
-    spanLabel: '3,050 – 3,199',
-    notes: 'Final division before Heroic (3,200 RP)',
+    nextTierFloorRp: 3500,
+    spanLabel: '3,050 – 3,499',
+    notes: 'Final division before Heroic (3,500 RP)',
   },
   {
     id: 'heroic',
     tierGroup: 'Heroic',
     label: 'Heroic',
-    floorRp: 3200,
+    floorRp: 3500,
     nextTierFloorRp: 6000,
-    spanLabel: '3,200 – 5,999 (Single tier; Heroic Stars above 3,200)',
-    notes: 'Single tier — no sub-divisions (stars track progression above 3,200)',
+    spanLabel: '3,500 – 5,999 (Single tier; Heroic Stars above 3,500)',
+    notes: 'Single tier — no sub-divisions (stars track progression above 3,500)',
   },
   {
     id: 'master',
@@ -722,7 +722,7 @@ export const FREE_FIRE_RANK_NOTES = {
   floorAgreementNote:
     'Source Verification: Sub-tier floors from Bronze I (1,000) through Master (6,000) agree across Dot Esports, freefirehub sub-tier floors, and gamesroid. Note that freefirehub’s range column conflicts with its floors in places; the verified floors are used here.',
   heroicSingleTierNote:
-    'Heroic (3,200+) is a single tier with no sub-divisions; progression above 3,200 earns Heroic Stars until reaching Master at 6,000+ RP.',
+    'Heroic (3,500+) is a single tier with no sub-divisions; progression above 3,500 earns Heroic Stars until reaching Master at 6,000+ RP.',
 } as const;
 
 export interface FreeFireRankLookupResult {

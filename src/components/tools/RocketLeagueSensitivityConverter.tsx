@@ -85,7 +85,8 @@ export default function RocketLeagueSensitivityConverter() {
   const [controllerDeadzone, setControllerDeadzone] = useState<number>(0.07);
   const [dodgeDeadzone, setDodgeDeadzone] = useState<number>(0.7);
   const [targetDeadzone, setTargetDeadzone] = useState<number>(0.05);
-  const [keyboardSafety, setKeyboardSafety] = useState<number>(0.65);
+  const [keyboardAccelTime, setKeyboardAccelTime] = useState<number>(0.0);
+  const [keyboardAerialSafety, setKeyboardAerialSafety] = useState<boolean>(false);
   const [copied, setCopied] = useState(false);
 
   const handleProfileChange = (id: ControllerProfile) => {
@@ -200,10 +201,10 @@ export default function RocketLeagueSensitivityConverter() {
 
   const summaryString = useMemo(() => {
     if (device === 'keyboard') {
-      return `Input: Keyboard & Mouse | Steering Sens: ${steeringSens.toFixed(2)} | Aerial Sens: ${aerialSens.toFixed(2)} | Keyboard Input Safety: ${keyboardSafety.toFixed(2)}`;
+      return `Input: Keyboard & Mouse | Steering Sens: ${steeringSens.toFixed(2)} | Aerial Sens: ${aerialSens.toFixed(2)} | Keyboard Input Accel Time: ${keyboardAccelTime.toFixed(2)}s | Keyboard Aerial Safety: ${keyboardAerialSafety ? 'On' : 'Off'}`;
     }
     return `Input: Controller | Steering Sens: ${steeringSens.toFixed(2)} | Aerial Sens: ${aerialSens.toFixed(2)} | Controller Deadzone: ${controllerDeadzone.toFixed(2)} | Dodge Deadzone: ${dodgeDeadzone.toFixed(2)}`;
-  }, [device, steeringSens, aerialSens, controllerDeadzone, dodgeDeadzone, keyboardSafety]);
+  }, [device, steeringSens, aerialSens, controllerDeadzone, dodgeDeadzone, keyboardAccelTime, keyboardAerialSafety]);
 
   const handleCopy = async () => {
     try {
@@ -447,29 +448,56 @@ export default function RocketLeagueSensitivityConverter() {
               </div>
             </>
           ) : (
-            <div className="bg-zinc-950/60 border border-zinc-800/80 rounded-lg p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-zinc-200">Keyboard Input Safety</span>
-                <span className="font-mono text-sky-400 font-bold">
-                  {keyboardSafety.toFixed(2)}s
-                </span>
+            <div className="space-y-3">
+              <div className="bg-zinc-950/60 border border-zinc-800/80 rounded-lg p-4 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-zinc-200">Keyboard Input Acceleration Time</span>
+                  <span className="font-mono text-sky-400 font-bold">
+                    {keyboardAccelTime.toFixed(2)}s
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={1.5}
+                  step={0.05}
+                  value={keyboardAccelTime}
+                  onChange={(e) => setKeyboardAccelTime(parseFloat(e.target.value))}
+                  className="w-full accent-sky-500 cursor-pointer"
+                />
+                <div className="flex justify-between text-[11px] text-zinc-500 font-mono">
+                  <span>0.00s (Instant / Pro Std)</span>
+                  <span>1.50s (Gradual Ramp)</span>
+                </div>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Controls how long a key hold takes to ramp from 0% to 100%. Competitive KBM players typically keep this at <strong className="text-zinc-200">0.00s</strong> (instant digital input) for crisp speedflips and flip cancels.
+                </p>
               </div>
-              <input
-                type="range"
-                min={0}
-                max={1.5}
-                step={0.05}
-                value={keyboardSafety}
-                onChange={(e) => setKeyboardSafety(parseFloat(e.target.value))}
-                className="w-full accent-sky-500 cursor-pointer"
-              />
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                On Keyboard &amp; Mouse, W/A/S/D and Q/E inputs send binary 0% or 100% directional
-                commands regardless of analog deadzones. Competitive KBM pros (like Yukeo or
-                Evample) typically leave Steering/Aerial Sensitivity near{' '}
-                <strong className="text-zinc-200">1.00–1.50</strong> and rely on fast key tapping
-                for micro-adjustments.
-              </p>
+
+              <div className="bg-zinc-950/60 border border-zinc-800/80 rounded-lg p-4 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-zinc-200">Keyboard Aerial Safety</span>
+                  <div className="flex items-center gap-1.5">
+                    {([false, true] as const).map((flag) => (
+                      <button
+                        key={String(flag)}
+                        type="button"
+                        onClick={() => setKeyboardAerialSafety(flag)}
+                        className={`px-3 py-1 rounded text-xs font-semibold border cursor-pointer ${
+                          keyboardAerialSafety === flag
+                            ? 'bg-sky-950/70 border-sky-500 text-sky-300'
+                            : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                        }`}
+                      >
+                        {flag ? 'On' : 'Off'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Binary in-game toggle (On/Off). When <strong className="text-zinc-200">On</strong>, holding throttle (W) upon jumping will not immediately pitch your nose down until a separate aerial pitch input is pressed.
+                </p>
+              </div>
             </div>
           )}
         </div>
@@ -525,28 +553,31 @@ export default function RocketLeagueSensitivityConverter() {
                   <p className="text-xs text-zinc-300 leading-relaxed">{analysis.dodgeMessage}</p>
                 </div>
 
-                {/* Saturation Metrics */}
+                {/* Saturation Metrics (Assumed Linear 1D Model) */}
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <div className="bg-zinc-950/70 border border-zinc-800 rounded-lg p-3">
-                    <div className="text-[11px] text-zinc-400">100% Steering Saturation</div>
+                    <div className="text-[11px] text-zinc-400">Steering Saturation (1D Model)</div>
                     <div className="text-xl font-mono font-bold text-sky-400 mt-0.5">
                       {(analysis.steerSaturationStick * 100).toFixed(0)}% stick
                     </div>
                     <div className="text-[11px] text-zinc-500 mt-0.5">
-                      Mid-stick (50%) turn output: {(analysis.steerMidOutput * 100).toFixed(0)}%
+                      Assumed 1D mid-stick output: {(analysis.steerMidOutput * 100).toFixed(0)}%
                     </div>
                   </div>
 
                   <div className="bg-zinc-950/70 border border-zinc-800 rounded-lg p-3">
-                    <div className="text-[11px] text-zinc-400">100% Air-Roll Saturation</div>
+                    <div className="text-[11px] text-zinc-400">Air-Roll Saturation (1D Model)</div>
                     <div className="text-xl font-mono font-bold text-cyan-400 mt-0.5">
                       {(analysis.aerialSaturationStick * 100).toFixed(0)}% stick
                     </div>
                     <div className="text-[11px] text-zinc-500 mt-0.5">
-                      Mid-stick (50%) aerial output: {(analysis.aerialMidOutput * 100).toFixed(0)}%
+                      Assumed 1D mid-stick output: {(analysis.aerialMidOutput * 100).toFixed(0)}%
                     </div>
                   </div>
                 </div>
+                <p className="text-[11px] text-zinc-400 leading-relaxed">
+                  <strong className="text-zinc-300">Assumed Linear 1D Model:</strong> Saturation and mid-stick percentages use single-axis scaling S × (r − d) / (1 − d); real 2D cross/circular controller deadzones vary slightly on diagonal inputs.
+                </p>
               </div>
             ) : (
               <div className="bg-zinc-950/70 border border-zinc-800 rounded-lg p-4 text-xs text-zinc-300 space-y-2 leading-relaxed">
@@ -617,21 +648,21 @@ export default function RocketLeagueSensitivityConverter() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-sky-950/30 border border-sky-700/40 rounded-lg p-3.5">
-                  <div className="text-[11px] text-zinc-400">Equivalent Steering Sens</div>
+                  <div className="text-[11px] text-zinc-400">Equivalent Steering Sens (1D Est.)</div>
                   <div className="text-2xl font-mono font-bold text-white mt-0.5">
                     {analysis.eqSteer.toFixed(2)}
                   </div>
                   <div className="text-[11px] text-sky-400 mt-0.5">
-                    Matches {(analysis.steerSaturationStick * 100).toFixed(0)}% max-turn point
+                    Matches {(analysis.steerSaturationStick * 100).toFixed(0)}% 1D turn point
                   </div>
                 </div>
                 <div className="bg-sky-950/30 border border-sky-700/40 rounded-lg p-3.5">
-                  <div className="text-[11px] text-zinc-400">Equivalent Aerial Sens</div>
+                  <div className="text-[11px] text-zinc-400">Equivalent Aerial Sens (1D Est.)</div>
                   <div className="text-2xl font-mono font-bold text-white mt-0.5">
                     {analysis.eqAerial.toFixed(2)}
                   </div>
                   <div className="text-[11px] text-sky-400 mt-0.5">
-                    Matches {(analysis.aerialSaturationStick * 100).toFixed(0)}% max-roll point
+                    Matches {(analysis.aerialSaturationStick * 100).toFixed(0)}% 1D roll point
                   </div>
                 </div>
               </div>

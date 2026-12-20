@@ -52,10 +52,10 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     hitboxId: 'octane',
     handlingFeel: 'Identical Octane physics with crisp boxy bumper edges that trace the hitbox cleanly.',
     visualFitScore: 96,
-    fiftyFiftyScore: 92,
-    flickScore: 84,
-    aerialReachScore: 86,
-    dribbleScore: 95,
+    fiftyFiftyScore: 90,
+    flickScore: 82,
+    aerialReachScore: 84,
+    dribbleScore: 94,
     strengths: 'Pinpoint corner touches, readable powershots, and visual hitbox accuracy.',
     popularityNote: 'Co-dominant with Octane in RLCS; favored by Vatira, Zen, Firstkiller, and M0nkey M00n.',
     proUsageTier: 'RLCS Top Meta',
@@ -69,7 +69,7 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     fiftyFiftyScore: 90,
     flickScore: 82,
     aerialReachScore: 84,
-    dribbleScore: 91,
+    dribbleScore: 94,
     strengths: 'Flat front bumper clarity, steady 50/50 alignment, balanced ground dribbles.',
     popularityNote: 'Cult favorite among Octane mains seeking a longer-looking boxy hood.',
     proUsageTier: 'Popular Ranked Choice',
@@ -80,10 +80,10 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     hitboxId: 'octane',
     handlingFeel: 'Compact, rounded front hood sitting inside the Octane collision frame.',
     visualFitScore: 80,
-    fiftyFiftyScore: 89,
-    flickScore: 81,
-    aerialReachScore: 82,
-    dribbleScore: 88,
+    fiftyFiftyScore: 90,
+    flickScore: 82,
+    aerialReachScore: 84,
+    dribbleScore: 94,
     strengths: 'Tight visual footprint feels quick in midfield challenges and low saves.',
     popularityNote: 'Classic starter-era Octane alternative seen periodically in ranked lobbies.',
     proUsageTier: 'Popular Ranked Choice',
@@ -94,10 +94,10 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     hitboxId: 'octane',
     handlingFeel: 'Spherical visual mesh that hides rectangular hitbox corners despite identical Octane stats.',
     visualFitScore: 62,
-    fiftyFiftyScore: 89,
-    flickScore: 79,
-    aerialReachScore: 80,
-    dribbleScore: 84,
+    fiftyFiftyScore: 90,
+    flickScore: 82,
+    aerialReachScore: 84,
+    dribbleScore: 94,
     strengths: 'Same underlying Octane chassis stats disguised in a playful rounded shell.',
     popularityNote: 'Meme legend; mechanically identical to Octane under the hood.',
     proUsageTier: 'Casual / Collector',
@@ -123,9 +123,9 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     handlingFeel: 'Beefier muscle-car front overhang sharing identical Dominus hitbox stats.',
     visualFitScore: 88,
     fiftyFiftyScore: 78,
-    flickScore: 94,
-    aerialReachScore: 91,
-    dribbleScore: 84,
+    flickScore: 95,
+    aerialReachScore: 92,
+    dribbleScore: 85,
     strengths: 'Heavy boomer clears, long aerial nose, clean flat roof for cradle dribbles.',
     popularityNote: 'Popular stylish variant for Dominus players.',
     proUsageTier: 'Popular Ranked Choice',
@@ -136,10 +136,10 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     hitboxId: 'dominus',
     handlingFeel: 'Low-slung Ferrari-inspired wedge tracking the flat Dominus rectangle closely.',
     visualFitScore: 92,
-    fiftyFiftyScore: 77,
-    flickScore: 94,
+    fiftyFiftyScore: 78,
+    flickScore: 95,
     aerialReachScore: 92,
-    dribbleScore: 84,
+    dribbleScore: 85,
     strengths: 'Sharp nose edge read for double-taps and fast flick releases.',
     popularityNote: 'Underrated Dominus-class body favored by mechanical 2v2 players.',
     proUsageTier: 'Popular Ranked Choice',
@@ -151,8 +151,8 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     handlingFeel: 'Wide, square classic muscle hood aligned neatly with Dominus corners.',
     visualFitScore: 90,
     fiftyFiftyScore: 78,
-    flickScore: 94,
-    aerialReachScore: 91,
+    flickScore: 95,
+    aerialReachScore: 92,
     dribbleScore: 85,
     strengths: 'Visible squared-off bumper corners simplify hook shots and power clears.',
     popularityNote: 'Well-liked licensed Dominus hitbox option.',
@@ -165,8 +165,8 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     handlingFeel: 'Ultra-flat, ultra-wide Plank paddle with razor-sharp low clearance and massive roof span.',
     visualFitScore: 95,
     fiftyFiftyScore: 70,
-    flickScore: 98,
-    aerialReachScore: 94,
+    flickScore: 97,
+    aerialReachScore: 93,
     dribbleScore: 82,
     strengths: 'Unmatched scoop-flick power, side-wall pinches, and wide ground defensive reach.',
     popularityNote: 'Legendary 1v1 and RLCS classic popularized by Kuxir97 and Fairy Peak.',
@@ -179,7 +179,7 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     handlingFeel: 'Customizable open-wheel Batmobile-class chassis with full decal/paint freedom.',
     visualFitScore: 91,
     fiftyFiftyScore: 70,
-    flickScore: 96,
+    flickScore: 97,
     aerialReachScore: 93,
     dribbleScore: 82,
     strengths: 'Full Plank hitbox physics with customizable decals and wheel alignment.',
@@ -193,9 +193,9 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     handlingFeel: 'Angular supercar silhouette matching the long, low Plank collision box.',
     visualFitScore: 89,
     fiftyFiftyScore: 70,
-    flickScore: 95,
+    flickScore: 97,
     aerialReachScore: 93,
-    dribbleScore: 81,
+    dribbleScore: 82,
     strengths: 'Long nose reach and wide Plank flick deck with sharp modern fenders.',
     popularityNote: 'Niche ranked Plank body with clean corner outlines.',
     proUsageTier: 'Niche / Freestyle',
@@ -221,9 +221,9 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     handlingFeel: 'Sleek rounded wedge mapped to the long, narrow Breakout hitbox.',
     visualFitScore: 85,
     fiftyFiftyScore: 68,
-    flickScore: 91,
-    aerialReachScore: 96,
-    dribbleScore: 82,
+    flickScore: 93,
+    aerialReachScore: 98,
+    dribbleScore: 83,
     strengths: 'Breakout aerial reach wrapped in a streamlined modern supercar look.',
     popularityNote: 'Popular casual and freestyle Breakout alternative.',
     proUsageTier: 'Casual / Collector',
@@ -235,7 +235,7 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     handlingFeel: 'Balanced Hybrid length with Octane-high ground clearance and crisp hood lines.',
     visualFitScore: 92,
     fiftyFiftyScore: 86,
-    flickScore: 91,
+    flickScore: 90,
     aerialReachScore: 91,
     dribbleScore: 90,
     strengths: 'Rare blend of 127 uu length for flicks plus 20.75 uu clearance for Octane-like 50/50s.',
@@ -248,10 +248,10 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     hitboxId: 'hybrid',
     handlingFeel: 'Smooth rounded sports coupe sitting cleanly inside the versatile Hybrid preset.',
     visualFitScore: 87,
-    fiftyFiftyScore: 85,
+    fiftyFiftyScore: 86,
     flickScore: 90,
-    aerialReachScore: 90,
-    dribbleScore: 89,
+    aerialReachScore: 91,
+    dribbleScore: 90,
     strengths: 'Balanced ground clears, solid flick arc, and dependable kickoff height.',
     popularityNote: 'Classic Hybrid body widely unlocked via Blueprints and Drops.',
     proUsageTier: 'Popular Ranked Choice',
@@ -262,10 +262,10 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     hitboxId: 'hybrid',
     handlingFeel: 'Clean rounded nose with responsive Hybrid elevation and steady dribble deck.',
     visualFitScore: 84,
-    fiftyFiftyScore: 85,
-    flickScore: 89,
-    aerialReachScore: 89,
-    dribbleScore: 88,
+    fiftyFiftyScore: 86,
+    flickScore: 90,
+    aerialReachScore: 91,
+    dribbleScore: 90,
     strengths: 'Smooth side-roll touches and easy bounce-dribble timing.',
     popularityNote: 'Longtime fan-favorite Hybrid chassis.',
     proUsageTier: 'Casual / Collector',
@@ -304,10 +304,10 @@ export const RL_CARS_DATABASE: RlCarSpec[] = [
     hitboxId: 'merc',
     handlingFeel: 'Tall rectangular Merc-hitbox body offering gigantic vertical blocking cues.',
     visualFitScore: 92,
-    fiftyFiftyScore: 98,
-    flickScore: 75,
-    aerialReachScore: 81,
-    dribbleScore: 86,
+    fiftyFiftyScore: 99,
+    flickScore: 76,
+    aerialReachScore: 82,
+    dribbleScore: 88,
     strengths: 'Identical Merc 50/50 wall height with unmistakable top-edge sightlines.',
     popularityNote: 'Fortnite crossover fan favorite sharing the unique Merc hitbox.',
     proUsageTier: 'Casual / Collector',
@@ -355,11 +355,11 @@ export default function RocketLeagueCarComparison() {
   const sameHitbox = carA.hitboxId === carB.hitboxId;
 
   const statRows = [
-    { label: 'Visual Hitbox Alignment', a: carA.visualFitScore, b: carB.visualFitScore },
-    { label: '50/50 Challenge Height', a: carA.fiftyFiftyScore, b: carB.fiftyFiftyScore },
-    { label: 'Flick & Nose Power', a: carA.flickScore, b: carB.flickScore },
-    { label: 'Aerial Reach & Control', a: carA.aerialReachScore, b: carB.aerialReachScore },
-    { label: 'Dribble & Catch Feel', a: carA.dribbleScore, b: carB.dribbleScore },
+    { label: 'Visual Hitbox Alignment (Subjective)', a: carA.visualFitScore, b: carB.visualFitScore },
+    { label: '50/50 Challenge Height (Hitbox Est.)', a: carA.fiftyFiftyScore, b: carB.fiftyFiftyScore },
+    { label: 'Flick & Nose Power (Hitbox Est.)', a: carA.flickScore, b: carB.flickScore },
+    { label: 'Aerial Reach & Control (Hitbox Est.)', a: carA.aerialReachScore, b: carB.aerialReachScore },
+    { label: 'Dribble & Catch Feel (Hitbox Est.)', a: carA.dribbleScore, b: carB.dribbleScore },
   ];
 
   const verdictText = useMemo(() => {
@@ -601,11 +601,11 @@ export default function RocketLeagueCarComparison() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800 pb-4">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
             <BarChart2 className="w-5 h-5 text-sky-400" />
-            Head-to-Head Stat Bars &amp; Verdict
+            Subjective Stat Bars &amp; Verdict
           </h3>
           {sameHitbox && carA.id !== carB.id && (
             <span className="text-xs bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 px-3 py-1 rounded-full font-medium">
-              Identical Underlying Hitbox ({hitboxA.name})
+              Identical Underlying Hitbox ({hitboxA.name}) — Equal Physics Scores
             </span>
           )}
         </div>
@@ -657,8 +657,9 @@ export default function RocketLeagueCarComparison() {
         <div className="text-[11px] text-zinc-500 flex items-center gap-1.5">
           <Info className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
           <span>
-            Note: Turning radii and hitbox dimensions are standardized per hitbox class; visual
-            alignment scores reflect how closely each 3D model matches its rectangular collision box.
+            Note: Stat bars are subjective relative guides. Turning radii and hitbox dimensions are
+            identical across cars sharing a hitbox class (same 50/50, flick, aerial, and dribble
+            scores); only subjective visual 3D alignment differs.
           </span>
         </div>
       </div>

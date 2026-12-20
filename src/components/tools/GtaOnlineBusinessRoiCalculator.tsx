@@ -4,11 +4,12 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { TrendingUp, Clock, DollarSign, Info, RotateCcw, Calendar } from 'lucide-react';
+import { TrendingUp, Clock, DollarSign, Info, RotateCcw, Calendar, Check } from 'lucide-react';
 import {
   BUSINESS_ROI_PRESETS,
   NIGHTCLUB_LOCATIONS,
   BUNKER_LOCATIONS,
+  ROI_NIGHTCLUB_SOURCE_BUSINESS_COSTS,
   BusinessRoiPresetId,
   calculateBusinessRoi
 } from '../../data/gtaOnlineData';
@@ -16,16 +17,23 @@ import {
 export default function GtaOnlineBusinessRoiCalculator() {
   const [presetId, setPresetId] = useState<BusinessRoiPresetId>('acid-lab-upgraded');
   const [nightclubLocationId, setNightclubLocationId] = useState<string>(NIGHTCLUB_LOCATIONS[0].id);
+  const [includeNightclubSources, setIncludeNightclubSources] = useState<boolean>(true);
   const [bunkerLocationId, setBunkerLocationId] = useState<string>(BUNKER_LOCATIONS[0].id);
   const [customSetupCost, setCustomSetupCost] = useState<number>(1000000);
   const [customNetPerHour, setCustomNetPerHour] = useState<number>(50000);
   const [otherCosts, setOtherCosts] = useState<number>(0);
   const [hoursPerDay, setHoursPerDay] = useState<number>(2);
 
+  const nightclubSourcesTotal = useMemo(
+    () => ROI_NIGHTCLUB_SOURCE_BUSINESS_COSTS.reduce((sum, item) => sum + item.amount, 0),
+    []
+  );
+
   const result = useMemo(() => {
     return calculateBusinessRoi({
       presetId,
       nightclubLocationId,
+      includeNightclubSources,
       bunkerLocationId,
       customSetupCost,
       customNetPerHour,
@@ -35,6 +43,7 @@ export default function GtaOnlineBusinessRoiCalculator() {
   }, [
     presetId,
     nightclubLocationId,
+    includeNightclubSources,
     bunkerLocationId,
     customSetupCost,
     customNetPerHour,
@@ -45,6 +54,7 @@ export default function GtaOnlineBusinessRoiCalculator() {
   const resetDefaults = () => {
     setPresetId('acid-lab-upgraded');
     setNightclubLocationId(NIGHTCLUB_LOCATIONS[0].id);
+    setIncludeNightclubSources(true);
     setBunkerLocationId(BUNKER_LOCATIONS[0].id);
     setCustomSetupCost(1000000);
     setCustomNetPerHour(50000);
@@ -128,12 +138,12 @@ export default function GtaOnlineBusinessRoiCalculator() {
 
           {/* 2. Preset Location or Custom Inputs */}
           {result.preset.locationType === 'nightclub' && (
-            <div className="bg-[#070b19] border border-indigo-950 p-5 rounded-2xl space-y-2.5">
+            <div className="bg-[#070b19] border border-indigo-950 p-5 rounded-2xl space-y-3">
               <label
                 htmlFor="roi-nightclub-location"
                 className="text-xs font-mono font-bold text-slate-300 tracking-wider block"
               >
-                2. Nightclub Location
+                2. Nightclub Location &amp; Source Businesses
               </label>
               <select
                 id="roi-nightclub-location"
@@ -147,6 +157,38 @@ export default function GtaOnlineBusinessRoiCalculator() {
                   </option>
                 ))}
               </select>
+              <button
+                type="button"
+                aria-pressed={includeNightclubSources}
+                onClick={() => setIncludeNightclubSources((prev) => !prev)}
+                className={`w-full px-4 py-3 rounded-xl border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                  includeNightclubSources
+                    ? 'bg-emerald-600/20 border-emerald-400 text-white'
+                    : 'bg-[#0c122e] border-amber-500/40 text-slate-200 hover:border-amber-400'
+                }`}
+              >
+                <div>
+                  <div className="text-xs font-bold">
+                    {includeNightclubSources
+                      ? 'Include Feeder Source Businesses (Cold Start)'
+                      : 'Source Businesses Excluded (Already Owned)'}
+                  </div>
+                  <div className="text-[11px] font-mono text-slate-400 mt-0.5 tabular-nums">
+                    {includeNightclubSources
+                      ? `+$${nightclubSourcesTotal.toLocaleString()} (MC Clubhouse + Cocaine + Meth + Cash + Bunker + Hangar)`
+                      : 'Counts Nightclub + Equipment Upgrade + Technicians only'}
+                  </div>
+                </div>
+                <span
+                  className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 ${
+                    includeNightclubSources
+                      ? 'bg-emerald-500 border-emerald-400 text-black'
+                      : 'bg-[#070b19] border-indigo-900 text-transparent'
+                  }`}
+                >
+                  <Check className="w-3.5 h-3.5" />
+                </span>
+              </button>
               <p className="text-[11px] text-slate-400">
                 Includes Equipment Upgrade ($1,425,000) and Extra Technicians ($878,000).
               </p>
@@ -300,6 +342,17 @@ export default function GtaOnlineBusinessRoiCalculator() {
               </div>
               <p className="text-[11px] text-slate-400 font-mono">
                 {result.preset.name}
+                {presetId === 'nightclub-top5-upgraded' && (
+                  <span
+                    className={`block mt-1 font-bold ${
+                      includeNightclubSources ? 'text-emerald-300' : 'text-amber-300'
+                    }`}
+                  >
+                    {includeNightclubSources
+                      ? `Source Businesses Included (+$${nightclubSourcesTotal.toLocaleString()})`
+                      : 'Source Businesses Excluded (Nightclub Only)'}
+                  </span>
+                )}
               </p>
             </div>
 

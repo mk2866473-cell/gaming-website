@@ -353,6 +353,7 @@ export default function EafcChemistryStylePicker() {
           {matches.map((item) => {
             const { style, extraCategories, isExactPairMatch, classificationLabel } = item;
             const isConcentrated = classificationLabel === 'concentrated';
+            const isBasic = classificationLabel === 'basic';
             return (
               <div
                 key={style.id}
@@ -370,6 +371,8 @@ export default function EafcChemistryStylePicker() {
                         className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md border ${
                           isConcentrated
                             ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                            : isBasic
+                            ? 'bg-[var(--bg)] border-[var(--border)] text-[var(--text-soft)]'
                             : 'bg-violet-500/15 border-violet-500/35 text-violet-300'
                         }`}
                       >
@@ -446,7 +449,8 @@ export default function EafcChemistryStylePicker() {
               <strong className="text-[var(--text-soft)]">Concentrated</strong> styles focus the
               total boost across 2 categories, whereas{' '}
               <strong className="text-[var(--text-soft)]">spread</strong> styles divide the boost
-              across 3 categories (and Basic spreads across all 6). Under the 3/6/9 model, at
+              across 3 categories, while{' '}
+              <strong className="text-[var(--text-soft)]">basic</strong> gives default boosts across all 6. Under the 3/6/9 model, at
               chemistry 1/2/3 a +9-class attribute gains +3/+6/+9, a +6-class gains +2/+4/+6, and a
               +3-class gains +1/+2/+3 (0 at 0 chemistry).
             </p>
@@ -495,11 +499,11 @@ export default function EafcChemistryStylePicker() {
             <tbody className="divide-y divide-[var(--border)]">
               {referenceStyles.map((style) => {
                 const label =
-                  style.categories.length === 2
+                  style.spreadType === 'concentrated'
                     ? 'concentrated (2)'
-                    : style.categories.length === 3
+                    : style.spreadType === 'spread'
                     ? 'spread (3)'
-                    : 'default (all 6)';
+                    : 'basic (all 6)';
                 return (
                   <tr key={style.id} className="hover:bg-[var(--surface)]/40">
                     <td className="py-2.5 pr-4 font-bold text-[var(--text)] whitespace-nowrap">
@@ -511,8 +515,10 @@ export default function EafcChemistryStylePicker() {
                     <td className="py-2.5 pr-4 font-mono whitespace-nowrap">
                       <span
                         className={
-                          style.categories.length === 2
+                          style.spreadType === 'concentrated'
                             ? 'text-emerald-400 font-semibold'
+                            : style.spreadType === 'basic'
+                            ? 'text-[var(--text-soft)]'
                             : 'text-violet-300'
                         }
                       >

@@ -33,48 +33,49 @@ const SHIELD_TIERS: { id: ShieldId; label: string; hp: number; badgeClass: strin
 ];
 
 const HELMET_TIERS: { id: HelmetId; label: string; reduction: number }[] = [
-  { id: 'none', label: 'No Helmet (0%)', reduction: 0 },
-  { id: 'white', label: 'White Helmet (20% HS Bonus Cut)', reduction: 0.2 },
-  { id: 'blue', label: 'Blue Helmet (50% HS Bonus Cut)', reduction: 0.5 },
-  { id: 'purple', label: 'Purple Helmet (65% HS Bonus Cut)', reduction: 0.65 },
+  { id: 'none', label: 'No Helmet (S24+ Floor Standard · 0%)', reduction: 0 },
+  { id: 'white', label: 'White Helmet [Legacy / Mixtape] (20% HS Cut)', reduction: 0.2 },
+  { id: 'blue', label: 'Blue Helmet [Legacy / Mixtape] (50% HS Cut)', reduction: 0.5 },
+  { id: 'purple', label: 'Purple / Gold [Mythic / Legacy] (65% HS Cut)', reduction: 0.65 },
 ];
 
 const APEX_WEAPONS: ApexWeapon[] = [
-  // Assault Rifles
-  { id: 'r301', name: 'R-301 Carbine', weaponClass: 'AR', ammo: 'Light', bodyDmg: 13, headMult: 1.75, rpm: 810, magSize: 28, notes: 'Laser recoil & reliable tracking' },
-  { id: 'flatline', name: 'VK-47 Flatline', weaponClass: 'AR', ammo: 'Heavy', bodyDmg: 18, headMult: 1.75, rpm: 600, magSize: 30, notes: 'High damage-per-mag AR' },
-  { id: 'nemesis', name: 'Nemesis Burst AR', weaponClass: 'AR', ammo: 'Energy', bodyDmg: 16, headMult: 1.75, rpm: 667, magSize: 32, notes: 'Effective max-ramped sustained RPM' },
-  { id: 'hemlok', name: 'Hemlok Burst AR', weaponClass: 'AR', ammo: 'Heavy', bodyDmg: 20, headMult: 1.75, rpm: 490, magSize: 30, notes: '3-round heavy burst rifle' },
-  { id: 'havoc', name: 'HAVOC Rifle', weaponClass: 'AR', ammo: 'Energy', bodyDmg: 18, headMult: 1.75, rpm: 672, magSize: 36, notes: 'Post-spinup Turbocharged DPS' },
+  // Assault Rifles (Season 25 Prodigy baseline)
+  { id: 'r301', name: 'R-301 Carbine', weaponClass: 'AR', ammo: 'Light', bodyDmg: 14, headMult: 1.3, rpm: 810, magSize: 28, notes: 'Laser recoil & reliable mid-range tracking' },
+  { id: 'flatline', name: 'VK-47 Flatline', weaponClass: 'AR', ammo: 'Heavy', bodyDmg: 19, headMult: 1.32, rpm: 600, magSize: 30, notes: 'High damage-per-mag AR (25 HS)' },
+  { id: 'nemesis', name: 'Nemesis Burst AR', weaponClass: 'AR', ammo: 'Energy', bodyDmg: 17, headMult: 1.3, rpm: 667, magSize: 32, notes: 'Peak-ramped effective RPM; initial uncharged bursts fire slower' },
+  { id: 'hemlok', name: 'Hemlok Burst AR', weaponClass: 'AR', ammo: 'Heavy', bodyDmg: 20, headMult: 1.3, rpm: 490, magSize: 30, notes: '3-round heavy burst; TTK averages inter-burst delay' },
+  { id: 'havoc', name: 'HAVOC Rifle', weaponClass: 'AR', ammo: 'Energy', bodyDmg: 19, headMult: 1.32, rpm: 672, magSize: 36, notes: 'S25 floor return; spin-up delay applies before firing unless Turbocharged' },
   // SMGs
-  { id: 'r99', name: 'R-99 SMG', weaponClass: 'SMG', ammo: 'Light', bodyDmg: 12, headMult: 1.5, rpm: 1080, magSize: 26, notes: 'Fastest firing Light SMG' },
-  { id: 'car', name: 'C.A.R. SMG', weaponClass: 'SMG', ammo: 'Heavy', bodyDmg: 13, headMult: 1.5, rpm: 930, magSize: 27, notes: 'Dual Light/Heavy ammo flexibility' },
-  { id: 'volt', name: 'Volt SMG', weaponClass: 'SMG', ammo: 'Energy', bodyDmg: 15, headMult: 1.5, rpm: 720, magSize: 26, notes: 'Low-recoil energy SMG' },
-  { id: 'alternator', name: 'Alternator SMG', weaponClass: 'SMG', ammo: 'Light', bodyDmg: 16, headMult: 1.5, rpm: 600, magSize: 27, notes: 'High damage per bullet, easy control' },
-  { id: 'prowler', name: 'Prowler Burst PDW', weaponClass: 'SMG', ammo: 'Heavy', bodyDmg: 15, headMult: 1.5, rpm: 790, magSize: 35, notes: '5-round burst close-range shredder' },
+  { id: 'r99', name: 'R-99 SMG', weaponClass: 'SMG', ammo: 'Light', bodyDmg: 13, headMult: 1.25, rpm: 1080, magSize: 26, notes: 'Fastest firing Light SMG' },
+  { id: 'car', name: 'C.A.R. SMG', weaponClass: 'SMG', ammo: 'Heavy', bodyDmg: 14, headMult: 1.22, rpm: 930, magSize: 27, notes: 'Dual Light/Heavy ammo flexibility' },
+  { id: 'volt', name: 'Volt SMG', weaponClass: 'SMG', ammo: 'Energy', bodyDmg: 16, headMult: 1.2, rpm: 720, magSize: 26, notes: 'Low-recoil energy SMG' },
+  { id: 'alternator', name: 'Alternator SMG', weaponClass: 'SMG', ammo: 'Light', bodyDmg: 18, headMult: 1.22, rpm: 600, magSize: 27, notes: 'High damage per bullet, easy control' },
+  { id: 'prowler', name: 'Prowler Burst PDW', weaponClass: 'SMG', ammo: 'Heavy', bodyDmg: 16, headMult: 1.2, rpm: 790, magSize: 35, notes: '5-round burst; sustained TTK includes inter-burst pause' },
   // LMGs
-  { id: 'spitfire', name: 'M600 Spitfire', weaponClass: 'LMG', ammo: 'Light', bodyDmg: 18, headMult: 1.75, rpm: 540, magSize: 50, notes: 'Massive Light magazine' },
-  { id: 'rampage', name: 'Rampage LMG', weaponClass: 'LMG', ammo: 'Heavy', bodyDmg: 26, headMult: 1.5, rpm: 300, magSize: 40, notes: 'Revved hits ~390 RPM' },
-  { id: 'devotion', name: 'Devotion LMG', weaponClass: 'LMG', ammo: 'Energy', bodyDmg: 15, headMult: 1.75, rpm: 900, magSize: 48, notes: 'Peak ramped fire rate' },
-  { id: 'lstar', name: 'L-STAR EMG', weaponClass: 'LMG', ammo: 'Energy', bodyDmg: 18, headMult: 1.5, rpm: 600, magSize: 26, notes: 'Cooldown-based plasma LMG' },
+  { id: 'spitfire', name: 'M600 Spitfire', weaponClass: 'LMG', ammo: 'Light', bodyDmg: 21, headMult: 1.25, rpm: 540, magSize: 50, notes: 'Sustained Light LMG pressure' },
+  { id: 'rampage', name: 'Rampage LMG', weaponClass: 'LMG', ammo: 'Heavy', bodyDmg: 30, headMult: 1.25, rpm: 300, magSize: 40, notes: 'Base fire rate (Thermite-revved hits ~390 RPM)' },
+  { id: 'devotion', name: 'Devotion LMG', weaponClass: 'LMG', ammo: 'Energy', bodyDmg: 16, headMult: 1.25, rpm: 900, magSize: 52, notes: 'Peak ramped RPM; ramps from ~300 RPM unless all-purple Turbo is active' },
+  { id: 'lstar', name: 'L-STAR EMG', weaponClass: 'LMG', ammo: 'Energy', bodyDmg: 20, headMult: 1.25, rpm: 600, magSize: 26, notes: 'Cooldown-based plasma LMG' },
   // Marksman
-  { id: 'g7', name: 'G7 Scout', weaponClass: 'Marksman', ammo: 'Light', bodyDmg: 33, headMult: 1.75, rpm: 240, magSize: 20, notes: 'Rapid mid-range semi-auto poke' },
-  { id: 'repeater', name: '30-30 Repeater', weaponClass: 'Marksman', ammo: 'Heavy', bodyDmg: 42, headMult: 1.75, rpm: 139, magSize: 12, notes: 'Uncharged tap rate (charged = 57 dmg)' },
-  { id: 'tripletake', name: 'Triple Take', weaponClass: 'Marksman', ammo: 'Energy', bodyDmg: 63, headMult: 1.75, rpm: 78, magSize: 9, notes: 'All 3 chokes hitting (21 × 3)' },
-  { id: 'bocek', name: 'Bocek Compound Bow', weaponClass: 'Marksman', ammo: 'Mythic', bodyDmg: 60, headMult: 1.75, rpm: 100, magSize: 16, notes: 'Full-draw bow shots' },
+  { id: 'g7', name: 'G7 Scout', weaponClass: 'Marksman', ammo: 'Light', bodyDmg: 35, headMult: 1.75, rpm: 240, magSize: 20, notes: 'Rapid mid-range semi-auto poke' },
+  { id: 'repeater', name: '30-30 Repeater', weaponClass: 'Marksman', ammo: 'Heavy', bodyDmg: 43, headMult: 1.75, rpm: 139, magSize: 12, notes: 'Uncharged tap rate (ADS full charge = 58 dmg)' },
+  { id: 'tripletake', name: 'Triple Take', weaponClass: 'Marksman', ammo: 'Energy', bodyDmg: 69, headMult: 1.75, rpm: 78, magSize: 9, notes: 'All 3 chokes hitting (23 × 3)' },
+  { id: 'bocek', name: 'Bocek Compound Bow', weaponClass: 'Marksman', ammo: 'Mythic', bodyDmg: 65, headMult: 1.7, rpm: 100, magSize: 16, notes: 'S25 floor bow (Frag Explosive Arrows); draw time applies between shots' },
   // Shotguns
-  { id: 'peacekeeper', name: 'Peacekeeper', weaponClass: 'Shotgun', ammo: 'Shotgun', bodyDmg: 99, headMult: 1.25, rpm: 55, magSize: 5, notes: '11 pellets × 9 dmg' },
-  { id: 'mastiff', name: 'Mastiff Shotgun', weaponClass: 'Shotgun', ammo: 'Shotgun', bodyDmg: 88, headMult: 1.25, rpm: 72, magSize: 5, notes: '8 pellets × 11 dmg horizontal spread' },
-  { id: 'eva8', name: 'EVA-8 Auto', weaponClass: 'Shotgun', ammo: 'Shotgun', bodyDmg: 64, headMult: 1.25, rpm: 138, magSize: 8, notes: 'Full-auto close-quarters shotgun' },
-  { id: 'mozambique', name: 'Mozambique Shotgun', weaponClass: 'Shotgun', ammo: 'Shotgun', bodyDmg: 45, headMult: 1.25, rpm: 180, magSize: 6, notes: '3 pellets × 15 dmg (Akimbo doubles DPS)' },
+  { id: 'peacekeeper', name: 'Peacekeeper', weaponClass: 'Shotgun', ammo: 'Shotgun', bodyDmg: 108, headMult: 1.25, rpm: 58, magSize: 5, notes: 'Care Package 9 pellets × 12 dmg' },
+  { id: 'mastiff', name: 'Mastiff Shotgun', weaponClass: 'Shotgun', ammo: 'Shotgun', bodyDmg: 96, headMult: 1.0, rpm: 75, magSize: 5, notes: '6 pellets × 16 dmg (S24+ floor Mastiff has 1.0× HS multiplier)' },
+  { id: 'eva8', name: 'EVA-8 Auto', weaponClass: 'Shotgun', ammo: 'Shotgun', bodyDmg: 64, headMult: 1.0, rpm: 138, magSize: 8, notes: '8 pellets × 8 dmg (S24+ floor EVA-8 has 1.0× HS multiplier)' },
+  { id: 'mozambique', name: 'Mozambique Shotgun', weaponClass: 'Shotgun', ammo: 'Shotgun', bodyDmg: 48, headMult: 1.25, rpm: 180, magSize: 6, notes: '3 pellets × 16 dmg (Akimbo doubles DPS)' },
   // Pistols
-  { id: 'wingman', name: 'Wingman', weaponClass: 'Pistol', ammo: 'Sniper', bodyDmg: 45, headMult: 1.85, rpm: 156, magSize: 6, notes: 'High strafe speed & peek burst' },
-  { id: 're45', name: 'RE-45 Auto', weaponClass: 'Pistol', ammo: 'Light', bodyDmg: 12, headMult: 1.5, rpm: 780, magSize: 25, notes: 'Full-auto Light sidearm' },
-  { id: 'p2020', name: 'P2020', weaponClass: 'Pistol', ammo: 'Light', bodyDmg: 21, headMult: 1.5, rpm: 420, magSize: 18, notes: 'Single-hand fast trigger pull' },
+  { id: 'wingman', name: 'Wingman', weaponClass: 'Pistol', ammo: 'Sniper', bodyDmg: 48, headMult: 1.5, rpm: 150, magSize: 8, notes: 'Base 5 / purple 8 mag; 100% ADS strafe speed' },
+  { id: 're45', name: 'RE-45 Auto', weaponClass: 'Pistol', ammo: 'Light', bodyDmg: 14, headMult: 1.3, rpm: 780, magSize: 25, notes: 'Full-auto Light sidearm' },
+  { id: 'p2020', name: 'P2020', weaponClass: 'Pistol', ammo: 'Light', bodyDmg: 24, headMult: 1.25, rpm: 420, magSize: 18, notes: 'Single-hand fast trigger pull (Akimbo doubles burst)' },
   // Snipers
-  { id: 'sentinel', name: 'Sentinel', weaponClass: 'Sniper', ammo: 'Sniper', bodyDmg: 70, headMult: 2.0, rpm: 38, magSize: 7, notes: 'Uncharged bolt-action (Amped = 88 dmg)' },
-  { id: 'longbow', name: 'Longbow DMR', weaponClass: 'Sniper', ammo: 'Sniper', bodyDmg: 60, headMult: 2.15, rpm: 78, magSize: 12, notes: 'Semi-auto precision sniper' },
-  { id: 'kraber', name: 'Kraber .50-Cal', weaponClass: 'Sniper', ammo: 'Mythic', bodyDmg: 140, headMult: 2.0, rpm: 25, magSize: 4, notes: 'Care Package heavy anti-materiel rifle' },
+  { id: 'sentinel', name: 'Sentinel', weaponClass: 'Sniper', ammo: 'Sniper', bodyDmg: 70, headMult: 1.8, rpm: 38, magSize: 7, notes: 'Uncharged bolt-action (Amped = 88 dmg)' },
+  { id: 'longbow', name: 'Longbow DMR', weaponClass: 'Sniper', ammo: 'Sniper', bodyDmg: 60, headMult: 1.85, rpm: 78, magSize: 12, notes: 'Semi-auto precision sniper' },
+  { id: 'charge_rifle', name: 'Charge Rifle', weaponClass: 'Sniper', ammo: 'Sniper', bodyDmg: 75, headMult: 1.8, rpm: 38, magSize: 8, notes: 'Close-range base 75 dmg scaling up to 110 body at long range; pre-fire charge delay applies' },
+  { id: 'kraber', name: 'Kraber .50-Cal', weaponClass: 'Sniper', ammo: 'Mythic', bodyDmg: 150, headMult: 1.4, rpm: 25, magSize: 4, notes: 'Care Package anti-materiel rifle (210+ HS downs Red Evo)' },
 ];
 
 const CLASS_FILTERS: ('All' | WeaponClass)[] = ['All', 'AR', 'SMG', 'LMG', 'Marksman', 'Shotgun', 'Pistol', 'Sniper'];
@@ -122,7 +123,7 @@ function computeWeaponMetrics(
 export default function ApexWeaponTtkCalculator() {
   const [selectedWeaponId, setSelectedWeaponId] = useState<string>('r301');
   const [shieldId, setShieldId] = useState<ShieldId>('purple');
-  const [helmetId, setHelmetId] = useState<HelmetId>('blue');
+  const [helmetId, setHelmetId] = useState<HelmetId>('none');
   const [fortified, setFortified] = useState<boolean>(false);
   const [classFilter, setClassFilter] = useState<'All' | WeaponClass>('All');
   const [sortBy, setSortBy] = useState<SortKey>('ttkBody');
@@ -134,7 +135,7 @@ export default function ApexWeaponTtkCalculator() {
   );
 
   const activeHelmet = useMemo(
-    () => HELMET_TIERS.find((h) => h.id === helmetId) ?? HELMET_TIERS[2],
+    () => HELMET_TIERS.find((h) => h.id === helmetId) ?? HELMET_TIERS[0],
     [helmetId]
   );
 
@@ -392,10 +393,15 @@ export default function ApexWeaponTtkCalculator() {
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-white">
-              All Apex Weapons TTK &amp; DPS Table ({activeShield.label} · {activeShield.hp} HP)
-            </h2>
-            <p className="text-xs text-zinc-400">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-bold text-white">
+                All Apex Weapons TTK &amp; DPS Table ({activeShield.label} · {activeShield.hp} HP)
+              </h2>
+              <span className="rounded-md border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[11px] font-semibold text-rose-200">
+                Season 25 (Prodigy) Verified Baseline
+              </span>
+            </div>
+            <p className="text-xs text-zinc-400 mt-0.5">
               Click any weapon row to inspect it above, or click column headers to sort by TTK, STK, DPS, or RPM.
             </p>
           </div>
@@ -494,6 +500,10 @@ export default function ApexWeaponTtkCalculator() {
             </tbody>
           </table>
         </div>
+
+        <p className="text-xs text-zinc-400 leading-relaxed border-t border-zinc-800/80 pt-3">
+          <strong className="text-zinc-300">Burst, Ramp-Up &amp; Charge TTK Note:</strong> Sustained RPM values represent steady-state fire rates once firing. Burst rifles (<span className="text-zinc-300">Hemlok</span>, <span className="text-zinc-300">Prowler</span>) deliver damage in discrete packets with intra-burst/inter-burst cadence; ramp-up &amp; spin-up weapons (<span className="text-zinc-300">Nemesis</span>, <span className="text-zinc-300">Devotion</span>, <span className="text-zinc-300">HAVOC</span>) take longer on the first magazine from cold unless pre-charged/Turbocharged; and charge weapons (<span className="text-zinc-300">30-30</span>, <span className="text-zinc-300">Bocek</span>, <span className="text-zinc-300">Charge Rifle</span>) require draw/charge time (Charge Rifle scales from 75 base close-range up to 110 at long range).
+        </p>
       </div>
     </div>
   );

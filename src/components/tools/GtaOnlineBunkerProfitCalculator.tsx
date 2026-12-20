@@ -140,7 +140,9 @@ export default function GtaOnlineBunkerProfitCalculator() {
             </div>
             <p className="text-[11px] text-slate-400">
               A full supply bar costs ${BUNKER_CONFIG.supplyBarCost.toLocaleString()} and makes{' '}
-              {BUNKER_CONFIG.unitsPerSupplyBar} units of stock. Selling 25 units or fewer guarantees 1 vehicle.
+              {result.unitsPerSupplyBar} units of stock (
+              {upgraded ? 'upgraded' : 'no upgrades'} — $
+              {result.supplyCostPerUnit.toLocaleString()}/unit). Selling 25 units or fewer guarantees 1 vehicle.
             </p>
           </div>
 
@@ -236,7 +238,9 @@ export default function GtaOnlineBunkerProfitCalculator() {
                   }`}
                 >
                   <div className="text-xs font-bold">Bought</div>
-                  <div className="text-[11px] font-mono text-amber-300 mt-0.5">$3,750/unit</div>
+                  <div className="text-[11px] font-mono text-amber-300 mt-0.5">
+                    ${result.supplyCostPerUnit.toLocaleString()}/unit
+                  </div>
                 </button>
                 <button
                   type="button"
@@ -320,7 +324,7 @@ export default function GtaOnlineBunkerProfitCalculator() {
               </span>
               <ul className="space-y-1 text-[11px] text-slate-300 leading-relaxed">
                 <li>
-                  • A full supply bar costs $75,000 and makes 20 units of stock ($3,750/unit).
+                  • A full supply bar costs $75,000 and makes 20 units upgraded ($3,750/unit) or 10 units unupgraded ($7,500/unit — $0 net on Los Santos sales).
                 </li>
                 <li>
                   • Selling 25 units or fewer always uses a single delivery vehicle.

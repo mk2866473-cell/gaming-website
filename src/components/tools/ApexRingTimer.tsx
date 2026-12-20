@@ -18,11 +18,11 @@ interface RingRoundSpec {
 
 const RING_ROUNDS: RingRoundSpec[] = [
   { round: 1, waitSec: 90, closeSec: 200, tickDmgPct: 3, tickIntervalSec: 1.5, dps: 2.0, notes: 'Safe to craft banners or out-heal with Syringes (5s = 10 HP lost / +25 HP gained)' },
-  { round: 2, waitSec: 90, closeSec: 180, tickDmgPct: 6, tickIntervalSec: 1.5, dps: 4.0, notes: 'Syringes net +5 HP/cycle; Heat Shield + Medkit easily stabilizes long rotates' },
-  { round: 3, waitSec: 75, closeSec: 160, tickDmgPct: 15, tickIntervalSec: 1.5, dps: 10.0, notes: 'Lethal in 10.5s; impossible to stick a raw Medkit (8s) below ~85 HP without Heat Shield' },
+  { round: 2, waitSec: 90, closeSec: 180, tickDmgPct: 6, tickIntervalSec: 1.5, dps: 4.0, notes: 'Syringes net +5 HP/cycle; Medkits easily stabilize long outside-ring rotates' },
+  { round: 3, waitSec: 75, closeSec: 160, tickDmgPct: 15, tickIntervalSec: 1.5, dps: 10.0, notes: 'Lethal in 10.5s; impossible to stick an 8s Medkit below ~85 HP without legend/heal support' },
   { round: 4, waitSec: 75, closeSec: 120, tickDmgPct: 30, tickIntervalSec: 1.5, dps: 20.0, notes: '4-tick lethal storm (6.0s); stay inside zone before close starts' },
-  { round: 5, waitSec: 60, closeSec: 90, tickDmgPct: 30, tickIntervalSec: 1.5, dps: 20.0, notes: 'Crowded endgame circle; 20 DPS forces instant Valk/Wraith/Heat Shield plays' },
-  { round: 6, waitSec: 60, closeSec: 60, tickDmgPct: 37.5, tickIntervalSec: 1.5, dps: 25.0, notes: 'Final ring collapses to zero; Heat Shields shatter almost immediately (~2–3s)' },
+  { round: 5, waitSec: 60, closeSec: 90, tickDmgPct: 30, tickIntervalSec: 1.5, dps: 20.0, notes: 'Crowded endgame circle; 20 DPS forces instant Valkyrie/Wraith/Evac Tower rotates' },
+  { round: 6, waitSec: 60, closeSec: 60, tickDmgPct: 37.5, tickIntervalSec: 1.5, dps: 25.0, notes: 'Final ring collapses to zero; 25 DPS kills full 100 HP in 6.0s' },
 ];
 
 function formatTime(sec: number): string {
@@ -246,7 +246,7 @@ export default function ApexRingTimer() {
             <HeartPulse className="w-3.5 h-3.5 text-emerald-400" /> Syringe Check (5.0s)
           </div>
           <div className={`mt-1.5 text-2xl font-extrabold font-mono ${matchStats.canRawSyringe ? 'text-emerald-300' : 'text-rose-400'}`}>
-            {matchStats.canRawSyringe ? 'Out-Heals Ring' : 'Too Slow Without Heat Shield'}
+            {matchStats.canRawSyringe ? 'Out-Heals Ring' : 'Net Negative — Use Medkit / Rotate'}
           </div>
           <div className="text-xs text-zinc-400 mt-1">
             Takes {matchStats.hpLostDuringSyringe} HP dmg during 5.0s cast (+25 HP)

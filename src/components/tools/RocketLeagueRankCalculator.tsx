@@ -155,7 +155,7 @@ export const RL_PLAYLISTS: RlPlaylistConfig[] = [
     name: '3v3 Standard (Ranked)',
     shortName: '3v3 Standard',
     category: 'Core Competitive',
-    description: 'Classic team competitive playlist; shares core rank steps with slightly steeper upper climb.',
+    description: 'Classic 3-player competitive mode; uses the same estimated MMR thresholds as 2v2 Doubles (GC1 ~1,435, SSL ~1,860), with natural team MMR spread in 3s.',
     thresholds: buildThresholds([
       0, 175, 235, 295, 355, 415, 475, 535, 595, 655, 715, 775, 835, 915, 995, 1075, 1195, 1315,
       1435, 1575, 1715, 1860,
@@ -177,7 +177,7 @@ export const RL_PLAYLISTS: RlPlaylistConfig[] = [
     name: 'Rumble (Competitive Extra)',
     shortName: 'Rumble',
     category: 'Extra Modes',
-    description: 'Power-up competitive playlist with compressed Champion through SSL thresholds.',
+    description: 'Power-up competitive Extra Mode with community-estimated compressed Champion through SSL thresholds.',
     thresholds: buildThresholds([
       0, 155, 215, 275, 335, 395, 455, 515, 575, 635, 695, 755, 815, 875, 935, 995, 1055, 1115,
       1175, 1235, 1295, 1355,
@@ -188,7 +188,7 @@ export const RL_PLAYLISTS: RlPlaylistConfig[] = [
     name: 'Hoops (2v2 Basketball)',
     shortName: 'Hoops',
     category: 'Extra Modes',
-    description: 'Aerial-focused 2v2 extra mode where GC1 begins near ~1,135 and SSL near ~1,315.',
+    description: 'Aerial-focused 2v2 Extra Mode with community-estimated cutoffs (GC1 ~1,135, SSL ~1,315 est.).',
     thresholds: buildThresholds([
       0, 155, 215, 275, 335, 395, 455, 515, 575, 635, 695, 755, 805, 855, 915, 975, 1030, 1085,
       1135, 1195, 1255, 1315,
@@ -199,7 +199,7 @@ export const RL_PLAYLISTS: RlPlaylistConfig[] = [
     name: 'Dropshot (Competitive Extra)',
     shortName: 'Dropshot',
     category: 'Extra Modes',
-    description: 'Lower-population extra mode with tighter MMR brackets (GC1 ~1,075, SSL ~1,255).',
+    description: 'Lower-population Extra Mode with community-estimated tighter MMR brackets (GC1 ~1,075, SSL ~1,255 est.).',
     thresholds: buildThresholds([
       0, 155, 205, 255, 305, 365, 425, 485, 545, 605, 665, 715, 775, 835, 895, 940, 985, 1030,
       1075, 1135, 1195, 1255,
@@ -210,7 +210,7 @@ export const RL_PLAYLISTS: RlPlaylistConfig[] = [
     name: 'Snowday (Hockey Mode)',
     shortName: 'Snowday',
     category: 'Extra Modes',
-    description: 'Puck physics competitive playlist sharing lower-MMR thresholds similar to Dropshot.',
+    description: 'Puck physics Extra Mode with community-estimated compressed thresholds (seasonal queue rotation affects MMR pools).',
     thresholds: buildThresholds([
       0, 155, 205, 255, 305, 365, 425, 485, 545, 605, 665, 715, 775, 835, 895, 940, 985, 1030,
       1075, 1135, 1195, 1255,
@@ -221,7 +221,7 @@ export const RL_PLAYLISTS: RlPlaylistConfig[] = [
     name: 'Scheduled Tournaments',
     shortName: 'Tournaments',
     category: 'Tournament',
-    description: 'Independent Tournament MMR bracket used for scheduled 2v2/3v3 bracket matchmaking.',
+    description: 'Independent Tournament MMR bracket (unverified community estimate — Psyonix does not publish official Tournament rank cutoffs).',
     thresholds: buildThresholds([
       0, 175, 235, 295, 355, 415, 475, 535, 595, 655, 715, 775, 835, 915, 995, 1075, 1195, 1315,
       1435, 1575, 1715, 1855,
@@ -421,6 +421,14 @@ export default function RocketLeagueRankCalculator() {
             })}
           </div>
           <p className="text-[11px] text-zinc-400">{activePlaylist.description}</p>
+          {activePlaylist.category !== 'Core Competitive' && (
+            <div className="rounded-lg border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-[11px] text-amber-200 flex items-start gap-2">
+              <Info className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                <strong>Estimated {activePlaylist.category} Cutoffs:</strong> Psyonix does not publish official live MMR tables for {activePlaylist.shortName}, and smaller/rotating pools shift boundary cutoffs each season.
+              </span>
+            </div>
+          )}
         </div>
 
         {/* MMR Input & Quick Benchmarks */}
@@ -716,7 +724,9 @@ export default function RocketLeagueRankCalculator() {
             {activePlaylist.name} — Estimated MMR Thresholds Table
           </h3>
           <span className="text-[11px] text-amber-400/90 font-medium">
-            Note: Thresholds are estimates and vary slightly by season &amp; playlist
+            {activePlaylist.category === 'Core Competitive'
+              ? 'Note: Thresholds are estimates and vary slightly by season & playlist'
+              : `Estimate Notice: ${activePlaylist.category} cutoffs are community estimates`}
           </span>
         </div>
 
