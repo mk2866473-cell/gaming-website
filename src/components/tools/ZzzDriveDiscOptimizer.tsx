@@ -4,77 +4,233 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { 
-  Sparkles, Award, Shield, RotateCcw, Copy, Check, Info, 
-  TrendingUp, Zap, ChevronRight, AlertCircle, Layers, Sliders,
-  Flame, Target, Cpu, Activity
+import {
+  Copy, Check, Info, Target, Activity
 } from 'lucide-react';
 
-interface DiscSlot {
-  slot: number;
-  mainStat: string;
-  substats: { name: string; rolls: number }[];
+interface DiscSetInfo {
+  name: string;
+  twoPiece: string;
+  fourPiece: string;
+  type: 'crit' | 'anomaly' | 'support' | 'stun' | 'defense';
 }
 
-const DISC_SETS: Record<string, { name: string; twoPiece: string; fourPiece: string; type: 'crit' | 'anomaly' | 'support' | 'stun' }> = {
-  'chaos_jazz': { name: 'Chaos Jazz', twoPiece: '+30 Anomaly Proficiency', fourPiece: '+15% Fire/Electric DMG. While off-field, EX Special and Assist DMG +20%.', type: 'anomaly' },
-  'freedom_blues': { name: 'Freedom Blues', twoPiece: '+30 Anomaly Proficiency', fourPiece: 'When EX Special hits an enemy, reduces target Anomaly Buildup RES by 20% for 5s.', type: 'anomaly' },
-  'fanged_metal': { name: 'Fanged Metal', twoPiece: '+10% Physical DMG', fourPiece: 'When any squad member inflicts Assault, equipping agent deals +35% DMG for 12s.', type: 'anomaly' },
-  'polar_metal': { name: 'Polar Metal', twoPiece: '+10% Ice DMG', fourPiece: 'Basic & Dash Attack DMG +20%. Inflicting Freeze/Shatter grants additional +20% DMG for 12s.', type: 'crit' },
-  'thunder_metal': { name: 'Thunder Metal', twoPiece: '+10% Electric DMG', fourPiece: 'As long as an enemy is in Shock state, equipping agent gains +28% ATK.', type: 'crit' },
-  'inferno_metal': { name: 'Inferno Metal', twoPiece: '+10% Fire DMG', fourPiece: 'Upon hitting an enemy in Burn state, CRIT Rate +28% for 8s.', type: 'crit' },
-  'woodpecker_electro': { name: 'Woodpecker Electro', twoPiece: '+8% CRIT Rate', fourPiece: 'CRIT hits with Basic, Dodge Counter, or EX Special grant stacking +9% ATK (up to +27%).', type: 'crit' },
-  'puffer_electro': { name: 'Puffer Electro', twoPiece: '+8% PEN Ratio', fourPiece: 'Ultimate DMG +20%. Launching Ultimate increases ATK by 15% for 12s.', type: 'crit' },
-  'shockstar_disco': { name: 'Shockstar Disco', twoPiece: '+6% Impact', fourPiece: 'Basic Attacks, Dash Attacks, and Dodge Counters deal +20% Daze.', type: 'stun' },
-  'swing_jazz': { name: 'Swing Jazz', twoPiece: '+20% Energy Regen', fourPiece: 'Launching Chain Attack or Ultimate increases entire squad DMG by 15% for 12s.', type: 'support' },
-  'hormone_punk': { name: 'Hormone Punk', twoPiece: '+10% ATK', fourPiece: 'Upon entering combat or switching in, ATK +25% for 10s (20s cooldown).', type: 'crit' },
+const DISC_SETS: Record<string, DiscSetInfo> = {
+  chaos_jazz: {
+    name: 'Chaos Jazz',
+    twoPiece: '+30 Anomaly Proficiency',
+    fourPiece: '+15% Fire/Electric DMG. While off-field, EX Special & Assist DMG +20% (persists 5s after switching in).',
+    type: 'anomaly'
+  },
+  freedom_blues: {
+    name: 'Freedom Blues',
+    twoPiece: '+30 Anomaly Proficiency',
+    fourPiece: 'When EX Special hits an enemy, reduces target Anomaly Buildup RES to matching attribute by 20% for 8s.',
+    type: 'anomaly'
+  },
+  fanged_metal: {
+    name: 'Fanged Metal',
+    twoPiece: '+10% Physical DMG',
+    fourPiece: 'When any squad member inflicts Assault, equipping agent deals +35% DMG for 12s.',
+    type: 'anomaly'
+  },
+  phaethons_melody: {
+    name: "Phaethon's Melody",
+    twoPiece: '+8% Anomaly Mastery',
+    fourPiece: 'When any squad member uses EX Special, equipper gains +45 AP for 8s; if not the equipper, also +25% Ether DMG.',
+    type: 'anomaly'
+  },
+  polar_metal: {
+    name: 'Polar Metal',
+    twoPiece: '+10% Ice DMG',
+    fourPiece: 'Basic & Dash Attack DMG +20%. Freezing/Shattering adds +20% Basic & Dash DMG for 12s.',
+    type: 'crit'
+  },
+  branch_blade: {
+    name: 'Branch & Blade Song',
+    twoPiece: '+16% CRIT DMG',
+    fourPiece: 'With ≥115 Anomaly Mastery, +30% CRIT DMG; squad Freeze/Shatter grants +12% CRIT Rate for 15s.',
+    type: 'crit'
+  },
+  thunder_metal: {
+    name: 'Thunder Metal',
+    twoPiece: '+10% Electric DMG',
+    fourPiece: 'While an enemy in combat is Shocked, equipping agent gains +28% ATK.',
+    type: 'crit'
+  },
+  inferno_metal: {
+    name: 'Inferno Metal',
+    twoPiece: '+10% Fire DMG',
+    fourPiece: 'Upon hitting a Burning enemy, equipping agent CRIT Rate increases by +28% for 8s.',
+    type: 'crit'
+  },
+  woodpecker_electro: {
+    name: 'Woodpecker Electro',
+    twoPiece: '+8% CRIT Rate',
+    fourPiece: 'CRIT hits with Basic, Dodge Counter, or EX Special each grant +9% ATK for 6s (stacks tracked per skill type).',
+    type: 'crit'
+  },
+  shadow_harmony: {
+    name: 'Shadow Harmony',
+    twoPiece: '+15% Aftershock & Dash Attack DMG',
+    fourPiece: 'Hitting with Aftershock/Dash matching attribute grants +4% ATK & +4% CRIT Rate (up to 3 stacks, 15s).',
+    type: 'crit'
+  },
+  puffer_electro: {
+    name: 'Puffer Electro',
+    twoPiece: '+8% PEN Ratio',
+    fourPiece: 'Ultimate DMG +20%. Launching Ultimate increases ATK by 15% for 12s.',
+    type: 'crit'
+  },
+  hormone_punk: {
+    name: 'Hormone Punk',
+    twoPiece: '+10% ATK',
+    fourPiece: 'Entering combat or switching in increases ATK by +25% for 10s (20s cooldown).',
+    type: 'crit'
+  },
+  astral_voice: {
+    name: 'Astral Voice',
+    twoPiece: '+10% ATK',
+    fourPiece: 'Any squad Quick Assist grants 1 Astral stack (max 3), boosting Assist-entering Agent DMG by +8% per stack for 15s.',
+    type: 'support'
+  },
+  swing_jazz: {
+    name: 'Swing Jazz',
+    twoPiece: '+20% Energy Regen',
+    fourPiece: 'Launching Chain Attack or Ultimate increases entire squad DMG by +15% for 12s.',
+    type: 'support'
+  },
+  proto_punk: {
+    name: 'Proto Punk',
+    twoPiece: '+15% Shield Effect',
+    fourPiece: 'Triggering Defensive or Evasive Assist increases all squad DMG by +15% for 10s.',
+    type: 'defense'
+  },
+  shockstar_disco: {
+    name: 'Shockstar Disco',
+    twoPiece: '+6% Impact',
+    fourPiece: 'Basic Attacks, Dash Attacks, and Dodge Counters deal +20% Daze to main target.',
+    type: 'stun'
+  },
+  soul_rock: {
+    name: 'Soul Rock',
+    twoPiece: '+16% DEF',
+    fourPiece: 'Upon taking an enemy hit and losing HP, equipping agent takes 40% less DMG for 2.5s (15s cooldown).',
+    type: 'defense'
+  }
 };
+
+type AnomalyKind = 'assault' | 'shatter' | 'burn' | 'shock' | 'corruption';
+
+const ANOMALY_TYPES: Record<AnomalyKind, {
+  label: string;
+  attribute: string;
+  totalAtkMultiplier: number;
+  detail: string;
+  dotTicksTotal: number;
+  isBurst: boolean;
+}> = {
+  assault: {
+    label: 'Assault (Physical)',
+    attribute: 'Physical',
+    totalAtkMultiplier: 7.13,
+    detail: '713% ATK instant burst (+ Flinch Daze)',
+    dotTicksTotal: 0,
+    isBurst: true
+  },
+  shatter: {
+    label: 'Shatter (Ice)',
+    attribute: 'Ice',
+    totalAtkMultiplier: 5.0,
+    detail: '500% ATK instant burst (+10% CRIT DMG taken while Frozen)',
+    dotTicksTotal: 0,
+    isBurst: true
+  },
+  burn: {
+    label: 'Burn (Fire)',
+    attribute: 'Fire',
+    totalAtkMultiplier: 10.0,
+    detail: '50% ATK × 20 ticks over 10s (1,000% ATK total)',
+    dotTicksTotal: 20,
+    isBurst: false
+  },
+  shock: {
+    label: 'Shock (Electric)',
+    attribute: 'Electric',
+    totalAtkMultiplier: 12.5,
+    detail: '125% ATK × 10 ticks over 10s (1,250% ATK total)',
+    dotTicksTotal: 10,
+    isBurst: false
+  },
+  corruption: {
+    label: 'Corruption (Ether)',
+    attribute: 'Ether',
+    totalAtkMultiplier: 12.5,
+    detail: '62.5% ATK × 20 ticks over 10s (1,250% ATK total)',
+    dotTicksTotal: 20,
+    isBurst: false
+  }
+};
+
+// Verified Lv 60 Agent DEF Coefficient & Anomaly Level Buff Multiplier (~2.025 at Lv 60)
+const LV60_DEF_COEFF = 794;
+const LV60_ANOMALY_LEVEL_MULT = 2.025;
+const TARGET_LV60_DEF = 794;
 
 export default function ZzzDriveDiscOptimizer() {
   const [fourPieceSet, setFourPieceSet] = useState<string>('chaos_jazz');
   const [twoPieceSet, setTwoPieceSet] = useState<string>('freedom_blues');
   const [buildFocus, setBuildFocus] = useState<'anomaly' | 'crit'>('anomaly');
-  
+  const [anomalyType, setAnomalyType] = useState<AnomalyKind>('burn');
+
   // Stats
   const [baseAtk, setBaseAtk] = useState<number>(850);
-  const [totalAtkPct, setTotalAtkPct] = useState<number>(65);
-  const [critRate, setCritRate] = useState<number>(45);
-  const [critDmg, setCritDmg] = useState<number>(110);
-  const [anomalyProficiency, setAnomalyProficiency] = useState<number>(340);
-  const [anomalyBuildupRate, setAnomalyBuildupRate] = useState<number>(30); // Partition 6
-  const [penRatio, setPenRatio] = useState<number>(24);
+  const [totalAtkPct, setTotalAtkPct] = useState<number>(70);
+  const [critRate, setCritRate] = useState<number>(65);
+  const [critDmg, setCritDmg] = useState<number>(140);
+  const [anomalyProficiency, setAnomalyProficiency] = useState<number>(360);
+  const [anomalyMasteryPct, setAnomalyMasteryPct] = useState<number>(30); // Disc 6 +30% AM
+  const [penRatio, setPenRatio] = useState<number>(24); // Disc 5 +24% PEN Ratio or substat/2-pc
   const [dmgBonus, setDmgBonus] = useState<number>(45);
   const [copied, setCopied] = useState<boolean>(false);
 
-  // Math evaluation
   const analysis = useMemo(() => {
     const finalAtk = Math.round(baseAtk * (1 + totalAtkPct / 100));
 
-    // CRIT DPS Multiplier
+    // CRIT Expectation Multiplier
     const effectiveCritRate = Math.min(100, Math.max(5, critRate));
     const critMultiplier = 1 + (effectiveCritRate / 100) * (critDmg / 100);
 
-    // Anomaly Damage Multiplier:
-    // In ZZZ, Anomaly damage scales directly with Anomaly Proficiency (1 AP = +1% base anomaly damage bonus)
-    // Formula: Base Anomaly Damage * (1 + AP / 100) * (1 + DMG Bonus) * (1 - Enemy DEF factor)
-    const anomalyScalingMultiplier = 1 + (anomalyProficiency / 100);
-    const estimatedAnomalyTriggerDmg = Math.round(finalAtk * anomalyScalingMultiplier * 2.8 * (1 + dmgBonus / 100));
+    // Verified ZZZ Lv 60 DEF Multiplier: 794 / (794 + TargetDEF * (1 - PENRatio))
+    const effectiveTargetDef = TARGET_LV60_DEF * Math.max(0, 1 - penRatio / 100);
+    const defMultiplier = LV60_DEF_COEFF / (LV60_DEF_COEFF + effectiveTargetDef);
 
-    // Disorder Damage Calculation:
-    // Disorder triggers when a second anomaly is applied over an active one.
-    // It detonates remaining DoT ticks + flat Disorder burst bonus (approx 450% AP scaling).
-    const estimatedDisorderDmg = Math.round(estimatedAnomalyTriggerDmg * 1.65);
+    // Verified ZZZ Anomaly Damage Formula (vs Lv 60 neutral 0% RES benchmark target):
+    // Anomaly DMG = Final ATK * Anomaly MV * (1 + AP/100) * LevelMult(2.025) * (1 + DMG%) * DEF Mult
+    const anomalyCfg = ANOMALY_TYPES[anomalyType];
+    const apMultiplier = 1 + anomalyProficiency / 100;
+    const dmgBonusFactor = 1 + dmgBonus / 100;
 
-    // Build Efficiency Score (0-100)
+    const fullAnomalyTriggerDmg = Math.round(
+      finalAtk * anomalyCfg.totalAtkMultiplier * apMultiplier * LV60_ANOMALY_LEVEL_MULT * dmgBonusFactor * defMultiplier
+    );
+
+    // Disorder Formula Estimate (assuming 450% base ATK + half remaining DoT duration detonated cleanly):
+    // Base Disorder = (450% + Remaining DoT Multiplier) * Final ATK * (1 + AP/100) * LevelMult * (1 + DMG%) * DEF Mult
+    const remainingDotMult = anomalyCfg.isBurst ? 0 : anomalyCfg.totalAtkMultiplier * 0.5;
+    const disorderMultiplier = 4.5 + remainingDotMult;
+    const estimatedDisorderDmg = Math.round(
+      finalAtk * disorderMultiplier * apMultiplier * LV60_ANOMALY_LEVEL_MULT * dmgBonusFactor * defMultiplier
+    );
+
+    // Benchmark Heuristic Score (0–100, not an official in-game score)
     let score = 0;
     if (buildFocus === 'anomaly') {
-      // Benchmark: AP >= 380, Atk >= 2200, Buildup Rate >= 30%
       const apScore = Math.min(45, (anomalyProficiency / 400) * 45);
       const atkScore = Math.min(30, (finalAtk / 2400) * 30);
-      const buildupScore = Math.min(25, (anomalyBuildupRate / 30) * 25);
-      score = Math.round(apScore + atkScore + buildupScore);
+      const masteryScore = Math.min(25, (anomalyMasteryPct / 30) * 25);
+      score = Math.round(apScore + atkScore + masteryScore);
     } else {
-      // Benchmark: CR >= 70, CD >= 140, Atk >= 2600
       const crScore = Math.min(35, (effectiveCritRate / 75) * 35);
       const cdScore = Math.min(35, (critDmg / 150) * 35);
       const atkScore = Math.min(30, (finalAtk / 2700) * 30);
@@ -100,23 +256,25 @@ export default function ZzzDriveDiscOptimizer() {
     return {
       finalAtk,
       critMultiplier,
-      anomalyScalingMultiplier,
-      estimatedAnomalyTriggerDmg,
+      apMultiplier,
+      defMultiplier,
+      fullAnomalyTriggerDmg,
       estimatedDisorderDmg,
+      anomalyCfg,
       score,
       grade,
       gradeColor
     };
-  }, [baseAtk, totalAtkPct, critRate, critDmg, anomalyProficiency, anomalyBuildupRate, dmgBonus, buildFocus]);
+  }, [baseAtk, totalAtkPct, critRate, critDmg, anomalyProficiency, anomalyMasteryPct, penRatio, dmgBonus, buildFocus, anomalyType]);
 
   const handleCopy = () => {
     const text = `ZZZ Drive Disc Build Analysis:
 Focus: ${buildFocus.toUpperCase()} | Sets: 4-Pc ${DISC_SETS[fourPieceSet]?.name} + 2-Pc ${DISC_SETS[twoPieceSet]?.name}
-Final ATK: ${analysis.finalAtk} | Anomaly Proficiency: ${anomalyProficiency}
-Estimated Anomaly Trigger: ~${analysis.estimatedAnomalyTriggerDmg.toLocaleString()} DMG
-Estimated Disorder Burst: ~${analysis.estimatedDisorderDmg.toLocaleString()} DMG
-CRIT Ratio: ${critRate}% CR / ${critDmg}% CD (x${analysis.critMultiplier.toFixed(2)} Multiplier)
-Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
+Final ATK: ${analysis.finalAtk} | AP: ${anomalyProficiency} | PEN Ratio: ${penRatio}% (DEF Mult: ${(analysis.defMultiplier * 100).toFixed(1)}%)
+${analysis.anomalyCfg.label} Full Proc (Lv60 neutral benchmark): ~${analysis.fullAnomalyTriggerDmg.toLocaleString()} DMG
+Disorder Detonation Est. (50% remaining DoT): ~${analysis.estimatedDisorderDmg.toLocaleString()} DMG
+CRIT Ratio: ${critRate}% CR / ${critDmg}% CD (${analysis.critMultiplier.toFixed(2)}x Avg)
+Benchmark Score (Est.): ${analysis.grade} (${analysis.score}/100)`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -129,15 +287,15 @@ Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-950 text-purple-300 border border-purple-800">
-              ZZZ v1.4+ ENGINE
+              DRIVE DISC &amp; ANOMALY FORMULA
             </span>
-            <span className="text-xs text-slate-400">Drive Disc & Anomaly Formula</span>
+            <span className="text-xs text-slate-400">Lv 60 DEF &amp; AP Mechanics</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-            Drive Disc Set & Anomaly Build Optimizer
+            Drive Disc Set &amp; Anomaly Build Optimizer
           </h2>
           <p className="text-sm text-slate-400 mt-1">
-            Optimize 4-Piece + 2-Piece disc combinations, calculate Anomaly Proficiency scaling, and simulate Disorder burst damage.
+            Compare 4-Piece + 2-Piece Drive Disc sets, calculate Lv 60 Attribute Anomaly damage with PEN Ratio, and model Disorder bursts.
           </p>
         </div>
 
@@ -150,33 +308,47 @@ Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
         </button>
       </div>
 
-      {/* Archetype Toggle */}
-      <div className="flex items-center gap-3 bg-slate-950/60 p-2 rounded-xl border border-slate-800 w-fit">
-        <button
-          onClick={() => setBuildFocus('anomaly')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-            buildFocus === 'anomaly'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white'
-          }`}
-        >
-          <Activity className="w-4 h-4" /> Anomaly & Disorder Focus (Jane, Burnice, Yanagi)
-        </button>
-        <button
-          onClick={() => setBuildFocus('crit')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-            buildFocus === 'crit'
-              ? 'bg-amber-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white'
-          }`}
-        >
-          <Target className="w-4 h-4" /> Direct CRIT / Attack Focus (Ellen, Zhu Yuan, Miyabi)
-        </button>
+      {/* Archetype & Anomaly Selector */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2 bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+          <button
+            onClick={() => setBuildFocus('anomaly')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+              buildFocus === 'anomaly'
+                ? 'bg-purple-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Activity className="w-4 h-4" /> Anomaly &amp; Disorder Focus
+          </button>
+          <button
+            onClick={() => setBuildFocus('crit')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+              buildFocus === 'crit'
+                ? 'bg-amber-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Target className="w-4 h-4" /> Direct CRIT / Attack Focus
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-slate-400">Anomaly Reaction:</span>
+          <select
+            value={anomalyType}
+            onChange={(e) => setAnomalyType(e.target.value as AnomalyKind)}
+            className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-purple-300 font-bold"
+          >
+            {Object.entries(ANOMALY_TYPES).map(([key, cfg]) => (
+              <option key={key} value={key}>{cfg.label}</option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Disc Sets Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* 4-Piece Set */}
         <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-2">
           <label className="text-xs font-semibold uppercase tracking-wider text-purple-400 block">
             4-Piece Drive Disc Set
@@ -195,7 +367,6 @@ Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
           </p>
         </div>
 
-        {/* 2-Piece Set */}
         <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-2">
           <label className="text-xs font-semibold uppercase tracking-wider text-amber-400 block">
             2-Piece Drive Disc Set
@@ -215,11 +386,11 @@ Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
         </div>
       </div>
 
-      {/* Stats Configuration Sliders & Inputs */}
+      {/* Stats Sliders */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* ATK Stats */}
+        {/* ATK & PEN */}
         <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Attack Power</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Attack &amp; PEN Ratio</span>
           <div className="space-y-1">
             <div className="flex justify-between text-xs">
               <span className="text-slate-400">Base ATK (Agent + Engine)</span>
@@ -228,7 +399,7 @@ Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
             <input
               type="range"
               min={600}
-              max={1100}
+              max={1700}
               value={baseAtk}
               onChange={(e) => setBaseAtk(parseInt(e.target.value))}
               className="w-full accent-amber-400 h-1.5 bg-slate-800 rounded-lg"
@@ -237,22 +408,39 @@ Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
 
           <div className="space-y-1">
             <div className="flex justify-between text-xs">
-              <span className="text-slate-400">Total ATK % from Discs</span>
+              <span className="text-slate-400">Total ATK% Bonus</span>
               <span className="font-bold text-amber-300">+{totalAtkPct}%</span>
             </div>
             <input
               type="range"
-              min={10}
-              max={150}
+              min={0}
+              max={160}
               value={totalAtkPct}
               onChange={(e) => setTotalAtkPct(parseInt(e.target.value))}
               className="w-full accent-amber-400 h-1.5 bg-slate-800 rounded-lg"
             />
           </div>
 
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-400">PEN Ratio % (Disc 5 / Puffer)</span>
+              <span className="font-bold text-emerald-300">{penRatio}%</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={64}
+              value={penRatio}
+              onChange={(e) => setPenRatio(parseInt(e.target.value))}
+              className="w-full accent-emerald-400 h-1.5 bg-slate-800 rounded-lg"
+            />
+          </div>
+
           <div className="pt-1 text-xs flex justify-between border-t border-slate-800">
-            <span className="text-slate-400">Calculated Final ATK:</span>
-            <span className="font-extrabold text-amber-300">{analysis.finalAtk}</span>
+            <span className="text-slate-400">Final ATK / DEF Mult:</span>
+            <span className="font-extrabold text-amber-300">
+              {analysis.finalAtk} ATK · {(analysis.defMultiplier * 100).toFixed(1)}%
+            </span>
           </div>
         </div>
 
@@ -267,7 +455,7 @@ Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
             <input
               type="range"
               min={50}
-              max={500}
+              max={550}
               value={anomalyProficiency}
               onChange={(e) => setAnomalyProficiency(parseInt(e.target.value))}
               className="w-full accent-purple-400 h-1.5 bg-slate-800 rounded-lg"
@@ -276,28 +464,28 @@ Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
 
           <div className="space-y-1">
             <div className="flex justify-between text-xs">
-              <span className="text-slate-400">Anomaly Buildup Rate (Part. 6)</span>
-              <span className="font-bold text-purple-300">+{anomalyBuildupRate}%</span>
+              <span className="text-slate-400">Anomaly Mastery % (Disc 6 +30%)</span>
+              <span className="font-bold text-purple-300">+{anomalyMasteryPct}%</span>
             </div>
             <input
               type="range"
               min={0}
               max={60}
-              value={anomalyBuildupRate}
-              onChange={(e) => setAnomalyBuildupRate(parseInt(e.target.value))}
+              value={anomalyMasteryPct}
+              onChange={(e) => setAnomalyMasteryPct(parseInt(e.target.value))}
               className="w-full accent-purple-400 h-1.5 bg-slate-800 rounded-lg"
             />
           </div>
 
           <div className="pt-1 text-xs flex justify-between border-t border-slate-800">
-            <span className="text-slate-400">AP Damage Multiplier:</span>
-            <span className="font-extrabold text-purple-300">+{((analysis.anomalyScalingMultiplier - 1) * 100).toFixed(0)}%</span>
+            <span className="text-slate-400">AP Scalar (1 + AP/100):</span>
+            <span className="font-extrabold text-purple-300">{analysis.apMultiplier.toFixed(2)}x</span>
           </div>
         </div>
 
         {/* CRIT & DMG Bonus */}
         <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">CRIT & Element Bonus</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">CRIT &amp; DMG Bonus</span>
           <div className="space-y-1">
             <div className="flex justify-between text-xs">
               <span className="text-slate-400">CRIT Rate %</span>
@@ -321,15 +509,30 @@ Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
             <input
               type="range"
               min={50}
-              max={220}
+              max={240}
               value={critDmg}
               onChange={(e) => setCritDmg(parseInt(e.target.value))}
               className="w-full accent-cyan-400 h-1.5 bg-slate-800 rounded-lg"
             />
           </div>
 
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-400">Elemental / All DMG Bonus %</span>
+              <span className="font-bold text-cyan-300">+{dmgBonus}%</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={140}
+              value={dmgBonus}
+              onChange={(e) => setDmgBonus(parseInt(e.target.value))}
+              className="w-full accent-cyan-400 h-1.5 bg-slate-800 rounded-lg"
+            />
+          </div>
+
           <div className="pt-1 text-xs flex justify-between border-t border-slate-800">
-            <span className="text-slate-400">CRIT DPS Expectation:</span>
+            <span className="text-slate-400">Avg CRIT Multiplier:</span>
             <span className="font-extrabold text-cyan-300">{analysis.critMultiplier.toFixed(2)}x</span>
           </div>
         </div>
@@ -337,55 +540,52 @@ Build Rating: ${analysis.grade} (${analysis.score}/100 Quality Score)`;
 
       {/* Performance Output Dashboard */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {/* Grade */}
         <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-center flex flex-col justify-center items-center">
-          <span className="text-xs text-slate-400 font-semibold uppercase">Build Score Grade</span>
+          <span className="text-xs text-slate-400 font-semibold uppercase">Benchmark Heuristic</span>
           <div className={`text-4xl font-black my-1 px-4 py-1 rounded-xl border ${analysis.gradeColor}`}>
             {analysis.grade}
           </div>
-          <span className="text-xs text-slate-300 font-bold">{analysis.score} / 100 Quality</span>
+          <span className="text-[11px] text-slate-400 font-medium">{analysis.score} / 100 Preset Score (Est.)</span>
         </div>
 
-        {/* Anomaly Trigger Damage */}
         <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-center">
-          <span className="text-xs text-purple-400 font-semibold uppercase">Single Anomaly Trigger</span>
+          <span className="text-xs text-purple-400 font-semibold uppercase">{analysis.anomalyCfg.label}</span>
           <div className="text-3xl font-black text-white mt-1">
-            ~{analysis.estimatedAnomalyTriggerDmg.toLocaleString()}
+            ~{analysis.fullAnomalyTriggerDmg.toLocaleString()}
           </div>
           <span className="text-[11px] text-slate-400 block mt-1">
-            Scales with {anomalyProficiency} AP + {analysis.finalAtk} ATK
+            {analysis.anomalyCfg.detail}
           </span>
         </div>
 
-        {/* Disorder Burst Damage */}
         <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-center">
-          <span className="text-xs text-amber-400 font-semibold uppercase">Disorder Detonation Burst</span>
+          <span className="text-xs text-amber-400 font-semibold uppercase">Disorder Detonation (Est.)</span>
           <div className="text-3xl font-black text-amber-300 mt-1">
             ~{analysis.estimatedDisorderDmg.toLocaleString()}
           </div>
           <span className="text-[11px] text-slate-400 block mt-1">
-            Secondary anomaly trigger reaction
+            450% base + 50% remaining DoT ticks
           </span>
         </div>
 
-        {/* Partition 4/5/6 Recommendation */}
         <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col justify-between text-xs space-y-1">
-          <span className="font-bold text-slate-300 uppercase tracking-wider">Optimal Partitions</span>
+          <span className="font-bold text-slate-300 uppercase tracking-wider">S-Rank Lv 15 Main Stats</span>
           <div className="text-slate-300 space-y-0.5">
-            <div>• <strong>Disc 4:</strong> {buildFocus === 'anomaly' ? 'Anomaly Proficiency (+92)' : 'CRIT Rate / DMG'}</div>
-            <div>• <strong>Disc 5:</strong> Elemental DMG Bonus (+30%)</div>
-            <div>• <strong>Disc 6:</strong> {buildFocus === 'anomaly' ? 'Anomaly Buildup (+30%)' : 'ATK% or Energy'}</div>
+            <div>• <strong>Disc 4:</strong> {buildFocus === 'anomaly' ? '+92 AP' : '+24% CR / +48% CD'}</div>
+            <div>• <strong>Disc 5:</strong> +30% Elem DMG / +24% PEN</div>
+            <div>• <strong>Disc 6:</strong> {buildFocus === 'anomaly' ? '+30% AM' : '+30% ATK / +60% ER'}</div>
+            <div className="text-[10px] text-slate-500 pt-1">Substats per roll: +2.4% CR · +4.8% CD · +9 AP · +3.0% ATK%</div>
           </div>
         </div>
       </div>
 
-      {/* Mechanics Pro Tip */}
+      {/* Mechanics Note */}
       <div className="bg-purple-950/20 border border-purple-500/20 rounded-xl p-4 text-xs text-purple-200 space-y-1.5">
         <h4 className="font-bold text-purple-300 flex items-center gap-1.5">
-          <Info className="w-4 h-4 text-purple-400" /> How Disorder Reaction Works in ZZZ
+          <Info className="w-4 h-4 text-purple-400" /> Benchmark Assumptions &amp; Formula
         </h4>
         <p className="text-slate-300 leading-relaxed">
-          When an enemy is already afflicted with an Anomaly (such as Burn or Shock) and you apply a different attribute Anomaly (like Assault or Corruption), the game triggers <strong>Disorder</strong>. Disorder consumes the remaining duration of the initial DoT and converts it into immediate burst damage multiplied by your second agent's Anomaly Proficiency!
+          Damage estimates evaluate Lv 60 Agent scaling (<code className="text-purple-200">2.025</code> level buff multiplier) against a neutral Lv 60 target benchmark (<code className="text-purple-200">794 Base DEF</code>, <code className="text-purple-200">0% RES</code>, unstunned). Anomaly damage does not CRIT normally (except Jane Doe&apos;s Core Passive for Assault) and scales directly with <code className="text-purple-200">1 + AP / 100</code>.
         </p>
       </div>
     </div>

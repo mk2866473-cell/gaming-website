@@ -4,24 +4,23 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Sparkles, Shield, Zap, Target, Sliders, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Sparkles, Shield, Zap, Target, Sliders, CheckCircle2 } from 'lucide-react';
 
 interface ToppingType {
   id: string;
   name: string;
   statName: string;
   mainStatValue: number; // e.g. 9.0 for Level 12 M Topping
-  setBonus2: string;
-  setBonus5: string;
+  setBonusDesc: string;
   bonusValue5: number;
 }
 
 const TOPPING_TYPES: ToppingType[] = [
-  { id: 'swift_chocolate', name: 'Swift Chocolate', statName: 'Cooldown', mainStatValue: 4.0, setBonus2: '+2% Cooldown', setBonus5: '+5% Cooldown', bonusValue5: 5.0 },
-  { id: 'solid_almond', name: 'Solid Almond', statName: 'DMG Resist', mainStatValue: 4.1, setBonus2: '+2% DMG Resist', setBonus5: '+5% DMG Resist', bonusValue5: 5.0 },
-  { id: 'searing_raspberry', name: 'Searing Raspberry', statName: 'ATK', mainStatValue: 9.0, setBonus2: '+3% ATK', setBonus5: '+5% ATK', bonusValue5: 5.0 },
-  { id: 'juicy_apple', name: 'Juicy Apple Jelly', statName: 'CRIT%', mainStatValue: 6.0, setBonus2: '+3% CRIT%', setBonus5: '+5% CRIT%', bonusValue5: 5.0 },
-  { id: 'hard_walnut', name: 'Hard Walnut', statName: 'DEF', mainStatValue: 9.0, setBonus2: '+3% DEF', setBonus5: '+5% DEF', bonusValue5: 5.0 }
+  { id: 'swift_chocolate', name: 'Swift Chocolate', statName: 'Cooldown', mainStatValue: 4.0, setBonusDesc: '+3% Cooldown (5-set effect)', bonusValue5: 3.0 },
+  { id: 'solid_almond', name: 'Solid Almond', statName: 'DMG Resist', mainStatValue: 4.1, setBonusDesc: '+5% DMG Resist (5-set effect)', bonusValue5: 5.0 },
+  { id: 'searing_raspberry', name: 'Searing Raspberry', statName: 'ATK', mainStatValue: 9.0, setBonusDesc: '+3% ATK (3-set) / +10% ATK (5-set effect)', bonusValue5: 10.0 },
+  { id: 'juicy_apple', name: 'Juicy Apple Jelly', statName: 'CRIT%', mainStatValue: 6.0, setBonusDesc: '+5% CRIT% (5-set effect)', bonusValue5: 5.0 },
+  { id: 'hard_walnut', name: 'Hard Walnut', statName: 'DEF', mainStatValue: 9.0, setBonusDesc: '+5% DEF (5-set effect)', bonusValue5: 5.0 }
 ];
 
 const ARENA_CD_THRESHOLDS = [
@@ -38,9 +37,13 @@ export default function CrkToppingOptimizerTool() {
 
   // Substat rolls
   const [subCd, setSubCd] = useState<number>(12.5); // total CD % from 5 topping substats
-  const [subDmgRes, setSubDmgRes] = useState<number>(22.0); // total DMG Resist % from substats
+  const [subDmgRes, setSubDmgRes] = useState<number>(24.0); // total DMG Resist % from substats
   const [subAtk, setSubAtk] = useState<number>(8.5);
   const [subCrit, setSubCrit] = useState<number>(4.0);
+
+  // Cookie DEF & Effective HP Simulator
+  const [cookieDef, setCookieDef] = useState<number>(35000);
+  const [cookieHp, setCookieHp] = useState<number>(220000);
 
   const activeTopping = useMemo(() => {
     return TOPPING_TYPES.find(t => t.id === selectedToppingId) || TOPPING_TYPES[0];
@@ -48,7 +51,6 @@ export default function CrkToppingOptimizerTool() {
 
   // Calculations for 5-set build
   const calcResults = useMemo(() => {
-    // 5 slots of main stat
     const mainStatSum = activeTopping.mainStatValue * 5;
     const setBonus = activeTopping.bonusValue5;
 
@@ -67,15 +69,29 @@ export default function CrkToppingOptimizerTool() {
       totalCrit += mainStatSum + setBonus;
     }
 
+    // Real Cookie Run Kingdom DEF formula:
+    // Defense Mitigation % = DEF / (DEF + 3000)
+    // Multiplicative with DMG Resist: Damage Factor = (1 - DMG_Resist) * (3000 / (DEF + 3000))
+    const defMitigationPct = (cookieDef / (cookieDef + 3000)) * 100;
+    const dmgResistFraction = Math.min(0.85, totalDmgRes / 100);
+    const defFactor = 3000 / (cookieDef + 3000);
+    const combinedDamageFactor = (1 - dmgResistFraction) * defFactor;
+    const combinedDamageReductionPct = (1 - combinedDamageFactor) * 100;
+
+    const effectiveHp = Math.round(cookieHp / Math.max(0.01, combinedDamageFactor));
+
     return {
       mainStatSum,
       setBonus,
       totalCd: Number(totalCd.toFixed(1)),
       totalDmgRes: Number(totalDmgRes.toFixed(1)),
       totalAtk: Number(totalAtk.toFixed(1)),
-      totalCrit: Number(totalCrit.toFixed(1))
+      totalCrit: Number(totalCrit.toFixed(1)),
+      defMitigationPct: Number(defMitigationPct.toFixed(1)),
+      combinedDamageReductionPct: Number(combinedDamageReductionPct.toFixed(1)),
+      effectiveHp
     };
-  }, [activeTopping, subCd, subDmgRes, subAtk, subCrit, includeSquishyWatch, watchBonusCd]);
+  }, [activeTopping, subCd, subDmgRes, subAtk, subCrit, includeSquishyWatch, watchBonusCd, cookieDef, cookieHp]);
 
   return (
     <div className="space-y-6">
@@ -84,14 +100,14 @@ export default function CrkToppingOptimizerTool() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              Topping Breakpoint Calculator
+              Topping Breakpoint & DEF Calculator
             </span>
             <h2 className="text-2xl font-bold text-white flex items-center gap-2 mt-1">
               <Sparkles className="w-6 h-6 text-amber-400" />
               Cookie Run: Kingdom Topping Optimizer
             </h2>
             <p className="text-sm text-zinc-300 mt-1">
-              Configure 5-set M Topping builds, tune substat rolls, and target exact Arena Cooldown thresholds.
+              Configure 5-set M Topping builds with verified set bonuses (Swift Chocolate +3% CD, Searing Raspberry +10% ATK), Arena CD breakpoints, and the real 3,000-defense damage reduction formula.
             </p>
           </div>
 
@@ -101,7 +117,7 @@ export default function CrkToppingOptimizerTool() {
               <div className="text-2xl font-black text-amber-400">{calcResults.totalCd}%</div>
             </div>
             <div className="border-l border-zinc-800 pl-4">
-              <div className="text-xs text-zinc-400">DMG Resist Cap</div>
+              <div className="text-xs text-zinc-400">DMG Resist Total</div>
               <div className="text-2xl font-black text-emerald-400">{calcResults.totalDmgRes}%</div>
             </div>
           </div>
@@ -135,7 +151,7 @@ export default function CrkToppingOptimizerTool() {
                 <div className="text-xs text-amber-300/80 mt-0.5">
                   Main: +{t.mainStatValue * 5}% {t.statName}
                 </div>
-                <div className="text-[11px] text-zinc-500 mt-1">{t.setBonus5}</div>
+                <div className="text-[11px] text-zinc-400 mt-1">{t.setBonusDesc}</div>
               </button>
             ))}
           </div>
@@ -248,50 +264,76 @@ export default function CrkToppingOptimizerTool() {
         </div>
       </div>
 
-      {/* Threshold Evaluation Table */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5">
-        <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-          <Shield className="w-5 h-5 text-amber-400" />
-          Arena Skill Start Breakpoints & Verification
+      {/* CRK DEF Mitigation & Effective HP Calculator */}
+      <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-4">
+        <h3 className="text-base font-bold text-white flex items-center gap-2">
+          <Shield className="w-5 h-5 text-emerald-400" />
+          4. Defense (DEF) Mitigation & Effective HP Calculator
+        </h3>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label className="text-xs text-zinc-400 block mb-1">Cookie Base DEF:</label>
+            <input
+              type="number"
+              value={cookieDef}
+              onChange={e => setCookieDef(Math.max(0, parseInt(e.target.value) || 0))}
+              className="w-full bg-zinc-950 text-xs text-white border border-zinc-800 rounded px-2.5 py-1.5 focus:border-emerald-500 outline-none font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs text-zinc-400 block mb-1">Cookie Base HP:</label>
+            <input
+              type="number"
+              value={cookieHp}
+              onChange={e => setCookieHp(Math.max(0, parseInt(e.target.value) || 0))}
+              className="w-full bg-zinc-950 text-xs text-white border border-zinc-800 rounded px-2.5 py-1.5 focus:border-emerald-500 outline-none font-mono"
+            />
+          </div>
+
+          <div className="bg-zinc-950 p-3 rounded-lg border border-zinc-800">
+            <span className="text-[10px] text-zinc-400 uppercase font-mono block">DEF Damage Reduction</span>
+            <span className="text-xl font-black text-cyan-400 font-mono">
+              {calcResults.defMitigationPct}%
+            </span>
+            <span className="text-[10px] text-zinc-500 block">DEF / (DEF + 3,000)</span>
+          </div>
+
+          <div className="bg-zinc-950 p-3 rounded-lg border border-zinc-800">
+            <span className="text-[10px] text-zinc-400 uppercase font-mono block">Effective HP (EHP)</span>
+            <span className="text-xl font-black text-emerald-400 font-mono">
+              {calcResults.effectiveHp.toLocaleString()}
+            </span>
+            <span className="text-[10px] text-zinc-500 block">{calcResults.combinedDamageReductionPct}% combined reduction</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Arena CD Thresholds Reference */}
+      <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-3">
+        <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <Zap className="w-4 h-4 text-amber-400" />
+          Arena Start Cooldown Breakpoints
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {ARENA_CD_THRESHOLDS.map((t, idx) => {
-            const isMet = calcResults.totalCd >= t.reqTotalCd;
-
+          {ARENA_CD_THRESHOLDS.map((thresh, idx) => {
+            const isMet = calcResults.totalCd >= thresh.reqTotalCd;
             return (
               <div
                 key={idx}
-                className={`p-4 rounded-xl border flex flex-col justify-between ${
-                  isMet
-                    ? 'bg-emerald-950/20 border-emerald-500/40'
-                    : 'bg-zinc-950/60 border-zinc-800'
+                className={`p-3 rounded-lg border ${
+                  isMet ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-200' : 'bg-zinc-950/60 border-zinc-800 text-zinc-400'
                 }`}
               >
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-bold text-white">
-                      {t.baseSkillCd}s Base Skill → {t.targetStartSec}s Start
-                    </span>
-                    <span
-                      className={`text-xs px-2 py-0.5 rounded font-bold ${
-                        isMet
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                          : 'bg-zinc-800 text-zinc-400'
-                      }`}
-                    >
-                      {isMet ? 'PASSED' : `Needs ${t.reqTotalCd}%`}
-                    </span>
-                  </div>
-                  <p className="text-xs text-zinc-300 mt-1">{t.desc}</p>
-                </div>
-
-                <div className="mt-3 pt-2 border-t border-zinc-800/80 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-400">Required: {t.reqTotalCd}%</span>
-                  <span className={isMet ? 'text-emerald-400 font-bold' : 'text-zinc-400'}>
-                    Current: {calcResults.totalCd}% {isMet ? `(+${(calcResults.totalCd - t.reqTotalCd).toFixed(1)}%)` : ''}
+                <div className="flex justify-between items-center text-xs font-bold mb-1">
+                  <span>{thresh.targetStartSec}s Start ({thresh.baseSkillCd}s Base CD)</span>
+                  <span className={isMet ? 'text-emerald-400' : 'text-amber-400'}>
+                    Req: {thresh.reqTotalCd}% CD {isMet ? '✓' : ''}
                   </span>
                 </div>
+                <p className="text-[11px] leading-relaxed opacity-80">{thresh.desc}</p>
               </div>
             );
           })}

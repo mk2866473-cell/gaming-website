@@ -3,114 +3,145 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { 
-  Hammer, 
-  Flame, 
-  Boxes, 
-  UserCheck, 
-  Wrench, 
-  CheckCircle2, 
-  RotateCcw, 
-  Copy, 
-  Plus, 
-  Trash2, 
-  Compass, 
-  Info,
-  ChevronRight,
-  ShieldAlert,
-  Sparkles,
-  Layers
+import React, { useState, useMemo } from 'react';
+import {
+  Flame,
+  Hammer,
+  CheckCircle2,
+  Copy,
+  Plus,
+  Trash2,
+  Layers,
+  Wrench,
+  Info
 } from 'lucide-react';
-import { 
-  ENSHROUDED_BLOCK_RECIPES, 
-  calculateSingleBlockRequirements, 
-  BuildingBlockRecipe, 
-  MaterialRequirementSummary 
+import {
+  ENSHROUDED_BLOCK_RECIPES,
+  calculateSingleBlockRequirements
 } from '../../data/enshroudedData';
 
+interface WorkstationItem {
+  id: string;
+  name: string;
+  npc: string;
+  materials: Array<{ name: string; count: number }>;
+}
+
+const SURVIVOR_WORKSTATIONS: WorkstationItem[] = [
+  { id: 'workbench', name: 'Workbench', npc: 'Basic', materials: [{ name: 'Wood Logs', count: 3 }, { name: 'String', count: 3 }] },
+  { id: 'charcoal_kiln', name: 'Charcoal Kiln', npc: 'Blacksmith', materials: [{ name: 'Stone', count: 20 }, { name: 'Wood Logs', count: 10 }, { name: 'Dirt', count: 5 }] },
+  { id: 'forge', name: 'Forge', npc: 'Blacksmith', materials: [{ name: 'Stone', count: 30 }, { name: 'Charcoal', count: 10 }, { name: 'Metal Scraps', count: 10 }] },
+  { id: 'smelter', name: 'Smelter', npc: 'Blacksmith', materials: [{ name: 'Fired Brick', count: 20 }, { name: 'Charcoal', count: 10 }, { name: 'Metal Sheets', count: 6 }] },
+  { id: 'table_saw', name: 'Table Saw', npc: 'Carpenter', materials: [{ name: 'Wood Logs', count: 10 }, { name: 'Nails', count: 10 }, { name: 'Sawblade', count: 1 }] },
+  { id: 'kiln', name: 'Kiln', npc: 'Carpenter', materials: [{ name: 'Stone', count: 20 }, { name: 'Clay', count: 10 }, { name: 'Twigs', count: 10 }] },
+  { id: 'mortar', name: 'Mortar', npc: 'Alchemist', materials: [{ name: 'Stone', count: 10 }] },
+  { id: 'alchemy_station', name: 'Alchemy Station', npc: 'Alchemist', materials: [{ name: 'Fired Brick', count: 25 }, { name: 'Copper Bars', count: 3 }, { name: 'Metal Sheets', count: 3 }] },
+  { id: 'seedbed', name: 'Seedbed', npc: 'Farmer', materials: [{ name: 'Wood Logs', count: 10 }, { name: 'Metal Scraps', count: 2 }, { name: 'Farm Soil', count: 10 }] },
+  { id: 'tanning_station', name: 'Tanning Station', npc: 'Hunter', materials: [{ name: 'Wood Logs', count: 12 }, { name: 'Metal Scraps', count: 6 }] },
+  { id: 'hand_spindle', name: 'Hand Spindle', npc: 'Hunter', materials: [{ name: 'Wood Logs', count: 10 }, { name: 'Twigs', count: 10 }] },
+  { id: 'ectoplasm_press', name: 'Ectoplasm Press', npc: 'Collector', materials: [{ name: 'Stone', count: 15 }, { name: 'Wood Logs', count: 10 }, { name: 'Bone', count: 10 }] }
+];
+
+const ALTAR_SIZE_UPGRADES = [
+  { tier: 1, size: '40 × 40 × 40m', shroudCores: 0, label: 'Starter Footprint' },
+  { tier: 2, size: '80 × 80 × 80m', shroudCores: 1, label: 'Village Footprint' },
+  { tier: 3, size: '120 × 120 × 120m', shroudCores: 5, label: 'Keep Footprint' },
+  { tier: 4, size: '160 × 160 × 160m', shroudCores: 10, label: 'Max Fortress Footprint' }
+];
+
 export const EnshroudedBaseCalculator: React.FC = () => {
-  // Single Calculator State
-  const [selectedBlockId, setSelectedBlockId] = useState<string>('shroud_wood_block');
-  const [targetBlockCount, setTargetBlockCount] = useState<number>(500);
-
-  // Multi-Block Blueprint Project List
-  const [projectBlocks, setProjectBlocks] = useState<Array<{ id: string; blockId: string; quantity: number }>>([
-    { id: '1', blockId: 'shroud_wood_block', quantity: 500 },
-    { id: '2', blockId: 'highly_refined_stone', quantity: 300 },
+  const [targetSizeTier, setTargetSizeTier] = useState<number>(3);
+  const [selectedStations, setSelectedStations] = useState<string[]>([
+    'workbench',
+    'charcoal_kiln',
+    'forge',
+    'table_saw',
+    'seedbed',
+    'tanning_station'
   ]);
-
-  const [mode, setMode] = useState<'single' | 'project'>('single');
+  const [projectBlocks, setProjectBlocks] = useState<Array<{ id: string; blockId: string; quantity: number }>>([
+    { id: '1', blockId: 'shroud_wood_block', quantity: 600 },
+    { id: '2', blockId: 'refined_stone_block', quantity: 1000 },
+    { id: '3', blockId: 'tar_roof_block', quantity: 500 }
+  ]);
   const [copied, setCopied] = useState(false);
 
-  // Single block result calculation
-  const singleResult: MaterialRequirementSummary | null = calculateSingleBlockRequirements(
-    selectedBlockId,
-    targetBlockCount
-  );
+  const toggleStation = (id: string) => {
+    setSelectedStations((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
+  };
 
-  // Multi-Block Project Total Aggregation
-  const aggregatedRawMaterials: Record<string, { quantity: number; locationTip: string }> = {};
-  const requiredNpcs = new Set<string>();
-  const requiredStations = new Set<string>();
-  let maxFlameLevel = 1;
-
-  projectBlocks.forEach(item => {
-    const res = calculateSingleBlockRequirements(item.blockId, item.quantity);
-    if (res) {
-      requiredNpcs.add(res.npc);
-      requiredStations.add(res.station);
-      if (res.flameLevel > maxFlameLevel) maxFlameLevel = res.flameLevel;
-
-      res.rawMaterials.forEach(mat => {
-        if (!aggregatedRawMaterials[mat.name]) {
-          aggregatedRawMaterials[mat.name] = { quantity: 0, locationTip: mat.locationTip };
-        }
-        aggregatedRawMaterials[mat.name].quantity += mat.quantity;
-      });
-    }
-  });
-
-  // Handle adding new block to project
   const addProjectBlock = () => {
-    setProjectBlocks(prev => [
+    setProjectBlocks((prev) => [
       ...prev,
-      { id: Date.now().toString(), blockId: 'rough_wood_block', quantity: 200 }
+      { id: Date.now().toString(), blockId: 'rough_wood_block', quantity: 300 }
     ]);
   };
 
   const removeProjectBlock = (id: string) => {
-    setProjectBlocks(prev => prev.filter(p => p.id !== id));
+    setProjectBlocks((prev) => prev.filter((p) => p.id !== id));
   };
 
   const updateProjectBlock = (id: string, blockId: string, quantity: number) => {
-    setProjectBlocks(prev => prev.map(p => p.id === id ? { ...p, blockId, quantity } : p));
+    setProjectBlocks((prev) => prev.map((p) => (p.id === id ? { ...p, blockId, quantity } : p)));
   };
 
-  const handleCopySingle = () => {
-    if (!singleResult) return;
-    const lines = [
-      `🔥 ENSHROUDED BASE BUILDING MANIFEST`,
-      `• Target: ${singleResult.targetBlocks}x ${singleResult.blockType.name}`,
-      `• Craft Bundles Needed: ${singleResult.bundlesNeeded} (at 100 blocks/craft)`,
-      `• Craftsman NPC: ${singleResult.npc} | Station: ${singleResult.station}`,
-      `• Flame Altar Level: Level ${singleResult.flameLevel} (${singleResult.region})`,
-      `• Raw Base Components Needed:`,
-      ...singleResult.rawMaterials.map(m => `  - ${m.name}: x${m.quantity}`),
-    ];
-    navigator.clipboard.writeText(lines.join('\n'));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const manifest = useMemo(() => {
+    const rawTotals: Record<string, number> = {};
+    const requiredNpcs = new Set<string>();
+    let maxFlameLevel = 1;
+    let totalBlocksCount = 0;
+
+    // 1. Add Shroud Cores needed for Altar Size Tier (cumulative 0 + 1 + 5 + 10)
+    const cumulativeCores = ALTAR_SIZE_UPGRADES.filter((u) => u.tier <= targetSizeTier).reduce(
+      (sum, u) => sum + u.shroudCores,
+      0
+    );
+    if (cumulativeCores > 0) {
+      rawTotals['Shroud Core (Altar Size)'] = cumulativeCores;
+    }
+
+    // 2. Add Survivor Workstations
+    SURVIVOR_WORKSTATIONS.filter((st) => selectedStations.includes(st.id)).forEach((st) => {
+      if (st.npc !== 'Basic') requiredNpcs.add(st.npc);
+      st.materials.forEach((m) => {
+        rawTotals[m.name] = (rawTotals[m.name] || 0) + m.count;
+      });
+    });
+
+    // 3. Add Multi-Block Shell Materials
+    projectBlocks.forEach((item) => {
+      totalBlocksCount += item.quantity;
+      const res = calculateSingleBlockRequirements(item.blockId, item.quantity);
+      if (res) {
+        if (res.npc !== 'Workbench') requiredNpcs.add(res.npc);
+        if (res.flameLevel > maxFlameLevel) maxFlameLevel = res.flameLevel;
+        res.rawMaterials.forEach((m) => {
+          rawTotals[m.name] = (rawTotals[m.name] || 0) + m.quantity;
+        });
+      }
+    });
+
+    const sizeInfo = ALTAR_SIZE_UPGRADES.find((u) => u.tier === targetSizeTier) || ALTAR_SIZE_UPGRADES[0];
+
+    return {
+      rawTotals,
+      requiredNpcs: Array.from(requiredNpcs),
+      maxFlameLevel,
+      totalBlocksCount,
+      sizeInfo,
+      cumulativeCores
+    };
+  }, [targetSizeTier, selectedStations, projectBlocks]);
 
   const handleCopyProject = () => {
     const lines = [
-      `🏰 ENSHROUDED MULTI-BLOCK BASE BLUEPRINT`,
-      `• Required Flame Level: Level ${maxFlameLevel}`,
-      `• Unlocked Craftsmen: ${Array.from(requiredNpcs).join(', ')}`,
-      `• Workbenches Needed: ${Array.from(requiredStations).join(', ')}`,
-      `• Aggregated Raw Components Needed:`,
-      ...Object.entries(aggregatedRawMaterials).map(([name, obj]) => `  - ${name}: x${obj.quantity}`),
+      `ENSHROUDED SURVIVAL BASE & WORKSTATION MANIFEST`,
+      `Base Footprint: ${manifest.sizeInfo.size} (${manifest.cumulativeCores} Shroud Cores)`,
+      `Craftsmen Needed: ${manifest.requiredNpcs.join(', ') || 'Basic Workbench'}`,
+      `Workstations: ${selectedStations.length} selected`,
+      `Total Building Blocks: ${manifest.totalBlocksCount}`,
+      `Unified Raw Materials:`,
+      ...Object.entries(manifest.rawTotals).map(([name, qty]) => `- ${name}: x${qty}`)
     ];
     navigator.clipboard.writeText(lines.join('\n'));
     setCopied(true);
@@ -118,218 +149,137 @@ export const EnshroudedBaseCalculator: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-8 font-sans text-slate-100">
-      {/* Embervale Dark Fantasy Flame Header */}
-      <div className="relative bg-gradient-to-r from-slate-950 via-amber-950/80 to-slate-950 border-2 border-amber-500/40 rounded-2xl p-6 sm:p-8 shadow-2xl overflow-hidden backdrop-blur-md">
-        <div className="absolute top-0 right-0 -translate-y-12 translate-x-12 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b border-amber-500/30 pb-6">
+    <div className="w-full max-w-5xl mx-auto space-y-6 font-sans text-slate-100">
+      {/* Header */}
+      <div className="relative bg-gradient-to-r from-slate-950 via-amber-950/80 to-slate-950 border-2 border-amber-500/40 rounded-2xl p-6 shadow-2xl">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-amber-500/30 pb-5">
           <div className="flex items-center space-x-3">
-            <div className="p-3 bg-amber-950 border border-amber-500/60 rounded-xl text-amber-400 shadow-lg shadow-amber-950">
-              <Flame className="w-8 h-8 animate-pulse" />
+            <div className="p-3 bg-amber-950 border border-amber-500/60 rounded-xl text-amber-400">
+              <Flame className="w-7 h-7" />
             </div>
             <div>
               <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400 bg-amber-950/80 px-2.5 py-0.5 rounded border border-amber-500/40">
-                EMBERVALE FLAME ALTAR BLUEPRINT SYSTEM
+                SURVIVAL BASE MASTER PLANNER
               </span>
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white uppercase mt-1">
-                Enshrouded Base Building Calculator
-              </h1>
+              <h2 className="text-2xl font-black tracking-tight text-white uppercase mt-1">
+                Base Footprint, Craft Stations &amp; Multi-Block Planner
+              </h2>
             </div>
           </div>
-
-          {/* Mode Switcher */}
-          <div className="flex items-center gap-2 bg-slate-900 border border-amber-500/30 p-1.5 rounded-xl shrink-0">
-            <button
-              onClick={() => setMode('single')}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
-                mode === 'single'
-                  ? 'bg-amber-500 text-slate-950 shadow-md font-extrabold'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              Single Block
-            </button>
-            <button
-              onClick={() => setMode('project')}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
-                mode === 'project'
-                  ? 'bg-amber-500 text-slate-950 shadow-md font-extrabold'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              Multi-Block Base Project
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleCopyProject}
+            className="px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono flex items-center gap-1.5 shadow shrink-0"
+          >
+            {copied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? 'Copied!' : 'Copy Full Manifest'}
+          </button>
         </div>
 
-        {/* Dynamic Header Summary for Single Block */}
-        {mode === 'single' && singleResult && (
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-1">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">Target Blocks</span>
-              <span className="text-xl font-black text-white font-mono">{singleResult.blockType.name}</span>
-              <span className="text-xs text-amber-400 font-bold block">x{singleResult.targetBlocks} Blocks</span>
-            </div>
-
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-1">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">Craft Action Bundles</span>
-              <span className="text-xl font-black text-amber-400 font-mono">{singleResult.bundlesNeeded} Crafts</span>
-              <span className="text-xs text-slate-400 block">(100 blocks per bundle)</span>
-            </div>
-
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-1">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">Required Craftsman NPC</span>
-              <span className="text-xl font-black text-emerald-400 font-mono">{singleResult.npc}</span>
-              <span className="text-xs text-slate-300 font-bold block">Station: {singleResult.station}</span>
-            </div>
-
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-1">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">Flame Altar Level</span>
-              <span className="text-xl font-black text-purple-400 font-mono">Level {singleResult.flameLevel}</span>
-              <span className="text-xs text-slate-400 block">Region: {singleResult.region}</span>
-            </div>
+        {/* Summary KPI Strip */}
+        <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+            <span className="text-[10px] uppercase font-bold text-slate-400 block">Base Boundary</span>
+            <span className="text-lg font-black text-white font-mono">{manifest.sizeInfo.size}</span>
+            <span className="text-[11px] text-amber-400 block">{manifest.sizeInfo.label}</span>
           </div>
-        )}
+          <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+            <span className="text-[10px] uppercase font-bold text-slate-400 block">Workstations</span>
+            <span className="text-lg font-black text-emerald-400 font-mono">{selectedStations.length} Built</span>
+            <span className="text-[11px] text-slate-400 block">{manifest.requiredNpcs.length} NPCs required</span>
+          </div>
+          <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+            <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Blocks</span>
+            <span className="text-lg font-black text-amber-400 font-mono">{manifest.totalBlocksCount.toLocaleString()}</span>
+            <span className="text-[11px] text-slate-400 block">{Math.ceil(manifest.totalBlocksCount / 100)} craft bundles</span>
+          </div>
+          <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+            <span className="text-[10px] uppercase font-bold text-slate-400 block">Min Flame Level</span>
+            <span className="text-lg font-black text-purple-400 font-mono">Level {manifest.maxFlameLevel}</span>
+            <span className="text-[11px] text-slate-400 block">{manifest.cumulativeCores} Shroud Cores (size)</span>
+          </div>
+        </div>
       </div>
 
-      {/* Mode 1: Single Block Calculator */}
-      {mode === 'single' && singleResult && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left 2 Cols: Block Selection Controls */}
-          <div className="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                <Boxes className="w-5 h-5 text-amber-400" /> Select Building Block Type
-              </h3>
-              <button
-                onClick={handleCopySingle}
-                className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono flex items-center gap-1.5 shadow"
-              >
-                {copied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copied ? 'Copied!' : 'Copy Manifest'}
-              </button>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          {/* Step 1: Altar Footprint Size */}
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+              <Flame className="w-4 h-4" /> 1. Flame Altar Base Size Upgrade (Per-Altar Boundary)
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {ALTAR_SIZE_UPGRADES.map((u) => (
+                <button
+                  key={u.tier}
+                  type="button"
+                  onClick={() => setTargetSizeTier(u.tier)}
+                  className={`p-3 rounded-xl border text-left transition ${
+                    targetSizeTier === u.tier
+                      ? 'bg-amber-950 border-amber-500 text-white'
+                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="text-xs font-bold text-white">{u.size}</div>
+                  <div className="text-[10px] font-mono text-amber-400 mt-0.5">
+                    {u.shroudCores === 0 ? 'Starter' : `+${u.shroudCores} Shroud Cores`}
+                  </div>
+                </button>
+              ))}
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {Object.values(ENSHROUDED_BLOCK_RECIPES).map(block => {
-                const isActive = block.id === selectedBlockId;
+          {/* Step 2: Craftsperson Workstations Checklist */}
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+              <Wrench className="w-4 h-4" /> 2. Survivor Workstations to Build
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+              {SURVIVOR_WORKSTATIONS.map((st) => {
+                const active = selectedStations.includes(st.id);
                 return (
                   <button
-                    key={block.id}
-                    onClick={() => setSelectedBlockId(block.id)}
-                    className={`p-3 rounded-xl border text-left transition flex items-center justify-between ${
-                      isActive
-                        ? 'bg-amber-950 border-amber-500 text-white shadow-md ring-1 ring-amber-500/30'
-                        : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
+                    key={st.id}
+                    type="button"
+                    onClick={() => toggleStation(st.id)}
+                    className={`p-3 rounded-xl border text-left transition ${
+                      active
+                        ? 'bg-emerald-950/40 border-emerald-500/60 text-white'
+                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
                     }`}
                   >
-                    <div>
-                      <span className="font-bold text-xs block">{block.name}</span>
-                      <span className="text-[10px] text-slate-400 capitalize block mt-0.5">
-                        {block.npc} ({block.station})
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-400 shrink-0 font-bold">
-                      Lvl {block.flameLevel}
-                    </span>
+                    <div className="text-xs font-bold">{st.name}</div>
+                    <div className="text-[10px] text-slate-400">{st.npc}</div>
                   </button>
                 );
               })}
             </div>
-
-            {/* Target Quantity Input Slider */}
-            <div className="pt-4 border-t border-slate-800 space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold uppercase text-slate-300">
-                  Target Number of Blocks to Craft:
-                </label>
-                <span className="font-mono text-base font-bold text-amber-400">{targetBlockCount} Blocks</span>
-              </div>
-
-              <input
-                type="range"
-                min={100}
-                max={20000}
-                step={100}
-                value={targetBlockCount}
-                onChange={e => setTargetBlockCount(parseInt(e.target.value) || 100)}
-                className="w-full accent-amber-500 bg-slate-950 h-2.5 rounded-lg border border-slate-800 cursor-pointer"
-              />
-
-              <div className="flex justify-between text-[10px] font-mono text-slate-500">
-                <span>100 (Small Cottage)</span>
-                <span>1,000 (Medium Keep)</span>
-                <span>5,000 (Large Castle)</span>
-                <span>20,000 (Mega Fortress)</span>
-              </div>
-            </div>
           </div>
 
-          {/* Right 1 Col: Raw Base Component Requirements */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-5 shadow-xl">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2 border-b border-slate-800 pb-3">
-              <Hammer className="w-5 h-5 text-amber-400" /> Total Base Components Needed
-            </h3>
-
-            <div className="space-y-3">
-              {singleResult.rawMaterials.map((mat, i) => (
-                <div key={i} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-white text-xs">{mat.name}</span>
-                    <span className="font-mono text-sm font-bold text-amber-400">x{mat.quantity}</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed font-sans">
-                    💡 <span className="text-slate-300">{mat.locationTip}</span>
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-2">
-              <div className="flex items-center justify-between text-slate-300">
-                <span className="flex items-center gap-1.5 font-bold">
-                  <UserCheck className="w-4 h-4 text-emerald-400" /> Craftsman NPC:
-                </span>
-                <span className="font-bold text-white">{singleResult.npc}</span>
-              </div>
-              <div className="flex items-center justify-between text-slate-300">
-                <span className="flex items-center gap-1.5 font-bold">
-                  <Wrench className="w-4 h-4 text-amber-400" /> Craft Station:
-                </span>
-                <span className="font-bold text-white">{singleResult.station}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Mode 2: Multi-Block Project Builder */}
-      {mode === 'project' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left 2 Cols: Project Blocks List */}
-          <div className="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
+          {/* Step 3: Multi-Block Structure Budget */}
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-amber-400" /> Multi-Block Base Project Blueprint
+              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                <Layers className="w-4 h-4" /> 3. Multi-Block Base Shell Budget
               </h3>
               <button
+                type="button"
                 onClick={addProjectBlock}
                 className="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center gap-1 font-mono"
               >
-                <Plus className="w-4 h-4" /> Add Block Type
+                <Plus className="w-4 h-4" /> Add Block
               </button>
             </div>
 
-            <div className="space-y-3">
-              {projectBlocks.map(item => (
-                <div key={item.id} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="space-y-2.5">
+              {projectBlocks.map((item) => (
+                <div key={item.id} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
                   <select
                     value={item.blockId}
-                    onChange={e => updateProjectBlock(item.id, e.target.value, item.quantity)}
+                    onChange={(e) => updateProjectBlock(item.id, e.target.value, item.quantity)}
                     className="w-full sm:w-auto flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-500"
                   >
-                    {Object.values(ENSHROUDED_BLOCK_RECIPES).map(b => (
+                    {Object.values(ENSHROUDED_BLOCK_RECIPES).map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.name} ({b.npc})
                       </option>
@@ -342,12 +292,12 @@ export const EnshroudedBaseCalculator: React.FC = () => {
                       min={100}
                       step={100}
                       value={item.quantity}
-                      onChange={e => updateProjectBlock(item.id, item.blockId, parseInt(e.target.value) || 100)}
+                      onChange={(e) => updateProjectBlock(item.id, item.blockId, Math.max(100, parseInt(e.target.value, 10) || 100))}
                       className="w-24 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono font-bold text-white text-center"
                     />
                     <span className="text-xs font-mono text-slate-400">Blocks</span>
-
                     <button
+                      type="button"
                       onClick={() => removeProjectBlock(item.id)}
                       className="p-1.5 rounded text-slate-500 hover:text-red-400 transition"
                     >
@@ -358,37 +308,33 @@ export const EnshroudedBaseCalculator: React.FC = () => {
               ))}
             </div>
           </div>
+        </div>
 
-          {/* Right 1 Col: Aggregated Project Shopping List */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-amber-400">
-                Project Unified Material Total
-              </h3>
-              <button
-                onClick={handleCopyProject}
-                className="px-2.5 py-1 text-[11px] font-bold rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono"
-              >
-                Copy
-              </button>
-            </div>
+        {/* Right: Unified Base Manifest */}
+        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2 border-b border-slate-800 pb-3">
+            <Hammer className="w-4 h-4" /> Combined Base Raw Materials
+          </h3>
 
-            <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
-              {Object.entries(aggregatedRawMaterials).map(([name, obj]) => (
-                <div key={name} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
-                  <span className="font-bold text-white">{name}</span>
-                  <span className="font-mono font-bold text-amber-400">x{obj.quantity}</span>
-                </div>
-              ))}
-            </div>
+          <div className="space-y-2 max-h-[520px] overflow-y-auto pr-1">
+            {Object.entries(manifest.rawTotals).map(([name, qty]) => (
+              <div key={name} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+                <span className="font-bold text-white">{name}</span>
+                <span className="font-mono font-bold text-amber-400">x{qty.toLocaleString()}</span>
+              </div>
+            ))}
+          </div>
 
-            <div className="pt-2 border-t border-slate-800 text-xs text-slate-400 space-y-1 font-mono">
-              <div>Required Flame Level: <span className="text-purple-400 font-bold">Level {maxFlameLevel}</span></div>
-              <div>Craftsmen: <span className="text-emerald-400 font-bold">{Array.from(requiredNpcs).join(', ')}</span></div>
-            </div>
+          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 flex items-start gap-2">
+            <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <span>
+              Combines Flame Altar size upgrades, Survivor Craftsperson stations, and multi-block base shell materials into one consolidated base manifest.
+            </span>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };
+
+export default EnshroudedBaseCalculator;

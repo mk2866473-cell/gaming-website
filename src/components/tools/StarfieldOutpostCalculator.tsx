@@ -4,57 +4,51 @@
  */
 
 import React, { useState } from 'react';
-import { 
-  Cpu, 
-  Clock, 
-  Box, 
-  Layers, 
-  CheckCircle2, 
-  RotateCcw, 
-  Copy, 
-  Sliders, 
-  ShieldCheck, 
-  Sparkles, 
-  Compass, 
-  Zap,
-  Info,
-  ChevronRight,
-  Database
+import {
+  Cpu, Box, Layers, CheckCircle2, Copy, Compass
 } from 'lucide-react';
-import { 
-  MANUFACTURED_ITEMS, 
-  RAW_ELEMENTS, 
-  EXTRACTOR_TIERS, 
-  calculateOutpostProduction, 
-  RecipeBreakdown 
+import {
+  CONTAINER_CAPACITIES,
+  MANUFACTURED_ITEMS,
+  RAW_ELEMENTS,
+  EXTRACTOR_TIERS,
+  calculateOutpostProduction,
+  type RecipeBreakdown
 } from '../../data/starfieldData';
 
 export const StarfieldOutpostCalculator: React.FC = () => {
   const [selectedItemId, setSelectedItemId] = useState<string>('comm_relay');
   const [targetQuantity, setTargetQuantity] = useState<number>(100);
   const [extractorTierId, setExtractorTierId] = useState<string>('standard');
-  const [outpostSkillLevel, setOutpostSkillLevel] = useState<number>(0); // 0 to 4 (0%, 20%, 40%, 60%, 80%)
+  const [outpostSkillLevel, setOutpostSkillLevel] = useState<number>(0);
+  const [containerSize, setContainerSize] = useState<'small' | 'medium' | 'large'>('large');
   const [copied, setCopied] = useState(false);
 
-  const perkBonus = outpostSkillLevel * 0.2; // 0% to 80%
+  const perkBonus = outpostSkillLevel * 0.2;
+  const containerCapacity = CONTAINER_CAPACITIES[containerSize];
 
   const breakdown: RecipeBreakdown | null = calculateOutpostProduction(
     selectedItemId,
     targetQuantity,
     extractorTierId,
-    perkBonus
+    perkBonus,
+    containerCapacity
   );
 
   const handleCopy = () => {
     if (!breakdown) return;
     const text = [
-      `🚀 STARFIELD OUTPOST PRODUCTION MANIFEST`,
+      `STARFIELD OUTPOST PRODUCTION MANIFEST`,
       `• Target Item: ${breakdown.targetItem.name} x${breakdown.targetQuantity}`,
-      `• Total Mass: ${breakdown.totalMass} Mass | Total Value: ${breakdown.totalValue} Credits`,
-      `• Extraction Time Needed: ${breakdown.extractionMinutes} UT Mins (${Math.round(breakdown.extractionMinutes / 60 * 10) / 10} UT Hours)`,
+      `• Output Mass: ${breakdown.totalMass} Mass | Est. Base Value: ${breakdown.totalValue.toLocaleString()} Credits`,
+      `• Raw Element Mass: ${breakdown.rawTotalMass} Mass`,
+      `• Extraction Time (Est.): ${breakdown.extractionMinutes} UT Mins (${(breakdown.extractionMinutes / 60).toFixed(1)} UT Hours)`,
       `• Required Raw Elements:`,
-      ...Object.entries(breakdown.rawElementTotals).map(([sym, qty]) => `  - ${RAW_ELEMENTS[sym]?.name || sym} (${sym}): ${qty} units`),
-      `• Storage Containers Needed: ${breakdown.containersNeeded} Solid Storage Units`,
+      ...Object.entries(breakdown.rawElementTotals).map(([name, qty]) => {
+        const elem = RAW_ELEMENTS[name];
+        return `  - ${name} (${elem?.symbol || name}): ${qty} units`;
+      }),
+      `• Storage Containers Needed: ${breakdown.containersNeeded} (${containerSize.toUpperCase()} · ${containerCapacity} Mass capacity each)`
     ].join('\n');
 
     navigator.clipboard.writeText(text);
@@ -114,15 +108,15 @@ export const StarfieldOutpostCalculator: React.FC = () => {
             </div>
 
             <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-1">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Mass & Value</span>
-              <span className="text-xl font-black text-emerald-400 font-mono">{breakdown.totalMass} Mass</span>
-              <span className="text-xs text-emerald-300 font-bold block">{breakdown.totalValue.toLocaleString()} Credits</span>
+              <span className="text-[10px] uppercase font-bold text-slate-400 block">Output &amp; Raw Mass</span>
+              <span className="text-xl font-black text-emerald-400 font-mono">{breakdown.rawTotalMass} Raw Mass</span>
+              <span className="text-xs text-emerald-300 font-bold block">Output: {breakdown.totalMass} Mass</span>
             </div>
 
             <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-1">
               <span className="text-[10px] uppercase font-bold text-slate-400 block">Storage Containers</span>
-              <span className="text-xl font-black text-purple-400 font-mono">{breakdown.containersNeeded} Solid Containers</span>
-              <span className="text-xs text-slate-400 block">75 Mass Capacity Each</span>
+              <span className="text-xl font-black text-purple-400 font-mono">{breakdown.containersNeeded} Containers</span>
+              <span className="text-xs text-slate-400 block">{containerCapacity} Mass Capacity Each</span>
             </div>
           </div>
         )}
@@ -130,14 +124,12 @@ export const StarfieldOutpostCalculator: React.FC = () => {
 
       {/* Primary Selection Controls Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Item Selection & Extractor Settings */}
         <div className="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-xl">
-          {/* Target Manufactured Item Selector */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-              Select Manufactured Target Component:
+              Select Manufactured Target Component (All 30 Recipes):
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
               {Object.values(MANUFACTURED_ITEMS).map(item => {
                 const isActive = item.id === selectedItemId;
                 return (
@@ -150,15 +142,17 @@ export const StarfieldOutpostCalculator: React.FC = () => {
                         : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
                     }`}
                   >
-                    <div>
+                    <div className="min-w-0 pr-2">
                       <div className="flex items-center gap-1.5">
-                        <Cpu className={`w-4 h-4 ${isActive ? 'text-cyan-400' : 'text-slate-500'}`} />
-                        <span className="font-bold text-xs">{item.name}</span>
+                        <Cpu className={`w-4 h-4 shrink-0 ${isActive ? 'text-cyan-400' : 'text-slate-500'}`} />
+                        <span className="font-bold text-xs truncate">{item.name}</span>
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-1 line-clamp-1">{item.description}</p>
+                      <p className="text-[10px] text-slate-400 mt-1 line-clamp-1">
+                        {item.ingredients.map(i => `${i.name} ×${i.quantity}`).join(' · ')}
+                      </p>
                     </div>
                     <span className="text-[10px] font-mono px-2 py-0.5 border border-slate-800 text-slate-400 shrink-0 uppercase tracking-tighter">
-                      Tier {item.tier}
+                      T{item.tier}
                     </span>
                   </button>
                 );
@@ -166,25 +160,25 @@ export const StarfieldOutpostCalculator: React.FC = () => {
             </div>
           </div>
 
-          {/* Target Quantity & Extractor Tier */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
+          {/* Target Quantity, Extractor Tier, Container Size */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-800">
             <div>
               <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">
-                Target Crafting Quantity:
+                Target Quantity:
               </label>
               <input
                 type="number"
                 min={1}
                 max={100000}
                 value={targetQuantity}
-                onChange={e => setTargetQuantity(parseInt(e.target.value) || 1)}
+                onChange={e => setTargetQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
                 className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl font-mono text-white font-bold text-base focus:outline-none focus:border-cyan-500"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">
-                Resource Extractor Tier:
+                Extractor Tier:
               </label>
               <select
                 value={extractorTierId}
@@ -193,9 +187,24 @@ export const StarfieldOutpostCalculator: React.FC = () => {
               >
                 {EXTRACTOR_TIERS.map(tier => (
                   <option key={tier.id} value={tier.id}>
-                    {tier.name} ({tier.baseRatePerMin} units/min)
+                    {tier.name} ({tier.baseRatePerMin}/min)
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">
+                Container Size:
+              </label>
+              <select
+                value={containerSize}
+                onChange={e => setContainerSize(e.target.value as 'small' | 'medium' | 'large')}
+                className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl font-mono text-white font-bold text-xs focus:outline-none focus:border-cyan-500"
+              >
+                <option value="small">Small Container (75 Mass)</option>
+                <option value="medium">Medium Container (150 Mass)</option>
+                <option value="large">Large Container (300 Mass)</option>
               </select>
             </div>
           </div>
@@ -203,7 +212,7 @@ export const StarfieldOutpostCalculator: React.FC = () => {
           {/* Outpost Management Skill Level */}
           <div className="pt-4 border-t border-slate-800">
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
-              Outpost Management Skill Level (+20% Output per Rank):
+              Outpost Management Output Bonus (Est. +20% per rank):
             </label>
             <div className="grid grid-cols-5 gap-2 font-mono text-xs">
               {[0, 1, 2, 3, 4].map(rank => (
@@ -226,23 +235,22 @@ export const StarfieldOutpostCalculator: React.FC = () => {
         {/* Right 1 Col: Raw Elements & Component Tree Breakdown */}
         {breakdown && (
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-xl">
-            {/* Raw Elements Required */}
             <div>
               <h3 className="text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5 mb-3 border-b border-slate-800 pb-2">
                 <Box className="w-4 h-4 text-cyan-400" /> Total Raw Elements Required
               </h3>
-              <div className="space-y-2">
-                {Object.entries(breakdown.rawElementTotals).map(([sym, qty]) => {
-                  const elem = RAW_ELEMENTS[sym];
+              <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+                {Object.entries(breakdown.rawElementTotals).map(([name, qty]) => {
+                  const elem = RAW_ELEMENTS[name];
                   return (
-                    <div key={sym} className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-center justify-between">
+                    <div key={name} className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-cyan-950 border border-cyan-500/40 font-mono font-bold text-cyan-300 flex items-center justify-center text-xs">
-                          {sym}
+                        <span className="w-8 h-7 rounded-lg bg-cyan-950 border border-cyan-500/40 font-mono font-bold text-cyan-300 flex items-center justify-center text-[11px]">
+                          {elem?.symbol || name.slice(0, 2)}
                         </span>
                         <div>
-                          <span className="font-bold text-white block">{elem?.name || sym}</span>
-                          <span className="text-[10px] text-slate-400 uppercase">{elem?.type} mineral</span>
+                          <span className="font-bold text-white block">{name}</span>
+                          <span className="text-[10px] text-slate-400 uppercase">{elem?.type} · {elem?.mass} mass/u</span>
                         </div>
                       </div>
                       <span className="font-mono text-sm font-bold text-amber-400">{qty} Units</span>
@@ -252,7 +260,6 @@ export const StarfieldOutpostCalculator: React.FC = () => {
               </div>
             </div>
 
-            {/* Intermediate Components Tree */}
             {breakdown.intermediateComponents.length > 0 && (
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider text-purple-400 flex items-center gap-1.5 mb-3 border-b border-slate-800 pb-2">

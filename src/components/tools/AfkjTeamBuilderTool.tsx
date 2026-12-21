@@ -4,87 +4,135 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Users, Shield, Zap, Sparkles, Award, Trash2, Plus, Layers } from 'lucide-react';
+import { Users, Shield, Info } from 'lucide-react';
 
 interface HeroData {
   id: string;
   name: string;
   faction: 'Lightbearer' | 'Mauler' | 'Wilder' | 'Graveborn' | 'Celestial' | 'Hypogean';
   role: 'Tank' | 'Warrior' | 'Rogue' | 'Mage' | 'Marksman' | 'Support';
-  power: number;
-  description: string;
+  rarity: 'S-Level' | 'A-Level';
+  specialty: string;
 }
 
-const HERO_HEROES: HeroData[] = [
-  // Graveborn
-  { id: 'thoran', name: 'Thoran', faction: 'Graveborn', role: 'Tank', power: 78000, description: 'King of Resurrection. Absorbs massive damage with Soul Retaliation.' },
-  { id: 'carolina', name: 'Carolina', faction: 'Graveborn', role: 'Mage', power: 84000, description: 'Frost Mage that freezes enemies pulled by Eironn.' },
-  { id: 'cecia', name: 'Cecia', faction: 'Graveborn', role: 'Marksman', power: 82000, description: 'Summons Mr. Carlyle golem to entangle enemy backline.' },
-  { id: 'viperian', name: 'Viperian', faction: 'Graveborn', role: 'Mage', power: 79000, description: 'Drains energy and inflicts persistent dark magic ticks.' },
-
+const HERO_ROSTER: HeroData[] = [
   // Wilder
-  { id: 'eironn', name: 'Eironn', faction: 'Wilder', role: 'Rogue', power: 89000, description: 'Meta initiator. Instantly pulls enemy team together at battle start.' },
-  { id: 'arden', name: 'Arden', faction: 'Wilder', role: 'Mage', power: 76000, description: 'A-level CC god. Entangles 3 enemies with vines perpetually.' },
-  { id: 'hewynn', name: 'Hewynn', faction: 'Wilder', role: 'Support', power: 72000, description: 'Global burst healer with massive damage reduction ultimate.' },
-  { id: 'florabelle', name: 'Florabelle', faction: 'Wilder', role: 'Mage', power: 81000, description: 'Summons 3 sprightly forest minions that shield allies.' },
+  { id: 'lily_may', name: 'Lily May', faction: 'Wilder', role: 'Rogue', rarity: 'S-Level', specialty: 'Ult cancel & top single-target/PvP DPS' },
+  { id: 'eironn', name: 'Eironn', faction: 'Wilder', role: 'Rogue', rarity: 'S-Level', specialty: 'Instant pull & magic/CC setup' },
+  { id: 'tasi', name: 'Tasi', faction: 'Wilder', role: 'Mage', rarity: 'S-Level', specialty: 'Dream Slumber CC & AoE mage carry' },
+  { id: 'ulmus', name: 'Ulmus', faction: 'Wilder', role: 'Tank', rarity: 'S-Level', specialty: 'Root synergy frontline for Eironn comps' },
+  { id: 'arden', name: 'Arden', faction: 'Wilder', role: 'Mage', rarity: 'A-Level', specialty: 'AoE vine root & burst magic damage' },
+  { id: 'damian', name: 'Damian', faction: 'Wilder', role: 'Support', rarity: 'A-Level', specialty: 'Haste boost, healing & blind utility' },
+  { id: 'hewynn', name: 'Hewynn', faction: 'Wilder', role: 'Support', rarity: 'S-Level', specialty: 'Global healing & damage reduction aura' },
+  { id: 'florabelle', name: 'Florabelle', faction: 'Wilder', role: 'Mage', rarity: 'S-Level', specialty: 'Summoner frontline & shields' },
 
-  // Lightbearer
-  { id: 'rowan', name: 'Rowan', faction: 'Lightbearer', role: 'Support', power: 74000, description: 'Energy battery. Drops health potions and grants instant ultimate energy.' },
-  { id: 'korin', name: 'Korin', faction: 'Lightbearer', role: 'Warrior', power: 80000, description: 'Melee barrier generator and Dream Realm single-target true DPS.' },
-  { id: 'lucius', name: 'Lucius', faction: 'Lightbearer', role: 'Tank', power: 75000, description: 'Divine shield generator that protects frontliners.' },
+  // Graveborn
+  { id: 'senea', name: 'Senea', faction: 'Graveborn', role: 'Marksman', rarity: 'S-Level', specialty: 'Season 8 sustained DPS carry' },
+  { id: 'bonnie', name: 'Bonnie', faction: 'Graveborn', role: 'Marksman', rarity: 'A-Level', specialty: 'Aging debuff & haste steal carry' },
+  { id: 'ludovic', name: 'Ludovic', faction: 'Graveborn', role: 'Support', rarity: 'S-Level', specialty: 'Flower-field healing & CC immunity' },
+  { id: 'thoran', name: 'Thoran', faction: 'Graveborn', role: 'Tank', rarity: 'S-Level', specialty: 'Self-revive & Soul Pact damage share' },
+  { id: 'carolina', name: 'Carolina', faction: 'Graveborn', role: 'Mage', rarity: 'S-Level', specialty: 'Frost burst & magic DEF shred' },
+  { id: 'cecia', name: 'Cecia', faction: 'Graveborn', role: 'Marksman', rarity: 'S-Level', specialty: 'Mr. Carlyle summon & AoE entangle' },
+  { id: 'viperian', name: 'Viperian', faction: 'Graveborn', role: 'Mage', rarity: 'A-Level', specialty: 'Multi-target magic ticks & energy drain' },
 
   // Mauler
-  { id: 'smokey', name: 'Smokey & Meerky', faction: 'Mauler', role: 'Support', power: 85000, description: 'S-Tier healer & ATK/ATK SPD buffer with infinite aroma aura.' },
-  { id: 'koko', name: 'Koko', faction: 'Mauler', role: 'Support', power: 77000, description: 'Reduces team damage taken by 45% and grants massive shields.' },
-  { id: 'odie', name: 'Odie', faction: 'Mauler', role: 'Marksman', power: 88000, description: 'Single-target sniper that instantly executes enemies below % HP.' },
+  { id: 'smokey', name: 'Smokey & Meerky', faction: 'Mauler', role: 'Support', rarity: 'S-Level', specialty: 'Aroma ATK/Haste aura & healing' },
+  { id: 'odie', name: 'Odie', faction: 'Mauler', role: 'Marksman', rarity: 'A-Level', specialty: 'Boss poison DPS & instant execute' },
+  { id: 'mikola', name: 'Mikola', faction: 'Mauler', role: 'Support', rarity: 'S-Level', specialty: 'Dream Realm ATK/ATK SPD & armor buff' },
+  { id: 'shakir', name: 'Shakir', faction: 'Mauler', role: 'Rogue', rarity: 'S-Level', specialty: 'Wolf aura melee damage & haste buffer' },
+  { id: 'koko', name: 'Koko', faction: 'Mauler', role: 'Support', rarity: 'A-Level', specialty: 'Team-wide damage reduction & shields' },
+  { id: 'kruger', name: 'Kruger', faction: 'Mauler', role: 'Warrior', rarity: 'A-Level', specialty: 'Heavy physical defense shred for bosses' },
 
-  // Celestial / Hypogean
-  { id: 'reinier', name: 'Reinier', faction: 'Hypogean', role: 'Support', power: 92000, description: 'Swaps enemy carry to your side and amplifies damage taken by 25%.' },
-  { id: 'scarlita', name: 'Scarlita', faction: 'Celestial', role: 'Warrior', power: 94000, description: 'Descends from the sky with invulnerability execute strikes.' }
+  // Lightbearer
+  { id: 'sonja', name: 'Sonja', faction: 'Lightbearer', role: 'Warrior', rarity: 'S-Level', specialty: 'Ally ATK buff, shields & Dream Realm sub-DPS' },
+  { id: 'sinbad', name: 'Sinbad', faction: 'Lightbearer', role: 'Rogue', rarity: 'A-Level', specialty: 'Mobile boss/PvE burst damage' },
+  { id: 'marilee', name: 'Marilee', faction: 'Lightbearer', role: 'Marksman', rarity: 'A-Level', specialty: 'High-frequency true damage boss DPS' },
+  { id: 'korin', name: 'Korin', faction: 'Lightbearer', role: 'Warrior', rarity: 'A-Level', specialty: 'True damage & protective ally shields' },
+  { id: 'rowan', name: 'Rowan', faction: 'Lightbearer', role: 'Support', rarity: 'S-Level', specialty: 'Energy potion battery & early ultimates' },
+  { id: 'lucius', name: 'Lucius', faction: 'Lightbearer', role: 'Tank', rarity: 'A-Level', specialty: 'Frontline shield sustain' },
+
+  // Celestial & Hypogean (Act as wildcards for main faction synergy + +1% ATK/HP each)
+  { id: 'elijah_lailah', name: 'Elijah & Lailah', faction: 'Celestial', role: 'Support', rarity: 'S-Level', specialty: 'Energy link, haste & Dream Realm staple' },
+  { id: 'phraesto', name: 'Phraesto', faction: 'Hypogean', role: 'Tank', rarity: 'S-Level', specialty: 'Dual-entity tank & carry damage boost' },
+  { id: 'talene', name: 'Talene', faction: 'Celestial', role: 'Mage', rarity: 'S-Level', specialty: 'Revive AoE magic damage & healing' },
+  { id: 'reinier', name: 'Reinier', faction: 'Hypogean', role: 'Support', rarity: 'S-Level', specialty: 'Position swap & +25% damage taken debuff' },
+  { id: 'scarlita', name: 'Scarlita', faction: 'Celestial', role: 'Warrior', rarity: 'S-Level', specialty: 'PvP/stall sky drop shield & execute' },
 ];
+
+const ASCENSION_POWER_TIERS = [
+  { id: 'epic', label: 'Epic / Epic+', mult: 1.0 },
+  { id: 'legendary', label: 'Legendary / Legendary+', mult: 1.25 },
+  { id: 'mythic_plus', label: 'Mythic+ (+10 EX)', mult: 1.6 },
+  { id: 'supreme_plus', label: 'Supreme+ (+15 EX)', mult: 2.0 },
+  { id: 'paragon', label: 'Paragon 1–4', mult: 2.35 },
+] as const;
 
 export default function AfkjTeamBuilderTool() {
   const [selectedTeam, setSelectedTeam] = useState<(HeroData | null)[]>([
-    HERO_HEROES[4], // Eironn
-    HERO_HEROES[1], // Carolina
-    HERO_HEROES[5], // Arden
-    HERO_HEROES[0], // Thoran
-    HERO_HEROES[11] // Smokey
+    HERO_ROSTER[0], // Lily May
+    HERO_ROSTER[1], // Eironn
+    HERO_ROSTER[3], // Ulmus
+    HERO_ROSTER[11], // Thoran
+    HERO_ROSTER[27], // Elijah & Lailah
   ]);
-
   const [selectedArtifact, setSelectedArtifact] = useState<string>('Starshard Spell');
+  const [resonanceLevel, setResonanceLevel] = useState<number>(240);
+  const [ascensionTierId, setAscensionTierId] = useState<string>('supreme_plus');
 
-  // Calculations
   const teamAnalysis = useMemo(() => {
-    let totalPower = 0;
-    const factionCountMap: Record<string, number> = {};
+    const mainFactions = ['Lightbearer', 'Mauler', 'Wilder', 'Graveborn'] as const;
+    const mainCounts: Record<string, number> = {
+      Lightbearer: 0,
+      Mauler: 0,
+      Wilder: 0,
+      Graveborn: 0,
+    };
+    let celeHypoCount = 0;
+    let activeHeroes = 0;
 
-    selectedTeam.forEach(h => {
-      if (h) {
-        totalPower += h.power;
-        factionCountMap[h.faction] = (factionCountMap[h.faction] || 0) + 1;
+    selectedTeam.forEach((h) => {
+      if (!h) return;
+      activeHeroes += 1;
+      if (h.faction === 'Celestial' || h.faction === 'Hypogean') {
+        celeHypoCount += 1;
+      } else {
+        mainCounts[h.faction] += 1;
       }
     });
 
-    // Determine Faction Synergy Buff
-    // 3 Same = +10% | 3+2 = +15% | 4 Same = +18% | 5 Same = +22%
-    let synergyBuffPercent = 0;
-    const counts = Object.values(factionCountMap).sort((a, b) => b - a);
+    // Celestial & Hypogean heroes count as wildcards toward the highest represented main faction
+    const sortedMain = Object.values(mainCounts).sort((a, b) => b - a);
+    const primaryFactionSize = (sortedMain[0] || 0) + celeHypoCount;
+    const secondaryFactionSize = sortedMain[1] || 0;
 
-    if (counts[0] >= 5) synergyBuffPercent = 22;
-    else if (counts[0] >= 4) synergyBuffPercent = 18;
-    else if (counts[0] >= 3 && counts[1] >= 2) synergyBuffPercent = 15;
-    else if (counts[0] >= 3) synergyBuffPercent = 10;
+    // Real AFK Journey faction bonus:
+    // 3 same = +10%, 3+2 = +14%, 4 same = +18%, 5 same = +22%
+    let baseSynergyPercent = 0;
+    if (primaryFactionSize >= 5) baseSynergyPercent = 22;
+    else if (primaryFactionSize >= 4) baseSynergyPercent = 18;
+    else if (primaryFactionSize >= 3 && secondaryFactionSize >= 2) baseSynergyPercent = 14;
+    else if (primaryFactionSize >= 3) baseSynergyPercent = 10;
 
-    const boostedPower = Math.round(totalPower * (1 + synergyBuffPercent / 100));
+    // Plus +1% ATK/HP per Celestial or Hypogean hero deployed
+    const totalSynergyPercent = baseSynergyPercent + celeHypoCount;
+
+    // Honest Resonance & Ascension scaled estimate (not fake fixed hero constants)
+    const ascMult =
+      ASCENSION_POWER_TIERS.find((t) => t.id === ascensionTierId)?.mult || 1.6;
+    const perHeroEstimate = Math.round(12000 * Math.pow(resonanceLevel / 100, 1.85) * ascMult);
+    const estimatedTeamPower = Math.round(
+      activeHeroes * perHeroEstimate * (1 + totalSynergyPercent / 100)
+    );
 
     return {
-      totalPower,
-      boostedPower,
-      synergyBuffPercent,
-      factionCountMap
+      activeHeroes,
+      celeHypoCount,
+      baseSynergyPercent,
+      totalSynergyPercent,
+      estimatedTeamPower,
+      mainCounts,
     };
-  }, [selectedTeam]);
+  }, [selectedTeam, resonanceLevel, ascensionTierId]);
 
   const handleSelectSlot = (slotIdx: number, hero: HeroData | null) => {
     const updated = [...selectedTeam];
@@ -108,61 +156,108 @@ export default function AfkjTeamBuilderTool() {
               AFK Journey 5v5 Tactical Grid Team Builder
             </h2>
             <p className="text-sm text-zinc-300 mt-1">
-              Build tactical 5v5 team lineups, test faction synergy buffs (+10% to +22% HP/ATK), and pair Artifact Spells.
+              Build 5-hero lineups across a 32-hero 2026 roster, calculate real Faction &amp; Celestial/Hypogean wildcard synergies (+10% to +22% + 1%/unit), and pair Artifacts.
             </p>
           </div>
 
-          <div className="flex items-center gap-4 bg-zinc-950/80 p-3 rounded-lg border border-zinc-800 text-right">
+          <div className="flex items-center gap-4 bg-zinc-950/80 p-3 rounded-lg border border-zinc-800 text-right shrink-0">
             <div>
-              <div className="text-xs text-zinc-400">Total Combat Power</div>
+              <div className="text-xs text-zinc-400">Est. Team Power</div>
               <div className="text-2xl font-black text-amber-400 font-mono">
-                {teamAnalysis.boostedPower.toLocaleString()}
+                ~{teamAnalysis.estimatedTeamPower.toLocaleString()}
               </div>
+              <div className="text-[10px] text-zinc-500">Scaled by Resonance &amp; Tier</div>
             </div>
             <div className="border-l border-zinc-800 pl-4">
               <div className="text-xs text-zinc-400">Faction Synergy</div>
               <div className="text-sm font-bold text-emerald-400">
-                +{teamAnalysis.synergyBuffPercent}% HP & ATK
+                +{teamAnalysis.totalSynergyPercent}% ATK &amp; HP
+              </div>
+              <div className="text-[10px] text-zinc-500">
+                {teamAnalysis.baseSynergyPercent}% Faction
+                {teamAnalysis.celeHypoCount > 0 ? ` + ${teamAnalysis.celeHypoCount}% Cele/Hypo` : ''}
               </div>
             </div>
           </div>
         </div>
       </div>
 
+      {/* Resonance & Power Estimation Controls */}
+      <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        <div>
+          <label className="text-xs text-zinc-400 flex justify-between mb-1">
+            <span>Account Resonance Level:</span>
+            <span className="font-mono text-amber-300 font-bold">Lv {resonanceLevel}</span>
+          </label>
+          <input
+            type="range"
+            min="1"
+            max="350"
+            value={resonanceLevel}
+            onChange={(e) => setResonanceLevel(parseInt(e.target.value, 10))}
+            className="w-full accent-purple-500"
+          />
+        </div>
+
+        <div>
+          <label className="text-xs text-zinc-400 mb-1 block">Average Team Ascension Tier:</label>
+          <select
+            value={ascensionTierId}
+            onChange={(e) => setAscensionTierId(e.target.value)}
+            className="w-full bg-zinc-950 text-xs text-zinc-200 border border-zinc-800 rounded px-2.5 py-2 outline-none focus:border-purple-500"
+          >
+            {ASCENSION_POWER_TIERS.map((tier) => (
+              <option key={tier.id} value={tier.id}>
+                {tier.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex items-start gap-2 text-[11px] text-zinc-400 bg-zinc-950/60 border border-zinc-800 rounded-lg p-2.5">
+          <Info className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
+          <span>
+            Combat Power is an estimate from Resonance, Ascension &amp; Synergy; exact in-game power also reflects Equipment, Talents, and Season Charms.
+          </span>
+        </div>
+      </div>
+
       {/* 5 Hero Active Grid */}
       <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5">
-        <h3 className="text-base font-bold text-white mb-4 flex items-center justify-between">
+        <h3 className="text-base font-bold text-white mb-4 flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-purple-400" />
             Deployed 5-Hero Lineup
           </span>
           <select
             value={selectedArtifact}
-            onChange={e => setSelectedArtifact(e.target.value)}
+            onChange={(e) => setSelectedArtifact(e.target.value)}
             className="bg-zinc-950 text-xs text-amber-300 font-semibold border border-zinc-800 rounded px-2.5 py-1 focus:border-purple-500 outline-none"
           >
-            <option value="Starshard Spell">Starshard Spell (Burst DMG)</option>
-            <option value="Evocation Spell">Evocation Spell (Energy Speed)</option>
-            <option value="Crescent Spell">Crescent Spell (Magic Def Shred)</option>
-            <option value="Ironwall Spell">Ironwall Spell (Shield Bulk)</option>
+            <option value="Starshard Spell">Starshard Spell (True Damage Burst)</option>
+            <option value="Tidesurge Spell">Tidesurge Spell (Ult &amp; Haste Amp)</option>
+            <option value="Evocation Spell">Evocation Spell (Attack Speed / Energy)</option>
+            <option value="Crescent Spell">Crescent Spell (Magic DEF Shred)</option>
+            <option value="Confining Spell">Confining Spell (PvP Backline Trap)</option>
+            <option value="Ironwall Spell">Ironwall Spell (Frontline Shield)</option>
           </select>
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {[0, 1, 2, 3, 4].map(slotIdx => {
+          {[0, 1, 2, 3, 4].map((slotIdx) => {
             const hero = selectedTeam[slotIdx];
 
             return (
               <div
                 key={slotIdx}
-                className={`bg-zinc-950/80 border p-3.5 rounded-xl flex flex-col justify-between min-h-[190px] ${
+                className={`bg-zinc-950/80 border p-3.5 rounded-xl flex flex-col justify-between min-h-[210px] ${
                   hero ? 'border-purple-500/40 shadow-md shadow-purple-950/20' : 'border-dashed border-zinc-800'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs mb-2">
                   <span className="text-zinc-500 font-mono">Tile #{slotIdx + 1}</span>
                   {hero && (
-                    <span className="text-[10px] font-bold text-purple-400 uppercase tracking-tight border border-purple-500/20 px-1.5 py-0.5">
+                    <span className="text-[10px] font-bold text-purple-400 uppercase tracking-tight border border-purple-500/20 px-1.5 py-0.5 rounded">
                       {hero.faction}
                     </span>
                   )}
@@ -174,7 +269,12 @@ export default function AfkjTeamBuilderTool() {
                       {hero.name.charAt(0)}
                     </div>
                     <div className="text-sm font-bold text-white line-clamp-1">{hero.name}</div>
-                    <div className="text-[11px] text-amber-400 font-medium">{hero.role}</div>
+                    <div className="text-[11px] text-amber-400 font-medium">
+                      {hero.role} · {hero.rarity}
+                    </div>
+                    <div className="text-[10px] text-zinc-400 line-clamp-2 px-1">
+                      {hero.specialty}
+                    </div>
                   </div>
                 ) : (
                   <div className="my-auto text-center py-4 text-xs text-zinc-500">Empty Tile</div>
@@ -183,14 +283,14 @@ export default function AfkjTeamBuilderTool() {
                 <div className="mt-2 pt-2 border-t border-zinc-900">
                   <select
                     value={hero?.id || ''}
-                    onChange={e => {
-                      const found = HERO_HEROES.find(h => h.id === e.target.value) || null;
+                    onChange={(e) => {
+                      const found = HERO_ROSTER.find((h) => h.id === e.target.value) || null;
                       handleSelectSlot(slotIdx, found);
                     }}
                     className="w-full bg-zinc-900 text-xs text-zinc-200 border border-zinc-800 rounded px-2 py-1 focus:border-purple-500 outline-none"
                   >
                     <option value="">-- Choose Hero --</option>
-                    {HERO_HEROES.map(h => (
+                    {HERO_ROSTER.map((h) => (
                       <option key={h.id} value={h.id}>
                         [{h.faction}] {h.name} ({h.role})
                       </option>

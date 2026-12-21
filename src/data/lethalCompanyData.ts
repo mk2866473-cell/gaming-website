@@ -12,8 +12,8 @@ export interface BuyingRate {
 
 export const LETHAL_COMPANY_BUYING_RATES: BuyingRate[] = [
   { daysLeft: 3, dayName: 'Day 1 (3 Days Left)', ratePercentage: 30, recommendation: 'DO NOT SELL! Keep all scrap on ship. Buying rate is penalizing (30%).' },
-  { daysLeft: 2, dayName: 'Day 2 (2 Days Left)', ratePercentage: 57, recommendation: 'DO NOT SELL unless emergency cash is needed for essential gear.' },
-  { daysLeft: 1, dayName: 'Day 3 (1 Day Left)', ratePercentage: 77, recommendation: 'HOLD SCRAP! Wait for deadline day to get full 100% value.' },
+  { daysLeft: 2, dayName: 'Day 2 (2 Days Left)', ratePercentage: 53, recommendation: 'DO NOT SELL unless emergency cash is needed for essential gear (53% rate).' },
+  { daysLeft: 1, dayName: 'Day 3 (1 Day Left)', ratePercentage: 77, recommendation: 'HOLD SCRAP! Wait for deadline day to get full 100% value (77% rate).' },
   { daysLeft: 0, dayName: 'Deadline Day (0 Days Left)', ratePercentage: 100, recommendation: 'SELL TODAY! Company buys at 100% full value. Sell only required quota!' },
 ];
 
@@ -148,7 +148,7 @@ export function calculateLethalQuota(
 export const LETHAL_COMPANY_FAQS = [
   {
     question: 'When is the best time to sell scrap in Lethal Company?',
-    answer: 'The absolute best time to sell scrap is on 0 Days Left (Deadline Day) at the Company Building (Gordion). The company pays 100% of scrap value on deadline day, compared to only 30% on Day 1, 57% on Day 2, and 77% on Day 3.'
+    answer: 'The absolute best time to sell scrap is on 0 Days Left (Deadline Day) at the Company Building (Gordion). The company pays 100% of scrap value on deadline day, compared to only 30% on Day 1 (3 days left), 53% on Day 2 (2 days left), and 77% on Day 3 (1 day left).'
   },
   {
     question: 'Should I sell all my scrap or save some on the ship?',

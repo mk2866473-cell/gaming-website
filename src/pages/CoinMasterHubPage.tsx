@@ -42,8 +42,8 @@ export default function CoinMasterHubPage({ onNavigate }: CoinMasterHubPageProps
       a: 'Village upgrade costs follow exponential tier scaling with a base village cost curve multiplied by 5 buildings per village and 5 star upgrades per building, adjusting for 20% Village Master discount events.'
     },
     {
-      q: 'Are the Coin Master free spin links updated daily?',
-      a: 'Yes, our free spin links aggregate verified daily rewards released by Moon Active across official social channels, providing 25-50 spins and millions of coins with zero verification walls.'
+      q: 'Where do official Coin Master free spin links come from?',
+      a: 'Moon Active posts official daily reward links directly across Coin Master social channels (Facebook, Instagram, and X), typically offering 25–50 spins and expiring within 48–72 hours. Our Free Spins Guide links directly to those official sources.'
     },
     {
       q: 'Which pet should be fed during high spin multiplier events?',

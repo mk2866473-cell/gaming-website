@@ -1,24 +1,20 @@
 import React, { useState, useMemo } from 'react';
 import {
   Flame,
-  ShieldAlert,
-  Compass,
-  CheckCircle2,
-  Lock,
-  Layers,
   Sparkles,
   MapPin,
-  HelpCircle,
   Copy,
-  Check
+  Check,
+  Info
 } from 'lucide-react';
 
 interface AltarLevelData {
   level: number;
   levelName: string;
   shroudPassageLevel: number;
-  buildBoundarySize: string; // e.g. "80x80m"
+  shroudTimeMinutes: number;
   maxAltarsCount: number;
+  maxWaterSources: number;
   unlockedRegions: string[];
   requiredMaterials: Array<{
     name: string;
@@ -30,103 +26,189 @@ interface AltarLevelData {
 const ALTAR_LEVELS: AltarLevelData[] = [
   {
     level: 1,
-    levelName: 'Initial Flame Awakening',
+    levelName: 'Awakened Flame',
     shroudPassageLevel: 1,
-    buildBoundarySize: '80 x 80 meters',
+    shroudTimeMinutes: 5,
     maxAltarsCount: 2,
-    unlockedRegions: ['Springlands Surface', 'Low Meadows Entrance'],
-    requiredMaterials: [] // Default starting altar
+    maxWaterSources: 1,
+    unlockedRegions: ['Springlands Surface'],
+    requiredMaterials: []
   },
   {
     level: 2,
-    levelName: 'Sparks of Embervale',
+    levelName: 'Embervale Passage',
     shroudPassageLevel: 2,
-    buildBoundarySize: '100 x 100 meters',
+    shroudTimeMinutes: 6,
     maxAltarsCount: 4,
+    maxWaterSources: 1,
     unlockedRegions: ['Low Meadows Shroud', 'Braelyn Bridge Shroud'],
     requiredMaterials: [
-      { name: 'Resin', count: 5, locationTip: 'Chop down orange autumn trees in Springlands' },
-      { name: 'Red Mushroom', count: 5, locationTip: 'Forage wild red mushrooms across Springlands grasslands' },
-      { name: 'Bones', count: 5, locationTip: 'Loot from Wolves and Scavenger enemies' },
-      { name: 'Animal Fur', count: 5, locationTip: 'Loot from hunting wild Rabbits, Wolves, and Goats' },
-      { name: 'Liquid Shroud', count: 5, locationTip: 'Gather from glowing Shroud spores inside Shroud zones' },
-      { name: 'Spark', count: 1, locationTip: 'Loot from Flame Sanctuaries and Flame Shrines' }
+      { name: 'Spark', count: 5, locationTip: 'Collect from Flame Shrines and Sanctums' },
+      { name: 'Resin', count: 5, locationTip: 'Chop amber autumn trees in Springlands' },
+      { name: 'Red Mushroom', count: 5, locationTip: 'Forage across Springlands forests' },
+      { name: 'Bones', count: 5, locationTip: 'Loot from Wolves and Scavengers' },
+      { name: 'Shroud Liquid', count: 5, locationTip: 'Harvest glowing Shroud bulbs' },
+      { name: 'Animal Fur', count: 5, locationTip: 'Hunt Wolves, Rabbits, and Goats' }
     ]
   },
   {
     level: 3,
-    levelName: 'Revelwood Flame Passage',
+    levelName: 'Revelwood Passage',
     shroudPassageLevel: 3,
-    buildBoundarySize: '120 x 120 meters',
+    shroudTimeMinutes: 7,
     maxAltarsCount: 6,
-    unlockedRegions: ['Revelwood Shroud', 'Diadwyn Ancient Spire', 'Blackmire'],
+    maxWaterSources: 1,
+    unlockedRegions: ['Revelwood Shroud', 'Blackmire Approaches'],
     requiredMaterials: [
-      { name: 'Resin', count: 10, locationTip: 'Chop Birch and Autumn trees in Revelwood' },
-      { name: 'Red Mushroom', count: 10, locationTip: 'Forage in Springlands forest floors' },
-      { name: 'Bones', count: 10, locationTip: 'Loot from Scavengers and Boars in Revelwood' },
-      { name: 'Animal Fur', count: 10, locationTip: 'Loot from Bears and Wolves' },
-      { name: 'Liquid Shroud', count: 10, locationTip: 'Collect with flask from Shroud fungal bulbs' },
-      { name: 'Spark', count: 1, locationTip: 'Loot from Revelwood Flame Shrines' },
-      { name: 'Fell Thunderbrute Head', count: 1, locationTip: 'Defeat Fell Thunderbrute boss in Springlands Elixir Well' }
+      { name: 'Spark', count: 10, locationTip: 'Loot from Springlands & Revelwood Flame Shrines' },
+      { name: 'Flintstone', count: 10, locationTip: 'Mine dark flint outcrops' },
+      { name: 'Salt', count: 10, locationTip: 'Mine Salt Mines in Springlands/Revelwood' },
+      { name: 'Shroud Wood', count: 10, locationTip: 'Chop trees inside the Shroud' },
+      { name: 'Scavenger Matron Head', count: 1, locationTip: 'Defeat Scavenger Matron boss' }
     ]
   },
   {
     level: 4,
-    levelName: 'Nomad Highlands Ember',
+    levelName: 'Nomad Highlands Passage',
     shroudPassageLevel: 4,
-    buildBoundarySize: '140 x 140 meters',
-    maxAltarsCount: 6,
-    unlockedRegions: ['Nomad Highlands Shroud', 'Pillar of Creation', 'Umber Hollow'],
+    shroudTimeMinutes: 8,
+    maxAltarsCount: 8,
+    maxWaterSources: 5,
+    unlockedRegions: ['Nomad Highlands Shroud', 'Umber Hollow'],
     requiredMaterials: [
-      { name: 'Resin', count: 15, locationTip: 'Chop hardwood trees in Nomad Highlands' },
-      { name: 'Red Mushroom', count: 15, locationTip: 'Forage or farm in Alchemist Seedbed' },
-      { name: 'Bones', count: 15, locationTip: 'Loot from Nomad Scavenger camps' },
-      { name: 'Animal Fur', count: 15, locationTip: 'Loot from Saber-toothed Tigers and Hounds' },
-      { name: 'Liquid Shroud', count: 15, locationTip: 'Gather inside Deep Nomad Shroud roots' },
-      { name: 'Spark', count: 1, locationTip: 'Loot from Nomad Highlands Flame Shrine' },
-      { name: 'Scavenger Matron Head', count: 1, locationTip: 'Defeat Scavenger Matron in Revelwood Scavenger Camp' }
+      { name: 'Spark', count: 15, locationTip: 'Loot from Revelwood & Highlands Flame Shrines' },
+      { name: 'Amber', count: 15, locationTip: 'Mine Amber veins inside Revelwood Shroud' },
+      { name: 'Copper Ore', count: 15, locationTip: 'Mine Copper deposits in Revelwood' },
+      { name: 'Shroud Liquid', count: 15, locationTip: 'Harvest Shroud roots' },
+      { name: 'Fell Wispwyvern Head', count: 1, locationTip: 'Defeat Fell Wispwyvern at Pikemead\'s Reach' }
     ]
   },
   {
     level: 5,
-    levelName: 'Kindlewastes Eternal Flame',
+    levelName: 'Kindlewastes Passage',
     shroudPassageLevel: 5,
-    buildBoundarySize: '160 x 160 meters',
-    maxAltarsCount: 8,
-    unlockedRegions: ['Kindlewastes Red Shroud', 'Sun Temple', 'Brittlebush'],
+    shroudTimeMinutes: 9,
+    maxAltarsCount: 10,
+    maxWaterSources: 10,
+    unlockedRegions: ['Kindlewastes Red Shroud', 'Sun Temple'],
     requiredMaterials: [
-      { name: 'Resin', count: 20, locationTip: 'Chop Palm and Acacia trees in Kindlewastes' },
-      { name: 'Red Mushroom', count: 20, locationTip: 'Farm in Farmer Seedbeds' },
-      { name: 'Bones', count: 20, locationTip: 'Loot from Scorpion and Vukah enemies' },
-      { name: 'Animal Fur', count: 20, locationTip: 'Loot from Kindlewastes Vultures and Lions' },
-      { name: 'Liquid Shroud', count: 20, locationTip: 'Gather from Red Shroud roots' },
-      { name: 'Spark', count: 1, locationTip: 'Loot from Kindlewastes Flame Shrine' },
-      { name: 'Fell Wyvern Head', count: 1, locationTip: 'Defeat Fell Wyvern boss at Pike Castle Summit' }
+      { name: 'Spark', count: 20, locationTip: 'Loot from Nomad Highlands Flame Shrines' },
+      { name: 'Ammonia Gland', count: 20, locationTip: 'Loot from fungal Shroud monsters in Nomad Highlands' },
+      { name: 'Tin Ore', count: 20, locationTip: 'Mine Tin veins in Nomad Highlands caves' },
+      { name: 'Goo', count: 20, locationTip: 'Drop from Shroud Slimes and deep Wells' },
+      { name: 'Fell Thunderbrute Head', count: 1, locationTip: 'Defeat elite Fell Thunderbrute boss' }
     ]
   },
   {
     level: 6,
-    levelName: 'Pinnacle Zenith Flame',
+    levelName: 'Albaneve Summits Passage',
     shroudPassageLevel: 6,
-    buildBoundarySize: '160 x 160 meters (Max Cap)',
-    maxAltarsCount: 8,
-    unlockedRegions: ['Endgame Red Shroud Immunity', 'M hollow Deep Roots', 'Albino Dragon Vaults'],
+    shroudTimeMinutes: 10,
+    maxAltarsCount: 11,
+    maxWaterSources: 20,
+    unlockedRegions: ['Deep Kindlewastes', 'Albaneve Foothills'],
     requiredMaterials: [
-      { name: 'Resin', count: 25, locationTip: 'Harvest high-tier hardwood' },
-      { name: 'Red Mushroom', count: 25, locationTip: 'Harvest from Alchemist Seedbed' },
-      { name: 'Bones', count: 25, locationTip: 'Loot from Elite Vukah Warriors' },
-      { name: 'Animal Fur', count: 25, locationTip: 'Loot from Apex Predators' },
-      { name: 'Liquid Shroud', count: 25, locationTip: 'Gather in Kindlewastes Elixir Wells' },
-      { name: 'Spark', count: 1, locationTip: 'Loot from Zenith Flame Shrine' },
-      { name: 'Sicklesyde Boss Head', count: 1, locationTip: 'Defeat Sicklesyde High Boss in Mountain Shroud Root' }
+      { name: 'Spark', count: 30, locationTip: 'Loot from Kindlewastes Flame Shrines' },
+      { name: 'Iron Ore', count: 30, locationTip: 'Mine Iron veins in Kindlewastes' },
+      { name: 'Alchemical Base', count: 30, locationTip: 'Craft at Alchemist Laboratory' },
+      { name: 'Shroud Sack', count: 30, locationTip: 'Loot from Kindlewastes Shroud enemies' },
+      { name: 'Fell Sicklescythe Head', count: 1, locationTip: 'Defeat Fell Sicklescythe boss' }
+    ]
+  },
+  {
+    level: 7,
+    levelName: 'Mountain Frost Passage',
+    shroudPassageLevel: 7,
+    shroudTimeMinutes: 11,
+    maxAltarsCount: 12,
+    maxWaterSources: 30,
+    unlockedRegions: ['Albaneve High Peaks', 'Howling Peak'],
+    requiredMaterials: [
+      { name: 'Spark', count: 40, locationTip: 'Loot from Mountain Shrines & Sanctums' },
+      { name: 'Lapis Lazuli', count: 40, locationTip: 'Mine Lapis veins in Kindlewastes/Albaneve' },
+      { name: 'Obsidian', count: 40, locationTip: 'Mine Obsidian deposits in Albaneve Summits' },
+      { name: 'Glass', count: 40, locationTip: 'Smelt Sand & Charcoal at Smelter' },
+      { name: 'Vukah Brawler Trophy', count: 1, locationTip: 'Defeat Elite Vukah Brawler boss' }
+    ]
+  },
+  {
+    level: 8,
+    levelName: 'Endgame Summit Flame',
+    shroudPassageLevel: 8,
+    shroudTimeMinutes: 12,
+    maxAltarsCount: 13,
+    maxWaterSources: 40,
+    unlockedRegions: ['Deep Albaneve Shroud', 'Dragons\' Lair Approaches'],
+    requiredMaterials: [
+      { name: 'Spark', count: 50, locationTip: 'Loot from Albaneve Flame Sanctums' },
+      { name: 'Gold Ore / Endgame Ore', count: 50, locationTip: 'Mine deep Albaneve high-tier veins' },
+      { name: 'Sulfur', count: 50, locationTip: 'Mine Sulfur veins in Kindlewastes/Albaneve' },
+      { name: 'Fire / Frost Elemental Core', count: 50, locationTip: 'Drop from high-tier Albaneve elementals' },
+      { name: 'Endgame Boss Trophy', count: 1, locationTip: 'Defeat Albaneve region boss' }
+    ]
+  },
+  {
+    level: 9,
+    levelName: 'Deep Hollow Flame',
+    shroudPassageLevel: 9,
+    shroudTimeMinutes: 13,
+    maxAltarsCount: 14,
+    maxWaterSources: 50,
+    unlockedRegions: ['Expanded Endgame Zones', 'High-Level Shroud Wells'],
+    requiredMaterials: [
+      { name: 'Spark', count: 60, locationTip: 'Loot from Flame Sanctums & Shrines' },
+      { name: 'Fossilized Bone', count: 60, locationTip: 'Harvest/mine fossil sites in Kindlewastes/Endgame' },
+      { name: 'Endgame Biome Components', count: 60, locationTip: 'Late-game shroud/cave materials (varies by patch)' },
+      { name: 'Regional Boss Trophy', count: 1, locationTip: 'Defeat Tier-9 progression boss' }
+    ]
+  },
+  {
+    level: 10,
+    levelName: 'Awakened Cinder Flame',
+    shroudPassageLevel: 10,
+    shroudTimeMinutes: 14,
+    maxAltarsCount: 15,
+    maxWaterSources: 50,
+    unlockedRegions: ['Cinder\'s Cradle / Endgame Shroud'],
+    requiredMaterials: [
+      { name: 'Spark', count: 75, locationTip: 'Loot from high-tier Flame Sanctums' },
+      { name: 'Diamond Dust / Endgame Ore', count: 75, locationTip: 'Harvest/craft endgame biome resources' },
+      { name: 'Endgame Shroud Catalysts', count: 75, locationTip: 'Loot from deep endgame Shroud zones' },
+      { name: 'Boss Trophy (Tier 10)', count: 1, locationTip: 'Defeat Tier-10 endgame boss' }
+    ]
+  },
+  {
+    level: 11,
+    levelName: 'Sovereign Eternal Flame (Cap)',
+    shroudPassageLevel: 11,
+    shroudTimeMinutes: 15,
+    maxAltarsCount: 16,
+    maxWaterSources: 50,
+    unlockedRegions: ['Maximum Shroud Passage (15 Min Shroud Timer)', 'All Endgame Zones'],
+    requiredMaterials: [
+      { name: 'Spark', count: 90, locationTip: 'Collect Sparks across all Embervale Sanctums' },
+      { name: 'Endgame Refined Metals / Dust', count: 90, locationTip: 'Smelt top-tier endgame metals (e.g., Celestium/Diamond tiers)' },
+      { name: 'Vorgoth\'s Eye / Bound Essence', count: 1, locationTip: 'Defeat pinnacle endgame boss' }
     ]
   }
 ];
 
+const ALTAR_SIZE_TIERS = [
+  { sizeLevel: 1, area: '40 × 40 × 40 m', shroudCores: 0, note: 'Starting Altar Footprint' },
+  { sizeLevel: 2, area: '80 × 80 × 80 m', shroudCores: 1, note: 'Costs 1 Shroud Core' },
+  { sizeLevel: 3, area: '120 × 120 × 120 m', shroudCores: 5, note: 'Costs 5 Shroud Cores' },
+  { sizeLevel: 4, area: '160 × 160 × 160 m', shroudCores: 10, note: 'Max Single-Altar Footprint (10 Shroud Cores)' }
+];
+
 export const EnshroudedFlameAltarCalculator: React.FC = () => {
   const [currentLevel, setCurrentLevel] = useState<number>(1);
-  const [targetLevel, setTargetLevel] = useState<number>(5);
+  const [targetLevel, setTargetLevel] = useState<number>(11);
   const [copied, setCopied] = useState<boolean>(false);
+
+  const handleCurrentChange = (lvl: number) => {
+    setCurrentLevel(lvl);
+    if (targetLevel < lvl) setTargetLevel(lvl);
+  };
 
   const upgradeSummary = useMemo(() => {
     const start = Math.min(currentLevel, targetLevel);
@@ -146,27 +228,28 @@ export const EnshroudedFlameAltarCalculator: React.FC = () => {
       }
     }
 
-    const targetData = ALTAR_LEVELS.find((a) => a.level === end);
+    const targetData = ALTAR_LEVELS.find((a) => a.level === end) || ALTAR_LEVELS[0];
 
     return {
       startLevel: start,
       targetLevel: end,
       levelsDiff: end - start,
       aggregatedMaterials,
-      finalPassageLevel: targetData ? targetData.shroudPassageLevel : 1,
-      finalBoundary: targetData ? targetData.buildBoundarySize : '80x80m',
-      finalMaxAltars: targetData ? targetData.maxAltarsCount : 2,
-      unlockedRegions: targetData ? targetData.unlockedRegions : []
+      finalPassageLevel: targetData.shroudPassageLevel,
+      finalShroudTime: targetData.shroudTimeMinutes,
+      finalMaxAltars: targetData.maxAltarsCount,
+      finalWaterSources: targetData.maxWaterSources,
+      unlockedRegions: targetData.unlockedRegions
     };
   }, [currentLevel, targetLevel]);
 
   const copyManifest = () => {
     const lines = [
-      `🔥 ENSHROUDED FLAME ALTAR UPGRADE MANIFEST`,
-      `• Level Transition: Level ${upgradeSummary.startLevel} ➔ Level ${upgradeSummary.targetLevel}`,
-      `• Target Shroud Passage Level: Passage Lv ${upgradeSummary.finalPassageLevel}`,
-      `• Base Build Area Boundary: ${upgradeSummary.finalBoundary}`,
-      `• Maximum Active Flame Altars: ${upgradeSummary.finalMaxAltars} Altars`,
+      `🔥 ENSHROUDED FLAME UPGRADE MANIFEST`,
+      `• Strengthen Flame: Level ${upgradeSummary.startLevel} ➔ Level ${upgradeSummary.targetLevel} (Cap: 11)`,
+      `• Shroud Passage Level: Level ${upgradeSummary.finalPassageLevel}`,
+      `• Shroud Timer Duration: ${upgradeSummary.finalShroudTime} Minutes`,
+      `• Max Active Flame Altars: ${upgradeSummary.finalMaxAltars} Altars`,
       `• Total Sacrifice Materials Required:`,
       ...Object.entries(upgradeSummary.aggregatedMaterials).map(
         ([name, obj]) => `  - ${name}: x${obj.count} (${obj.locationTip})`
@@ -190,10 +273,10 @@ export const EnshroudedFlameAltarCalculator: React.FC = () => {
           </div>
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-white uppercase tracking-tight">
-              Flame Altar Upgrade Cost Calculator
+              Flame Altar Upgrade Cost Calculator (Level 1–11)
             </h2>
             <p className="text-xs text-slate-400">
-              Calculate exact boss heads, Sparks, and sacrifice resources needed to increase Shroud Passage Level and base boundaries.
+              Plan Strengthening the Flame (Lv 1–11, up to 16 Altars &amp; 15m Shroud Time) plus individual Altar Base-Size upgrades (40m–160m via Shroud Cores).
             </p>
           </div>
         </div>
@@ -203,20 +286,20 @@ export const EnshroudedFlameAltarCalculator: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
           <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">
-            Current Flame Altar Level:
+            Current Flame Level (1–11):
           </label>
-          <div className="grid grid-cols-6 gap-1.5">
-            {[1, 2, 3, 4, 5, 6].map((lvl) => (
+          <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+            {ALTAR_LEVELS.map((a) => (
               <button
-                key={lvl}
-                onClick={() => setCurrentLevel(lvl)}
+                key={a.level}
+                onClick={() => handleCurrentChange(a.level)}
                 className={`py-2 text-xs font-bold font-mono rounded-lg border transition ${
-                  currentLevel === lvl
+                  currentLevel === a.level
                     ? 'bg-amber-500 text-slate-950 border-amber-400'
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
                 }`}
               >
-                Lvl {lvl}
+                Lv {a.level}
               </button>
             ))}
           </div>
@@ -224,23 +307,23 @@ export const EnshroudedFlameAltarCalculator: React.FC = () => {
 
         <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
           <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">
-            Target Target Flame Level:
+            Target Flame Level (Up to Cap 11):
           </label>
-          <div className="grid grid-cols-6 gap-1.5">
-            {[1, 2, 3, 4, 5, 6].map((lvl) => (
+          <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+            {ALTAR_LEVELS.map((a) => (
               <button
-                key={lvl}
-                disabled={lvl < currentLevel}
-                onClick={() => setTargetLevel(lvl)}
+                key={a.level}
+                disabled={a.level < currentLevel}
+                onClick={() => setTargetLevel(a.level)}
                 className={`py-2 text-xs font-bold font-mono rounded-lg border transition ${
-                  targetLevel === lvl
+                  targetLevel === a.level
                     ? 'bg-amber-500 text-slate-950 border-amber-400'
-                    : lvl < currentLevel
+                    : a.level < currentLevel
                     ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed'
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
                 }`}
               >
-                Lvl {lvl}
+                Lv {a.level}
               </button>
             ))}
           </div>
@@ -254,16 +337,16 @@ export const EnshroudedFlameAltarCalculator: React.FC = () => {
           <p className="text-2xl font-mono font-bold text-amber-400">Level {upgradeSummary.finalPassageLevel}</p>
         </div>
         <div className="p-4 bg-slate-900/80 border border-slate-800 rounded-xl">
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Base Build Boundary</span>
-          <p className="text-2xl font-mono font-bold text-cyan-400">{upgradeSummary.finalBoundary}</p>
+          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Shroud Timer</span>
+          <p className="text-2xl font-mono font-bold text-cyan-400">{upgradeSummary.finalShroudTime} Mins</p>
         </div>
         <div className="p-4 bg-slate-900/80 border border-slate-800 rounded-xl">
           <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Max Active Altars</span>
           <p className="text-2xl font-mono font-bold text-emerald-400">{upgradeSummary.finalMaxAltars} Altars</p>
         </div>
         <div className="p-4 bg-slate-900/80 border border-slate-800 rounded-xl">
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Levels Upgraded</span>
-          <p className="text-2xl font-mono font-bold text-purple-400">+{upgradeSummary.levelsDiff} Tiers</p>
+          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Water Sources Cap</span>
+          <p className="text-2xl font-mono font-bold text-purple-400">{upgradeSummary.finalWaterSources}</p>
         </div>
       </div>
 
@@ -272,7 +355,7 @@ export const EnshroudedFlameAltarCalculator: React.FC = () => {
         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-400" />
-            Total Sacrifice Materials Needed (Level {upgradeSummary.startLevel} ➔ {upgradeSummary.targetLevel})
+            Total Flame Strengthening Materials (Level {upgradeSummary.startLevel} ➔ {upgradeSummary.targetLevel})
           </h3>
           <button
             onClick={copyManifest}
@@ -285,7 +368,7 @@ export const EnshroudedFlameAltarCalculator: React.FC = () => {
 
         {Object.keys(upgradeSummary.aggregatedMaterials).length === 0 ? (
           <p className="text-xs text-slate-400 italic text-center py-4">
-            Altar is already at or above target level. Select a higher target level above.
+            Flame is already at target level. Select a higher target level above.
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -300,6 +383,29 @@ export const EnshroudedFlameAltarCalculator: React.FC = () => {
             ))}
           </div>
         )}
+
+        <div className="p-3 rounded-lg bg-slate-950 border border-amber-500/20 text-[11px] text-slate-400 flex items-start gap-2">
+          <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <span>
+            Endgame tiers (Lv 8–11) have received updates in recent Embervale expansions; Sparks, Shroud Timers (+1m/tier up to 15m), and Max Altars (up to 16) match Level 11 cap, while exact biome catalyst quantities may vary by patch.
+          </span>
+        </div>
+      </div>
+
+      {/* Part 2: Individual Altar Size Upgrades (Shroud Cores) */}
+      <div className="p-5 bg-slate-900/90 border border-slate-800 rounded-xl space-y-3">
+        <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+          Per-Altar Build Footprint Upgrades (Separate from Flame Level)
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          {ALTAR_SIZE_TIERS.map((tier) => (
+            <div key={tier.sizeLevel} className="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-1 text-xs">
+              <div className="font-bold text-amber-400">Altar Size Lv.{tier.sizeLevel}</div>
+              <div className="font-mono font-bold text-white">{tier.area}</div>
+              <div className="text-[11px] text-slate-400">{tier.note}</div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Region Unlocks Details */}

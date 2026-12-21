@@ -241,45 +241,98 @@ const COMPANIONS: CompanionData[] = [
     title: 'Archdruid of the Emerald Grove',
     raceClass: 'Wood Elf Circle of the Moon Druid',
     alignment: 'Neutral Good',
-    romancePrereq: 'Act 2: Rescue Thaniel and fully cleanse the Shadow Curse + Act 3 camp invitation.',
+    romancePrereq: 'Act 2: Rescue Thaniel and fully cleanse the Shadow Curse + Act 3 camp proposition.',
     likes: [
       'Protecting natural balance and wild beasts',
       'Restoring the land from the Shadow Curse',
-      'Open-mindedness and polyamorous relationship acceptance',
+      'Open-mindedness and consensual polyamory',
       'Kindness and patience'
     ],
     dislikes: [
       'Unchecked pollution, rot, and mindless necromancy',
-      'Killing Kagha\'s druids or Tiefling refugees',
+      'Killing Grove druids or Tiefling refugees',
       'Abandoning Thaniel or Oliver in Act 2'
     ],
-    campEventAlert: 'In Act 3 camp, he asks for permission to join your heart; partners like Astarion or Shadowheart can consent to polyamory.',
+    campEventAlert: 'In Act 3 camp, he asks to romance you; partners such as Shadowheart or Astarion can consent if asked.',
     decisions: [
-      { act: 1, event: 'Worg Pens Rescue', choice: 'Defeat the goblin tormentors and free him from his bear form cage', approvalChange: 15 },
-      { act: 2, event: 'Thaniel Portal Defense', choice: 'Defend the shadow portal against waves of undead for 5 turns', approvalChange: 25 },
-      { act: 2, event: 'Oliver Reintegration', choice: 'Convince Oliver to reunite with Thaniel to cure the curse', approvalChange: 20 },
-      { act: 3, event: 'Wild Shape Intimacy', choice: 'Embrace his wild nature during the Act 3 romantic encounter', approvalChange: 20, romanceImpact: 'Iconic Act 3 romantic scene.' }
+      { act: 1, event: 'Worg Pens Rescue', choice: 'Defeat the goblin tormentors and free him from the Worg Pens', approvalChange: 10 },
+      { act: 2, event: 'Thaniel Portal Defense', choice: 'Defend the shadow portal against waves of undead until Thaniel returns', approvalChange: 20 },
+      { act: 2, event: 'Oliver Reintegration', choice: 'Convince Oliver to reunite with Thaniel and lift the Shadow Curse', approvalChange: 15 },
+      { act: 3, event: 'Wild Shape Camp Proposition', choice: 'Accept his Act 3 camp invitation (after cleansing the Shadow Curse)', approvalChange: 10, romanceImpact: 'Triggers Act 3 romance scene.' }
+    ]
+  },
+  {
+    id: 'jaheira',
+    name: 'Jaheira',
+    title: 'High Harper of Baldur\'s Gate',
+    raceClass: 'Half-Elf Circle of the Land Druid',
+    alignment: 'Neutral Good',
+    romancePrereq: 'Not romanceable in BG3 (Veteran Harper mentor & companion joining at end of Act 2 / Act 3).',
+    likes: [
+      'Pragmatic heroism and protecting innocent citizens',
+      'Resolving Shadow-Cursed threats alongside the Harpers',
+      'Sharp wit and teasing banter without disrespect',
+      'Bringing her along to recruit Minsc and visit her family in Baldur\'s Gate'
+    ],
+    dislikes: [
+      'Needless cruelty, Isobel\'s death, or aiding Marcus',
+      'Reckless murder-hobo choices or betraying Harpers',
+      'Executing Minsc instead of knocking him out'
+    ],
+    campEventAlert: 'Keep Jaheira alive through the Last Light Inn defense and Moonrise assault so she formally joins your camp before Act 3 (required to recruit Minsc peacefully).',
+    decisions: [
+      { act: 2, event: 'Last Light Inn Arrival & Defense', choice: 'Gain her trust at Last Light Inn and protect Isobel from Marcus', approvalChange: 10 },
+      { act: 2, event: 'Moonrise Towers Assault', choice: 'Ask her to fight alongside you instead of rushing ahead alone so she survives', approvalChange: 10 },
+      { act: 3, event: 'Counting House & Minsc Rescue', choice: 'Bring Jaheira along to the Counting House and Sewers to save Minsc non-lethally', approvalChange: 15, isLockout: true },
+      { act: 3, event: 'Elerrathin\'s Home (Family Visit)', choice: 'Visit her Baldur\'s Gate home and check in with her adopted children', approvalChange: 10 }
+    ]
+  },
+  {
+    id: 'minsc',
+    name: 'Minsc',
+    title: 'Beloved Ranger & Friend of Boo',
+    raceClass: 'Human Ranger (with Boo)',
+    alignment: 'Chaotic Good',
+    romancePrereq: 'Not romanceable in BG3 (Recruited in Act 3 by knocking him out non-lethally with Jaheira in your party).',
+    likes: [
+      'Unambiguous justice and "butt-kicking for goodness!"',
+      'Respecting and admiring Boo the miniature giant space hamster',
+      'Helping the weak, rescuing hostages, and opposing Bhaal/Zhentarim',
+      'Honoring Nine-Fingers Keene\'s truce or standing up to mobsters'
+    ],
+    dislikes: [
+      'Cruelty, bullying the helpless, or siding with villains',
+      'Disrespecting Boo or mocking his simple-minded honor',
+      'Killing Nine-Fingers unnecessary or betraying Jaheira'
+    ],
+    campEventAlert: 'CRITICAL: Toggle Non-Lethal Attacks ON in the Act 3 Sewer Ambush with Jaheira alive and in camp/party—if Minsc dies or Jaheira is absent, you lose him permanently!',
+    decisions: [
+      { act: 3, event: 'Abandoned Cistern Sewer Ambush', choice: 'Knock Minsc out with Non-Lethal damage and ask The Emperor to protect his mind', approvalChange: 15, isLockout: true },
+      { act: 3, event: 'Meeting Boo', choice: 'Greet Boo respectfully and listen to Minsc explain his giant space hamster lineage', approvalChange: 10 },
+      { act: 3, event: 'Guildhall & Zhentarim Clash', choice: 'Expose Nine-Fingers vs Roah Moonglow cleanly and keep peace for Baldur\'s Gate', approvalChange: 10 },
+      { act: 3, event: 'Bhaal Tribunal & Sarevok', choice: 'Bring Minsc and Jaheira to condemn Sarevok and oppose the Murder Tribunal', approvalChange: 10 }
     ]
   }
 ];
 
 export const Bg3CompanionApprovalTracker: React.FC = () => {
   const [selectedCompanionId, setSelectedCompanionId] = useState<string>('astarion');
-  const [currentApproval, setCurrentApproval] = useState<number>(55);
+  const [currentApproval, setCurrentApproval] = useState<number>(45);
   const [selectedAct, setSelectedAct] = useState<number | 'all'>('all');
 
   const companion = useMemo(() => {
     return COMPANIONS.find(c => c.id === selectedCompanionId) || COMPANIONS[0];
   }, [selectedCompanionId]);
 
-  // Approval tier determination
+  // Real BG3 -100 to +100 Approval Tiers
   const approvalTier = useMemo(() => {
-    if (currentApproval >= 81) return { tier: 'Exceptional (81-100)', color: 'text-emerald-400', desc: 'Unshakable devotion. Ready for endgame romance commitment and maximum combat inspiration.' };
-    if (currentApproval >= 61) return { tier: 'Very High (61-80)', color: 'text-cyan-400', desc: 'Deep loyalty and open confessions. Intimate camp scenes unlocked.' };
-    if (currentApproval >= 41) return { tier: 'Fair / Medium (41-60)', color: 'text-amber-400', desc: 'Solid ally. Willing to share personal backstory and preliminary flirtation.' };
-    if (currentApproval >= 21) return { tier: 'Neutral (21-40)', color: 'text-slate-300', desc: 'Professional adventurer acquaintance. Guards their secrets.' };
-    if (currentApproval >= 0) return { tier: 'Poor (0-20)', color: 'text-orange-400', desc: 'Skeptical and cold. May criticize your leadership at camp.' };
-    return { tier: 'Hostile (<0)', color: 'text-red-400', desc: 'DANGER: At risk of walking out permanently or turning hostile during story checkpoints!' };
+    if (currentApproval >= 81) return { tier: 'Exceptional (81 to 100)', color: 'text-emerald-400', desc: 'Maximum loyalty and devotion. Approval popups stop once capped at +100.' };
+    if (currentApproval >= 61) return { tier: 'Very High (61 to 80)', color: 'text-cyan-400', desc: 'Deep trust and loyalty; major personal quest dialogues and late romance commitments available.' };
+    if (currentApproval >= 41) return { tier: 'High / Good (41 to 60)', color: 'text-sky-400', desc: 'Strong ally who respects your lead and unlocks key Act 1–2 personal scenes.' };
+    if (currentApproval >= 21) return { tier: 'Medium / Fair (21 to 40)', color: 'text-amber-400', desc: 'Growing trust; meets baseline threshold for several Act 1 celebration triggers.' };
+    if (currentApproval >= -19) return { tier: 'Neutral (-19 to +20)', color: 'text-slate-300', desc: 'Indifferent / professional acquaintance. Neither trusts nor resents you yet.' };
+    if (currentApproval >= -49) return { tier: 'Low (-49 to -20)', color: 'text-orange-400', desc: 'Strained relationship. Companion snaps in camp dialogue and resists trust.' };
+    return { tier: 'Very Low / Critical (-100 to -50)', color: 'text-red-400', desc: 'DANGER: At severe risk of permanent departure or turning hostile at key checkpoints!' };
   }, [currentApproval]);
 
   const filteredDecisions = useMemo(() => {
@@ -298,14 +351,14 @@ export const Bg3CompanionApprovalTracker: React.FC = () => {
                 <Heart className="w-3.5 h-3.5" /> Romance & Loyalty Matrix
               </span>
               <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold rounded-full">
-                Acts 1–3 Choices
+                All 10 Companions • Acts 1–3
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-white font-serif">
               Companion Approval & Romance Tracker
             </h2>
             <p className="text-slate-400 text-sm max-w-2xl mt-1">
-              Track approval meters (-50 to +100), key romance trigger checkpoints, party dialogue decision values, and irreversible companion departure warnings.
+              Track approval meters across the full BG3 scale (-100 to +100), romance trigger checkpoints across all 10 companions (including Jaheira & Minsc), and permanent walk-out warnings.
             </p>
           </div>
 
@@ -316,7 +369,7 @@ export const Bg3CompanionApprovalTracker: React.FC = () => {
                 key={comp.id}
                 onClick={() => {
                   setSelectedCompanionId(comp.id);
-                  setCurrentApproval(55); // default reset to fair
+                  setCurrentApproval(45);
                 }}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all ${
                   companion.id === comp.id
@@ -347,20 +400,28 @@ export const Bg3CompanionApprovalTracker: React.FC = () => {
               </div>
             </div>
 
-            {/* Approval Meter Slider */}
+            {/* Approval Meter Slider (-100 to +100) */}
             <div className="bg-slate-950 border border-slate-800/80 rounded-xl p-4 space-y-2">
               <div className="flex justify-between items-center text-xs">
-                <span className="text-slate-400 font-semibold uppercase">Approval Rating</span>
-                <span className={`text-base font-black ${approvalTier.color}`}>{currentApproval} / 100</span>
+                <span className="text-slate-400 font-semibold uppercase">Approval Rating (-100 to +100)</span>
+                <span className={`text-base font-black ${approvalTier.color}`}>{currentApproval > 0 ? `+${currentApproval}` : currentApproval} / +100</span>
               </div>
               <input
                 type="range"
-                min="-50"
+                min="-100"
                 max="100"
                 value={currentApproval}
                 onChange={(e) => setCurrentApproval(parseInt(e.target.value))}
                 className="w-full accent-amber-500 bg-slate-900 h-2.5 rounded cursor-pointer"
               />
+              <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                <span>-100</span>
+                <span>-20</span>
+                <span>0</span>
+                <span>+21</span>
+                <span>+61</span>
+                <span>+100</span>
+              </div>
               <div className="pt-1">
                 <div className={`text-xs font-bold ${approvalTier.color}`}>{approvalTier.tier}</div>
                 <div className="text-[11px] text-slate-400 mt-0.5">{approvalTier.desc}</div>
@@ -370,7 +431,7 @@ export const Bg3CompanionApprovalTracker: React.FC = () => {
             {/* Romance Prerequisite Card */}
             <div className="bg-red-950/20 border border-red-500/30 rounded-xl p-3.5 space-y-1.5 text-xs">
               <div className="font-bold text-red-300 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-red-400" /> Romance Trigger Prerequisite:
+                <Sparkles className="w-3.5 h-3.5 text-red-400" /> Romance / Recruitment Status:
               </div>
               <p className="text-slate-300 text-[11px] leading-relaxed">{companion.romancePrereq}</p>
             </div>
@@ -412,10 +473,13 @@ export const Bg3CompanionApprovalTracker: React.FC = () => {
 
         {/* Right Column: Decision Lookup Matrix */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-white flex items-center gap-2">
-              <Compass className="w-4 h-4 text-amber-400" /> Key Dialogue & Story Decisions
-            </h3>
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 className="text-base font-semibold text-white flex items-center gap-2">
+                <Compass className="w-4 h-4 text-amber-400" /> Key Dialogue & Story Decisions
+              </h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">Shown shifts are typical documented values and may vary slightly by dialogue branch.</p>
+            </div>
 
             {/* Act Filter Pills */}
             <div className="flex gap-1">
@@ -427,7 +491,7 @@ export const Bg3CompanionApprovalTracker: React.FC = () => {
               ].map(tab => (
                 <button
                   key={tab.id}
-                  onClick={() => setSelectedAct(tab.id as any)}
+                  onClick={() => setSelectedAct(tab.id as 'all' | 1 | 2 | 3)}
                   className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors ${
                     selectedAct === tab.id
                       ? 'bg-amber-500 text-slate-950 font-bold'
@@ -460,7 +524,7 @@ export const Bg3CompanionApprovalTracker: React.FC = () => {
                       </span>
                       {dec.isLockout && (
                         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-950 border border-red-500/40 text-red-300 uppercase flex items-center gap-1">
-                          <AlertTriangle className="w-3 h-3" /> Permanent Departure Risk
+                          <AlertTriangle className="w-3 h-3" /> Permanent Loss / Departure Risk
                         </span>
                       )}
                       {dec.romanceImpact && (
@@ -477,12 +541,12 @@ export const Bg3CompanionApprovalTracker: React.FC = () => {
                       ? 'bg-emerald-950 border border-emerald-500/40 text-emerald-300' 
                       : 'bg-red-950 border border-red-500/40 text-red-300'
                   }`}>
-                    {dec.approvalChange > 0 ? `+${dec.approvalChange}` : dec.approvalChange} Approval
+                    {dec.approvalChange > 0 ? `~+${dec.approvalChange}` : `~${dec.approvalChange}`} Approval
                   </div>
                 </div>
 
                 <div className="text-xs text-slate-300 bg-slate-950/60 rounded p-2.5 border border-slate-800/80">
-                  <strong className="text-amber-400">Winning Choice: </strong> {dec.choice}
+                  <strong className="text-amber-400">Recommended Choice: </strong> {dec.choice}
                 </div>
 
                 {dec.romanceImpact && (

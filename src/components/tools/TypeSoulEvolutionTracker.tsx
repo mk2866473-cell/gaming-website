@@ -5,9 +5,7 @@
 
 import React, { useState } from 'react';
 import { 
-  Sparkles, Award, Shield, RotateCcw, Copy, Check, Info, 
-  TrendingUp, Zap, ChevronRight, AlertCircle, Layers, Sliders,
-  Swords, CheckCircle2, Circle, Flame, Target
+  Check, Copy, CheckCircle2, Circle, Swords
 } from 'lucide-react';
 
 interface StageRequirement {
@@ -38,8 +36,8 @@ const EVOLUTION_PATHS: EvolutionPath[] = [
     stages: [
       {
         stageNumber: 1,
-        title: 'Stage 1: Hollow & World Boss Trial',
-        description: 'Eliminate overworld hollows or world bosses in Hueco Mundo.',
+        title: 'Stage 1: Hollow Purification & World Boss Trial',
+        description: 'Complete spirit duties and eliminate overworld threats in Soul Society & Hueco Mundo.',
         requirements: [
           { id: 'bawabawa', title: 'Defeat Bawabawa / Jawabawa (or 80 Hollows)', desc: 'Kill 7 Bawabawa/Jawabawa or 80 NPC Hollows', total: 7 },
           { id: 'division', title: 'Division Duties / Quests', desc: 'Complete 50 Division Duties', total: 50 },
@@ -47,19 +45,21 @@ const EVOLUTION_PATHS: EvolutionPath[] = [
       },
       {
         stageNumber: 2,
-        title: 'Stage 2: Grips & Raid Domination',
-        description: 'Complete PvP requirements without dying or losing progression.',
+        title: 'Stage 2: Grips, Raids & Competitive Trial',
+        description: 'Choose your PvP progression path: 13 Raids, 7 Clan Wars, or 26 1v1 Ranked Wins.',
         requirements: [
           { id: 'grips', title: 'Player Grips (Karakura / Hueco)', desc: 'Grip 26 enemy race players', total: 26 },
-          { id: 'raids', title: 'Faction Raid Wins', desc: 'Win 15 Raids in Karakura or Soul Society', total: 15 },
+          { id: 'raids', title: 'Faction Raid Victories (Option A)', desc: 'Win 13 Faction Raids in Karakura or Soul Society', total: 13 },
+          { id: 'clan_wars', title: 'Clan War Victories (Option B)', desc: 'Win 7 Clan Wars with your guild', total: 7 },
+          { id: 'ranked', title: '1v1 Ranked Wins (Option C)', desc: 'Win 26 1v1 competitive Ranked matches', total: 26 },
           { id: 'parry', title: 'Hollow Parry Mini-game', desc: 'Successfully parry all hits in sequence', total: 1 },
         ]
       },
       {
         stageNumber: 3,
         title: 'Stage 3: Bankai Spirit Boss Fight',
-        description: 'Summon and defeat your inner Zanpakuto Spirit in the inner world.',
-        bossTips: 'Cheese Strategy: Equip Kendo Split Gate or Hakuda Brutal Stomp. Keep your back against the pillar so the AI cannot flash-step behind you. Guard-break the spirit on recovery!',
+        description: 'Summon and defeat your inner Zanpakuto Spirit in 1v1 duel.',
+        bossTips: 'Cheese Strategy: Equip Kendo Split Gate or Hakuda Brutal Stomp. Keep your back against a corner pillar so the AI cannot flash-step behind you. Guard-break the spirit upon recovery!',
         requirements: [
           { id: 'boss_fight', title: 'Defeat Inner Spirit Boss', desc: 'Overcome your Zanpakuto spirit in 1v1 combat', total: 1 },
         ]
@@ -82,11 +82,13 @@ const EVOLUTION_PATHS: EvolutionPath[] = [
       },
       {
         stageNumber: 2,
-        title: 'Stage 2: Blood Grips in Karakura Town',
-        description: 'Hunt down Soul Reapers and Quincies in the living world.',
+        title: 'Stage 2: Grips & Conquest',
+        description: 'Eliminate Soul Reapers and Quincies: 13 Raids, 7 Clan Wars, or 26 Ranked Wins.',
         requirements: [
-          { id: 'arrancar_grips', title: 'Player Grips', desc: 'Grip 26 enemies with active Hollow mask', total: 26 },
-          { id: 'arrancar_raids', title: 'Raid Victories', desc: 'Win 15 Faction Raids for Hueco Mundo', total: 15 },
+          { id: 'arrancar_grips', title: 'Player Grips', desc: 'Grip 26 enemies with active Hollow form', total: 26 },
+          { id: 'arrancar_raids', title: 'Faction Raid Wins (Option A)', desc: 'Win 13 Faction Raids for Hueco Mundo', total: 13 },
+          { id: 'arrancar_cw', title: 'Clan War Wins (Option B)', desc: 'Win 7 Clan Wars', total: 7 },
+          { id: 'arrancar_ranked', title: '1v1 Ranked Wins (Option C)', desc: 'Win 26 1v1 Ranked matches', total: 26 },
         ]
       },
       {
@@ -116,11 +118,13 @@ const EVOLUTION_PATHS: EvolutionPath[] = [
       },
       {
         stageNumber: 2,
-        title: 'Stage 2: Quincy Dominance',
-        description: 'Secure grips and win raids for the Sternritter.',
+        title: 'Stage 2: Sternritter Dominance',
+        description: 'Secure grips and victories: 13 Raids, 7 Clan Wars, or 26 Ranked Wins.',
         requirements: [
           { id: 'quincy_grips', title: 'Soul Reaper / Arrancar Grips', desc: 'Grip 26 enemy players', total: 26 },
-          { id: 'quincy_raids', title: 'Faction Raid Victories', desc: 'Win 15 Raids', total: 15 },
+          { id: 'quincy_raids', title: 'Faction Raid Wins (Option A)', desc: 'Win 13 Faction Raids', total: 13 },
+          { id: 'quincy_cw', title: 'Clan War Wins (Option B)', desc: 'Win 7 Clan Wars', total: 7 },
+          { id: 'quincy_ranked', title: '1v1 Ranked Wins (Option C)', desc: 'Win 26 1v1 Ranked matches', total: 26 },
         ]
       },
       {
@@ -141,10 +145,26 @@ export default function TypeSoulEvolutionTracker() {
   const [progressState, setProgressState] = useState<Record<string, number>>({
     'bawabawa': 4,
     'division': 35,
-    'grips': 12,
-    'raids': 6,
+    'grips': 14,
+    'raids': 8,
+    'clan_wars': 3,
+    'ranked': 12,
     'parry': 0,
     'boss_fight': 0,
+    'obelisks': 2,
+    'hollow_kills': 28,
+    'arrancar_grips': 10,
+    'arrancar_raids': 6,
+    'arrancar_cw': 2,
+    'arrancar_ranked': 9,
+    'res_boss': 0,
+    'gliding_rings': 20,
+    'quincy_kills': 32,
+    'quincy_grips': 11,
+    'quincy_raids': 5,
+    'quincy_cw': 3,
+    'quincy_ranked': 14,
+    'volt_boss': 0
   });
   const [copied, setCopied] = useState<boolean>(false);
 
@@ -190,13 +210,13 @@ ${path.stages.map(stg => `Stage ${stg.stageNumber}: ${stg.title}\n${stg.requirem
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-950 text-red-300 border border-red-800">
               STAGE 1, 2 & 3 TRACKER
             </span>
-            <span className="text-xs text-slate-400">Boss Cheese Strategies Included</span>
+            <span className="text-xs text-slate-400">Bankai: 13 Raids / 7 Clan Wars / 26 Ranked</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
             Shikai / Bankai / Resurrección Evolution Tracker
           </h2>
           <p className="text-sm text-slate-400 mt-1">
-            Track Grips, Raid wins, Bawabawa kills, and master the inner spirit boss trials for every race.
+            Track Grips, verified Stage 2 PvP win requirements (13 Raids, 7 Clan Wars, or 26 Ranked Wins), and master inner spirit boss encounters.
           </p>
         </div>
 
@@ -248,53 +268,64 @@ ${path.stages.map(stg => `Stage ${stg.stageNumber}: ${stg.title}\n${stg.requirem
             <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
               <div className="flex items-center gap-2.5">
                 <span className="w-7 h-7 rounded-lg bg-red-950 border border-red-700 text-red-300 flex items-center justify-center font-black text-xs">
-                  {stage.stageNumber}
+                  S{stage.stageNumber}
                 </span>
                 <div>
-                  <h3 className="text-sm font-bold text-white">{stage.title}</h3>
+                  <h3 className="font-bold text-white text-sm">{stage.title}</h3>
                   <p className="text-xs text-slate-400">{stage.description}</p>
                 </div>
               </div>
             </div>
 
-            {/* Checklist items */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {/* Stage Requirements */}
+            <div className="space-y-3">
               {stage.requirements.map(req => {
-                const current = progressState[req.id] || 0;
-                const isComplete = current >= req.total;
+                const currentVal = progressState[req.id] || 0;
+                const isDone = currentVal >= req.total;
 
                 return (
-                  <div 
-                    key={req.id}
-                    className={`p-3.5 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
-                      isComplete 
-                        ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-200' 
-                        : 'bg-slate-900/60 border-slate-800 text-slate-300'
-                    }`}
-                  >
-                    <div className="space-y-0.5">
-                      <div className="font-bold text-xs flex items-center gap-1.5">
-                        {isComplete && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
-                        <span>{req.title}</span>
+                  <div key={req.id} className="p-3.5 bg-slate-900 border border-slate-800/80 rounded-xl space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        {isDone ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                        ) : (
+                          <Circle className="w-4 h-4 text-slate-500" />
+                        )}
+                        <span className="font-semibold text-xs text-slate-200">{req.title}</span>
                       </div>
-                      <p className="text-[11px] text-slate-400">{req.desc}</p>
+                      <span className="font-mono text-xs font-bold text-red-400">
+                        {currentVal} / {req.total}
+                      </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="text-[11px] text-slate-400">{req.desc}</div>
+
+                    {/* Stepper buttons */}
+                    <div className="flex items-center gap-2 pt-1">
                       <button
                         onClick={() => updateProgress(req.id, -1, req.total)}
-                        className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center"
+                        className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300"
                       >
-                        -
+                        -1
                       </button>
-                      <span className="text-xs font-black w-10 text-center text-white">
-                        {current}/{req.total}
-                      </span>
                       <button
                         onClick={() => updateProgress(req.id, 1, req.total)}
-                        className="w-6 h-6 rounded bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center justify-center"
+                        className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300"
                       >
-                        +
+                        +1
+                      </button>
+                      <button
+                        onClick={() => updateProgress(req.id, 5, req.total)}
+                        className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300"
+                      >
+                        +5
+                      </button>
+                      <button
+                        onClick={() => updateProgress(req.id, req.total, req.total)}
+                        className="ml-auto px-2 py-0.5 rounded bg-red-950 hover:bg-red-900 text-red-300 text-[10px] font-bold border border-red-800"
+                      >
+                        Complete
                       </button>
                     </div>
                   </div>
@@ -304,11 +335,13 @@ ${path.stages.map(stg => `Stage ${stg.stageNumber}: ${stg.title}\n${stg.requirem
 
             {/* Boss Cheese Tip */}
             {stage.bossTips && (
-              <div className="bg-amber-950/20 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-200 space-y-1">
-                <span className="font-bold text-amber-300 flex items-center gap-1.5">
-                  <Flame className="w-4 h-4 text-amber-400" /> Spirit Boss Cheese Strategy
-                </span>
-                <p className="text-slate-300 leading-relaxed">{stage.bossTips}</p>
+              <div className="p-3 bg-red-950/30 border border-red-500/30 rounded-xl text-xs space-y-1">
+                <div className="font-bold text-red-300 flex items-center gap-1.5">
+                  <Swords className="w-4 h-4 text-red-400" /> Verified Boss Strategy:
+                </div>
+                <p className="text-slate-300 text-[11px] leading-relaxed">
+                  {stage.bossTips}
+                </p>
               </div>
             )}
           </div>

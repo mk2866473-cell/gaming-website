@@ -26,13 +26,13 @@ const INVASION_DUNGEONS: InvasionDungeon[] = [
     region: 'Kingston',
     mechanic: 'Drone Symbol Decoder',
     mechanicGuide: [
-      'Locate 3 pillar drones in room.',
-      'Read top glyph symbol (Circle, Triangle, Cross, Diamond).',
-      'Stand in matching drone field to discharge shield disruptor.',
-      'Fire heavy weapon at invader shield during 10s vulnerability.'
+      'Locate 3 pillar drones in the room.',
+      'Read the top glyph symbol (Circle, Triangle, Cross, Diamond).',
+      'Stand inside the matching drone field to discharge the disruptor.',
+      'Pick up Inversion Energy Weapon and break the boss shield.'
     ],
-    goldTargetSeconds: 210, // 3:30
-    rewardMaterial: 'Hailey Enhanced Cells (x12 on Gold)'
+    goldTargetSeconds: 210, // Reference benchmark (~3:30)
+    rewardMaterial: '5 Hailey Parts (Gold) + 1.25M Gold'
   },
   {
     id: 'the-asylum',
@@ -40,13 +40,13 @@ const INVASION_DUNGEONS: InvasionDungeon[] = [
     region: 'Agna Desert',
     mechanic: 'Arche Laser Plate Defusal',
     mechanicGuide: [
-      'Match wall color lights (Red, Green, Blue, White).',
-      'Step on floor plates in exact wall sequence order.',
-      'Defuse bomb node before thermal overload countdown.',
-      'Burst boss before second shield barrier deployment.'
+      'Activate the Reveal/Sight pillar to inspect color-coded symbols.',
+      'Stand on matching floor plates to drop barrier locks.',
+      'Step off hazardous tiles before overload bursts.',
+      'Burst boss down during shield vulnerability windows.'
     ],
-    goldTargetSeconds: 270, // 4:30
-    rewardMaterial: 'Hailey Spiral Catalyst (x12 on Gold)'
+    goldTargetSeconds: 270, // Reference benchmark (~4:30)
+    rewardMaterial: '5 Hailey Parts (Gold) + 1.25M Gold'
   },
   {
     id: 'forgotten-basin',
@@ -55,12 +55,12 @@ const INVASION_DUNGEONS: InvasionDungeon[] = [
     mechanic: 'Tumor Biocollector Deposit',
     mechanicGuide: [
       'Destroy mutating pathogen tumors with firearm fire.',
-      'Collect 30 Arche samples from defeated Vulgus drops.',
-      'Deposit in analyzer central funnel before timer drains.',
-      'Use AOE weapons (Thunder Cage / Greg) for fast bio collection.'
+      'Collect Arche samples dropped by defeated Vulgus.',
+      'Deposit 30+ samples into the Phase Amplifier collector.',
+      'Use AOE weapons or skill clearers to gather samples quickly.'
     ],
-    goldTargetSeconds: 240, // 4:00
-    rewardMaterial: 'Hailey Stabilizer (x12 on Gold)'
+    goldTargetSeconds: 240, // Reference benchmark (~4:00)
+    rewardMaterial: '5 Hailey Parts (Gold) + 1.25M Gold'
   },
   {
     id: 'caligo-ossuary',
@@ -69,19 +69,18 @@ const INVASION_DUNGEONS: InvasionDungeon[] = [
     mechanic: 'Drone Symbol Decoder',
     mechanicGuide: [
       'Inspect outer pedestals for glyph code alignment.',
-      'Avoid lightning strikes while inside drone shielding sphere.',
-      'Coordinate shield-breaker fire during break phase.',
-      'Gold clear awards maximum Inversion Reinforcement XP.'
+      'Avoid lightning hazards while charging inside the drone sphere.',
+      'Focus weakpoints during the shield-break window.',
+      'All clear medals grant 1.25M Gold (up to 4 clears/day = 5M Gold).'
     ],
-    goldTargetSeconds: 250, // 4:10
-    rewardMaterial: 'Hailey Data Chip (x12 on Gold)'
+    goldTargetSeconds: 250, // Reference benchmark (~4:10)
+    rewardMaterial: '5 Hailey Parts (Gold) + 1.25M Gold'
   }
 ];
 
 interface BossMechanic {
   id: string;
   name: string;
-  frenzyIntervalSeconds: number;
   grappleStallSeconds: number;
   frenzyMechanic: string;
   proTip: string;
@@ -91,34 +90,30 @@ const BOSS_MECHANICS: BossMechanic[] = [
   {
     id: 'gluttony',
     name: 'Gluttony (Void Intercept)',
-    frenzyIntervalSeconds: 150,
     grappleStallSeconds: 10,
-    frenzyMechanic: 'Coolant orbs must be blasted into purple sensors before wipe cascade.',
-    proTip: 'Use Valby Clean Water or chill rounds to herd cooled orbs directly into Gluttony to prevent 1-shot team wipe!'
+    frenzyMechanic: 'Frenzy builds with damage dealt. Herd cooled white orbs into Gluttony and purple vacuum anomalies before his temperature gauge triggers a wipe.',
+    proTip: 'Use Spiral Tidal Wave Valby or chill gunfire to herd cooled orbs directly into Gluttony to reset his wipe buildup.'
   },
   {
     id: 'molten-fortress',
     name: 'Molten Fortress (Void Intercept)',
-    frenzyIntervalSeconds: 120,
     grappleStallSeconds: 9,
-    frenzyMechanic: 'Rods emerge around arena. All team members must shoot arrows to turn all arrows pointing right simultaneously.',
-    proTip: 'Assign 1 player per 2 pillars. Shoot meteor projectiles before they reset pillar arrow orientations.'
+    frenzyMechanic: 'Frenzy builds with damage dealt. During frenzy, shoot outer pillar dials until all beam arrows connect clockwise/right while intercepting meteors.',
+    proTip: 'Assign 1 player per 2 pillars and destroy falling magma rocks before they reset aligned dials.'
   },
   {
     id: 'death-stalker',
     name: 'Death Stalker (Void Intercept)',
-    frenzyIntervalSeconds: 140,
     grappleStallSeconds: 10,
-    frenzyMechanic: 'Darkness debuff blinds squad. Collect luminescent essence from floating spheres to restore vision and break shield.',
-    proTip: 'Keep bunny or speed descendant rotating orbs to prevent complete darkness blindness.'
+    frenzyMechanic: 'Frenzy builds with damage dealt. Darkness and Max HP debuffs stack unless players destroy cursed totems and step inside glowing cleansing rings.',
+    proTip: 'High-Shield Enzo/Ajax/Bunny builds thrive here because Shield bypasses Max HP curse penalties.'
   },
   {
     id: 'pyromaniac',
     name: 'Pyromaniac (Void Intercept)',
-    frenzyIntervalSeconds: 110,
     grappleStallSeconds: 8,
-    frenzyMechanic: 'Chains ring of fire that tracks nearest player; weak spot canister on back opens.',
-    proTip: 'Pyromaniac has 90% firearm resistance! Rely 100% on high Chill skill damage (Viessa or Hailey).'
+    frenzyMechanic: 'Frenzy builds with damage dealt. Enters immunity with tracking fire rings while back/rear weakpoint tank opens.',
+    proTip: 'Pyromaniac strongly resists firearms—rely on Chill skill damage (Viessa or Hailey) or Weakpoint hits during grapple holds.'
   }
 ];
 
@@ -126,7 +121,7 @@ export default function TfdInvasionTimer() {
   // Tab state
   const [activeTab, setActiveTab] = useState<'invasion' | 'colossus'>('invasion');
 
-  // Daily UTC Reset Timer
+  // Daily UTC Reset Timer (07:00 UTC)
   const [timeUntilReset, setTimeUntilReset] = useState({ hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
@@ -155,7 +150,7 @@ export default function TfdInvasionTimer() {
   const [isDungeonRunning, setIsDungeonRunning] = useState<boolean>(false);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (isDungeonRunning) {
       interval = setInterval(() => {
         setDungeonSeconds(prev => prev + 1);
@@ -164,43 +159,36 @@ export default function TfdInvasionTimer() {
     return () => clearInterval(interval);
   }, [isDungeonRunning]);
 
-  // Colossus Frenzy Timer State
+  // Colossus Fight Stopwatch & Grapple Stall Practice State
   const [selectedBossIndex, setSelectedBossIndex] = useState<number>(0);
-  const [bossCountdown, setBossCountdown] = useState<number>(BOSS_MECHANICS[0].frenzyIntervalSeconds);
+  const [bossElapsedSeconds, setBossElapsedSeconds] = useState<number>(0);
   const [isBossRunning, setIsBossRunning] = useState<boolean>(false);
   const [isGrappleStallActive, setIsGrappleStallActive] = useState<boolean>(false);
   const [grappleStallSecondsLeft, setGrappleStallSecondsLeft] = useState<number>(10);
 
   const activeBoss = BOSS_MECHANICS[selectedBossIndex];
 
-  // Reset Boss Timer on boss change
   const handleSelectBoss = (idx: number) => {
     setSelectedBossIndex(idx);
-    setBossCountdown(BOSS_MECHANICS[idx].frenzyIntervalSeconds);
+    setBossElapsedSeconds(0);
     setIsBossRunning(false);
     setIsGrappleStallActive(false);
     setGrappleStallSecondsLeft(BOSS_MECHANICS[idx].grappleStallSeconds);
   };
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isBossRunning && bossCountdown > 0 && !isGrappleStallActive) {
+    let interval: ReturnType<typeof setInterval>;
+    if (isBossRunning && !isGrappleStallActive) {
       interval = setInterval(() => {
-        setBossCountdown(prev => {
-          if (prev <= 1) {
-            setIsBossRunning(false);
-            return 0;
-          }
-          return prev - 1;
-        });
+        setBossElapsedSeconds(prev => prev + 1);
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isBossRunning, bossCountdown, isGrappleStallActive]);
+  }, [isBossRunning, isGrappleStallActive]);
 
   // Grapple Stall countdown
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (isGrappleStallActive && grappleStallSecondsLeft > 0) {
       interval = setInterval(() => {
         setGrappleStallSecondsLeft(prev => {
@@ -219,11 +207,11 @@ export default function TfdInvasionTimer() {
 
   const dungeonClearTier = useMemo(() => {
     if (dungeonSeconds <= activeDungeon.goldTargetSeconds) {
-      return { tier: 'GOLD TIER', color: 'text-amber-400', bg: 'bg-amber-500/20 border-amber-500/50' };
+      return { tier: 'GOLD TIER (5 Hailey Parts + 1.25M Gold)', color: 'text-amber-400', bg: 'bg-amber-500/20 border-amber-500/50' };
     } else if (dungeonSeconds <= activeDungeon.goldTargetSeconds + 90) {
-      return { tier: 'SILVER TIER', color: 'text-slate-300', bg: 'bg-slate-500/20 border-slate-500/50' };
+      return { tier: 'SILVER TIER (4 Hailey Parts + 1.25M Gold)', color: 'text-slate-300', bg: 'bg-slate-500/20 border-slate-500/50' };
     }
-    return { tier: 'BRONZE TIER', color: 'text-amber-700', bg: 'bg-amber-900/20 border-amber-800/50' };
+    return { tier: 'BRONZE TIER (3 Hailey Parts + 1.25M Gold)', color: 'text-amber-600', bg: 'bg-amber-900/20 border-amber-800/50' };
   }, [dungeonSeconds, activeDungeon]);
 
   const formatTimer = (secs: number) => {
@@ -245,7 +233,7 @@ export default function TfdInvasionTimer() {
             Daily Invasion & Void Boss Mechanics Timer
           </h2>
           <p className="text-zinc-400 text-sm mt-1 max-w-2xl">
-            Live interactive stopwatch for Daily Invasion Gold tier thresholds (Hailey parts), glyph defusal guides, and Colossus frenzy/grapple stall countdowns.
+            Live 07:00 UTC daily reset countdown, Invasion clear stopwatch (1.25M Gold/run + 5/4/3 Hailey parts), and Colossus fight stopwatch + grapple-hold practice timer.
           </p>
         </div>
 
@@ -260,7 +248,7 @@ export default function TfdInvasionTimer() {
             {timeUntilReset.minutes.toString().padStart(2, '0')}:
             {timeUntilReset.seconds.toString().padStart(2, '0')}
           </div>
-          <div className="text-[10px] text-zinc-400">Resets 07:00 UTC (12:00 AM PDT)</div>
+          <div className="text-[10px] text-zinc-400">Resets 07:00 UTC (11:00 PM PST / 12:00 AM PDT)</div>
         </div>
       </div>
 
@@ -275,7 +263,7 @@ export default function TfdInvasionTimer() {
           }`}
         >
           <Award className="w-4 h-4" />
-          Daily Invasion Gold Stopwatch
+          Daily Invasion Stopwatch
         </button>
         <button
           onClick={() => setActiveTab('colossus')}
@@ -286,7 +274,7 @@ export default function TfdInvasionTimer() {
           }`}
         >
           <Target className="w-4 h-4" />
-          Colossus Frenzy & Grapple Stall Timer
+          Colossus Fight & Grapple Stall Timer
         </button>
       </div>
 
@@ -312,7 +300,7 @@ export default function TfdInvasionTimer() {
                 <div className="text-xs font-bold text-white truncate">{d.name}</div>
                 <div className="text-[11px] text-zinc-400 mt-0.5">{d.region}</div>
                 <div className="text-[10px] text-amber-400/90 font-mono mt-1 font-semibold">
-                  Gold: &lt; {formatTimer(d.goldTargetSeconds)}
+                  Ref. Gold Pace: &lt; {formatTimer(d.goldTargetSeconds)}
                 </div>
               </button>
             ))}
@@ -323,7 +311,7 @@ export default function TfdInvasionTimer() {
             {/* Big Stopwatch Display */}
             <div className="lg:col-span-2 bg-zinc-950/70 border border-zinc-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center space-y-4">
               <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                Invasion Dungeon Run Time
+                Invasion Dungeon Run Stopwatch (Reference Pace)
               </div>
               <div className="text-6xl sm:text-7xl font-mono font-black text-white tracking-tight">
                 {formatTimer(dungeonSeconds)}
@@ -331,7 +319,7 @@ export default function TfdInvasionTimer() {
 
               {/* Status Tier Badge */}
               <div className={`px-4 py-1.5 rounded-full border text-xs font-black tracking-wider ${dungeonClearTier.bg} ${dungeonClearTier.color}`}>
-                CURRENT ESTIMATE: {dungeonClearTier.tier}
+                ESTIMATED PACE: {dungeonClearTier.tier}
               </div>
 
               {/* Controls */}
@@ -366,10 +354,10 @@ export default function TfdInvasionTimer() {
                 </button>
               </div>
 
-              <div className="text-xs text-zinc-400 flex items-center gap-2 pt-2">
-                <span>Gold Target: <strong className="text-amber-400">{formatTimer(activeDungeon.goldTargetSeconds)}</strong></span>
+              <div className="text-xs text-zinc-400 flex flex-wrap justify-center items-center gap-2 pt-2">
+                <span>Ref. Gold Cutoff: <strong className="text-amber-400">~{formatTimer(activeDungeon.goldTargetSeconds)}</strong> (varies by daily dungeon)</span>
                 <span>•</span>
-                <span>Reward: <strong className="text-cyan-400">{activeDungeon.rewardMaterial}</strong></span>
+                <span>Clear Reward: <strong className="text-cyan-400">{activeDungeon.rewardMaterial}</strong></span>
               </div>
             </div>
 
@@ -390,14 +378,14 @@ export default function TfdInvasionTimer() {
                 ))}
               </ul>
               <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-[11px] text-amber-300 leading-relaxed">
-                💡 <strong>Pro Tip:</strong> Completing Invasions on Gold yields maximum Hailey craft research components and 100% Inversion Reinforcement catalyst progress!
+                <strong>Daily Rewards (4 Clears/Day):</strong> Gold drops <strong>5</strong>, Silver drops <strong>4</strong>, and Bronze drops <strong>3</strong> Hailey research materials per clear (max 20/day), plus a flat <strong>1.25M Gold</strong> every clear (5M/day total) regardless of clear tier.
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 2: COLOSSUS FRENZY & GRAPPLE STALL */}
+      {/* TAB 2: COLOSSUS FIGHT & GRAPPLE STALL */}
       {activeTab === 'colossus' && (
         <div className="space-y-6">
           {/* Boss Selector */}
@@ -414,31 +402,25 @@ export default function TfdInvasionTimer() {
               >
                 <div className="text-xs font-bold text-white truncate">{b.name}</div>
                 <div className="text-[10px] text-rose-400 font-mono mt-1 font-semibold">
-                  Frenzy: {b.frenzyIntervalSeconds}s
+                  Stall Window: ~{b.grappleStallSeconds}s
                 </div>
               </button>
             ))}
           </div>
 
-          {/* Frenzy Countdown & Grapple Stall Controls */}
+          {/* Fight Stopwatch & Grapple Stall Controls */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Colossus Frenzy Display */}
             <div className="bg-zinc-950/70 border border-zinc-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center space-y-4">
               <div className="text-xs font-semibold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
                 <Flame className="w-4 h-4 animate-pulse" />
-                Colossus Rage / Frenzy Meter Countdown
+                Manual Colossus Fight Stopwatch
               </div>
-              <div className={`text-6xl sm:text-7xl font-mono font-black tracking-tight ${
-                bossCountdown <= 20 ? 'text-rose-500 animate-pulse' : 'text-white'
-              }`}>
-                {formatTimer(bossCountdown)}
+              <div className="text-6xl sm:text-7xl font-mono font-black tracking-tight text-white">
+                {formatTimer(bossElapsedSeconds)}
               </div>
-
-              {bossCountdown === 0 && (
-                <div className="px-3 py-1 rounded bg-rose-500/20 border border-rose-500 text-rose-300 text-xs font-bold animate-bounce">
-                  ⚠️ ENRAGE ACTIVE! Execute wipe bypass mechanics immediately!
-                </div>
-              )}
+              <p className="text-[11px] text-zinc-400 max-w-sm">
+                Note: Colossus Frenzy builds dynamically from non-weakpoint damage dealt (not a fixed timer). Use this stopwatch to track clear pace and practice grapple holds.
+              </p>
 
               {/* Timer Controls */}
               <div className="flex items-center gap-3">
@@ -452,7 +434,7 @@ export default function TfdInvasionTimer() {
                 >
                   {isBossRunning ? (
                     <>
-                      <Pause className="w-4 h-4" /> Pause Boss Clock
+                      <Pause className="w-4 h-4" /> Pause Fight Clock
                     </>
                   ) : (
                     <>
@@ -463,7 +445,7 @@ export default function TfdInvasionTimer() {
                 <button
                   onClick={() => {
                     setIsBossRunning(false);
-                    setBossCountdown(activeBoss.frenzyIntervalSeconds);
+                    setBossElapsedSeconds(0);
                   }}
                   className="px-4 py-2.5 rounded-xl font-bold text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 transition-colors"
                 >
@@ -474,7 +456,7 @@ export default function TfdInvasionTimer() {
               {/* Grapple Stall Button */}
               <div className="w-full pt-4 border-t border-zinc-800">
                 <div className="text-xs text-zinc-400 mb-2">
-                  When boss armor part turns Yellow/Flashing, grapple on and HOLD to stall enrage!
+                  When a removable armor part turns Yellow, grapple on and HOLD to stall rage buildup!
                 </div>
                 <button
                   onClick={() => {
@@ -490,8 +472,8 @@ export default function TfdInvasionTimer() {
                 >
                   <Target className="w-4 h-4" />
                   {isGrappleStallActive 
-                    ? `HOLDING PART: ${grappleStallSecondsLeft}s LEFT (DON'T HIT BREAK!)`
-                    : `TRIGGER GRAPPLE STALL (${activeBoss.grappleStallSeconds}s WINDOW)`}
+                    ? `HOLDING PART: ${grappleStallSecondsLeft}s LEFT (DON'T BREAK EARLY!)`
+                    : `PRACTICE GRAPPLE STALL (~${activeBoss.grappleStallSeconds}s WINDOW)`}
                 </button>
               </div>
             </div>
@@ -504,7 +486,7 @@ export default function TfdInvasionTimer() {
               </div>
               <div className="p-4 bg-zinc-900 border border-zinc-800 rounded-xl space-y-2">
                 <div className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
-                  Frenzy Enrage Sequence:
+                  Frenzy & Wipe Mechanics:
                 </div>
                 <p className="text-xs text-zinc-400 leading-relaxed">
                   {activeBoss.frenzyMechanic}

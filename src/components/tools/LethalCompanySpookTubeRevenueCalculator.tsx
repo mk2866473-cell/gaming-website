@@ -132,18 +132,31 @@ export const LethalCompanySpookTubeRevenueCalculator: React.FC = () => {
 
   return (
     <div className="space-y-6 text-slate-100">
-      {/* Title */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5 backdrop-blur-sm">
-        <div className="flex items-center gap-3 mb-2">
+      {/* Title & Honest Attribution Notice */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5 backdrop-blur-sm space-y-3">
+        <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20">
             <Video className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-white">SpookTube Viral Views & Ad-Revenue Calculator</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-bold text-white">Content Warning SpookTube Viral Views &amp; Ad-Revenue Calculator</h2>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                Content Warning Game Mechanic
+              </span>
+            </div>
             <p className="text-xs text-slate-400">
-              Content Warning Focus: Calculate viral video spookiness, monster encounter view multipliers, and shop upgrade earnings.
+              Calculate viral SpookTube views, monster spookiness multipliers, scream audio peaks, and equipment upgrades.
             </p>
           </div>
+        </div>
+
+        {/* Honest Attribution Disclosure */}
+        <div className="p-3 bg-slate-950/80 border border-slate-800 rounded-lg text-xs text-slate-300 flex items-start gap-2.5">
+          <HelpCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <p className="text-slate-400 text-[11px] leading-relaxed">
+            <strong className="text-amber-300">Game Clarification:</strong> SpookTube is an iconic video-sharing mechanic from Landfall&apos;s co-op horror title <span className="text-white font-semibold">Content Warning</span>, not Lethal Company. This calculator models authentic Content Warning view thresholds, monster encounter ratings, and camera extraction penalties, while preserving this route for existing community bookmarks.
+          </p>
         </div>
       </div>
 

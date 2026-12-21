@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { ArrowLeftRight, Shield, CheckCircle2, AlertTriangle, Sparkles, Lock } from 'lucide-react';
+import { ArrowLeftRight, Shield, Sparkles, Lock, Info } from 'lucide-react';
 
 export default function MogoTradeMatchingTool() {
   const [offeredStarRating, setOfferedStarRating] = useState<number>(5);
@@ -21,22 +21,26 @@ export default function MogoTradeMatchingTool() {
 
     const ratio = offeredValue / (requestedValue || 1);
 
-    let fairnessLabel = 'Fair 1:1 Trade';
+    let fairnessLabel = 'Balanced Community Star Ratio (~1:1 Vault Value)';
     let isFair = true;
 
     if (ratio < 0.8) {
-      fairnessLabel = 'Underpaying (Trade may be rejected)';
+      fairnessLabel = 'Below Vault Star Parity (May Need Extra Stars)';
       isFair = false;
     } else if (ratio > 1.5) {
-      fairnessLabel = 'Overpaying (High Star Premium)';
+      fairnessLabel = 'High Star Premium Offered (Overpaying by Vault Value)';
     }
+
+    const totalDailySendsWarning =
+      (!isOfferedGold && offeredQuantity > 5) || (isOfferedGold && offeredQuantity > 5);
 
     return {
       offeredValue,
       requestedValue,
       ratio: ratio.toFixed(2),
       fairnessLabel,
-      isFair
+      isFair,
+      totalDailySendsWarning
     };
   }, [offeredStarRating, offeredQuantity, isOfferedGold, requestedStarRating, requestedQuantity, isRequestedGold]);
 
@@ -47,25 +51,41 @@ export default function MogoTradeMatchingTool() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-500/20 text-red-300 border border-red-500/30">
-              Anti-Scam Safe Exchange Engine
+              Anti-Scam Safe Exchange &amp; Star Ratio Guide
             </span>
             <h2 className="text-2xl font-bold text-white flex items-center gap-2 mt-1">
               <ArrowLeftRight className="w-6 h-6 text-red-400" />
               Monopoly GO Safe Exchange Trade Matcher
             </h2>
             <p className="text-sm text-zinc-300 mt-1">
-              Evaluate fair sticker trading ratios (5★ for 5★, 15★ for 5★, Golden Blitz) and follow safe exchange protocols.
+              Compare community Vault Star trade values (2× star value for Gold Blitz stickers), check daily 5-send caps, and use Safe Exchange.
             </p>
           </div>
 
           <div className="flex items-center gap-4 bg-zinc-950/80 p-3 rounded-lg border border-zinc-800 text-right">
             <div>
-              <div className="text-xs text-zinc-400">Trade Value Ratio</div>
+              <div className="text-xs text-zinc-400">Vault Star Ratio (Est.)</div>
               <div className="text-2xl font-black text-amber-400 font-mono">
                 {tradeFairness.ratio}x
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Official Trading Rules Banner */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-4 space-y-1">
+          <div className="font-bold text-amber-300 uppercase tracking-wider text-[11px]">Daily Regular Trade Limit</div>
+          <p className="text-zinc-300">
+            Maximum <strong>5 regular sticker sends per day</strong> (all Safe Exchange proposals count toward your 5 daily sends).
+          </p>
+        </div>
+        <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-4 space-y-1">
+          <div className="font-bold text-amber-300 uppercase tracking-wider text-[11px]">Golden Blitz Restriction</div>
+          <p className="text-zinc-300">
+            Gold stickers <strong>cannot be traded normally</strong>. During a Golden Blitz, only the <strong>2 featured Golds</strong> are tradeable (<strong>5 separate Gold sends max</strong>).
+          </p>
         </div>
       </div>
 
@@ -82,7 +102,7 @@ export default function MogoTradeMatchingTool() {
             <label className="text-xs text-zinc-400 mb-1 block">Sticker Star Rating:</label>
             <select
               value={offeredStarRating}
-              onChange={e => setOfferedStarRating(parseInt(e.target.value))}
+              onChange={e => setOfferedStarRating(parseInt(e.target.value, 10))}
               className="w-full bg-zinc-950 text-xs text-amber-300 font-semibold border border-zinc-800 rounded px-2.5 py-2 focus:border-red-500 outline-none"
             >
               {[1, 2, 3, 4, 5].map(s => (
@@ -93,19 +113,19 @@ export default function MogoTradeMatchingTool() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-zinc-400 mb-1 block">Quantity:</label>
+              <label className="text-xs text-zinc-400 mb-1 block">Quantity (1–5 daily cap):</label>
               <input
                 type="number"
                 min="1"
                 max="5"
                 value={offeredQuantity}
-                onChange={e => setOfferedQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                onChange={e => setOfferedQuantity(Math.min(5, Math.max(1, parseInt(e.target.value, 10) || 1)))}
                 className="w-full bg-zinc-950 text-xs text-zinc-200 border border-zinc-800 rounded px-2.5 py-1.5 focus:border-red-500 outline-none"
               />
             </div>
 
             <label className="flex items-center justify-between bg-zinc-950/80 p-2.5 rounded border border-zinc-800 cursor-pointer self-end">
-              <span className="text-xs text-amber-300 font-bold">Gold Blitz Sticker?</span>
+              <span className="text-xs text-amber-300 font-bold">Featured Blitz Gold?</span>
               <input
                 type="checkbox"
                 checked={isOfferedGold}
@@ -127,7 +147,7 @@ export default function MogoTradeMatchingTool() {
             <label className="text-xs text-zinc-400 mb-1 block">Sticker Star Rating:</label>
             <select
               value={requestedStarRating}
-              onChange={e => setRequestedStarRating(parseInt(e.target.value))}
+              onChange={e => setRequestedStarRating(parseInt(e.target.value, 10))}
               className="w-full bg-zinc-950 text-xs text-amber-300 font-semibold border border-zinc-800 rounded px-2.5 py-2 focus:border-red-500 outline-none"
             >
               {[1, 2, 3, 4, 5].map(s => (
@@ -138,19 +158,19 @@ export default function MogoTradeMatchingTool() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-zinc-400 mb-1 block">Quantity:</label>
+              <label className="text-xs text-zinc-400 mb-1 block">Quantity (1–5):</label>
               <input
                 type="number"
                 min="1"
                 max="5"
                 value={requestedQuantity}
-                onChange={e => setRequestedQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                onChange={e => setRequestedQuantity(Math.min(5, Math.max(1, parseInt(e.target.value, 10) || 1)))}
                 className="w-full bg-zinc-950 text-xs text-zinc-200 border border-zinc-800 rounded px-2.5 py-1.5 focus:border-red-500 outline-none"
               />
             </div>
 
             <label className="flex items-center justify-between bg-zinc-950/80 p-2.5 rounded border border-zinc-800 cursor-pointer self-end">
-              <span className="text-xs text-amber-300 font-bold">Gold Blitz Sticker?</span>
+              <span className="text-xs text-amber-300 font-bold">Featured Blitz Gold?</span>
               <input
                 type="checkbox"
                 checked={isRequestedGold}
@@ -166,7 +186,7 @@ export default function MogoTradeMatchingTool() {
       <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-3">
         <h3 className="text-base font-bold text-white flex items-center gap-2">
           <Lock className="w-5 h-5 text-red-400" />
-          Trade Index & Anti-Scam Protocol
+          Community Guide Estimate &amp; Anti-Scam Protocol
         </h3>
 
         <div className={`p-4 rounded-xl border ${
@@ -176,15 +196,18 @@ export default function MogoTradeMatchingTool() {
         }`}>
           <div className="font-bold text-sm mb-1">{tradeFairness.fairnessLabel}</div>
           <p className="text-xs text-zinc-300">
-            Offered value: {tradeFairness.offeredValue} pts vs Target value: {tradeFairness.requestedValue} pts.
+            Vault Star Value: <strong>{tradeFairness.offeredValue}★</strong> offered vs <strong>{tradeFairness.requestedValue}★</strong> requested (Gold = 2× vault stars). Market demand varies by set rarity — this ratio is a community guide estimate, not an official Scopely exchange rate.
           </p>
         </div>
 
-        <div className="p-3 bg-zinc-950/80 border border-zinc-800 rounded-lg text-xs text-zinc-300 space-y-1">
-          <div className="font-bold text-red-300 uppercase tracking-wider text-[10px]">Always Enable Safe Exchange</div>
-          <p>
-            When completing sticker trades in Monopoly GO, toggle the <strong>"Make an exchange!"</strong> switch in-game before sending so both players must accept the proposal before stickers leave your inventory.
-          </p>
+        <div className="p-3 bg-zinc-950/80 border border-zinc-800 rounded-lg text-xs text-zinc-300 space-y-1 flex items-start gap-2">
+          <Info className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+          <div>
+            <div className="font-bold text-red-300 uppercase tracking-wider text-[10px] mb-0.5">Always Enable Safe Exchange</div>
+            <p>
+              Toggle the <strong>&quot;Make an exchange!&quot;</strong> switch in-game on multi-player 1:1 trades so both players must confirm before stickers leave your album. For multi-card &quot;stars&quot; deals, send final trade card via Safe Exchange last.
+            </p>
+          </div>
         </div>
       </div>
     </div>

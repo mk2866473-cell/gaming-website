@@ -13,13 +13,13 @@ import {
 export const LethalCompanyQuotaMarginMatrix: React.FC = () => {
   const [currentQuota, setCurrentQuota] = useState<number>(1200);
   const [currentScrapInShip, setCurrentScrapInShip] = useState<number>(1850);
-  const [daysRemaining, setDaysRemaining] = useState<number>(0); // 0 = Deadline Day (100%), 1 = 1 Day Left (66%), 2 = 2 Days Left (33%), 3 = 3 Days Left (0%)
+  const [daysRemaining, setDaysRemaining] = useState<number>(0); // 0 = Deadline Day (100%), 1 = 1 Day Left (77%), 2 = 2 Days Left (53%), 3 = 3 Days Left (30%)
   const [fulfilledAmount, setFulfilledAmount] = useState<number>(0);
 
   // Overtime Calculation & Selling Optimization
   const metrics = useMemo(() => {
-    // Buying rates per day
-    const buyingRatePercent = daysRemaining === 0 ? 100 : daysRemaining === 1 ? 66 : daysRemaining === 2 ? 33 : 0;
+    // Verified Lethal Company Company Buying Rates by days remaining: 0 days = 100%, 1 day = 77%, 2 days = 53%, 3 days = 30%
+    const buyingRatePercent = daysRemaining === 0 ? 100 : daysRemaining === 1 ? 77 : daysRemaining === 2 ? 53 : 30;
     
     // Total needed from ship scrap if rate < 100%
     const rateMultiplier = buyingRatePercent / 100;
@@ -110,9 +110,9 @@ export const LethalCompanyQuotaMarginMatrix: React.FC = () => {
             {/* Buying Rate Days Selector */}
             <div className="grid grid-cols-4 gap-2 text-center">
               {[
-                { days: 3, rate: '0% Rate', label: '3 Days Left' },
-                { days: 2, rate: '33% Rate', label: '2 Days Left' },
-                { days: 1, rate: '66% Rate', label: '1 Day Left' },
+                { days: 3, rate: '30% Rate', label: '3 Days Left' },
+                { days: 2, rate: '53% Rate', label: '2 Days Left' },
+                { days: 1, rate: '77% Rate', label: '1 Day Left' },
                 { days: 0, rate: '100% Rate', label: 'Deadline Day' },
               ].map(d => (
                 <button

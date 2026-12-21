@@ -4,60 +4,54 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Shield, CheckCircle2, RefreshCw, Trash2, Sliders, Info, Zap, Flame, Award } from 'lucide-react';
-
-interface SubStat {
-  type: string;
-  value: number;
-  quality: 'max' | 'high' | 'mid' | 'low';
-}
+import { Shield, CheckCircle2, RefreshCw, Trash2, Award } from 'lucide-react';
 
 const GEAR_SLOTS = [
-  { id: 'weapon', label: 'Weapon', defaultMain: 'Physical/Magic ATK +2,450' },
-  { id: 'armor', label: 'Chest Armor', defaultMain: 'Physical/Magic DEF +1,820' },
-  { id: 'helm', label: 'Helmet', defaultMain: 'HP +7,800' },
-  { id: 'boots', label: 'Boots', defaultMain: 'Speed +18' },
-  { id: 'ring', label: 'Ring', defaultMain: 'Crit Damage +35.0%' },
-  { id: 'necklace', label: 'Necklace', defaultMain: 'Crit Rate +18.0%' }
+  { id: 'weapon_1', label: 'Weapon Slot 1', category: 'Weapon', defaultMain: 'Physical / Magic ATK +2,850' },
+  { id: 'weapon_2', label: 'Weapon Slot 2', category: 'Weapon', defaultMain: 'Physical / Magic ATK +2,850' },
+  { id: 'armor_1', label: 'Armor Slot 1', category: 'Armor', defaultMain: 'Physical / Magic DEF +1,950' },
+  { id: 'armor_2', label: 'Armor Slot 2', category: 'Armor', defaultMain: 'Physical / Magic DEF +1,950' },
+  { id: 'accessory', label: 'Accessory', category: 'Accessory', defaultMain: 'Max HP +8,200 & CC Immunity' }
 ];
 
 const GEAR_GRADES = [
-  { id: 'mythic', name: 'Mythic (Radiant)', color: 'text-amber-400', border: 'border-amber-500/50', bg: 'bg-amber-950/20', baseGold: 85000 },
-  { id: 'legendary', name: 'Legendary', color: 'text-red-400', border: 'border-red-500/40', bg: 'bg-red-950/20', baseGold: 45000 },
-  { id: 'epic', name: 'Epic', color: 'text-purple-400', border: 'border-purple-500/40', bg: 'bg-purple-950/20', baseGold: 18000 },
-  { id: 'rare', name: 'Rare', color: 'text-blue-400', border: 'border-blue-500/40', bg: 'bg-blue-950/20', baseGold: 5000 }
+  { id: 'mythic', name: 'Mythic (Awakened / Radiant)', color: 'text-amber-400', border: 'border-amber-500/50', bg: 'bg-amber-950/20', baseGold: 95000 },
+  { id: 'legendary', name: 'Legendary (6★ High Tier)', color: 'text-red-400', border: 'border-red-500/40', bg: 'bg-red-950/20', baseGold: 50000 },
+  { id: 'epic', name: 'Epic (5★ Tier)', color: 'text-purple-400', border: 'border-purple-500/40', bg: 'bg-purple-950/20', baseGold: 20000 },
+  { id: 'rare', name: 'Rare (4★ Tier)', color: 'text-blue-400', border: 'border-blue-500/40', bg: 'bg-blue-950/20', baseGold: 6000 }
 ];
 
 const SET_BONUSES = [
-  { id: 'dragon', name: 'Dragon Slayer (Crit Rate +15%, Crit DMG +30%)' },
-  { id: 'radiant', name: 'Radiant Knight (All Damage Boost +20%)' },
-  { id: 'swiftness', name: 'Swiftness (Turn Speed +24, Action Cooldown -10%)' },
-  { id: 'guardian', name: 'Guardian Aegis (Damage Taken -18%, HP Shield)' },
-  { id: 'vampiric', name: 'Bloodthirst (Lifesteal +20%, ATK +12%)' }
+  { id: 'dragon_slayer', name: 'Dragon Slayer (Raid): Crit Rate +20%, Lethal Attack +20%' },
+  { id: 'destruction', name: 'Destruction Set: All Damage +20%, Crit DMG +35%' },
+  { id: 'swiftness', name: 'Swiftness Set: Speed +15, Turn Priority' },
+  { id: 'guardian', name: 'Guardian / Aegis Set: Block Rate +20%, DMG Reduction +15%' },
+  { id: 'bloodthirst', name: 'Bloodthirst Set: Lifesteal +20%, Max HP +15%' },
+  { id: 'seven_knights', name: 'Seven Knights Relic: Skill Cooldown -10%, Counter Rate +25%' }
 ];
 
 const SUBSTAT_OPTIONS = [
   { id: 'crit_rate', name: 'Crit Rate %', min: 2.5, max: 6.0, unit: '%' },
-  { id: 'crit_dmg', name: 'Crit Damage %', min: 4.0, max: 10.0, unit: '%' },
-  { id: 'atk_pct', name: 'Attack %', min: 3.0, max: 8.0, unit: '%' },
+  { id: 'lethal_atk', name: 'Lethal / Weak Point %', min: 2.5, max: 6.0, unit: '%' },
   { id: 'speed', name: 'Speed', min: 2, max: 5, unit: '' },
-  { id: 'effect_hit', name: 'Effect Hit %', min: 3.5, max: 8.0, unit: '%' },
-  { id: 'effect_res', name: 'Effect Resist %', min: 3.5, max: 8.0, unit: '%' },
-  { id: 'hp_pct', name: 'HP %', min: 3.0, max: 8.0, unit: '%' },
+  { id: 'counter_rate', name: 'Counter Rate %', min: 3.0, max: 6.0, unit: '%' },
+  { id: 'block_rate', name: 'Block Rate %', min: 3.0, max: 6.0, unit: '%' },
+  { id: 'max_hp_pct', name: 'Max HP %', min: 3.0, max: 8.0, unit: '%' },
+  { id: 'atk_pct', name: 'Attack %', min: 3.0, max: 8.0, unit: '%' },
   { id: 'def_pct', name: 'Defense %', min: 3.0, max: 8.0, unit: '%' }
 ];
 
 export default function SkGearManager() {
-  const [selectedSlot, setSelectedSlot] = useState<string>('weapon');
+  const [selectedSlot, setSelectedSlot] = useState<string>('weapon_1');
   const [gradeId, setGradeId] = useState<string>('mythic');
-  const [setId, setSetId] = useState<string>('dragon');
+  const [setId, setSetId] = useState<string>('dragon_slayer');
   const [refinementLevel, setRefinementLevel] = useState<number>(10);
   
   // 4 substats
   const [substats, setSubstats] = useState<{ type: string; value: number }[]>([
     { type: 'crit_rate', value: 5.5 },
-    { type: 'crit_dmg', value: 9.2 },
-    { type: 'atk_pct', value: 7.0 },
+    { type: 'lethal_atk', value: 5.2 },
+    { type: 'atk_pct', value: 7.2 },
     { type: 'speed', value: 4 }
   ]);
 
@@ -71,23 +65,25 @@ export default function SkGearManager() {
 
   const valuation = useMemo(() => {
     let score = 0;
-    const desirableStats = ['crit_rate', 'crit_dmg', 'atk_pct', 'speed'];
+    const offensiveStats = ['crit_rate', 'lethal_atk', 'atk_pct', 'speed'];
+    const defensiveStats = ['counter_rate', 'block_rate', 'max_hp_pct', 'def_pct'];
     let desirableCount = 0;
 
+    const currentSlotObj = GEAR_SLOTS.find(s => s.id === selectedSlot) || GEAR_SLOTS[0];
+    const isWeapon = currentSlotObj.category === 'Weapon';
+    const relevantStats = isWeapon ? offensiveStats : defensiveStats;
+
     substats.forEach(s => {
-      if (desirableStats.includes(s.type)) {
+      if (relevantStats.includes(s.type)) {
         desirableCount++;
-        if (s.type === 'crit_rate') score += (s.value / 6.0) * 25;
-        if (s.type === 'crit_dmg') score += (s.value / 10.0) * 25;
-        if (s.type === 'atk_pct') score += (s.value / 8.0) * 25;
-        if (s.type === 'speed') score += (s.value / 5) * 25;
+        score += 25 * (s.value / 6.0);
       } else {
-        score += 10;
+        score += 12;
       }
     });
 
     // Grade modifier
-    if (gradeId === 'mythic') score *= 1.25;
+    if (gradeId === 'mythic') score *= 1.2;
     else if (gradeId === 'legendary') score *= 1.0;
     else if (gradeId === 'epic') score *= 0.75;
     else score *= 0.5;
@@ -107,31 +103,31 @@ export default function SkGearManager() {
       verdictTitle = 'DISMANTLE / SELL FOR GOLD';
       verdictColor = 'text-rose-400 border-rose-500/40 bg-rose-950/20';
       verdictIcon = Trash2;
-      reason = 'Rare gear has low ceiling stats and consumes valuable refinement stones. Convert to gold immediately.';
-    } else if (score >= 90) {
+      reason = 'Rare gear has lower stat ceilings and should be dismantled or sold for gold.';
+    } else if (score >= 88) {
       decision = 'KEEP_GOD';
       verdictTitle = 'LOCK GEAR: GOD-ROLL PIECE';
       verdictColor = 'text-amber-400 border-amber-500/40 bg-amber-950/20';
       verdictIcon = Award;
-      reason = 'Outstanding offensive synergy with high roll percentiles. Priority for +15 Transcendence refinement!';
-    } else if (score >= 60 || desirableCount >= 2) {
+      reason = 'Excellent stat synergy with high roll ranges. Priority for +15 Awakening refinement!';
+    } else if (score >= 58 || desirableCount >= 2) {
       decision = 'KEEP_SOLID';
-      verdictTitle = 'KEEP: VIABLE PROGRESSION GEAR';
+      verdictTitle = 'KEEP: SOLID VIABLE GEAR';
       verdictColor = 'text-emerald-400 border-emerald-500/40 bg-emerald-950/20';
       verdictIcon = CheckCircle2;
-      reason = 'Strong base stats suitable for secondary arena teams or guild raid DPS units.';
+      reason = 'Good base stats suitable for secondary arena heroes or Raid team DPS.';
     } else if (gradeId === 'mythic' || gradeId === 'legendary') {
       decision = 'REROLL';
       verdictTitle = 'RE-ROLL SUBSTATS VIA REFORGING';
       verdictColor = 'text-cyan-400 border-cyan-500/40 bg-cyan-950/20';
       verdictIcon = RefreshCw;
-      reason = 'Base equipment tier is high, but rolled low-tier substats. Use Reforge Stones before dismantling.';
+      reason = 'Equipment tier is high, but substats lack synergy. Re-roll with Reforge Stones.';
     } else {
       decision = 'SELL';
       verdictTitle = 'SELL GEAR';
       verdictColor = 'text-rose-400 border-rose-500/40 bg-rose-950/20';
       verdictIcon = Trash2;
-      reason = 'Poor substat synergy with insufficient damage or survivability utility.';
+      reason = 'Low substat synergy with insufficient combat utility.';
     }
 
     return {
@@ -144,7 +140,7 @@ export default function SkGearManager() {
       verdictIcon,
       reason
     };
-  }, [gradeId, refinementLevel, substats]);
+  }, [gradeId, refinementLevel, substats, selectedSlot]);
 
   return (
     <div className="space-y-6">
@@ -158,14 +154,14 @@ export default function SkGearManager() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-blue-400 font-mono">
-                  Seven Knights Re:BIRTH Equipment Matrix
+                  Seven Knights Gear Chamber
                 </span>
                 <span className="text-zinc-600">·</span>
-                <span className="text-[10px] font-mono text-zinc-400">Reforge & Valuation v2.4</span>
+                <span className="text-[10px] font-mono text-zinc-400">Weapon / Armor / Accessory Sets</span>
               </div>
-              <h2 className="text-2xl font-bold text-white tracking-tight">Gear Sell / Keep Valuation Engine</h2>
+              <h2 className="text-2xl font-bold text-white tracking-tight">Gear Reforge & Valuation Engine</h2>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Analyze equipment slot, refinement grade, set bonus, and substat roll percentiles to prevent wasting gold or reforge stones.
+                Evaluate Seven Knights Weapon (Slots 1 & 2), Armor (Slots 1 & 2), and Accessory gear sets, refinement grades, and substats.
               </p>
             </div>
           </div>
@@ -181,8 +177,8 @@ export default function SkGearManager() {
         </div>
       </div>
 
-      {/* Equipment Slot Selector */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      {/* Equipment Slot Selector (Real Seven Knights slots: Weapon 1, Weapon 2, Armor 1, Armor 2, Accessory) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
         {GEAR_SLOTS.map(slot => (
           <button
             key={slot.id}
@@ -245,40 +241,44 @@ export default function SkGearManager() {
               max="15"
               value={refinementLevel}
               onChange={e => setRefinementLevel(Number(e.target.value))}
-              className="w-full accent-blue-500 bg-zinc-950 h-2 rounded cursor-pointer"
+              className="w-full h-2 bg-zinc-950 rounded-lg appearance-none cursor-pointer accent-blue-500"
             />
           </div>
 
-          {/* Substats Matrix */}
+          {/* Substats */}
           <div className="space-y-3 pt-2 border-t border-zinc-800">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Substats Rolls (1 to 4)</span>
-              <span className="text-[10px] font-mono text-zinc-500">Evaluates Attack / Speed / Crit Weight</span>
-            </div>
+            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 block">
+              Substats Configuration (4 Rolls)
+            </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {substats.map((sub, idx) => (
-                <div key={idx} className="bg-zinc-950/80 p-3 rounded-lg border border-zinc-800 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold text-zinc-400">Slot #{idx + 1}</span>
+            <div className="space-y-2.5">
+              {substats.map((s, idx) => (
+                <div key={idx} className="grid grid-cols-12 gap-2 items-center bg-zinc-950 p-2.5 rounded-lg border border-zinc-850">
+                  <div className="col-span-7">
                     <select
-                      value={sub.type}
+                      value={s.type}
                       onChange={e => updateSubstat(idx, 'type', e.target.value)}
-                      className="bg-zinc-900 border border-zinc-700/60 rounded px-2 py-0.5 text-xs text-zinc-200"
+                      className="w-full bg-transparent text-white text-xs outline-none cursor-pointer"
                     >
                       {SUBSTAT_OPTIONS.map(opt => (
-                        <option key={opt.id} value={opt.id}>{opt.name}</option>
+                        <option key={opt.id} value={opt.id} className="bg-zinc-900 text-white">
+                          {opt.name}
+                        </option>
                       ))}
                     </select>
                   </div>
-                  <div className="flex items-center gap-2">
+
+                  <div className="col-span-5 flex items-center gap-1.5 justify-end">
                     <input
                       type="number"
                       step="0.1"
-                      value={sub.value}
+                      value={s.value}
                       onChange={e => updateSubstat(idx, 'value', Number(e.target.value))}
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1 text-xs font-mono text-white"
+                      className="w-16 bg-zinc-900 px-2 py-1 rounded text-right text-white font-mono text-xs border border-zinc-800"
                     />
+                    <span className="text-zinc-500 text-xs w-4">
+                      {SUBSTAT_OPTIONS.find(o => o.id === s.type)?.unit}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -286,43 +286,32 @@ export default function SkGearManager() {
           </div>
         </div>
 
-        {/* Right: Decision Panel */}
-        <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
-          <div className={`p-6 rounded-xl border flex flex-col gap-3 ${valuation.verdictColor}`}>
-            <div className="flex items-center gap-3">
-              <valuation.verdictIcon className="w-8 h-8 shrink-0" />
-              <div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-80 block">
-                  Recommended Action
-                </span>
-                <h3 className="text-lg font-black tracking-tight">{valuation.verdictTitle}</h3>
-              </div>
+        {/* Right: Recommendation & Gold Value */}
+        <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div className={`p-5 rounded-xl border ${valuation.verdictColor} space-y-3`}>
+            <div className="flex items-center gap-2.5">
+              <valuation.verdictIcon className="w-5 h-5 shrink-0" />
+              <h4 className="text-sm font-bold font-mono uppercase tracking-wider">
+                {valuation.verdictTitle}
+              </h4>
             </div>
-            <p className="text-xs leading-relaxed opacity-90 mt-1">
+            <p className="text-xs leading-relaxed opacity-90">
               {valuation.reason}
             </p>
           </div>
 
-          <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Valuation Breakdown</h4>
+          <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Seven Knights Gear Rules</h4>
+            <ul className="text-xs text-zinc-300 space-y-2 list-disc pl-4">
+              <li>Seven Knights heroes equip <strong>2 Weapons, 2 Armors, and 1 Accessory</strong>.</li>
+              <li>Weapons grant Physical/Magic Attack and roll Crit Rate, Lethal Attack, or Speed.</li>
+              <li>Armors grant Physical/Magic Defense and roll Counter Rate, Block Rate, or Max HP.</li>
+              <li>Accessories provide unique CC immunities, extra Crit DMG, or Lifesteal.</li>
+            </ul>
 
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between py-1 border-b border-zinc-800/80">
-                <span className="text-zinc-400">Key Offensive Substats:</span>
-                <span className="font-mono text-white font-bold">{valuation.desirableCount} / 4 stats</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-zinc-800/80">
-                <span className="text-zinc-400">Refinement Stage:</span>
-                <span className="font-mono text-blue-400 font-bold">+{refinementLevel}</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-zinc-800/80">
-                <span className="text-zinc-400">Estimated Dismantle Gold:</span>
-                <span className="font-mono text-amber-400 font-bold">+{valuation.sellGold.toLocaleString()} Gold</span>
-              </div>
-            </div>
-
-            <div className="p-3 bg-zinc-950 rounded-lg border border-zinc-800 text-[11px] text-zinc-400 leading-relaxed">
-              <strong>Tip:</strong> In Seven Knights Re:BIRTH, high Speed & Crit Rate on Boots and Necklaces dictate first-strike advantage in Arena Challenger tiers. Never dismantle Speed 4+ items regardless of gear rarity.
+            <div className="pt-2 border-t border-zinc-800 flex justify-between items-center text-xs text-zinc-400">
+              <span>Estimated Salvage / Sell:</span>
+              <span className="font-mono text-amber-400 font-bold">{valuation.sellGold.toLocaleString()} Gold</span>
             </div>
           </div>
         </div>

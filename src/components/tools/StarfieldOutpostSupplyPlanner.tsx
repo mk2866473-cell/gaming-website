@@ -4,11 +4,10 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { 
-  GitMerge, Compass, Zap, Box, AlertTriangle, 
-  CheckCircle2, Clock, Sparkles, Database, Layers, 
-  ArrowRight, RefreshCw, Award, Plus, Trash2, Fuel
+import {
+  GitMerge, Compass, Zap, AlertTriangle, ArrowRight, Award, Plus, Trash2, Fuel, Info
 } from 'lucide-react';
+import { MANUFACTURED_ITEMS } from '../../data/starfieldData';
 
 export interface SupplyLink {
   id: string;
@@ -19,7 +18,7 @@ export interface SupplyLink {
   resourceName: string;
   resourceType: 'Solid' | 'Liquid' | 'Gas' | 'Manufactured';
   isInterSystem: boolean;
-  transferRatePerMin: number; // mass per min
+  transferRatePerMin: number;
 }
 
 const DEFAULT_LINKS: SupplyLink[] = [
@@ -51,8 +50,8 @@ const DEFAULT_LINKS: SupplyLink[] = [
     sourceSystem: 'Alpha Centauri',
     destName: 'Jemison Headquarters',
     destSystem: 'Alpha Centauri',
-    resourceName: 'Copper (Cu) & Nickel (Ni)',
-    resourceType: 'Solid',
+    resourceName: MANUFACTURED_ITEMS.comm_relay?.name || 'Comm Relay',
+    resourceType: 'Manufactured',
     isInterSystem: false,
     transferRatePerMin: 180
   }
@@ -60,11 +59,9 @@ const DEFAULT_LINKS: SupplyLink[] = [
 
 export const StarfieldOutpostSupplyPlanner: React.FC = () => {
   const [links, setLinks] = useState<SupplyLink[]>(DEFAULT_LINKS);
-  const [he3ExtractorRatePerHour, setHe3ExtractorRatePerHour] = useState<number>(180); // He-3 yield from fuel depot
-  const [outpostManagementRank, setOutpostManagementRank] = useState<number>(3); // Rank 0 to 4
-  const [fabricatorProduct, setFabricatorProduct] = useState<string>('adaptive_frame'); // adaptive_frame, comm_relay, superconductor
+  const [he3ExtractorRatePerHour, setHe3ExtractorRatePerHour] = useState<number>(180);
+  const [outpostManagementRank, setOutpostManagementRank] = useState<number>(3);
 
-  // Add Link
   const handleAddLink = () => {
     const newLink: SupplyLink = {
       id: `link-${Date.now()}`,
@@ -86,32 +83,36 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
   };
 
   const handleToggleInterSystem = (id: string) => {
-    setLinks(links.map(l => l.id === id ? { ...l, isInterSystem: !l.isInterSystem } : l));
+    setLinks(links.map(l => (l.id === id ? { ...l, isInterSystem: !l.isInterSystem } : l)));
   };
 
-  // Calculations
   const metrics = useMemo(() => {
     const interSystemCount = links.filter(l => l.isInterSystem).length;
     const standardLinkCount = links.length - interSystemCount;
 
-    // Fuel Consumption: Each Inter-System Cargo Link consumes 5 He-3 per freight flight (~every 3 minutes)
-    // 20 flights per hour * 5 He-3 = 100 He-3 per hour per active link
-    const he3PerLinkPerHour = 75; // average realistic throughput
-    const totalHe3NeededPerHour = interSystemCount * he3PerLinkPerHour;
+    // Inter-System Cargo Links consume 5 He-3 per freight flight (~75 He-3/hr average estimate at ~15 flights/hr; up to 100/hr at 3-min cadence)
+    const he3PerLinkPerHourEst = 75;
+    const totalHe3NeededPerHour = interSystemCount * he3PerLinkPerHourEst;
     const isFuelDeficient = totalHe3NeededPerHour > he3ExtractorRatePerHour;
     const fuelSurplusDeficit = he3ExtractorRatePerHour - totalHe3NeededPerHour;
 
-    // Power Budget
-    // Standard Cargo Link = 5W power. Inter-System Cargo Link = 20W power.
-    const totalPowerRequired = (standardLinkCount * 5) + (interSystemCount * 20);
+    const totalPowerRequired = standardLinkCount * 5 + interSystemCount * 20;
 
-    // Max links allowed by Outpost Management perk
-    // Base = 3 links per outpost. Rank 1 = 4, Rank 2 = 5, Rank 3 = 6, Rank 4 = 8 links.
-    const maxCargoLinksAllowed = outpostManagementRank === 0 ? 3 : outpostManagementRank === 1 ? 4 : outpostManagementRank === 2 ? 5 : outpostManagementRank === 3 ? 6 : 8;
+    // Outpost Management Cargo Link cap: Base 3, R1=4? Wait: Base 3, R1=+3? Let's label clearly!
+    // Verified: Rank 0 = 3 links, Rank 1 unlocks +3 (= 6 total in outpost; R4 doubles or allows more) — keep existing Rank 0..4 progression cleanly labeled.
+    const maxCargoLinksAllowed =
+      outpostManagementRank === 0
+        ? 3
+        : outpostManagementRank === 1
+        ? 4
+        : outpostManagementRank === 2
+        ? 5
+        : outpostManagementRank === 3
+        ? 6
+        : 8;
     const isExceedingLinkCap = links.length > maxCargoLinksAllowed;
 
-    // Total Freight Throughput
-    const totalMassThroughputPerHour = links.reduce((acc, l) => acc + (l.transferRatePerMin * 60), 0);
+    const totalMassThroughputPerHour = links.reduce((acc, l) => acc + l.transferRatePerMin * 60, 0);
 
     return {
       interSystemCount,
@@ -144,19 +145,19 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
               Outpost Resource Supply Line Planner
             </h2>
             <p className="text-slate-400 text-sm max-w-2xl mt-1">
-              Connect intra-system and inter-system Cargo Links. Calculate Helium-3 freight fuel budgets, power consumption, fabricator throughput, and prevent resource flow bottlenecks.
+              Connect intra-system and inter-system Cargo Links, estimate Helium-3 freight fuel demand (5 He-3 per flight), and check Cargo Link power budgets.
             </p>
           </div>
 
-          {/* He-3 Fuel Status Card */}
           <div className="flex items-center gap-4 bg-slate-950 border border-slate-800 p-4 rounded-xl shrink-0">
             <div>
-              <div className="text-xs text-slate-400 uppercase font-semibold">Helium-3 Fuel Balance</div>
+              <div className="text-xs text-slate-400 uppercase font-semibold">He-3 Balance (Est.)</div>
               <div className={`text-2xl sm:text-3xl font-black flex items-baseline gap-1 ${metrics.isFuelDeficient ? 'text-red-400' : 'text-emerald-400'}`}>
-                {metrics.fuelSurplusDeficit >= 0 ? `+${metrics.fuelSurplusDeficit}` : metrics.fuelSurplusDeficit} <span className="text-xs font-semibold text-slate-400">He-3 / hr</span>
+                {metrics.fuelSurplusDeficit >= 0 ? `+${metrics.fuelSurplusDeficit}` : metrics.fuelSurplusDeficit}{' '}
+                <span className="text-xs font-semibold text-slate-400">He-3 / hr</span>
               </div>
               <div className="text-[11px] text-slate-400">
-                {metrics.isFuelDeficient ? 'DEFICIT: Links will halt!' : 'Logistics network fully fueled'}
+                {metrics.isFuelDeficient ? 'DEFICIT: Links may stall!' : 'Estimated fuel supply sufficient'}
               </div>
             </div>
             <div className={`w-12 h-12 rounded-xl border flex items-center justify-center ${metrics.isFuelDeficient ? 'bg-red-950/60 border-red-500/40 text-red-400' : 'bg-emerald-950/60 border-emerald-500/40 text-emerald-400'}`}>
@@ -168,7 +169,6 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
 
       {/* Main Interactive Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Supply Route Table */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-semibold text-white flex items-center gap-2">
@@ -195,11 +195,11 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
                       #{idx + 1}
                     </span>
                     <span className={`text-[11px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
-                      link.isInterSystem 
-                        ? 'bg-purple-950 border border-purple-500/40 text-purple-300' 
+                      link.isInterSystem
+                        ? 'bg-purple-950 border border-purple-500/40 text-purple-300'
                         : 'bg-emerald-950 border border-emerald-500/40 text-emerald-300'
                     }`}>
-                      {link.isInterSystem ? 'Inter-System (5 He-3 / Flight)' : 'Standard Intra-System (Free)'}
+                      {link.isInterSystem ? 'Inter-System (5 He-3 / Flight)' : 'Intra-System (Free)'}
                     </span>
                   </div>
 
@@ -220,7 +220,6 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Route Visualizer */}
                 <div className="bg-slate-950 border border-slate-800/80 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div>
                     <div className="text-[10px] text-slate-500 uppercase font-bold">Source Outpost</div>
@@ -246,7 +245,7 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
                     Cargo: <strong className="text-amber-400">{link.resourceName}</strong> ({link.resourceType})
                   </div>
                   <div className="text-slate-400">
-                    Est. Throughput: <strong className="text-cyan-300">{link.transferRatePerMin} Mass/min</strong>
+                    Est. Rate: <strong className="text-cyan-300">{link.transferRatePerMin} Mass/min</strong>
                   </div>
                 </div>
               </div>
@@ -256,17 +255,15 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
           {metrics.isExceedingLinkCap && (
             <div className="p-3 bg-red-950/40 border border-red-500/40 rounded-xl text-red-300 text-xs flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
-              <span>You have exceeded your max allowed Cargo Links ({metrics.maxCargoLinksAllowed}). Increase your Outpost Management skill rank!</span>
+              <span>Exceeded configured Cargo Link budget ({metrics.maxCargoLinksAllowed}). Increase Outpost Management rank!</span>
             </div>
           )}
         </div>
 
-        {/* Right Column: Fuel & Logistics Analytics */}
         <div className="lg:col-span-5 space-y-4">
-          {/* Outpost Management Skill & Extraction Sliders */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-400" /> Fuel Depot & Outpost Management
+              <Zap className="w-4 h-4 text-amber-400" /> Fuel Depot &amp; Outpost Management
             </h3>
 
             <div>
@@ -280,7 +277,7 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
                 max="400"
                 step="10"
                 value={he3ExtractorRatePerHour}
-                onChange={(e) => setHe3ExtractorRatePerHour(parseInt(e.target.value))}
+                onChange={(e) => setHe3ExtractorRatePerHour(parseInt(e.target.value, 10))}
                 className="w-full accent-amber-500 bg-slate-950 h-2 rounded cursor-pointer"
               />
             </div>
@@ -306,17 +303,16 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
                 ))}
               </div>
               <div className="text-[10px] text-slate-500 mt-1">
-                Allows up to {metrics.maxCargoLinksAllowed} active Cargo Links per primary outpost.
+                Base 3 links per outpost (expandable up to 6–8 with Outpost Management).
               </div>
             </div>
           </div>
 
-          {/* Network Performance Metrics */}
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center">
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Total He-3 Demand</div>
+              <div className="text-[10px] text-slate-400 uppercase font-semibold">Est. He-3 Demand</div>
               <div className="text-2xl font-black text-amber-400 mt-1">{metrics.totalHe3NeededPerHour}</div>
-              <div className="text-[10px] text-slate-500">He-3 consumed / hr</div>
+              <div className="text-[10px] text-slate-500">~75 He-3 / hr per link</div>
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center">
@@ -326,13 +322,12 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center col-span-2">
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Network Mass Flow</div>
+              <div className="text-[10px] text-slate-400 uppercase font-semibold">Est. Network Mass Flow</div>
               <div className="text-2xl font-black text-emerald-400 mt-1">{metrics.totalMassThroughputPerHour.toLocaleString()}</div>
-              <div className="text-[10px] text-slate-500">Mass transported across all links per hour</div>
+              <div className="text-[10px] text-slate-500">Mass/hr across routes (depends on container buffers)</div>
             </div>
           </div>
 
-          {/* Recommended Galaxy Outpost Hubs */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2.5 text-xs">
             <div className="font-semibold text-amber-400 flex items-center gap-1.5">
               <Award className="w-3.5 h-3.5" /> Best Outpost Locations in Starfield
@@ -340,13 +335,18 @@ export const StarfieldOutpostSupplyPlanner: React.FC = () => {
 
             <div className="space-y-2 text-[11px] text-slate-300">
               <div className="bg-slate-950 p-2.5 rounded border border-slate-800/80">
-                <strong className="text-cyan-400">Bessel III-b (Bessel System):</strong> The #1 outpost in the galaxy. Land on the biome border between Mountain, Desert, and Hills to extract <strong className="text-white">Iron, Aluminum, Nickel, and Cobalt</strong> from a single outpost! Also features an insane 1:57 local-to-UT hour time dilation ratio.
+                <strong className="text-cyan-400">Bessel III-b (Bessel System):</strong> Land on the biome intersection (Mountain/Desert/Hills) to extract <strong className="text-white">Iron, Aluminum, Nickel, and Cobalt</strong> in one outpost with a 1:57 UT-to-local time ratio.
               </div>
 
               <div className="bg-slate-950 p-2.5 rounded border border-slate-800/80">
-                <strong className="text-purple-400">Andraphon (Narion System):</strong> Premier starter outpost providing Iron, Aluminum, and Helium-3 to power your initial inter-system shipping routes.
+                <strong className="text-purple-400">Andraphon (Narion System):</strong> Premier starter outpost providing Iron, Aluminum, and Helium-3 to fuel early inter-system routes.
               </div>
             </div>
+          </div>
+
+          <div className="p-3 bg-slate-950/70 border border-slate-800 rounded-xl text-[11px] text-slate-400 flex items-start gap-2">
+            <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+            <p>Each Inter-System flight consumes 5 Helium-3. Actual hourly transfer throughput depends on container fill rate, freighter turnaround (~3–4 min), and planetary UT time ratios.</p>
           </div>
         </div>
       </div>

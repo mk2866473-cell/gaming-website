@@ -68,16 +68,38 @@ export default function TournamentBracketGenerator() {
       }
     }
 
-    // Find next power of 2 (e.g. 6 players -> power = 8 with 2 BYEs)
+    // Find next power of 2 (e.g. 5 players -> power = 8 with 3 BYEs awarded to top 3 seeds)
     let power = 2;
     while (power < list.length) {
       power *= 2;
     }
 
-    // Pad with BYEs
-    while (list.length < power) {
-      list.push('BYE');
-    }
+    // Standard tournament bracket seeding:
+    // Generate pairing order (e.g., [1, 8, 4, 5, 2, 7, 3, 6] for 8 slots).
+    // Participants occupy seeds 1..N. The remaining (power - N) seeds are BYEs.
+    // This strictly guarantees BYEs are paired ONLY with top seeds (Seed 1 vs BYE, Seed 2 vs BYE, etc.)
+    // and eliminates the BYE vs BYE bug completely.
+    const getBracketSeedingOrder = (size: number): number[] => {
+      let order = [1, 2];
+      while (order.length < size) {
+        const nextOrder: number[] = [];
+        const currentSize = order.length * 2;
+        for (const seed of order) {
+          nextOrder.push(seed);
+          nextOrder.push(currentSize + 1 - seed);
+        }
+        order = nextOrder;
+      }
+      return order;
+    };
+
+    const seedOrder = getBracketSeedingOrder(power);
+    const seededList: string[] = seedOrder.map((seedNum) => {
+      if (seedNum <= list.length) {
+        return list[seedNum - 1];
+      }
+      return 'BYE';
+    });
 
     const totalRounds = Math.log2(power);
     const roundMatches: Matchup[][] = [];
@@ -85,11 +107,11 @@ export default function TournamentBracketGenerator() {
     // Build Round 0 (First round)
     const r0Matches: Matchup[] = [];
     for (let i = 0; i < power; i += 2) {
-      const p1 = list[i];
-      const p2 = list[i + 1];
+      const p1 = seededList[i];
+      const p2 = seededList[i + 1];
       let autoWinner: string | null = null;
-      if (p2 === 'BYE') autoWinner = p1;
-      if (p1 === 'BYE') autoWinner = p2;
+      if (p2 === 'BYE' && p1 !== 'BYE') autoWinner = p1;
+      else if (p1 === 'BYE' && p2 !== 'BYE') autoWinner = p2;
 
       r0Matches.push({
         id: `r0_m${i / 2}`,

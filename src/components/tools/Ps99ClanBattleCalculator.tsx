@@ -7,7 +7,7 @@ import React, { useState, useMemo } from 'react';
 import { 
   Trophy, Users, Target, Clock, Calculator, Shield, Award, 
   Sparkles, CheckCircle2, AlertTriangle, TrendingUp, ArrowRight,
-  Flame, Gem, Zap
+  Flame, Gem, Zap, Info
 } from 'lucide-react';
 import { formatGems } from '../../data/ps99Data';
 

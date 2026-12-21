@@ -6,7 +6,7 @@
 import React, { useState, useMemo } from 'react';
 import { 
   Diamond, Calculator, Zap, Sparkles, TrendingUp, Clock, 
-  ShieldCheck, CheckCircle2, ArrowRight, DollarSign, Flame, Coins
+  ShieldCheck, CheckCircle2, ArrowRight, DollarSign, Flame, Coins, Info
 } from 'lucide-react';
 import { formatGems } from '../../data/ps99Data';
 

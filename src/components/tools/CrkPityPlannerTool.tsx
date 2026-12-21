@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Calculator, Sparkles, Coins, Gift, Calendar, CheckCircle2, TrendingUp } from 'lucide-react';
+import { Calculator, Coins, Gift, CheckCircle2, TrendingUp } from 'lucide-react';
 
 interface BannerType {
   id: string;
@@ -15,17 +15,17 @@ interface BannerType {
 }
 
 const BANNERS: BannerType[] = [
-  { id: 'featured_epic', name: 'Featured Epic / Super Epic Banner', hardPityPulls: 250, featuredRate: 1.44, crystalsPerPull: 300 },
-  { id: 'nether_gacha', name: 'Beast / Nether Gacha (Ancient/Beast)', hardPityPulls: 250, featuredRate: 0.3, crystalsPerPull: 300 },
-  { id: 'standard', name: 'Standard Cookie Gacha', hardPityPulls: 250, featuredRate: 0.08, crystalsPerPull: 300 }
+  { id: 'featured_epic', name: 'Featured Epic Cookie Banner (100-Pity)', hardPityPulls: 100, featuredRate: 1.44, crystalsPerPull: 300 },
+  { id: 'nether_gacha', name: 'Beast / Nether Gacha (Ancient/Beast 250-Pity)', hardPityPulls: 250, featuredRate: 0.3, crystalsPerPull: 300 },
+  { id: 'standard', name: 'Standard Cookie Gacha (Mileage Accrual)', hardPityPulls: 100, featuredRate: 0.08, crystalsPerPull: 300 }
 ];
 
 export default function CrkPityPlannerTool() {
   const [selectedBannerId, setSelectedBannerId] = useState<string>('featured_epic');
-  const [currentCrystals, setCurrentCrystals] = useState<number>(45000);
+  const [currentCrystals, setCurrentCrystals] = useState<number>(18000);
   const [specialCutters, setSpecialCutters] = useState<number>(15);
   const [standardCutters, setStandardCutters] = useState<number>(10);
-  const [currentPityCount, setCurrentPityCount] = useState<number>(110); // current pulls on banner
+  const [currentPityCount, setCurrentPityCount] = useState<number>(40); // current pulls on banner
 
   // Income sources per week
   const [arenaTierReward, setArenaTierReward] = useState<number>(12000); // Master I weekly crystals
@@ -83,7 +83,7 @@ export default function CrkPityPlannerTool() {
               Cookie Run: Kingdom Gacha Pity Planner
             </h2>
             <p className="text-sm text-zinc-300 mt-1">
-              Calculate total available pulls, hard pity guarantee status (250 pulls), drop odds, and days needed to save Crystals.
+              Calculate total available pulls, hard pity guarantee status (100 pulls on Featured Banner), drop odds, and days needed to save Crystals.
             </p>
           </div>
 
@@ -117,7 +117,11 @@ export default function CrkPityPlannerTool() {
             <label className="text-xs text-zinc-400 mb-1 block">Active Gacha Banner:</label>
             <select
               value={selectedBannerId}
-              onChange={e => setSelectedBannerId(e.target.value)}
+              onChange={e => {
+                setSelectedBannerId(e.target.value);
+                const b = BANNERS.find(ban => ban.id === e.target.value) || BANNERS[0];
+                setCurrentPityCount(Math.min(currentPityCount, b.hardPityPulls));
+              }}
               className="w-full bg-zinc-950 text-xs text-amber-300 font-semibold border border-zinc-800 rounded px-2.5 py-2 focus:border-amber-500 outline-none"
             >
               {BANNERS.map(b => (
@@ -131,7 +135,7 @@ export default function CrkPityPlannerTool() {
           <div className="space-y-3 pt-2">
             <div>
               <label className="text-xs text-zinc-400 flex justify-between mb-1">
-                <span>Stored Crystals:</span>
+                <span>Stored Crystals (300 = 1 Pull):</span>
                 <span className="font-mono text-amber-400 font-bold">{currentCrystals.toLocaleString()}</span>
               </label>
               <input
@@ -145,7 +149,7 @@ export default function CrkPityPlannerTool() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-zinc-400 mb-1 block">Special Cutters:</label>
+                <label className="text-xs text-zinc-400 mb-1 block">Special Cookie Cutters:</label>
                 <input
                   type="number"
                   value={specialCutters}
@@ -155,7 +159,7 @@ export default function CrkPityPlannerTool() {
               </div>
 
               <div>
-                <label className="text-xs text-zinc-400 mb-1 block">Standard Cutters:</label>
+                <label className="text-xs text-zinc-400 mb-1 block">Magic Cookie Cutters:</label>
                 <input
                   type="number"
                   value={standardCutters}
@@ -203,7 +207,7 @@ export default function CrkPityPlannerTool() {
               </div>
               <p className="text-xs text-zinc-300">
                 {pityCalculations.isGuaranteed
-                  ? `Your ${pityCalculations.totalPullsAvailable} ready pulls will easily cover the remaining ${pityCalculations.remainingToPity} pulls required for guaranteed copy.`
+                  ? `Your ${pityCalculations.totalPullsAvailable} ready pulls will cover the remaining ${pityCalculations.remainingToPity} pulls required for guaranteed copy.`
                   : `You are missing ${pityCalculations.netDeficitCrystals.toLocaleString()} Crystals to guarantee hard pity.`}
               </p>
             </div>
@@ -230,7 +234,7 @@ export default function CrkPityPlannerTool() {
 
           <div className="mt-4 p-3 bg-zinc-950/60 border border-zinc-800 rounded-lg text-xs text-zinc-400 flex items-center gap-2">
             <Gift className="w-4 h-4 text-amber-400 flex-shrink-0" />
-            <span>Mileage Points can be exchanged in shop for 20 Soulstones of select Epic cookies.</span>
+            <span>Featured Epic banners feature a 100-pull guarantee threshold (30,000 Crystals). Mileage Points can also be traded for cookie Soulstones.</span>
           </div>
         </div>
       </div>

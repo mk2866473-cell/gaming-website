@@ -31,8 +31,8 @@ const ALCHEMY_RECIPES: AlchemyRecipe[] = [
     rarity: 'Uncommon',
     primaryExtraction: 'Ashes of Hyena Ear',
     primaryReagent: 'Hyena Ear (×3)',
-    secondaryIngredient: 'Any Salt (e.g. Salt of Mugwort)',
-    effect: 'Grants Hastened for 3 turns (+2 AC, doubled movement speed, Advantage on DEX saves, and 1 extra Action per turn). Suffers Lethargic for 1 turn when effect ends.',
+    secondaryIngredient: 'Any Salt (e.g. Salts of Mugwort)',
+    effect: 'Grants Hastened for 3 turns (+2 AC, doubled movement speed, Advantage on DEX saves, and +1 Action per turn). Suffers Lethargic for 1 turn when effect ends.',
     tacticalTip: 'Drink as a Bonus Action on martial fighters or sorcerers for immense round 1 damage burst.',
     actLocations: 'Act 1: Hyenas on Risen Road near gnolls. Act 2: Last Light Inn alchemist.'
   },
@@ -41,10 +41,10 @@ const ALCHEMY_RECIPES: AlchemyRecipe[] = [
     name: 'Elixir of Bloodlust',
     category: 'elixir',
     rarity: 'Uncommon',
-    primaryExtraction: 'Suspension of Worg Fang',
+    primaryExtraction: 'Ashes of Worg Fang',
     primaryReagent: 'Worg Fang (×3)',
-    secondaryIngredient: 'Any Ash (e.g. Ash of Daggerroot)',
-    effect: 'Lasts until Long Rest. Once per turn, when you kill an enemy, you gain 5 Temporary HP and an immediate free Action.',
+    secondaryIngredient: 'Any Salt (e.g. Salts of Rogue\'s Morsel)',
+    effect: 'Lasts until Long Rest. Once per turn, when you kill an enemy, you gain 5 Temporary HP and an extra Action.',
     tacticalTip: 'Top-tier meta elixir for Fighter, Paladin, or Gloomstalker. Allows chaining multiple kills in a single round.',
     actLocations: 'Act 1: Goblin Camp Worg pens & goblin corpses. Act 2: Moonrise Towers vendor Roah Moonglow.'
   },
@@ -58,7 +58,7 @@ const ALCHEMY_RECIPES: AlchemyRecipe[] = [
     secondaryIngredient: 'Any Suspension (e.g. Suspension of Merregon White)',
     effect: 'Sets character Strength to 21 (+5 modifier) until Long Rest.',
     tacticalTip: 'Dump STR to 8 during character creation and invest all points into DEX/CON/WIS, then drink this daily.',
-    actLocations: 'Act 1: Sold by Auntie Ethel in Druid Grove (3 restocked per long rest/level-up!) and Derryth Bonecloak in Underdark.'
+    actLocations: 'Act 1: Sold by Auntie Ethel in Druid Grove (3 restocked per long rest/level-up) and Derryth Bonecloak in Underdark.'
   },
   {
     id: 'elixir-cloud-giant',
@@ -68,8 +68,8 @@ const ALCHEMY_RECIPES: AlchemyRecipe[] = [
     primaryExtraction: 'Salts of Cloud Giant Fingers',
     primaryReagent: 'Cloud Giant Finger (×3)',
     secondaryIngredient: 'Any Suspension',
-    effect: 'Sets character Strength to a staggering 27 (+8 modifier!) until Long Rest.',
-    tacticalTip: 'Combines with Tavern Brawler for +16 flat attack roll accuracy and +16 unarmed/throwing damage!',
+    effect: 'Sets character Strength to 27 (+8 modifier) until Long Rest.',
+    tacticalTip: 'Combines with Tavern Brawler for massive unarmed/thrown attack roll accuracy and damage.',
     actLocations: 'Act 3: Sold by Derryth Bonecloak, Stylin\' Horst, and Popper at Circus of the Last Days.'
   },
   {
@@ -79,9 +79,9 @@ const ALCHEMY_RECIPES: AlchemyRecipe[] = [
     rarity: 'Very Rare',
     primaryExtraction: 'Sublimate of Ki-Rin Hair',
     primaryReagent: 'Ki-Rin Hair (×3)',
-    secondaryIngredient: 'Any Ash',
+    secondaryIngredient: 'Any Ashes',
     effect: 'Instantly restores 10d4 + 20 Hit Points (30–60 HP) to the imbiber, or to grouped allies when thrown at feet.',
-    tacticalTip: 'Throw on the ground between two downed party members to revive both with high health in a single action.',
+    tacticalTip: 'Throw on the ground between downed party members to heal/revive both in a single action.',
     actLocations: 'Act 3: High-end alchemical shops in Lower City and Sorcerous Sundries.'
   },
   {
@@ -89,24 +89,24 @@ const ALCHEMY_RECIPES: AlchemyRecipe[] = [
     name: 'Potion of Angelic Slumber',
     category: 'potion',
     rarity: 'Rare',
-    primaryExtraction: 'Suspension of Laculith',
-    primaryReagent: 'Laculith (×3)',
-    secondaryIngredient: 'Any Essence',
-    effect: 'Fall into a catatonic 2-turn slumber. When waking, gain ALL benefits of a Long Rest (restores all Level 1–6 spell slots, HP, and action charges) even mid-combat!',
-    tacticalTip: 'Cast Sanctuary on caster before drinking in boss fights (e.g. Raphael or Netherbrain) for a free full spell reset.',
-    actLocations: 'Act 2: Moonrise Towers alchemists. Act 3: Sorcerous Sundries vaults.'
+    primaryExtraction: 'Essence of Planetar Feather',
+    primaryReagent: 'Planetar Feather (×3)',
+    secondaryIngredient: 'Any Suspension',
+    effect: 'Fall into a 2-turn slumber. If uninterrupted, gain the full benefits of a Long Rest (restores all spell slots, HP, and action charges).',
+    tacticalTip: 'Cast Sanctuary or use outside combat in Honour Mode endgame fights where Long Resting is restricted.',
+    actLocations: 'Act 2: Moonrise Towers / vendors. Act 3: Sorcerous Sundries & Lower City apothecaries.'
   },
   {
     id: 'potion-invisibility',
     name: 'Potion of Invisibility',
     category: 'potion',
     rarity: 'Uncommon',
-    primaryExtraction: 'Sublimate of Autumn Crocus',
-    primaryReagent: 'Autumn Crocus (×3)',
-    secondaryIngredient: 'Any Ash',
-    effect: 'Turns user Invisible for 1 minute (10 turns). Ends upon attacking or casting a spell.',
-    tacticalTip: 'Essential for repositioning, bypassing high-security doors, or fleeing failed Honour Mode encounters.',
-    actLocations: 'Act 1: Wilderness grassy hills and blighted village. Act 2: Shadow-cursed plants.'
+    primaryExtraction: 'Ashes of Imp Patagium',
+    primaryReagent: 'Imp Patagium (×3)',
+    secondaryIngredient: 'Any Essence',
+    effect: 'Turns user Invisible for 1 minute (10 turns). Ends early upon attacking or casting a spell.',
+    tacticalTip: 'Essential for repositioning, bypassing guards, or fleeing dangerous Honour Mode encounters.',
+    actLocations: 'Act 1–3: Fiends/Imps, House of Hope, and alchemical vendors across all acts.'
   },
   {
     id: 'oil-accuracy',
@@ -116,8 +116,8 @@ const ALCHEMY_RECIPES: AlchemyRecipe[] = [
     primaryExtraction: 'Ashes of Daggerroot',
     primaryReagent: 'Daggerroot (×3)',
     secondaryIngredient: 'Any Salt',
-    effect: 'Coats weapon for 10 turns. Grants +2 bonus to all Attack Rolls.',
-    tacticalTip: 'Negates 40% of the Great Weapon Master / Sharpshooter -5 penalty without expending spell slots.',
+    effect: 'Coats weapon for 10 turns. Grants a +2 bonus to Attack Rolls.',
+    tacticalTip: 'Offsets 40% of the Great Weapon Master / Sharpshooter -5 attack penalty without using concentration.',
     actLocations: 'Act 1: Underdark mushroom terraces and Sunlit Wetlands.'
   },
   {
@@ -125,36 +125,36 @@ const ALCHEMY_RECIPES: AlchemyRecipe[] = [
     name: 'Wizardbane Oil',
     category: 'coating',
     rarity: 'Rare',
-    primaryExtraction: 'Suspension of Gremishka Tail',
+    primaryExtraction: 'Essence of Gremishka Tail',
     primaryReagent: 'Gremishka Tail (×3)',
-    secondaryIngredient: 'Any Salt',
-    effect: 'Targets hit suffer a -3 penalty to Spell Attack Rolls and Spell Save DC, plus Disadvantage on Concentration saves for 2 turns.',
-    tacticalTip: 'Apply before fighting powerful mages like Lorroakan, Balthazar, or Viconia to disable their DC.',
-    actLocations: 'Act 1: Rosymorn Monastery Trail (gremishkas in nursery boxes).'
+    secondaryIngredient: 'Any Suspension',
+    effect: 'Targets hit suffer a -3 penalty to Spell Attack Rolls and Spell Save DC, plus Disadvantage on Concentration saves.',
+    tacticalTip: 'Apply before fighting enemy spellcasters such as Lorroakan, Balthazar, or Viconia.',
+    actLocations: 'Act 1: Rosymorn Monastery Trail (Gremishkas in nursery crates).'
   },
   {
     id: 'diluted-oil-sharpness',
     name: 'Diluted Oil of Sharpness',
     category: 'coating',
     rarity: 'Uncommon',
-    primaryExtraction: 'Sublimate of Virtuous Glass',
-    primaryReagent: 'Virtuous Glass (×3)',
+    primaryExtraction: 'Sublimate of Viridian Crystal',
+    primaryReagent: 'Viridian Crystal (×3)',
     secondaryIngredient: 'Any Salt',
-    effect: 'Weapon gains +1 bonus to Attack and Damage rolls, and bypasses Slashing/Piercing/Bludgeoning resistances.',
-    tacticalTip: 'Crucial in Act 2 against shadows, wraiths, and undead that resist physical non-magical damage.',
-    actLocations: 'Act 1: Underdark Grymforge ruins and mineral nodes.'
+    effect: 'Coats a weapon (+1 bonus to Attack and Damage rolls) and makes attacks magical to bypass non-magical physical resistances.',
+    tacticalTip: 'Crucial in Act 2 against shadows and undead that resist non-magical physical damage.',
+    actLocations: 'Act 1: Underdark caves, Grymforge mineral nodes, and Derryth Bonecloak.'
   },
   {
     id: 'crawler-mucus',
     name: 'Crawler Mucus',
     category: 'coating',
     rarity: 'Rare',
-    primaryExtraction: 'Solution of Carrion Crawler Tentacle',
+    primaryExtraction: 'Salts of Carrion Crawler Tentacle',
     primaryReagent: 'Carrion Crawler Tentacle (×3)',
-    secondaryIngredient: 'Any Suspension',
-    effect: 'Target must succeed on a DC 13 Constitution Saving Throw or become Paralysed for 3 turns. All hits within 1.5m are automatic Critical Hits!',
-    tacticalTip: 'Combine with an Assassin or multi-attacking Paladin to deal guaranteed max critical Divine Smites.',
-    actLocations: 'Act 1: Underdark chasms near petrified drow.'
+    secondaryIngredient: 'Any Vitriol',
+    effect: 'Target must succeed on a Constitution Saving Throw or become Poisoned and Paralysed. Melee hits within 3m on Paralysed targets auto-crit.',
+    tacticalTip: 'Pair with a multi-attacking Paladin or Fighter for guaranteed critical hits and Divine Smites.',
+    actLocations: 'Act 1: Underdark / chasms and high-tier Act 2–3 alchemical vendors.'
   },
   {
     id: 'elixir-peerless-focus',
@@ -164,8 +164,8 @@ const ALCHEMY_RECIPES: AlchemyRecipe[] = [
     primaryExtraction: 'Sublimate of Belladonna',
     primaryReagent: 'Belladonna (×3)',
     secondaryIngredient: 'Any Ash',
-    effect: 'Grants Advantage on Saving Throws to maintain Concentration on spells, and immunity to Sleep and magical Torpor until Long Rest.',
-    tacticalTip: 'Best in slot for Clerics running Spirit Guardians or Sorcerers running Twinned Haste.',
+    effect: 'Grants Advantage on Concentration saving throws and immunity to magical Sleep until Long Rest.',
+    tacticalTip: 'Best-in-slot elixir for Clerics running Spirit Guardians or Sorcerers maintaining Twinned Haste.',
     actLocations: 'Act 1: Sunlit Wetlands & Shadow-Cursed Lands borders.'
   },
   {
@@ -176,21 +176,21 @@ const ALCHEMY_RECIPES: AlchemyRecipe[] = [
     primaryExtraction: 'Sublimate of Eagle Feather',
     primaryReagent: 'Eagle Feather (×3)',
     secondaryIngredient: 'Any Essence',
-    effect: 'Gain a flying speed of 18m for 10 turns.',
-    tacticalTip: 'Access high sniper vantage points in the Goblin Camp and bypass floor traps in the Gauntlet of Shar.',
-    actLocations: 'Act 1: Rosymorn Monastery nest atop roof.'
+    effect: 'Grants a flying speed of 18m (60 ft) for 10 turns.',
+    tacticalTip: 'Reach elevated sniper perches or safely cross trap-laden ruins like the Gauntlet of Shar.',
+    actLocations: 'Act 1: Rosymorn Monastery roof eagle nest & vendors.'
   },
   {
     id: 'smokepowder-bomb',
-    name: 'Smokepowder Bomb',
+    name: 'Smokepowder Bomb (Not Craftable via Alchemy)',
     category: 'grenade',
     rarity: 'Uncommon',
-    primaryExtraction: 'Vitriol of Smokepowder',
-    primaryReagent: 'Smokepowder (×3)',
-    secondaryIngredient: 'Any Ash',
-    effect: 'Hurl to detonate in a 4m area, dealing 3d4 + 9 Force damage and knocking creatures prone.',
-    tacticalTip: 'Bypasses Sturdy cave-in walls (e.g. Nere rescue in Grymforge) and detonates explosive barrels.',
-    actLocations: 'Act 1: Zhentarim Hideout, Philomeen barrel stash, Grymforge.'
+    primaryExtraction: 'Not Craftable (Loot / Vendor Only)',
+    primaryReagent: 'Pre-crafted Item',
+    secondaryIngredient: 'Cannot be brewed in Alchemy menu',
+    effect: 'Throwable explosive dealing 3d4 + 3 (up to 3d4 + 9) Force damage on impact.',
+    tacticalTip: 'Must be looted or bought (e.g. Derryth Bonecloak in Underdark, Quartermaster Talli at Last Light Inn). Great for Sturdy walls in Grymforge.',
+    actLocations: 'Act 1: Zhentarim Hideout, Grymforge. Act 2: Last Light Inn (Talli).'
   }
 ];
 

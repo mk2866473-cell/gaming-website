@@ -4,94 +4,106 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { 
-  Zap, Droplet, Flame, AlertTriangle, ShieldCheck, 
-  HelpCircle, Sparkles, TrendingUp, RefreshCw, Clock, 
-  Coins, Gauge, Layers, CheckCircle2, ChevronRight
+import {
+  Zap, Droplet, AlertTriangle, Sparkles, Gauge, Layers, Info
 } from 'lucide-react';
 
 export default function OnceHumanAcidFarmCalculator() {
-  // Pollution zone
-  const [pollutionZone, setPollutionZone] = useState<'high' | 'medium' | 'low'>('high');
-
-  // Facilities
-  const [pumpCount, setPumpCount] = useState<number>(8); // Water pumps (10W each)
-  const [purifierCount, setPurifierCount] = useState<number>(4); // Osmosis / Water Purifiers (10W each)
-  const [barrelCount, setBarrelCount] = useState<number>(8); // Brewing Barrels (10W each)
+  // Territory pump source setup:
+  // Pumps placed in Polluted Water zones extract Polluted Water; pumps on clean water/soil extract Dirty Water for Purified Water.
+  const [pollutedPumps, setPollutedPumps] = useState<number>(8); // Water pumps extracting Polluted Water (10W each)
+  const [cleanPumps, setCleanPumps] = useState<number>(2); // Water pumps / Rain collectors for Purified Water (10W each)
+  const [purifierCount, setPurifierCount] = useState<number>(2); // Reverse Osmosis / Water Purifiers (10W each)
+  const [barrelCount, setBarrelCount] = useState<number>(2); // Brewing Barrels (10W each)
 
   // Power generators
-  const [solarCount, setSolarCount] = useState<number>(6); // 20W each daytime
-  const [deviantGenCount, setDeviantGenCount] = useState<number>(2); // 35W each constant
-  const [biomassCount, setBiomassCount] = useState<number>(0); // 25W each
+  const [solarCount, setSolarCount] = useState<number>(6); // 15W base / 25W perk (daytime) or ~20W modeled
+  const [deviantGenCount, setDeviantGenCount] = useState<number>(3); // 35W constant
+  const [biomassCount, setBiomassCount] = useState<number>(0); // 25W
 
   // Memetic Specialization perks
   const [hasSulfurChemist, setHasSulfurChemist] = useState<boolean>(false);
-  const [sulfurRunsPerDay, setSulfurRunsPerDay] = useState<number>(500); // 5 Sulfur + 50 EL -> 1 Acid
-  const [hasBreweryMaster, setHasBreweryMaster] = useState<boolean>(true); // +30% faster fermentation
+  const [sulfurCraftsPerDay, setSulfurCraftsPerDay] = useState<number>(200); // 5 Sulfur + 50 EL -> 1 Acid
   const [hasSolarEfficiency, setHasSolarEfficiency] = useState<boolean>(false); // +10W per solar panel
+  const [estMarketPriceEl, setEstMarketPriceEl] = useState<number>(80);
 
-  // Calculations
   const calculations = useMemo(() => {
-    // 1. Power Grid
-    const solarWattage = hasSolarEfficiency ? 30 : 20;
-    const totalPowerGen = (solarCount * solarWattage) + (deviantGenCount * 35) + (biomassCount * 25);
-    const pumpPowerReq = pumpCount * 10;
+    // 1. Power Grid (Standard Once Human wattages: Pump 10W, Purifier 10W, Barrel 10W)
+    const solarWattage = hasSolarEfficiency ? 25 : 15;
+    const totalPowerGen = solarCount * solarWattage + deviantGenCount * 35 + biomassCount * 25;
+    const pumpPowerReq = (pollutedPumps + cleanPumps) * 10;
     const purifierPowerReq = purifierCount * 10;
     const barrelPowerReq = barrelCount * 10;
-    const baseLightingReq = 15; // base territory load
-    const totalPowerReq = pumpPowerReq + purifierPowerReq + barrelPowerReq + baseLightingReq;
+    const totalPowerReq = pumpPowerReq + purifierPowerReq + barrelPowerReq;
     const powerSurplus = totalPowerGen - totalPowerReq;
     const isBrownout = powerSurplus < 0;
 
-    // 2. Polluted Water Extraction Rate
-    // In High Pollution, pumps draw ~75% Polluted Water, 25% Dirty Water
-    // Each pump draws 1 unit every 5 minutes -> 12 units/hr
-    const extractionRatePerPumpPerHour = 12;
-    const totalWaterPerHour = pumpCount * extractionRatePerPumpPerHour;
-    const pollutedWaterFraction = pollutionZone === 'high' ? 0.75 : pollutionZone === 'medium' ? 0.50 : 0.25;
-    const pollutedWaterPerHour = totalWaterPerHour * pollutedWaterFraction;
-    const dirtyWaterPerHour = totalWaterPerHour * (1 - pollutedWaterFraction);
+    // 2. Real Once Human Extraction & Conversion Rates:
+    // - Water Pump cycle: ~1 unit every 5 minutes = 12 units/hr per pump
+    // - Reverse Osmosis / Water Purifier:
+    //   * 2 Polluted Water -> 1 Impure Acid (~10s per craft -> up to 360 Impure Acid/hr per purifier max throughput)
+    //   * 1 Dirty Water -> 1 Purified Water
+    // - Brewing Barrel:
+    //   * 10 Impure Acid + 10 Purified Water -> 1 Pure Acid (approx. 5 minutes = 12 Pure Acid/hr per barrel)
+    const pumpRatePerHour = 12;
+    const pollutedWaterPerHour = pollutedPumps * pumpRatePerHour;
+    const dirtyWaterPerHour = cleanPumps * pumpRatePerHour;
 
-    // 3. Water Purifier / Osmosis Processing
-    // Each Purifier processes 1 Polluted Water into 0.5 Impure Acid and 0.5 Purified Water
-    // 1 purifier processes 60 units/hr (1 per min)
-    const purifierMaxProcessCapacityPerHour = purifierCount * 60;
-    const actualPollutedWaterProcessedPerHour = Math.min(pollutedWaterPerHour, purifierMaxProcessCapacityPerHour);
-    const impureAcidProducedPerHour = actualPollutedWaterProcessedPerHour * 0.5;
-    const purifiedWaterProducedPerHour = actualPollutedWaterProcessedPerHour * 0.5;
+    // Purifier throughput (each purifier handles Polluted Water & Dirty Water slots; conservatively 360 inputs/hr max)
+    const purifierInputCapPerHour = purifierCount * 360;
+    const totalRawInputsPerHour = pollutedWaterPerHour + dirtyWaterPerHour;
+    const processRatio =
+      totalRawInputsPerHour > purifierInputCapPerHour && totalRawInputsPerHour > 0
+        ? purifierInputCapPerHour / totalRawInputsPerHour
+        : 1;
 
-    // 4. Brewing Barrel Fermentation
-    // Standard recipe: 2 Impure Acid + 1 Purified Water -> 1 Pure Acid in 20 minutes (3 craft/hr per barrel)
-    // With Brewery Master perk: +30% speed -> ~3.9 craft/hr per barrel
-    const craftPerHourPerBarrel = hasBreweryMaster ? (3 * 1.3) : 3;
-    const maxImpureAcidNeededPerBarrelPerHour = craftPerHourPerBarrel * 2;
-    const maxBarrelImpureCapacityPerHour = barrelCount * maxImpureAcidNeededPerBarrelPerHour;
+    // 2 Polluted Water -> 1 Impure Acid
+    const impureAcidProducedPerHour = (pollutedWaterPerHour * processRatio) / 2;
+    // 1 Dirty Water -> 1 Purified Water (note: Pure Water is also needed at 10 per 1 Pure Acid!)
+    const purifiedWaterProducedPerHour = dirtyWaterPerHour * processRatio;
 
-    const actualImpureAcidFermentedPerHour = Math.min(impureAcidProducedPerHour, maxBarrelImpureCapacityPerHour);
-    const barrelAcidOutputPerHour = actualImpureAcidFermentedPerHour / 2;
+    // Brewing Barrel fermentation capacity:
+    // 10 Impure Acid + 10 Purified Water -> 1 Pure Acid in ~5 mins = up to 12 Pure Acid/hr per barrel
+    // That requires up to 120 Impure Acid + 120 Purified Water/hr per barrel
+    const barrelPureAcidCapPerHour = barrelCount * 12;
+    const acidLimitedByImpure = impureAcidProducedPerHour / 10;
+    const acidLimitedByWater = purifiedWaterProducedPerHour / 10;
 
-    // 5. Sulfur Chemist bonus
-    // Sulfur Chemist craft: 5 Sulfur + 50 EL = 1 Acid
-    const sulfurAcidPerHour = hasSulfurChemist ? (sulfurRunsPerDay / 24) : 0;
+    const barrelAcidOutputPerHour = isBrownout
+      ? 0
+      : Math.min(barrelPureAcidCapPerHour, acidLimitedByImpure, acidLimitedByWater);
 
-    // 6. Totals
+    // 3. Sulfur Chemist: 5 Sulfur + 50 EL -> 1 Pure Acid at Synthesis Bench
+    const sulfurAcidPerHour = hasSulfurChemist ? sulfurCraftsPerDay / 24 : 0;
+
     const totalAcidPerHour = Math.round((barrelAcidOutputPerHour + sulfurAcidPerHour) * 10) / 10;
     const totalAcidPerDay = Math.round(totalAcidPerHour * 24);
-    const totalAcidPerWeek = Math.round(totalAcidPerDay * 7);
-
-    // Market value (1 Acid sells for ~90 Energy Links on player vending machines)
-    const energyLinksDaily = totalAcidPerDay * 90;
+    const totalAcidPerWeek = totalAcidPerDay * 7;
+    const energyLinksDaily = totalAcidPerDay * estMarketPriceEl;
 
     // Bottlenecks
     const bottlenecks: string[] = [];
     if (isBrownout) {
-      bottlenecks.push(`Power deficit: Missing ${Math.abs(powerSurplus)}W! Facilities will shut down.`);
+      bottlenecks.push(
+        `Power deficit: Missing ${Math.abs(powerSurplus)}W! Unpowered pumps/purifiers/barrels will halt Acid production.`
+      );
     }
-    if (pollutedWaterPerHour > purifierMaxProcessCapacityPerHour) {
-      bottlenecks.push(`Purifier bottleneck: Pumps produce ${Math.round(pollutedWaterPerHour)} Polluted Water/hr, but Purifiers can only process ${purifierMaxProcessCapacityPerHour}/hr. Add more Purifiers!`);
+    if (totalRawInputsPerHour > purifierInputCapPerHour) {
+      bottlenecks.push(
+        `Purifier bottleneck: Pumps produce ${totalRawInputsPerHour} water units/hr, exceeding Purifier cap (${purifierInputCapPerHour}/hr).`
+      );
     }
-    if (impureAcidProducedPerHour > maxBarrelImpureCapacityPerHour) {
-      bottlenecks.push(`Brewing bottleneck: Purifiers output ${Math.round(impureAcidProducedPerHour)} Impure Acid/hr, but Barrels can only ferment ${Math.round(maxBarrelImpureCapacityPerHour)}/hr. Add more Brewing Barrels!`);
+    if (purifiedWaterProducedPerHour < impureAcidProducedPerHour) {
+      bottlenecks.push(
+        `Purified Water shortage: Each Pure Acid needs 10 Impure Acid AND 10 Purified Water. Add clean Water Pumps or Rainwater Collectors to match (${impureAcidProducedPerHour.toFixed(
+          1
+        )} Impure Acid/hr vs ${purifiedWaterProducedPerHour.toFixed(1)} Purified Water/hr).`
+      );
+    }
+    if (Math.min(acidLimitedByImpure, acidLimitedByWater) > barrelPureAcidCapPerHour) {
+      bottlenecks.push(
+        `Brewing Barrel bottleneck: Barrels cap at ${barrelPureAcidCapPerHour} Pure Acid/hr (12/hr per barrel). Add more Brewing Barrels.`
+      );
     }
 
     return {
@@ -99,8 +111,10 @@ export default function OnceHumanAcidFarmCalculator() {
       totalPowerReq,
       powerSurplus,
       isBrownout,
-      pollutedWaterPerHour: Math.round(pollutedWaterPerHour),
-      impureAcidProducedPerHour: Math.round(impureAcidProducedPerHour),
+      pollutedWaterPerHour,
+      dirtyWaterPerHour,
+      impureAcidProducedPerHour: Math.round(impureAcidProducedPerHour * 10) / 10,
+      purifiedWaterProducedPerHour: Math.round(purifiedWaterProducedPerHour * 10) / 10,
       barrelAcidOutputPerHour: Math.round(barrelAcidOutputPerHour * 10) / 10,
       sulfurAcidPerHour: Math.round(sulfurAcidPerHour * 10) / 10,
       totalAcidPerHour,
@@ -110,9 +124,17 @@ export default function OnceHumanAcidFarmCalculator() {
       bottlenecks
     };
   }, [
-    pollutionZone, pumpCount, purifierCount, barrelCount,
-    solarCount, deviantGenCount, biomassCount,
-    hasSulfurChemist, sulfurRunsPerDay, hasBreweryMaster, hasSolarEfficiency
+    pollutedPumps,
+    cleanPumps,
+    purifierCount,
+    barrelCount,
+    solarCount,
+    deviantGenCount,
+    biomassCount,
+    hasSulfurChemist,
+    sulfurCraftsPerDay,
+    hasSolarEfficiency,
+    estMarketPriceEl
   ]);
 
   return (
@@ -123,13 +145,14 @@ export default function OnceHumanAcidFarmCalculator() {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs uppercase tracking-wider">
               <Droplet className="w-4 h-4 text-emerald-400" />
-              <span>Once Human Automation Engine</span>
+              <span>Once Human Acid Automation Calculator</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               Base Power Grid & Acid Farming Calculator
             </h2>
             <p className="text-slate-300 text-sm max-w-2xl leading-relaxed">
-              Model automated passive Acid extraction in polluted zones. Calculate water pumps, reverse osmosis purifiers, fermentation barrels, power wattage balance, and Sulfur Chemist synthesis.
+              Verified conversion chain: <strong>2 Polluted Water → 1 Impure Acid</strong>, then{' '}
+              <strong>10 Impure Acid + 10 Purified Water → 1 Pure Acid</strong> (~5 min / 12/hr per Brewing Barrel).
             </p>
           </div>
 
@@ -140,7 +163,7 @@ export default function OnceHumanAcidFarmCalculator() {
             </div>
             <div className="text-center px-3">
               <div className="text-2xl font-black text-amber-400">~{calculations.energyLinksDaily.toLocaleString()}</div>
-              <div className="text-[11px] text-slate-400 font-semibold uppercase">EL Market Value</div>
+              <div className="text-[11px] text-slate-400 font-semibold uppercase">Est. Vendor EL / 24h</div>
             </div>
           </div>
         </div>
@@ -151,7 +174,7 @@ export default function OnceHumanAcidFarmCalculator() {
         <div className="bg-rose-950/80 border border-rose-500/50 rounded-2xl p-4 space-y-2">
           <div className="flex items-center gap-2 text-rose-400 font-bold text-sm">
             <AlertTriangle className="w-4 h-4" />
-            <span>Farm Optimization Warnings:</span>
+            <span>Production Bottlenecks & Alerts:</span>
           </div>
           <ul className="list-disc list-inside space-y-1 text-xs text-rose-200">
             {calculations.bottlenecks.map((warn, i) => (
@@ -165,92 +188,93 @@ export default function OnceHumanAcidFarmCalculator() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: Configuration */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Section 1: Pollution Zone */}
+          {/* Section 1: Pump Placement */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <Gauge className="w-4 h-4 text-emerald-400" />
-              <span>1. Territory Location & Pollution Zone</span>
+              <span>1. Water Pump Split (Polluted vs. Clean Water)</span>
             </h3>
+            <p className="text-xs text-slate-400">
+              In-game, Water Pumps placed in a Polluted Zone extract ~12 Polluted Water/hr each, while pumps in clean water/soil extract ~12 Dirty Water/hr (refined 1:1 into Purified Water). Both 10 Impure Acid and 10 Purified Water are required per Pure Acid.
+            </p>
 
-            <div className="grid grid-cols-3 gap-3">
-              {[
-                { id: 'high', label: 'High Pollution', desc: '75% Polluted Water (Blackfell Oil / 73 Source)', color: 'border-emerald-500 bg-emerald-950/50 text-emerald-300' },
-                { id: 'medium', label: 'Medium Pollution', desc: '50% Polluted Water (Iron River / Greywater)', color: 'border-amber-500 bg-amber-950/50 text-amber-300' },
-                { id: 'low', label: 'Low Pollution', desc: '25% Polluted Water (Dayton / Broken Delta)', color: 'border-slate-500 bg-slate-950/50 text-slate-300' }
-              ].map(zone => (
-                <button
-                  key={zone.id}
-                  onClick={() => setPollutionZone(zone.id as any)}
-                  className={`p-3 rounded-xl border text-left transition-all ${
-                    pollutionZone === zone.id 
-                      ? `${zone.color} shadow-lg` 
-                      : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-white hover:border-slate-700'
-                  }`}
-                >
-                  <div className="font-bold text-xs">{zone.label}</div>
-                  <div className="text-[10px] text-slate-400 mt-1 line-clamp-2">{zone.desc}</div>
-                </button>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-slate-300 font-semibold">Polluted Zone Pumps</span>
+                  <span className="text-purple-400 font-bold font-mono">{pollutedPumps} units</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={24}
+                  value={pollutedPumps}
+                  onChange={(e) => setPollutedPumps(Math.max(0, Number(e.target.value)))}
+                  className="w-full accent-purple-400"
+                />
+                <div className="text-[11px] text-slate-500">
+                  {pollutedPumps * 12} Polluted Water/hr • {pollutedPumps * 10}W
+                </div>
+              </div>
+
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-slate-300 font-semibold">Clean Water Pumps</span>
+                  <span className="text-cyan-400 font-bold font-mono">{cleanPumps} units</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={24}
+                  value={cleanPumps}
+                  onChange={(e) => setCleanPumps(Math.max(0, Number(e.target.value)))}
+                  className="w-full accent-cyan-400"
+                />
+                <div className="text-[11px] text-slate-500">
+                  {cleanPumps * 12} Dirty/Purified Water/hr • {cleanPumps * 10}W
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Section 2: Production Facility Counts */}
+          {/* Section 2: Purifiers & Brewing Barrels */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-5">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <Layers className="w-4 h-4 text-cyan-400" />
-              <span>2. Water Extraction & Refining Facilities</span>
+              <span>2. Refining & Fermentation Facilities</span>
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Pumps */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-300 font-semibold">Water Pumps</span>
-                  <span className="text-cyan-400 font-bold">{pumpCount} units</span>
+                  <span className="text-slate-300 font-semibold">Water Purifiers (Osmosis)</span>
+                  <span className="text-cyan-400 font-bold font-mono">{purifierCount} units</span>
                 </div>
-                <input 
+                <input
                   type="range"
                   min={1}
-                  max={24}
-                  value={pumpCount}
-                  onChange={(e) => setPumpCount(Number(e.target.value))}
-                  className="w-full accent-cyan-400"
-                />
-                <div className="text-[11px] text-slate-500">10W each • {pumpCount * 10}W total</div>
-              </div>
-
-              {/* Purifiers */}
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-300 font-semibold">Water Purifiers</span>
-                  <span className="text-cyan-400 font-bold">{purifierCount} units</span>
-                </div>
-                <input 
-                  type="range"
-                  min={1}
-                  max={16}
+                  max={12}
                   value={purifierCount}
-                  onChange={(e) => setPurifierCount(Number(e.target.value))}
+                  onChange={(e) => setPurifierCount(Math.max(1, Number(e.target.value)))}
                   className="w-full accent-cyan-400"
                 />
-                <div className="text-[11px] text-slate-500">10W each • {purifierCount * 10}W total</div>
+                <div className="text-[11px] text-slate-500">10W each • 2 Polluted → 1 Impure Acid</div>
               </div>
 
-              {/* Barrels */}
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-slate-300 font-semibold">Brewing Barrels</span>
-                  <span className="text-emerald-400 font-bold">{barrelCount} units</span>
+                  <span className="text-emerald-400 font-bold font-mono">{barrelCount} units</span>
                 </div>
-                <input 
+                <input
                   type="range"
                   min={1}
-                  max={24}
+                  max={16}
                   value={barrelCount}
-                  onChange={(e) => setBarrelCount(Number(e.target.value))}
+                  onChange={(e) => setBarrelCount(Math.max(1, Number(e.target.value)))}
                   className="w-full accent-emerald-400"
                 />
-                <div className="text-[11px] text-slate-500">10W each • {barrelCount * 10}W total</div>
+                <div className="text-[11px] text-slate-500">10W each • Up to 12 Pure Acid/hr per barrel</div>
               </div>
             </div>
           </div>
@@ -259,96 +283,91 @@ export default function OnceHumanAcidFarmCalculator() {
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-5">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <Zap className="w-4 h-4 text-amber-400" />
-              <span>3. Base Power Generators</span>
+              <span>3. Territory Power Generators</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-300 font-semibold">Solar Panels</span>
-                  <span className="text-amber-400 font-bold">{solarCount} ({solarCount * (hasSolarEfficiency ? 30 : 20)}W)</span>
+                  <span className="text-slate-300 font-semibold">Solar Generators</span>
+                  <span className="text-amber-400 font-bold">
+                    {solarCount} ({solarCount * (hasSolarEfficiency ? 25 : 15)}W)
+                  </span>
                 </div>
-                <input 
+                <input
                   type="range"
                   min={0}
                   max={12}
                   value={solarCount}
-                  onChange={(e) => setSolarCount(Number(e.target.value))}
+                  onChange={(e) => setSolarCount(Math.max(0, Number(e.target.value)))}
                   className="w-full accent-amber-400"
                 />
-                <div className="text-[11px] text-slate-500">{hasSolarEfficiency ? '30W (Perk)' : '20W base'} per panel</div>
+                <div className="text-[11px] text-slate-500">
+                  {hasSolarEfficiency ? '25W (Perk)' : '15W base'} per generator
+                </div>
               </div>
 
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-slate-300 font-semibold">Deviant Generators</span>
-                  <span className="text-purple-400 font-bold">{deviantGenCount} ({deviantGenCount * 35}W)</span>
+                  <span className="text-purple-400 font-bold">
+                    {deviantGenCount} ({deviantGenCount * 35}W)
+                  </span>
                 </div>
-                <input 
+                <input
                   type="range"
                   min={0}
-                  max={8}
+                  max={10}
                   value={deviantGenCount}
-                  onChange={(e) => setDeviantGenCount(Number(e.target.value))}
+                  onChange={(e) => setDeviantGenCount(Math.max(0, Number(e.target.value)))}
                   className="w-full accent-purple-400"
                 />
-                <div className="text-[11px] text-slate-500">35W constant power</div>
+                <div className="text-[11px] text-slate-500">35W continuous power</div>
               </div>
 
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-slate-300 font-semibold">Biomass Generators</span>
-                  <span className="text-emerald-400 font-bold">{biomassCount} ({biomassCount * 25}W)</span>
+                  <span className="text-emerald-400 font-bold">
+                    {biomassCount} ({biomassCount * 25}W)
+                  </span>
                 </div>
-                <input 
+                <input
                   type="range"
                   min={0}
-                  max={8}
+                  max={10}
                   value={biomassCount}
-                  onChange={(e) => setBiomassCount(Number(e.target.value))}
+                  onChange={(e) => setBiomassCount(Math.max(0, Number(e.target.value)))}
                   className="w-full accent-emerald-400"
                 />
-                <div className="text-[11px] text-slate-500">25W requires Biofuel</div>
+                <div className="text-[11px] text-slate-500">25W (consumes wood/biofuel)</div>
               </div>
             </div>
           </div>
 
-          {/* Section 4: Memetic Specializations */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+          {/* Section 4: Memetic Specializations & Market Estimate */}
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-purple-400" />
-              <span>4. Memetic Specialization Perks</span>
+              <span>4. Memetic Perks & Server Market Price</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label className="flex items-center gap-3 p-3 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-purple-500/50">
-                <input 
-                  type="checkbox"
-                  checked={hasBreweryMaster}
-                  onChange={(e) => setHasBreweryMaster(e.target.checked)}
-                  className="rounded text-purple-500 focus:ring-purple-500"
-                />
-                <div className="text-xs">
-                  <div className="font-bold text-white">Acid Brewery Master</div>
-                  <div className="text-slate-400">+30% fermentation speed</div>
-                </div>
-              </label>
-
-              <label className="flex items-center gap-3 p-3 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-purple-500/50">
-                <input 
+                <input
                   type="checkbox"
                   checked={hasSolarEfficiency}
                   onChange={(e) => setHasSolarEfficiency(e.target.checked)}
                   className="rounded text-amber-500 focus:ring-amber-500"
                 />
                 <div className="text-xs">
-                  <div className="font-bold text-white">Solar Panel Boost</div>
-                  <div className="text-slate-400">+10W power per panel</div>
+                  <div className="font-bold text-white">Solar Panel Output Boost</div>
+                  <div className="text-slate-400">+10W power per generator</div>
                 </div>
               </label>
 
               <label className="flex items-center gap-3 p-3 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-purple-500/50">
-                <input 
+                <input
                   type="checkbox"
                   checked={hasSulfurChemist}
                   onChange={(e) => setHasSulfurChemist(e.target.checked)}
@@ -356,29 +375,43 @@ export default function OnceHumanAcidFarmCalculator() {
                 />
                 <div className="text-xs">
                   <div className="font-bold text-white">Sulfur Chemist</div>
-                  <div className="text-slate-400">Craft Acid from Sulfur + EL</div>
+                  <div className="text-slate-400">5 Sulfur + 50 EL → 1 Acid</div>
                 </div>
               </label>
+
+              <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
+                <label className="text-[11px] text-slate-400 font-semibold block">
+                  Server Vending Price (EL/Acid, Est.):
+                </label>
+                <input
+                  type="number"
+                  min={10}
+                  max={500}
+                  value={estMarketPriceEl}
+                  onChange={(e) => setEstMarketPriceEl(Math.max(10, Math.min(500, Number(e.target.value) || 80)))}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-amber-400 font-bold"
+                />
+              </div>
             </div>
 
             {hasSulfurChemist && (
               <div className="p-3 bg-purple-950/40 border border-purple-500/30 rounded-xl space-y-2 mt-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-purple-300 font-semibold">Sulfur Chemist Crafts per 24h:</span>
-                  <span className="text-amber-400 font-bold">{sulfurRunsPerDay} craft actions</span>
+                  <span className="text-purple-300 font-semibold">Sulfur Chemist Crafts / 24h:</span>
+                  <span className="text-amber-400 font-bold">{sulfurCraftsPerDay} Acid crafts</span>
                 </div>
-                <input 
+                <input
                   type="range"
                   min={50}
-                  max={2000}
+                  max={1000}
                   step={50}
-                  value={sulfurRunsPerDay}
-                  onChange={(e) => setSulfurRunsPerDay(Number(e.target.value))}
+                  value={sulfurCraftsPerDay}
+                  onChange={(e) => setSulfurCraftsPerDay(Number(e.target.value))}
                   className="w-full accent-purple-400"
                 />
                 <div className="text-[11px] text-slate-400 flex justify-between">
-                  <span>Consumes: {sulfurRunsPerDay * 5} Sulfur</span>
-                  <span>Cost: {(sulfurRunsPerDay * 50).toLocaleString()} EL</span>
+                  <span>Requires: {(sulfurCraftsPerDay * 5).toLocaleString()} Sulfur</span>
+                  <span>Fee: {(sulfurCraftsPerDay * 50).toLocaleString()} EL</span>
                 </div>
               </div>
             )}
@@ -387,18 +420,21 @@ export default function OnceHumanAcidFarmCalculator() {
 
         {/* Right Col: Output Analytics Card */}
         <div className="space-y-6">
-          {/* Power Status */}
-          <div className={`p-5 rounded-2xl border shadow-xl ${
-            calculations.isBrownout 
-              ? 'bg-rose-950/80 border-rose-500/60' 
-              : 'bg-slate-900/90 border-emerald-500/40'
-          }`}>
+          <div
+            className={`p-5 rounded-2xl border shadow-xl ${
+              calculations.isBrownout
+                ? 'bg-rose-950/80 border-rose-500/60'
+                : 'bg-slate-900/90 border-emerald-500/40'
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-300">Base Power Grid</span>
-              <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-                calculations.isBrownout ? 'bg-rose-600 text-white' : 'bg-emerald-500/20 text-emerald-400'
-              }`}>
-                {calculations.isBrownout ? 'OVERLOAD / BROWNOUT' : 'GRID STABLE'}
+              <span
+                className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                  calculations.isBrownout ? 'bg-rose-600 text-white' : 'bg-emerald-500/20 text-emerald-400'
+                }`}
+              >
+                {calculations.isBrownout ? 'BROWNOUT' : 'GRID STABLE'}
               </span>
             </div>
 
@@ -414,15 +450,18 @@ export default function OnceHumanAcidFarmCalculator() {
               <div className="pt-2 border-t border-slate-800 flex justify-between text-sm font-bold">
                 <span className="text-slate-300">Net Balance:</span>
                 <span className={`font-mono ${calculations.powerSurplus >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                  {calculations.powerSurplus >= 0 ? `+${calculations.powerSurplus}W Surplus` : `${calculations.powerSurplus}W Deficit`}
+                  {calculations.powerSurplus >= 0
+                    ? `+${calculations.powerSurplus}W Surplus`
+                    : `${calculations.powerSurplus}W Deficit`}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Production Flow Breakdown */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">Production Yield Matrix</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Hourly Material Flow
+            </h4>
 
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
@@ -430,12 +469,22 @@ export default function OnceHumanAcidFarmCalculator() {
                 <span className="text-purple-300 font-mono font-semibold">{calculations.pollutedWaterPerHour} / hr</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Impure Acid:</span>
-                <span className="text-amber-300 font-mono font-semibold">{calculations.impureAcidProducedPerHour} / hr</span>
+                <span className="text-slate-400">Impure Acid (2:1):</span>
+                <span className="text-amber-300 font-mono font-semibold">
+                  {calculations.impureAcidProducedPerHour} / hr
+                </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Barrel Acid:</span>
-                <span className="text-emerald-400 font-mono font-semibold">{calculations.barrelAcidOutputPerHour} / hr</span>
+                <span className="text-slate-400">Purified Water (1:1):</span>
+                <span className="text-cyan-300 font-mono font-semibold">
+                  {calculations.purifiedWaterProducedPerHour} / hr
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Barrel Acid (10+10→1):</span>
+                <span className="text-emerald-400 font-mono font-semibold">
+                  {calculations.barrelAcidOutputPerHour} / hr
+                </span>
               </div>
               {hasSulfurChemist && (
                 <div className="flex justify-between">
@@ -452,9 +501,18 @@ export default function OnceHumanAcidFarmCalculator() {
               </div>
 
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
-                <div className="text-2xl font-black text-emerald-300 font-mono">{calculations.totalAcidPerWeek.toLocaleString()}</div>
+                <div className="text-2xl font-black text-emerald-300 font-mono">
+                  {calculations.totalAcidPerWeek.toLocaleString()}
+                </div>
                 <div className="text-[11px] text-slate-400 uppercase font-semibold">Estimated Acid / Week</div>
               </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 flex items-start gap-2">
+              <Info className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+              <span>
+                Modeled steady-state rates assume uninterrupted water storage piping & active power. Player vending EL prices vary by server economy.
+              </span>
             </div>
           </div>
         </div>

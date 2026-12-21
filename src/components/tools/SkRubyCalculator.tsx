@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Coins, TrendingUp, Calendar, Zap, Shield, Target, Award } from 'lucide-react';
+import { Coins, TrendingUp, Target } from 'lucide-react';
 
 const ARENA_TIERS = [
   { name: 'Grand Master', rubies: 1200 },
@@ -16,27 +16,30 @@ const ARENA_TIERS = [
 ];
 
 export default function SkRubyCalculator() {
-  const [currentRubies, setCurrentRubies] = useState<number>(3400);
-  const [arenaTierIndex, setArenaTierIndex] = useState<number>(1); // Master
+  const [currentRubies, setCurrentRubies] = useState<number>(4000);
+  const [arenaTierIndex, setArenaTierIndex] = useState<number>(1); // Master (900)
   const [guildRaidTier, setGuildRaidTier] = useState<number>(400); // weekly rubies
-  const [dailyKeyRefills, setDailyKeyRefills] = useState<number>(2); // 60 rubies each
-  const [targetPulls, setTargetPulls] = useState<number>(80); // Pity goal
+  const [fodderCountPerDay, setFodderCountPerDay] = useState<number>(10); // 2 rubies per level 30 fodder
+  const [dailyKeyRefills, setDailyKeyRefills] = useState<number>(2); // 45-60 rubies each
+  const [targetPulls, setTargetPulls] = useState<number>(100); // 100 Pity goal (10,000 rubies)
   const [targetDays, setTargetDays] = useState<number>(30); // 1 month timeline
   const [hasMonthlyPass, setHasMonthlyPass] = useState<boolean>(true); // 100/day
 
   const selectedTier = ARENA_TIERS[arenaTierIndex];
 
   const calculations = useMemo(() => {
-    // In Seven Knights Re:BIRTH:
+    // In Seven Knights:
     // Daily missions: 60 rubies / day
+    // Fodder leveling (level 30 hero bonus): 2 rubies per hero
     // Weekly missions: 300 rubies / week
     // Monthly Pass: 100 rubies / day (if enabled)
-    // Daily key refill cost: 60 rubies * dailyKeyRefills
+    // Daily key refill cost: 50 rubies * dailyKeyRefills
 
     const dailyBase = 60;
+    const dailyFodder = fodderCountPerDay * 2;
     const dailyPass = hasMonthlyPass ? 100 : 0;
-    const dailyRefillsCost = dailyKeyRefills * 60;
-    const netDaily = dailyBase + dailyPass - dailyRefillsCost;
+    const dailyRefillsCost = dailyKeyRefills * 50;
+    const netDaily = dailyBase + dailyFodder + dailyPass - dailyRefillsCost;
 
     const weeklyArena = selectedTier.rubies;
     const weeklyGuild = guildRaidTier;
@@ -63,6 +66,7 @@ export default function SkRubyCalculator() {
 
     return {
       dailyBase,
+      dailyFodder,
       dailyPass,
       dailyRefillsCost,
       netDaily,
@@ -75,7 +79,7 @@ export default function SkRubyCalculator() {
       daysToGoal: Math.max(0, daysToGoal),
       dailyEquivalentIncome: Math.round(dailyEquivalentIncome)
     };
-  }, [currentRubies, selectedTier, guildRaidTier, dailyKeyRefills, targetPulls, targetDays, hasMonthlyPass]);
+  }, [currentRubies, selectedTier, guildRaidTier, fodderCountPerDay, dailyKeyRefills, targetPulls, targetDays, hasMonthlyPass]);
 
   return (
     <div className="space-y-6">
@@ -89,23 +93,23 @@ export default function SkRubyCalculator() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-blue-400 font-mono">
-                  Seven Knights Re:BIRTH Economy
+                  Seven Knights Economy
                 </span>
                 <span className="text-zinc-600">·</span>
-                <span className="text-[10px] font-mono text-zinc-400">Pity Budget Planner</span>
+                <span className="text-[10px] font-mono text-zinc-400">100-Pity Guarantee Budget</span>
               </div>
               <h2 className="text-2xl font-bold text-white tracking-tight">Ruby Income & Banner Budget Calculator</h2>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Forecast weekly Arena payouts, daily missions, key stamina expenses, and calculate exact days to your next guarantee banner.
+                Forecast weekly Arena payouts, daily missions, fodder hero leveling, stamina expenses, and calculate exact days to your next 100-pull guarantee.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-4 bg-zinc-950/80 px-4 py-3 rounded-xl border border-zinc-800">
             <div>
-              <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Pulls in {targetDays} Days</div>
-              <div className="text-2xl font-black text-emerald-400 font-mono">
-                {calculations.totalPullsProjected} Summons
+              <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Pulls Ready Now</div>
+              <div className="text-2xl font-black text-amber-400 font-mono">
+                {calculations.pullsAvailableNow} / {targetPulls} Pulls
               </div>
             </div>
           </div>
@@ -113,14 +117,14 @@ export default function SkRubyCalculator() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Income & Expense Inputs */}
+        {/* Left: Input Parameters */}
         <div className="lg:col-span-7 bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-5">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-400">Resource Configuration</h3>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-400">Current Rubies & Arena Tier</h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs text-zinc-400 font-bold uppercase tracking-wider block mb-1">
-                Current Rubies in Inventory
+                Current Rubies Balance
               </label>
               <input
                 type="number"
@@ -132,7 +136,7 @@ export default function SkRubyCalculator() {
 
             <div>
               <label className="text-xs text-zinc-400 font-bold uppercase tracking-wider block mb-1">
-                Arena Weekly Rank Tier
+                Weekly Arena Rank Tier
               </label>
               <select
                 value={arenaTierIndex}
@@ -140,66 +144,70 @@ export default function SkRubyCalculator() {
                 className="w-full bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 text-white text-xs cursor-pointer"
               >
                 {ARENA_TIERS.map((tier, idx) => (
-                  <option key={tier.name} value={idx}>
-                    {tier.name} (+{tier.rubies} Rubies/wk)
-                  </option>
+                  <option key={idx} value={idx}>{tier.name} ({tier.rubies} Rubies/wk)</option>
                 ))}
               </select>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs text-zinc-400 font-bold uppercase tracking-wider block mb-1">
-                Guild Raid Weekly Share
-              </label>
-              <select
-                value={guildRaidTier}
-                onChange={e => setGuildRaidTier(Number(e.target.value))}
-                className="w-full bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 text-white text-xs cursor-pointer"
-              >
-                <option value={600}>Top 1% Guild (+600 Rubies/wk)</option>
-                <option value={400}>Top 5% Guild (+400 Rubies/wk)</option>
-                <option value={250}>Top 20% Guild (+250 Rubies/wk)</option>
-                <option value={100}>Casual Guild (+100 Rubies/wk)</option>
-              </select>
+          {/* Daily Farming */}
+          <div className="pt-2 border-t border-zinc-800 space-y-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Daily Routine & Key Expenses</h4>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="text-[11px] text-zinc-400 block mb-1 font-medium">Daily Lv30 Fodders (+2 ea)</label>
+                <input
+                  type="number"
+                  value={fodderCountPerDay}
+                  onChange={e => setFodderCountPerDay(Math.max(0, Number(e.target.value)))}
+                  className="w-full bg-zinc-950 p-2 rounded-lg border border-zinc-800 text-white font-mono text-xs"
+                />
+                <span className="text-[10px] text-blue-400 mt-1 block">+{fodderCountPerDay * 2} Rubies/day</span>
+              </div>
+
+              <div>
+                <label className="text-[11px] text-zinc-400 block mb-1 font-medium">Daily Key Refills (50 ea)</label>
+                <input
+                  type="number"
+                  value={dailyKeyRefills}
+                  onChange={e => setDailyKeyRefills(Math.max(0, Number(e.target.value)))}
+                  className="w-full bg-zinc-950 p-2 rounded-lg border border-zinc-800 text-white font-mono text-xs"
+                />
+                <span className="text-[10px] text-red-400 mt-1 block">-{dailyKeyRefills * 50} Rubies/day</span>
+              </div>
+
+              <div>
+                <label className="text-[11px] text-zinc-400 block mb-1 font-medium">Guild Raid / War (wk)</label>
+                <input
+                  type="number"
+                  value={guildRaidTier}
+                  onChange={e => setGuildRaidTier(Math.max(0, Number(e.target.value)))}
+                  className="w-full bg-zinc-950 p-2 rounded-lg border border-zinc-800 text-white font-mono text-xs"
+                />
+                <span className="text-[10px] text-zinc-500 mt-1 block">weekly payout</span>
+              </div>
             </div>
 
-            <div>
-              <label className="text-xs text-zinc-400 font-bold uppercase tracking-wider block mb-1">
-                Daily Adventure Key Refills
-              </label>
+            <label className="flex items-center gap-2 p-3 bg-zinc-950 rounded-lg border border-zinc-800 cursor-pointer text-xs">
               <input
-                type="number"
-                min="0"
-                max="10"
-                value={dailyKeyRefills}
-                onChange={e => setDailyKeyRefills(Math.max(0, Number(e.target.value)))}
-                className="w-full bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 text-white font-mono text-sm"
+                type="checkbox"
+                checked={hasMonthlyPass}
+                onChange={e => setHasMonthlyPass(e.target.checked)}
+                className="rounded text-blue-500 focus:ring-0"
               />
-              <span className="text-[10px] text-zinc-500 mt-1 block">
-                Costs {dailyKeyRefills * 60} Rubies/day (60 per 50 Keys)
-              </span>
-            </div>
+              <span className="text-zinc-300">Active Monthly Subscription (+100 Rubies per day)</span>
+            </label>
           </div>
 
+          {/* Goal Targets */}
           <div className="pt-2 border-t border-zinc-800 space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs text-zinc-300 font-medium flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={hasMonthlyPass}
-                  onChange={e => setHasMonthlyPass(e.target.checked)}
-                  className="rounded accent-blue-500"
-                />
-                <span>Active 30-Day Ruby Supply Pass (+100 Rubies/day)</span>
-              </label>
-            </div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Summon Planning Target</h4>
 
-            <div className="grid grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs text-zinc-400 font-bold uppercase tracking-wider block mb-1">
-                  Banner Pity Target
+                  Banner Pity Target (100 = Guaranteed)
                 </label>
                 <input
                   type="number"
@@ -207,7 +215,7 @@ export default function SkRubyCalculator() {
                   onChange={e => setTargetPulls(Math.max(1, Number(e.target.value)))}
                   className="w-full bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 text-white font-mono text-sm"
                 />
-                <span className="text-[10px] text-zinc-500">80 = Standard Pity, 100 = Limited Pity</span>
+                <span className="text-[10px] text-zinc-500">{targetPulls * 100} Rubies required</span>
               </div>
 
               <div>
@@ -260,7 +268,7 @@ export default function SkRubyCalculator() {
           <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-400">
               <Target className="w-4 h-4 text-emerald-400" />
-              <span>Banner Pity Feasibility</span>
+              <span>100-Pity Guarantee Feasibility</span>
             </div>
 
             <div className="flex justify-between items-center text-xs">
@@ -278,7 +286,7 @@ export default function SkRubyCalculator() {
             </div>
 
             <div className="text-[11px] text-zinc-400 leading-relaxed pt-2 border-t border-zinc-800/80">
-              <strong>Recommendation:</strong> With ~{calculations.dailyEquivalentIncome} average rubies daily, maintain Master arena tier to secure at least one guaranteed hero pull every 20–25 days without microtransactions.
+              <strong>Farming Rule:</strong> Leveling fodder heroes to Lv 30 grants 2 rubies each. Combining daily quests with Master Arena tier yields ~{calculations.dailyEquivalentIncome} average daily rubies, hitting the 10,000 ruby pity mark reliably.
             </div>
           </div>
         </div>

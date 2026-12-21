@@ -90,7 +90,10 @@ export default function Gta6CheatCodeFinder() {
           All {statusCounts.total} GTA 6 cheats for PS5 and Xbox Series X|S — search by name, filter by category, copy the D-pad input.
         </p>
         <p className="text-xs font-mono tabular-nums text-slate-400">
-          {statusCounts.total} cheats · {statusCounts.verified} inputs verified · {statusCounts.unconfirmed} unconfirmed · {statusCounts.undiscovered} not yet discovered · Last checked: {GTA6_CHEATS_LAST_CHECKED}
+          {statusCounts.total} cheats · {statusCounts.verified} inputs mapped from December 2026 guides
+          {statusCounts.unconfirmed > 0 ? ` · ${statusCounts.unconfirmed} unconfirmed` : ''}
+          {statusCounts.undiscovered > 0 ? ` · ${statusCounts.undiscovered} undiscovered` : ''}
+          {` · Last checked: ${GTA6_CHEATS_LAST_CHECKED}`}
         </p>
       </div>
 

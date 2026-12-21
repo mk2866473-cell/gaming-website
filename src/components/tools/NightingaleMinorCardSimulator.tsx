@@ -3,210 +3,245 @@ import {
   Sparkles,
   Zap,
   CloudRain,
-  Moon,
   Sun,
-  Shield,
-  Briefcase,
   TrendingUp,
   TrendingDown,
-  Layers,
-  HelpCircle,
-  RotateCcw,
-  Check
+  Info,
+  ArrowLeftRight
 } from 'lucide-react';
 
 interface MinorCard {
   id: string;
   name: string;
   category: 'Harvesting' | 'Combat' | 'Mobility' | 'Environment' | 'Crafting';
+  craftSpec: string;
   description: string;
   buffs: string[];
   debuffs: string[];
-  statChanges: {
-    harvestYieldPct?: number;
-    damageBoostPct?: number;
-    damageTakenPct?: number;
-    moveSpeedPct?: number;
-    carryCapacityKg?: number;
-    staminaCostPct?: number;
-    craftingSpeedPct?: number;
-  };
   weatherEffect: string;
   lightingState: string;
 }
 
 const MINOR_CARDS: MinorCard[] = [
   {
-    id: 'thistlebloom',
-    name: 'Thistlebloom Card',
+    id: 'settler',
+    name: 'Settler',
+    category: 'Crafting',
+    craftSpec: 'Paper + Ink + Essence Dust (Enchanter’s Focus)',
+    description: 'Favors estate builders and farmers by boosting refined building outputs and crop growth.',
+    buffs: ['Increased refined building material & crop yields', 'Higher structural fortitude / building durability'],
+    debuffs: ['Reduced stamina recovery rate'],
+    weatherEffect: 'Mild Estate Weather',
+    lightingState: 'Natural Daylight Cycle'
+  },
+  {
+    id: 'feast',
+    name: 'Feast',
+    category: 'Mobility',
+    craftSpec: 'Paper + Ink + Essence Dust (Enchanter’s Focus)',
+    description: 'Sustains Realmwalkers on long expeditions by extending food buffs and natural healing.',
+    buffs: ['Extended meal & food buff duration', 'Slower hunger drain & faster health regeneration'],
+    debuffs: ['None (utility sustain card)'],
+    weatherEffect: 'Clear Temperate Sky',
+    lightingState: 'Warm Golden Cycle'
+  },
+  {
+    id: 'industry',
+    name: 'Industry',
+    category: 'Crafting',
+    craftSpec: 'Coated Paper + Vibrant Ink + Gunpowder',
+    description: 'Accelerates base refining workflows and ammunition production at workbenches.',
+    buffs: ['Higher crafted ammunition & ingot yields', 'Reduced crafting & refinement station time'],
+    debuffs: ['Higher heat/industrial focus around base stations'],
+    weatherEffect: 'Crisp Dry Air',
+    lightingState: 'Natural Daylight Cycle'
+  },
+  {
+    id: 'quarry',
+    name: 'Quarry',
     category: 'Harvesting',
-    description: 'Enhances wild botanicals & crop growth while slightly weakening physical resilience.',
-    buffs: ['+50% Flora & Herb Harvesting Yield'],
-    debuffs: ['-15% Physical Damage Resistance'],
-    statChanges: {
-      harvestYieldPct: 50,
-      damageTakenPct: 15
-    },
-    weatherEffect: 'Gentle Breeze',
-    lightingState: 'Golden Dawn'
+    craftSpec: 'Paper + Ink + Essence Dust',
+    description: 'Specializes the realm for mining stone, ore nodes, and masonry processing.',
+    buffs: ['Increased stone & ore harvest yield', 'Higher quality stone crafts & faster stone refining'],
+    debuffs: ['Reduced effectiveness for non-stone materials'],
+    weatherEffect: 'Dry Clear Breeze',
+    lightingState: 'Bright Daylight Cycle'
+  },
+  {
+    id: 'lumber',
+    name: 'Lumber Mill',
+    category: 'Harvesting',
+    craftSpec: 'Paper + Ink + Essence Dust',
+    description: 'Optimizes logging runs, Saw Table outputs, and wood-heavy construction.',
+    buffs: ['Increased wood harvest yield', 'Improved wood item stats & faster timber refining'],
+    debuffs: ['Reduced effectiveness for non-wood materials'],
+    weatherEffect: 'Light Forest Wind',
+    lightingState: 'Natural Daylight Cycle'
+  },
+  {
+    id: 'alchemist',
+    name: 'Alchemist / Apothecary',
+    category: 'Crafting',
+    craftSpec: 'Foil Paper + Lustrous Ink + Diamond (Ascended Trader)',
+    description: 'Empowers alchemy stations, Essence loot luck, and Magick-focused gear crafting.',
+    buffs: ['Increased potion crafting yield', 'Higher Essence drop chance & crafted Magick Power'],
+    debuffs: ['High-tier ink & Diamond crafting investment'],
+    weatherEffect: 'Shimmering Fae Mist',
+    lightingState: 'Arcane Twilight'
+  },
+  {
+    id: 'warlord',
+    name: 'Warlord',
+    category: 'Crafting',
+    craftSpec: 'Coated Paper + Vibrant Ink',
+    description: 'Forces crafting stations to count as fully augmented regardless of room placement.',
+    buffs: ['All crafting benches count as augmented', 'Improved durability on crafted gear'],
+    debuffs: ['Requires Provisioner-tier Coated Paper & Vibrant Ink'],
+    weatherEffect: 'Clear Sky',
+    lightingState: 'Standard Realm Cycle'
   },
   {
     id: 'blood-moon',
-    name: 'Blood Moon Card',
+    name: 'Blood Moon',
     category: 'Combat',
-    description: 'Enrages Bound enemies and wild fauna, boosting essence loot drops and combat danger.',
-    buffs: ['+100% Rare Essence Drop Chance', '+25% Critical Hit Damage'],
-    debuffs: ['+30% Enemy Damage Dealt', '+40% Enemy Health'],
-    statChanges: {
-      damageBoostPct: 25,
-      damageTakenPct: 30
-    },
-    weatherEffect: 'Crimson Sky Fog',
-    lightingState: 'Blood Red Night'
+    craftSpec: 'Paper / Coated Paper + Ink + Essence',
+    description: 'High-risk farming modifier that amplifies rare loot chances under a crimson sky.',
+    buffs: ['Increased rare item drop chance from defeated enemies'],
+    debuffs: ['Decreased maximum health', 'Reduced health regeneration rate'],
+    weatherEffect: 'Crimson Sky Haze',
+    lightingState: 'Blood Red Moonlight'
   },
   {
-    id: 'fell-harvest',
-    name: 'Fell Harvest Card',
-    category: 'Harvesting',
-    description: 'Doubles all farm crop and wood yields in exchange for reduced maximum health.',
-    buffs: ['+100% Timber & Farm Crop Harvest Yield'],
-    debuffs: ['-25% Maximum Health'],
-    statChanges: {
-      harvestYieldPct: 100,
-      damageTakenPct: 25
-    },
-    weatherEffect: 'Overcast Drizzle',
-    lightingState: 'Overcast Dusk'
+    id: 'dragons-hoard',
+    name: "Dragon's Hoard",
+    category: 'Combat',
+    craftSpec: 'Paper / Coated Paper + Ink + Essence',
+    description: 'Enriches Fae Chests and gem drops across the realm at the cost of personal defense.',
+    buffs: ['More items inside Fae Chests', 'Higher chance to discover rare gems'],
+    debuffs: ['Lowered damage resistance'],
+    weatherEffect: 'Still Atmospheric Glow',
+    lightingState: 'Amber Dusk'
   },
   {
-    id: 'deep-pocket',
-    name: 'Deep Pocket Card',
-    category: 'Mobility',
-    description: 'Increases Realmwalker inventory capacity, but reduces sprint acceleration.',
-    buffs: ['+100 kg Carry Weight Limit'],
-    debuffs: ['-15% Movement & Sprint Speed'],
-    statChanges: {
-      carryCapacityKg: 100,
-      moveSpeedPct: -15
-    },
-    weatherEffect: 'Calm Atmosphere',
-    lightingState: 'Neutral Day'
-  },
-  {
-    id: 'tempest',
-    name: 'Tempest Card',
-    category: 'Environment',
-    description: 'Summons a raging thunder storm, boosting elemental lightning & water attacks.',
-    buffs: ['+45% Lightning & Water Magic Damage'],
-    debuffs: ['Constant Rain (Wetness Drain)', 'Low Visibility'],
-    statChanges: {
-      damageBoostPct: 45,
-      staminaCostPct: 10
-    },
-    weatherEffect: 'Heavy Thunderstorm & Lightning',
-    lightingState: 'Dark Storm Night'
-  },
-  {
-    id: 'utter-dark',
-    name: 'Utter Dark Card',
-    category: 'Environment',
-    description: 'Plunges the realm into perpetual pitch darkness, empowering sneak strikes.',
-    buffs: ['+50% Stealth Backstab Damage', '+20% Move Speed in Darkness'],
-    debuffs: ['Zero Daylight', '+50% Bound Spawn Rate'],
-    statChanges: {
-      damageBoostPct: 50,
-      moveSpeedPct: 20
-    },
-    weatherEffect: 'Clear Night Sky',
-    lightingState: 'Pitch Black Night'
+    id: 'duelist',
+    name: 'Duelist',
+    category: 'Combat',
+    craftSpec: 'Paper + Ink + Essence Dust',
+    description: 'Turns every fight into a fast glass-cannon exchange where all damage scales upward.',
+    buffs: ['Increased player damage dealt'],
+    debuffs: ['Increased incoming damage taken'],
+    weatherEffect: 'Tense Clear Winds',
+    lightingState: 'Crisp Daylight'
   },
   {
     id: 'trickster',
-    name: 'Trickster Card',
+    name: 'Trickster',
     category: 'Mobility',
-    description: 'Inverts local gravity vectors, granting high leaps and reduced fall impact.',
-    buffs: ['+200% Jump Height', '-80% Fall Damage Taken'],
-    debuffs: ['Random Enemy Teleports'],
-    statChanges: {
-      staminaCostPct: -30,
-      moveSpeedPct: 10
-    },
-    weatherEffect: 'Aurora Borealis Glimmer',
-    lightingState: 'Twinkling Twilight'
+    craftSpec: 'Paper + Ink + Essence Dust',
+    description: 'Warps physics and resource tables: huge leaps and strength, plus chaotic swapped drops.',
+    buffs: ['High jump boost, injury resistance & enemy stagger', 'Increased physical strength'],
+    debuffs: ['Reduced damage dealt', 'Anomalous harvest drops (e.g. meat from trees, ore from wildlife)'],
+    weatherEffect: 'Fae Refraction Shimmer',
+    lightingState: 'Iridescent Twilight'
   },
   {
-    id: 'empyrean',
-    name: 'Empyrean Card',
+    id: 'thinned-veil',
+    name: 'Thinned Veil',
+    category: 'Mobility',
+    craftSpec: 'Paper + Ink + Essence Dust',
+    description: 'Lightens gravity and bolsters traversal across large wild realms.',
+    buffs: ['Faster movement speed & high safe leaps', 'More efficient stamina consumption'],
+    debuffs: ['Low-gravity traversal timing adjustment'],
+    weatherEffect: 'Ethereal Wind',
+    lightingState: 'Pale Twilight'
+  },
+  {
+    id: 'tempest',
+    name: 'Tempest',
     category: 'Environment',
-    description: 'Establishes endless bright sunshine, eliminating sprint stamina depletion.',
-    buffs: ['0 Stamina Cost while Sprinting', 'Removes Night Monsters'],
-    debuffs: ['No Night-Exclusive Spawn Drops'],
-    statChanges: {
-      staminaCostPct: -100,
-      moveSpeedPct: 15
-    },
-    weatherEffect: 'Clear Blue Sky',
-    lightingState: 'Endless Midday Sun'
+    craftSpec: 'Paper + Ink + Essence Dust',
+    description: 'Summons perpetual storms and rain across the realm while empowering Magick.',
+    buffs: ['Increased Magick potency', 'Perpetual storm weather for weather-specific tasks'],
+    debuffs: ['Constant rain, wetness & reduced visibility'],
+    weatherEffect: 'Perpetual Rain & Lightning Storm',
+    lightingState: 'Overcast Storm'
   },
   {
-    id: 'forge-hand',
-    name: 'Forge Hand Card',
+    id: 'amphibious',
+    name: 'Amphibious',
+    category: 'Mobility',
+    craftSpec: 'Paper + Ink + Essence Dust',
+    description: 'Tailored for flooded Swamp biomes and deep-water traversal.',
+    buffs: ['Faster swimming speed & water stamina recovery', 'Improved disease resistance'],
+    debuffs: ['Situational outside wet/swamp terrain'],
+    weatherEffect: 'Humid Coastal Mist',
+    lightingState: 'Soft Overcast'
+  },
+  {
+    id: 'angler',
+    name: 'Angler',
+    category: 'Harvesting',
+    craftSpec: 'Paper + Ink + Essence Dust (Abeyance unlock)',
+    description: 'Boosts fishing proficiency and hides you from nearby threats while fishing.',
+    buffs: ['Higher fishing skill & catch yield', 'Reduced enemy aggro while fishing'],
+    debuffs: ['Focused purely on aquatic gathering'],
+    weatherEffect: 'Calm Lakeside Breeze',
+    lightingState: 'Morning Mist'
+  },
+  {
+    id: 'bulwarks-workshop',
+    name: "Bulwark's Workshop",
     category: 'Crafting',
-    description: 'Supercharges masonry and furnace refining speeds for rapid ore processing.',
-    buffs: ['+100% Smelting & Refining Speed', '+25% Metal Ingot Yield'],
-    debuffs: ['+20% Fire & Extreme Heat Damage Taken'],
-    statChanges: {
-      craftingSpeedPct: 100,
-      damageTakenPct: 20
-    },
-    weatherEffect: 'Heat Haze & Ember Winds',
-    lightingState: 'Amber Twilight'
+    craftSpec: 'Paper + Ink + Essence Dust',
+    description: 'Forges sturdy defensive tools with higher block capability and durability.',
+    buffs: ['Higher durability & block efficiency on crafted tools'],
+    debuffs: ['Higher stamina consumption'],
+    weatherEffect: 'Clear Workshop Air',
+    lightingState: 'Standard Daylight Cycle'
+  },
+  {
+    id: 'combatants-workshop',
+    name: "Combatant's Workshop",
+    category: 'Crafting',
+    craftSpec: 'Paper + Ink + Essence Dust',
+    description: 'Focuses freshly crafted tools and weapons toward raw combat damage.',
+    buffs: ['Higher raw damage on crafted weapons & tools'],
+    debuffs: ['Lower resource gathering yield'],
+    weatherEffect: 'Clear Air',
+    lightingState: 'Standard Daylight Cycle'
+  },
+  {
+    id: 'cleansing',
+    name: 'Cleansing',
+    category: 'Environment',
+    craftSpec: '1x Paper + 1x Ink + 10x Essence Dust',
+    description: 'Resets the Realmic Transmuter by wiping every active Minor Card modifier from the realm.',
+    buffs: ['Clears all active Minor Card buffs & debuffs'],
+    debuffs: ['Consumes 1x Cleansing Card at the Realmic Transmuter'],
+    weatherEffect: 'Default Biome Weather',
+    lightingState: 'Default Biome Lighting'
   }
 ];
 
 export default function NightingaleMinorCardSimulator() {
-  const [selectedCard1Id, setSelectedCard1Id] = useState<string>('thistlebloom');
-  const [selectedCard2Id, setSelectedCard2Id] = useState<string>('none');
+  const [selectedCard1Id, setSelectedCard1Id] = useState<string>('settler');
+  const [compareCardId, setCompareCardId] = useState<string>('blood-moon');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
 
   const card1 = useMemo(
-    () => MINOR_CARDS.find((c) => c.id === selectedCard1Id),
+    () => MINOR_CARDS.find((c) => c.id === selectedCard1Id) || MINOR_CARDS[0],
     [selectedCard1Id]
   );
 
-  const card2 = useMemo(
-    () => MINOR_CARDS.find((c) => c.id === selectedCard2Id),
-    [selectedCard2Id]
+  const compareCard = useMemo(
+    () => MINOR_CARDS.find((c) => c.id === compareCardId),
+    [compareCardId]
   );
 
   const filteredCards = useMemo(() => {
     if (categoryFilter === 'all') return MINOR_CARDS;
     return MINOR_CARDS.filter((c) => c.category === categoryFilter);
   }, [categoryFilter]);
-
-  // Aggregate stats
-  const combinedStats = useMemo(() => {
-    let harvest = 0;
-    let dmgBoost = 0;
-    let dmgTaken = 0;
-    let moveSpeed = 0;
-    let carryCap = 0;
-    let staminaCost = 0;
-    let craftSpeed = 0;
-
-    [card1, card2].forEach((c) => {
-      if (!c) return;
-      if (c.statChanges.harvestYieldPct) harvest += c.statChanges.harvestYieldPct;
-      if (c.statChanges.damageBoostPct) dmgBoost += c.statChanges.damageBoostPct;
-      if (c.statChanges.damageTakenPct) dmgTaken += c.statChanges.damageTakenPct;
-      if (c.statChanges.moveSpeedPct) moveSpeed += c.statChanges.moveSpeedPct;
-      if (c.statChanges.carryCapacityKg) carryCap += c.statChanges.carryCapacityKg;
-      if (c.statChanges.staminaCostPct) staminaCost += c.statChanges.staminaCostPct;
-      if (c.statChanges.craftingSpeedPct) craftSpeed += c.statChanges.craftingSpeedPct;
-    });
-
-    return { harvest, dmgBoost, dmgTaken, moveSpeed, carryCap, staminaCost, craftSpeed };
-  }, [card1, card2]);
 
   return (
     <div className="bg-slate-900 border border-emerald-500/20 rounded-2xl p-4 sm:p-6 lg:p-8 space-y-8 text-slate-100 shadow-xl">
@@ -218,19 +253,27 @@ export default function NightingaleMinorCardSimulator() {
           </div>
           <div>
             <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              Minor Card Modifier & Realmic Transmuter Simulator
+              Minor Card & Realmic Transmuter Reference
             </h2>
             <p className="text-slate-400 text-sm mt-0.5">
-              Simulate environmental weather shifts, player stat deltas, resource harvest multipliers, and combat trade-offs when playing Minor Realm Cards in Nightingale.
+              Compare verified Nightingale Minor Cards, environmental effects, crafting ingredients, and buffs/trade-offs before activating a Realmic Transmuter.
             </p>
           </div>
         </div>
       </div>
 
+      {/* Realms Rebuilt Overwrite Rule Banner */}
+      <div className="bg-emerald-950/20 border border-emerald-500/30 rounded-xl p-4 flex items-start gap-3 text-xs text-slate-300">
+        <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+        <p className="leading-relaxed">
+          <strong>Single-Slot Rule:</strong> A Realmic Transmuter holds <strong>one active Minor Card at a time</strong>—playing a new card overwrites the previous modifier (use a <strong>Cleansing Card</strong> to clear it). Standard vs. <strong>Eminent</strong> card variants scale modifier magnitudes further.
+        </p>
+      </div>
+
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs border-y border-slate-800/50 py-3">
         <span className="text-slate-500 font-medium uppercase tracking-wider text-[10px]">Filter by Category:</span>
-        {['all', 'Harvesting', 'Combat', 'Mobility', 'Environment', 'Crafting'].map((cat, idx, arr) => (
+        {['all', 'Crafting', 'Harvesting', 'Combat', 'Mobility', 'Environment'].map((cat, idx, arr) => (
           <React.Fragment key={cat}>
             <button
               onClick={() => setCategoryFilter(cat)}
@@ -240,22 +283,22 @@ export default function NightingaleMinorCardSimulator() {
                   : 'text-slate-400 font-medium'
               }`}
             >
-              {cat === 'all' ? 'All' : cat}
+              {cat === 'all' ? 'All Cards' : cat}
             </button>
             {idx < arr.length - 1 && <span className="text-slate-800">|</span>}
           </React.Fragment>
         ))}
       </div>
 
-      {/* Slot Selection Grid */}
+      {/* Active Slot & Side-by-Side Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Card Slot 1 */}
+        {/* Card Slot 1 (Active in Transmuter) */}
         <div className="bg-slate-950/60 border border-emerald-500/30 rounded-xl p-5 space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-sm font-semibold text-emerald-400 flex items-center gap-2">
-              <Zap className="w-4 h-4" /> Active Minor Card Slot #1
+              <Zap className="w-4 h-4" /> Active Transmuter Card
             </h3>
-            <span className="text-xs text-slate-400">Realmic Transmuter Slot A</span>
+            <span className="text-xs text-slate-400">1 Active Slot per Realm</span>
           </div>
 
           <select
@@ -270,48 +313,49 @@ export default function NightingaleMinorCardSimulator() {
             ))}
           </select>
 
-          {card1 && (
-            <div className="bg-slate-900 p-4 rounded-lg border border-slate-800 space-y-3 text-xs">
-              <p className="text-slate-300">{card1.description}</p>
-              <div>
-                <span className="text-emerald-400 font-semibold block mb-1">Active Buffs:</span>
-                <ul className="space-y-0.5">
-                  {card1.buffs.map((b, i) => (
-                    <li key={i} className="text-emerald-300 flex items-center gap-1.5">
-                      <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> {b}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <span className="text-rose-400 font-semibold block mb-1">Active Debuffs:</span>
-                <ul className="space-y-0.5">
-                  {card1.debuffs.map((d, i) => (
-                    <li key={i} className="text-rose-300 flex items-center gap-1.5">
-                      <TrendingDown className="w-3.5 h-3.5 text-rose-400 shrink-0" /> {d}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          <div className="bg-slate-900 p-4 rounded-lg border border-slate-800 space-y-3 text-xs">
+            <p className="text-slate-300">{card1.description}</p>
+            <div className="text-[11px] text-cyan-300 bg-slate-950/70 px-2.5 py-1.5 rounded border border-slate-800">
+              Recipe: {card1.craftSpec}
             </div>
-          )}
+            <div>
+              <span className="text-emerald-400 font-semibold block mb-1">Active Buffs:</span>
+              <ul className="space-y-1">
+                {card1.buffs.map((b, i) => (
+                  <li key={i} className="text-emerald-300 flex items-center gap-1.5">
+                    <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> {b}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <span className="text-rose-400 font-semibold block mb-1">Trade-Offs / Debuffs:</span>
+              <ul className="space-y-1">
+                {card1.debuffs.map((d, i) => (
+                  <li key={i} className="text-rose-300 flex items-center gap-1.5">
+                    <TrendingDown className="w-3.5 h-3.5 text-rose-400 shrink-0" /> {d}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
 
-        {/* Card Slot 2 (Optional Combo) */}
+        {/* Comparison Card (Does NOT stack) */}
         <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-sm font-semibold text-slate-300 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-emerald-400" /> Active Minor Card Slot #2 (Combo)
+              <ArrowLeftRight className="w-4 h-4 text-cyan-400" /> Compare Alternative Card
             </h3>
-            <span className="text-xs text-slate-400">Optional Overwrite</span>
+            <span className="text-xs text-slate-400">Overwrites Active Card if Played</span>
           </div>
 
           <select
-            value={selectedCard2Id}
-            onChange={(e) => setSelectedCard2Id(e.target.value)}
+            value={compareCardId}
+            onChange={(e) => setCompareCardId(e.target.value)}
             className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white text-sm focus:outline-none focus:border-emerald-500"
           >
-            <option value="none">-- None (Single Card Active) --</option>
+            <option value="none">-- Select a Card to Compare --</option>
             {MINOR_CARDS.filter((c) => c.id !== selectedCard1Id).map((c) => (
               <option key={c.id} value={c.id}>
                 [{c.category}] {c.name}
@@ -319,13 +363,16 @@ export default function NightingaleMinorCardSimulator() {
             ))}
           </select>
 
-          {card2 ? (
+          {compareCard ? (
             <div className="bg-slate-900 p-4 rounded-lg border border-slate-800 space-y-3 text-xs">
-              <p className="text-slate-300">{card2.description}</p>
+              <p className="text-slate-300">{compareCard.description}</p>
+              <div className="text-[11px] text-cyan-300 bg-slate-950/70 px-2.5 py-1.5 rounded border border-slate-800">
+                Recipe: {compareCard.craftSpec}
+              </div>
               <div>
                 <span className="text-emerald-400 font-semibold block mb-1">Active Buffs:</span>
-                <ul className="space-y-0.5">
-                  {card2.buffs.map((b, i) => (
+                <ul className="space-y-1">
+                  {compareCard.buffs.map((b, i) => (
                     <li key={i} className="text-emerald-300 flex items-center gap-1.5">
                       <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> {b}
                     </li>
@@ -333,9 +380,9 @@ export default function NightingaleMinorCardSimulator() {
                 </ul>
               </div>
               <div>
-                <span className="text-rose-400 font-semibold block mb-1">Active Debuffs:</span>
-                <ul className="space-y-0.5">
-                  {card2.debuffs.map((d, i) => (
+                <span className="text-rose-400 font-semibold block mb-1">Trade-Offs / Debuffs:</span>
+                <ul className="space-y-1">
+                  {compareCard.debuffs.map((d, i) => (
                     <li key={i} className="text-rose-300 flex items-center gap-1.5">
                       <TrendingDown className="w-3.5 h-3.5 text-rose-400 shrink-0" /> {d}
                     </li>
@@ -345,72 +392,31 @@ export default function NightingaleMinorCardSimulator() {
             </div>
           ) : (
             <div className="bg-slate-900/40 p-4 rounded-lg border border-dashed border-slate-800 text-xs text-slate-500 text-center py-8">
-              Select a 2nd Minor Card to calculate combined environmental stat stacking.
+              Choose a second Minor Card above to compare its effects against {card1.name}.
             </div>
           )}
         </div>
       </div>
 
-      {/* Aggregate Net Output Dashboard */}
-      <div className="bg-emerald-950/20 border border-emerald-500/30 rounded-2xl p-6 space-y-6">
+      {/* Environmental Lighting & Weather Banner */}
+      <div className="bg-emerald-950/20 border border-emerald-500/30 rounded-2xl p-6 space-y-4">
         <h3 className="text-lg font-bold text-white flex items-center gap-2 border-b border-emerald-500/20 pb-3">
-          <Sparkles className="w-5 h-5 text-emerald-400" /> Net Realm Modifiers & Environment State
+          <Sparkles className="w-5 h-5 text-emerald-400" /> Active Realm Atmosphere ({card1.name})
         </h3>
 
-        {/* Dynamic Multiplier Badges */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
-            <span className="text-[11px] text-slate-400 block">Harvest Yield</span>
-            <span className={`text-lg font-bold ${combinedStats.harvest > 0 ? 'text-emerald-400' : 'text-slate-300'}`}>
-              +{combinedStats.harvest}%
-            </span>
-          </div>
-          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
-            <span className="text-[11px] text-slate-400 block">Damage Output</span>
-            <span className={`text-lg font-bold ${combinedStats.dmgBoost > 0 ? 'text-emerald-400' : 'text-slate-300'}`}>
-              +{combinedStats.dmgBoost}%
-            </span>
-          </div>
-          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
-            <span className="text-[11px] text-slate-400 block">Dmg Resistance</span>
-            <span className={`text-lg font-bold ${combinedStats.dmgTaken > 0 ? 'text-rose-400' : 'text-slate-300'}`}>
-              {combinedStats.dmgTaken > 0 ? `-${combinedStats.dmgTaken}%` : '0%'}
-            </span>
-          </div>
-          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
-            <span className="text-[11px] text-slate-400 block">Movement Speed</span>
-            <span className={`text-lg font-bold ${combinedStats.moveSpeed >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-              {combinedStats.moveSpeed >= 0 ? `+${combinedStats.moveSpeed}%` : `${combinedStats.moveSpeed}%`}
-            </span>
-          </div>
-          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
-            <span className="text-[11px] text-slate-400 block">Carry Capacity</span>
-            <span className={`text-lg font-bold ${combinedStats.carryCap > 0 ? 'text-emerald-400' : 'text-slate-300'}`}>
-              +{combinedStats.carryCap} kg
-            </span>
-          </div>
-          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
-            <span className="text-[11px] text-slate-400 block">Stamina Drain</span>
-            <span className={`text-lg font-bold ${combinedStats.staminaCost <= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-              {combinedStats.staminaCost}%
-            </span>
-          </div>
-        </div>
-
-        {/* Environmental Lighting & Weather Banner */}
         <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div className="flex items-center space-x-3">
             <CloudRain className="w-5 h-5 text-cyan-400 shrink-0" />
             <div>
               <span className="text-slate-400 block">Transmuted Weather Effect:</span>
-              <span className="text-white font-semibold">{card1?.weatherEffect || 'Default Realm Weather'}</span>
+              <span className="text-white font-semibold">{card1.weatherEffect}</span>
             </div>
           </div>
           <div className="flex items-center space-x-3">
             <Sun className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
               <span className="text-slate-400 block">Atmospheric Lighting State:</span>
-              <span className="text-white font-semibold">{card1?.lightingState || 'Default Daytime'}</span>
+              <span className="text-white font-semibold">{card1.lightingState}</span>
             </div>
           </div>
         </div>

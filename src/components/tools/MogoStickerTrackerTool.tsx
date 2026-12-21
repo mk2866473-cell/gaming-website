@@ -4,91 +4,108 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Sparkles, Layers, Check, Plus, Trash2, Shield, Award, Info, Lock } from 'lucide-react';
+import { Award, Layers, Info, RotateCcw } from 'lucide-react';
 
-interface StickerItem {
-  id: string;
-  name: string;
-  setId: number;
-  setName: string;
-  starRating: number;
+interface DuplicateTierRow {
+  key: string;
+  label: string;
+  starsEach: number;
   isGold: boolean;
 }
 
-const ALBUM_SETS = [
-  { id: 1, name: 'First Try', maxCards: 9 },
-  { id: 2, name: 'Musical Journey', maxCards: 9 },
-  { id: 3, name: 'Boardwalk Fun', maxCards: 9 },
-  { id: 4, name: 'Wheel Spin Legends', maxCards: 9 },
-  { id: 5, name: 'High Roller Empire', maxCards: 9 }
+const DUPLICATE_TIERS: DuplicateTierRow[] = [
+  { key: '1s', label: '1★ Regular Duplicates', starsEach: 1, isGold: false },
+  { key: '2s', label: '2★ Regular Duplicates', starsEach: 2, isGold: false },
+  { key: '3s', label: '3★ Regular Duplicates', starsEach: 3, isGold: false },
+  { key: '4s', label: '4★ Regular Duplicates', starsEach: 4, isGold: false },
+  { key: '5s', label: '5★ Regular Duplicates', starsEach: 5, isGold: false },
+  { key: '4g', label: '4★ Gold Duplicates (2× Vault Value = 8★)', starsEach: 8, isGold: true },
+  { key: '5g', label: '5★ Gold Duplicates (2× Vault Value = 10★)', starsEach: 10, isGold: true }
 ];
 
-const SAMPLE_STICKERS: StickerItem[] = [
-  { id: 's1_1', name: 'Dice Roll', setId: 1, setName: 'First Try', starRating: 1, isGold: false },
-  { id: 's1_2', name: 'Thimble', setId: 1, setName: 'First Try', starRating: 1, isGold: false },
-  { id: 's1_3', name: 'Community Chest', setId: 1, setName: 'First Try', starRating: 2, isGold: false },
-  { id: 's2_1', name: 'Melody Note', setId: 2, setName: 'Musical Journey', starRating: 2, isGold: false },
-  { id: 's2_2', name: 'Saxophone', setId: 2, setName: 'Musical Journey', starRating: 3, isGold: false },
-  { id: 's2_3', name: 'Golden Violin', setId: 2, setName: 'Musical Journey', starRating: 4, isGold: true },
-  { id: 's3_1', name: 'Boardwalk Walk', setId: 3, setName: 'Boardwalk Fun', starRating: 4, isGold: false },
-  { id: 's3_2', name: 'Spot Rebel', setId: 3, setName: 'Boardwalk Fun', starRating: 5, isGold: false },
-  { id: 's3_3', name: 'Golden Board', setId: 3, setName: 'Boardwalk Fun', starRating: 5, isGold: true }
+const VAULT_TIERS = [
+  { id: 250, name: 'Orange Vault', stars: 250 },
+  { id: 450, name: 'Blue Vault', stars: 450 },
+  { id: 700, name: 'Gold Safe Vault', stars: 700 }
 ];
+
+const DEFAULT_SETS_COUNT = 21;
+const CARDS_PER_SET = 9;
 
 export default function MogoStickerTrackerTool() {
-  const [ownedStickers, setOwnedStickers] = useState<Record<string, number>>({
-    s1_1: 3, // 1 main + 2 dupes
-    s1_2: 1,
-    s2_1: 2, // 1 main + 1 dupe
-    s3_2: 1
+  const [duplicateCounts, setDuplicateCounts] = useState<Record<string, number>>({
+    '1s': 45,
+    '2s': 32,
+    '3s': 24,
+    '4s': 8,
+    '5s': 3,
+    '4g': 2,
+    '5g': 1
   });
 
-  const [selectedSetFilter, setSelectedSetFilter] = useState<number>(0); // 0 = all sets
+  const [selectedVaultTarget, setSelectedVaultTarget] = useState<number>(700);
+  const [totalSets, setTotalSets] = useState<number>(DEFAULT_SETS_COUNT);
+  const [setProgress, setSetProgress] = useState<Record<number, number>>(() => {
+    const initial: Record<number, number> = {};
+    for (let i = 1; i <= DEFAULT_SETS_COUNT; i++) {
+      initial[i] = i <= 6 ? 9 : i <= 12 ? 7 : 4;
+    }
+    return initial;
+  });
 
   const stats = useMemo(() => {
-    let totalCardsOwned = 0;
     let totalDuplicates = 0;
     let totalVaultStars = 0;
 
-    SAMPLE_STICKERS.forEach(s => {
-      const count = ownedStickers[s.id] || 0;
-      if (count > 0) {
-        totalCardsOwned++;
-        const dupes = count - 1;
-        if (dupes > 0) {
-          totalDuplicates += dupes;
-          // Gold stickers yield 2x star value
-          const starMultiplier = s.isGold ? 2 : 1;
-          totalVaultStars += dupes * s.starRating * starMultiplier;
-        }
-      }
+    DUPLICATE_TIERS.forEach(t => {
+      const count = duplicateCounts[t.key] || 0;
+      totalDuplicates += count;
+      totalVaultStars += count * t.starsEach;
     });
 
-    const totalStickersInAlbum = SAMPLE_STICKERS.length;
-    const completionPercent = Math.round((totalCardsOwned / totalStickersInAlbum) * 100);
+    let ownedTotal = 0;
+    let completedSets = 0;
+    const totalStickersInAlbum = totalSets * CARDS_PER_SET;
+
+    for (let s = 1; s <= totalSets; s++) {
+      const owned = Math.min(CARDS_PER_SET, Math.max(0, setProgress[s] || 0));
+      ownedTotal += owned;
+      if (owned === CARDS_PER_SET) completedSets++;
+    }
+
+    const completionPercent = totalStickersInAlbum > 0 ? Math.round((ownedTotal / totalStickersInAlbum) * 100) : 0;
 
     return {
-      totalCardsOwned,
-      totalStickersInAlbum,
-      completionPercent,
       totalDuplicates,
       totalVaultStars,
-      starsTo800Vault: Math.max(0, 800 - totalVaultStars)
+      starsRemaining: Math.max(0, selectedVaultTarget - totalVaultStars),
+      ownedTotal,
+      totalStickersInAlbum,
+      completedSets,
+      completionPercent
     };
-  }, [ownedStickers]);
+  }, [duplicateCounts, selectedVaultTarget, totalSets, setProgress]);
 
-  const toggleSticker = (id: string, delta: number) => {
-    setOwnedStickers(prev => {
-      const current = prev[id] || 0;
-      const next = Math.max(0, current + delta);
-      return { ...prev, [id]: next };
-    });
+  const updateDupCount = (key: string, delta: number) => {
+    setDuplicateCounts(prev => ({
+      ...prev,
+      [key]: Math.max(0, (prev[key] || 0) + delta)
+    }));
   };
 
-  const filteredStickers = useMemo(() => {
-    if (selectedSetFilter === 0) return SAMPLE_STICKERS;
-    return SAMPLE_STICKERS.filter(s => s.setId === selectedSetFilter);
-  }, [selectedSetFilter]);
+  const setExactDupCount = (key: string, val: number) => {
+    setDuplicateCounts(prev => ({
+      ...prev,
+      [key]: Math.max(0, val)
+    }));
+  };
+
+  const updateSetOwned = (setNum: number, delta: number) => {
+    setSetProgress(prev => ({
+      ...prev,
+      [setNum]: Math.min(CARDS_PER_SET, Math.max(0, (prev[setNum] || 0) + delta))
+    }));
+  };
 
   return (
     <div className="space-y-6">
@@ -98,15 +115,15 @@ export default function MogoStickerTrackerTool() {
           <div>
             <div className="flex items-center gap-3">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-400 font-mono">
-                MONOPOLY GO ALBUM & VAULT ENGINE
+                250★ / 450★ / 700★ VAULT &amp; ALBUM TRACKER
               </span>
             </div>
             <h2 className="text-2xl font-bold text-white flex items-center gap-2 mt-1">
               <Award className="w-6 h-6 text-red-400" />
-              Monopoly GO Sticker & Duplicate Vault Tracker
+              Monopoly GO Sticker &amp; Duplicate Vault Tracker
             </h2>
             <p className="text-sm text-zinc-300 mt-1">
-              Track owned album stickers, duplicate star value for the 800-Star Vault, and flag tradeable cards.
+              Calculate your duplicate Vault Stars (with 2× Gold star values) toward the 250★, 450★, and 700★ vaults, and track progress across your seasonal album sets.
             </p>
           </div>
 
@@ -114,134 +131,182 @@ export default function MogoStickerTrackerTool() {
             <div>
               <div className="text-xs text-zinc-400">Vault Stars Stored</div>
               <div className="text-2xl font-black text-amber-400 font-mono">
-                {stats.totalVaultStars} / 800 Stars
+                {stats.totalVaultStars} / {selectedVaultTarget}★
               </div>
             </div>
             <div className="border-l border-zinc-800 pl-4">
-              <div className="text-xs text-zinc-400">Album Completion</div>
+              <div className="text-xs text-zinc-400">Album Progress</div>
               <div className="text-2xl font-black text-emerald-400 font-mono">
-                {stats.completionPercent}%
+                {stats.ownedTotal} / {stats.totalStickersInAlbum} ({stats.completionPercent}%)
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Vault Progress Bar */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-4">
-        <div className="flex justify-between text-xs mb-1">
-          <span className="text-zinc-300 font-medium">800-Star Wild Sticker Vault Progress</span>
-          <span className="text-amber-400 font-mono font-bold">
-            {stats.starsTo800Vault === 0 ? 'READY TO OPEN!' : `${stats.starsTo800Vault} stars needed`}
+      {/* Vault Tier Selector & Progress */}
+      <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {VAULT_TIERS.map(v => (
+              <button
+                key={v.id}
+                onClick={() => setSelectedVaultTarget(v.stars)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                  selectedVaultTarget === v.stars
+                    ? 'bg-amber-500 text-zinc-950 border-amber-400'
+                    : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-700'
+                }`}
+              >
+                {v.name} ({v.stars}★)
+              </button>
+            ))}
+          </div>
+
+          <span className="text-amber-400 font-mono text-xs font-bold">
+            {stats.starsRemaining === 0 ? 'READY TO OPEN!' : `${stats.starsRemaining} stars needed for ${selectedVaultTarget}★ Vault`}
           </span>
         </div>
+
         <div className="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
           <div
             className="h-full bg-gradient-to-r from-amber-500 to-amber-300 transition-all duration-300"
-            style={{ width: `${Math.min(100, (stats.totalVaultStars / 800) * 100)}%` }}
+            style={{ width: `${Math.min(100, (stats.totalVaultStars / selectedVaultTarget) * 100)}%` }}
           />
         </div>
       </div>
 
-      {/* Sticker Filter Controls */}
-      <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="text-sm font-bold text-white flex items-center gap-2">
-          <Layers className="w-4 h-4 text-red-400" />
-          <span>Filter Album Set:</span>
-        </div>
-        <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
+      {/* Duplicate Vault Calculator */}
+      <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-bold text-white flex items-center gap-2">
+            <Layers className="w-4 h-4 text-red-400" />
+            1. Duplicate Stickers Inventory ({stats.totalDuplicates} total duplicates)
+          </h3>
           <button
-            onClick={() => setSelectedSetFilter(0)}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-              selectedSetFilter === 0 ? 'bg-red-500 text-white font-bold' : 'bg-zinc-950 text-zinc-400 border border-zinc-800'
-            }`}
+            onClick={() => setDuplicateCounts({ '1s': 0, '2s': 0, '3s': 0, '4s': 0, '5s': 0, '4g': 0, '5g': 0 })}
+            className="text-xs text-zinc-400 hover:text-white inline-flex items-center gap-1"
           >
-            All Sets
+            <RotateCcw className="w-3 h-3" /> Zero All
           </button>
-          {ALBUM_SETS.map(s => (
-            <button
-              key={s.id}
-              onClick={() => setSelectedSetFilter(s.id)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                selectedSetFilter === s.id ? 'bg-red-500 text-white font-bold' : 'bg-zinc-950 text-zinc-400 border border-zinc-800'
-              }`}
-            >
-              Set {s.id}: {s.name}
-            </button>
-          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {DUPLICATE_TIERS.map(tier => {
+            const count = duplicateCounts[tier.key] || 0;
+            const starsYield = count * tier.starsEach;
+            return (
+              <div
+                key={tier.key}
+                className={`p-3.5 rounded-xl border flex flex-col justify-between space-y-3 ${
+                  tier.isGold ? 'bg-amber-950/20 border-amber-500/30' : 'bg-zinc-950/60 border-zinc-800'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className={`text-xs font-bold ${tier.isGold ? 'text-amber-300' : 'text-zinc-200'}`}>
+                    {tier.label}
+                  </span>
+                  <span className="text-xs font-mono font-bold text-amber-400 shrink-0">
+                    ={starsYield}★
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    onClick={() => updateDupCount(tier.key, -1)}
+                    className="w-8 h-8 rounded bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-sm"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min={0}
+                    value={count}
+                    onChange={e => setExactDupCount(tier.key, parseInt(e.target.value, 10) || 0)}
+                    className="w-20 text-center bg-zinc-900 border border-zinc-700 rounded py-1 text-xs font-mono font-bold text-white"
+                  />
+                  <button
+                    onClick={() => updateDupCount(tier.key, 1)}
+                    className="w-8 h-8 rounded bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 font-bold text-sm"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Sticker Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredStickers.map(st => {
-          const count = ownedStickers[st.id] || 0;
-          const isOwned = count > 0;
-          const dupes = Math.max(0, count - 1);
+      {/* Album Set Completion Tracker */}
+      <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-white">
+              2. Seasonal Album Set Progress ({stats.completedSets} / {totalSets} Sets Complete)
+            </h3>
+            <p className="text-xs text-zinc-400">
+              Adjust total album sets for the current season (typically 18–21 regular sets, 9 stickers per set).
+            </p>
+          </div>
 
-          return (
-            <div
-              key={st.id}
-              className={`p-4 rounded-xl border flex flex-col justify-between transition-all ${
-                isOwned
-                  ? 'bg-zinc-950/80 border-red-500/40 shadow-md shadow-red-950/10'
-                  : 'bg-zinc-950/40 border-zinc-800 opacity-60'
-              }`}
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-zinc-400">Album Sets:</span>
+            <select
+              value={totalSets}
+              onChange={e => setTotalSets(parseInt(e.target.value, 10))}
+              className="bg-zinc-950 border border-zinc-700 rounded px-2.5 py-1.5 text-amber-300 font-bold"
             >
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs text-zinc-400">Set {st.setId}: {st.setName}</span>
-                  <div className="flex items-center gap-1">
-                    <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest bg-amber-950/40 border border-amber-500/30 px-1.5 py-0.5 rounded">
-                      Tier {st.starRating} ({st.starRating}★)
-                    </span>
-                  </div>
+              {[18, 19, 20, 21, 22].map(n => (
+                <option key={n} value={n}>{n} Sets ({n * 9} Stickers)</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+          {Array.from({ length: totalSets }, (_, idx) => idx + 1).map(setNum => {
+            const owned = Math.min(CARDS_PER_SET, Math.max(0, setProgress[setNum] || 0));
+            const isComplete = owned === CARDS_PER_SET;
+            return (
+              <div
+                key={setNum}
+                className={`p-3 rounded-xl border text-center space-y-2 ${
+                  isComplete
+                    ? 'bg-emerald-950/20 border-emerald-500/40'
+                    : 'bg-zinc-950/60 border-zinc-800'
+                }`}
+              >
+                <div className="text-xs font-bold text-zinc-300">Set {setNum}</div>
+                <div className={`text-base font-mono font-black ${isComplete ? 'text-emerald-400' : 'text-white'}`}>
+                  {owned}/{CARDS_PER_SET}
                 </div>
-
-                <div className="flex items-center justify-between mt-2">
-                  <div className="text-base font-bold text-white flex items-center gap-1.5">
-                    <span>{st.name}</span>
-                    {st.isGold && (
-                      <span className="text-[10px] font-bold text-amber-500/80 uppercase tracking-tight">
-                        GOLD
-                      </span>
-                    )}
-                  </div>
-
-                  {isOwned && (
-                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-tight">
-                      OWNED ({count}X)
-                    </span>
-                  )}
+                <div className="flex items-center justify-center gap-1.5">
+                  <button
+                    onClick={() => updateSetOwned(setNum, -1)}
+                    className="w-6 h-6 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white"
+                  >
+                    -
+                  </button>
+                  <button
+                    onClick={() => updateSetOwned(setNum, 1)}
+                    className="w-6 h-6 rounded bg-red-500/20 hover:bg-red-500/30 text-xs font-bold text-red-300 border border-red-500/40"
+                  >
+                    +
+                  </button>
                 </div>
-
-                {dupes > 0 && (
-                  <div className="text-xs text-amber-300 font-mono mt-1">
-                    +{dupes} Duplicates ({dupes * st.starRating * (st.isGold ? 2 : 1)} Vault Stars)
-                  </div>
-                )}
               </div>
+            );
+          })}
+        </div>
+      </div>
 
-              <div className="mt-4 pt-2 border-t border-zinc-900 flex items-center justify-between">
-                <button
-                  onClick={() => toggleSticker(st.id, -1)}
-                  className="w-8 h-8 rounded bg-zinc-800 hover:bg-zinc-700 text-white font-bold flex items-center justify-center text-sm"
-                >
-                  -
-                </button>
-                <span className="text-xs font-mono font-bold text-zinc-300">
-                  {count} Copies
-                </span>
-                <button
-                  onClick={() => toggleSticker(st.id, 1)}
-                  className="w-8 h-8 rounded bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 font-bold flex items-center justify-center text-sm"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          );
-        })}
+      {/* Honest Note */}
+      <div className="p-3.5 bg-zinc-950/80 border border-zinc-800 rounded-xl text-xs text-zinc-400 flex items-start gap-2">
+        <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <p className="leading-relaxed">
+          Seasonal album titles and individual sticker names rotate every Monopoly GO album season, so this tracker focuses on verified duplicate star values (1× for regular stickers, 2× for Gold duplicates) and current vault tiers (250★, 450★, 700★). Note: Duplicate Vaults rotate rewards between seasons (Blue/Purple/Swap Packs); check the active vault preview in-game before trading stars in.
+        </p>
       </div>
     </div>
   );

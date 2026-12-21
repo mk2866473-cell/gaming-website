@@ -81,7 +81,7 @@ export const Bg3ArmorClassOptimizer: React.FC = () => {
     if (selectedArmor.dexRule === 'full') {
       effectiveDex = dexMod;
     } else if (selectedArmor.dexRule === 'max2') {
-      effectiveDex = Math.min(2, Math.max(0, dexMod));
+      effectiveDex = Math.min(2, dexMod);
     } else if (selectedArmor.dexRule === 'none') {
       effectiveDex = 0;
     } else if (selectedArmor.dexRule === 'barbarian') {

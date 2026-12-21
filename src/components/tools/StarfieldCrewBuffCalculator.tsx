@@ -4,10 +4,8 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { 
-  Users, Rocket, Shield, Zap, Box, Compass, 
-  Sparkles, CheckCircle2, Award, Heart, Plus, 
-  Trash2, AlertTriangle, ChevronRight
+import {
+  Users, Award, Plus, CheckCircle2, Info
 } from 'lucide-react';
 
 export interface CrewMember {
@@ -29,14 +27,14 @@ const CREW_ROSTER: CrewMember[] = [
     id: 'sam_coe',
     name: 'Sam Coe',
     title: 'Freestar Ranger & Ace Pilot',
-    location: 'Akila City / Lodge',
+    location: 'Akila City / The Lodge',
     cost: 'Free (Story Companion)',
     skills: [
-      { name: 'Piloting', rank: 4, effect: '+1 Free Power to Engines & +30% Ship Max Top Speed' },
-      { name: 'Payloads', rank: 2, effect: '+20% Total Ship Cargo Capacity' },
-      { name: 'Rifle Certification', rank: 3, effect: '+30% Rifle Damage' }
+      { name: 'Piloting', rank: 4, effect: '+1 Free Engine Power Pip & +30% Ship Max Top Speed' },
+      { name: 'Payloads', rank: 2, effect: '+10% Total Ship Cargo Capacity' },
+      { name: 'Rifle Certification', rank: 3, effect: '+30% Personal Rifle Damage' }
     ],
-    notes: 'Arguably the #1 essential ship crew member: grants free engine power and expands your cargo hold.'
+    notes: 'Essential flight officer: adds 1 free green pip to Engines, raises max top speed, and expands cargo hold.'
   },
   {
     id: 'vasco',
@@ -45,11 +43,11 @@ const CREW_ROSTER: CrewMember[] = [
     location: 'The Lodge, New Atlantis',
     cost: 'Free (Story Companion)',
     skills: [
-      { name: 'Aneutronic Fusion', rank: 1, effect: '+1 Bonus Permanent Reactor Power' },
-      { name: 'Shield Systems', rank: 2, effect: '+40% Ship Shield Capacity' },
-      { name: 'EM Weapon Systems', rank: 1, effect: '+5% Electromagnetic Weapon Damage' }
+      { name: 'Aneutronic Fusion', rank: 1, effect: '+1 Bonus Reactor Power Pip' },
+      { name: 'Shield Systems', rank: 2, effect: '+20% Ship Shield Capacity' },
+      { name: 'EM Weapon Systems', rank: 1, effect: '+5% Ship EM Weapon Damage' }
     ],
-    notes: 'Provides a free auxiliary reactor power pip and strong early-game shield reinforcement.'
+    notes: 'Grants +1 permanent reactor power pip and early-game shield reinforcement.'
   },
   {
     id: 'omari_hassan',
@@ -58,10 +56,10 @@ const CREW_ROSTER: CrewMember[] = [
     location: 'The Hitching Post, Akila City',
     cost: '13,500 Credits (Hireable)',
     skills: [
-      { name: 'Shield Systems', rank: 3, effect: '+60% Ship Shield Capacity & Faster Shield Regen' },
-      { name: 'Starship Engineering', rank: 1, effect: '+10% Ship Repair Speed' }
+      { name: 'Shield Systems', rank: 3, effect: '+20% Ship Shield Capacity & +1 Free Shield Power Pip' },
+      { name: 'Starship Engineering', rank: 1, effect: '+5% Ship System Repair Speed' }
     ],
-    notes: 'The highest Shield Systems rank of any crew member in the galaxy; essential for Class C dreadnoughts.'
+    notes: 'Top Shield Systems officer: matches Vasco\'s +20% capacity while also providing 1 free Shield power pip.'
   },
   {
     id: 'barrett',
@@ -70,10 +68,11 @@ const CREW_ROSTER: CrewMember[] = [
     location: 'The Lodge, New Atlantis',
     cost: 'Free (Story Companion)',
     skills: [
-      { name: 'Starship Engineering', rank: 4, effect: '+25% System Repair Speed & +10% Damage Resistance' },
-      { name: 'Particle Beam Weapon Systems', rank: 3, effect: '+15% Particle Beam Weapon Damage' }
+      { name: 'Starship Engineering', rank: 4, effect: '+20% Ship System Repair Speed' },
+      { name: 'Particle Beam Weapon Systems', rank: 3, effect: '+15% Ship Particle Beam Weapon Damage & Recharge' },
+      { name: 'Robotics', rank: 2, effect: '+20% Personal Damage vs Robots' }
     ],
-    notes: 'Top-tier damage multiplier for particle beam loadouts and unmatched hull repair recovery speed.'
+    notes: 'Best officer for particle beam weapon loadouts and fast mid-combat ship hull/system repair.'
   },
   {
     id: 'sarah_morgan',
@@ -82,11 +81,11 @@ const CREW_ROSTER: CrewMember[] = [
     location: 'The Lodge, New Atlantis',
     cost: 'Free (Story Companion)',
     skills: [
-      { name: 'Astrodynamics', rank: 4, effect: '-50% Grav Jump Fuel Cost & +30% Jump Range' },
-      { name: 'Leadership', rank: 2, effect: 'Acts as free companion without consuming personal slot' },
-      { name: 'Lasers', rank: 3, effect: '+30% Laser Damage' }
+      { name: 'Astrodynamics', rank: 4, effect: '-30% Grav Jump Fuel Cost & +30% Jump Range' },
+      { name: 'Leadership', rank: 2, effect: 'Does not consume an active ship crew slot (story/follower)' },
+      { name: 'Lasers', rank: 3, effect: '+30% Personal Laser Damage' }
     ],
-    notes: 'Halves grav jump Helium-3 fuel expenditure; her Leadership skill allows her to board ships without filling standard crew slots.'
+    notes: 'Reduces Helium-3 grav jump fuel consumption by 30% and extends single-jump distance.'
   },
   {
     id: 'andreja',
@@ -95,11 +94,11 @@ const CREW_ROSTER: CrewMember[] = [
     location: 'The Lodge, New Atlantis',
     cost: 'Free (Story Companion)',
     skills: [
-      { name: 'Energy Weapon Systems', rank: 2, effect: '+10% Energy Weapon Damage' },
-      { name: 'Particle Beams', rank: 1, effect: '+5% Particle Beam Damage' },
-      { name: 'Stealth', rank: 4, effect: 'Superior stealth field detection' }
+      { name: 'Energy Weapon Systems', rank: 2, effect: '+10% Ship Energy Weapon Damage & Recharge' },
+      { name: 'Particle Beams', rank: 3, effect: '+30% Personal Handheld Particle Beam Damage' },
+      { name: 'Stealth', rank: 4, effect: 'Personal ground stealth proficiency' }
     ],
-    notes: 'Combines energy and particle beam buffs to amplify hybrid ship weaponry.'
+    notes: 'Boosts ship laser/energy turrets (+10%); note her Particle Beams rank is for handheld rifles, not ship turrets.'
   },
   {
     id: 'gideon_aker',
@@ -108,22 +107,36 @@ const CREW_ROSTER: CrewMember[] = [
     location: 'The Viewport, New Atlantis',
     cost: '12,000 Credits (Hireable)',
     skills: [
-      { name: 'Ballistic Weapon Systems', rank: 2, effect: '+10% Ballistic Weapon Damage' },
-      { name: 'Missile Weapon Systems', rank: 2, effect: '+10% Missile Weapon Damage' }
+      { name: 'Ballistic Weapon Systems', rank: 2, effect: '+10% Ship Ballistic Weapon Damage' },
+      { name: 'Missile Weapon Systems', rank: 2, effect: '+10% Ship Missile Weapon Damage' }
     ],
-    notes: 'Solid dual-weapon officer for ships utilizing ballistic cannons and tracking missile launchers.'
+    notes: 'Dual-weapon officer supporting ships equipped with ballistic autocannons and missile pods.'
   },
   {
-    id: 'marika_borlaug',
-    name: 'Marika Borlaug',
+    id: 'marika_boros',
+    name: 'Marika Boros',
     title: 'Security Specialist & Gunner',
     location: 'The Viewport, New Atlantis',
     cost: '13,500 Credits (Hireable)',
     skills: [
-      { name: 'Ballistics', rank: 2, effect: '+10% Ballistic Damage' },
-      { name: 'Particle Beam Weapon Systems', rank: 1, effect: '+5% Particle Beam Damage' }
+      { name: 'Ballistics', rank: 2, effect: '+20% Personal Ballistic Damage' },
+      { name: 'Shotgun Certification', rank: 1, effect: '+10% Personal Shotgun Damage' },
+      { name: 'Particle Beam Weapon Systems', rank: 1, effect: '+5% Ship Particle Beam Weapon Damage' }
     ],
-    notes: 'General weaponry specialist capable of operating ship turrets or defending outposts.'
+    notes: 'Reliable ground combat follower who also contributes a Rank 1 ship Particle Beam turret buff if Barrett is unassigned.'
+  },
+  {
+    id: 'andromeda_kepler',
+    name: 'Andromeda Kepler',
+    title: 'Former Philosopher & Reactor Specialist',
+    location: 'The Broken Spear, Cydonia',
+    cost: '13,500 Credits (Hireable)',
+    skills: [
+      { name: 'Outpost Engineering', rank: 2, effect: 'Outpost module crafting cost reduction' },
+      { name: 'Piloting', rank: 1, effect: 'Rank 1 Piloting (overridden if Sam Coe is assigned)' },
+      { name: 'Aneutronic Fusion', rank: 1, effect: '+1 Bonus Reactor Power Pip (does not stack with Vasco)' }
+    ],
+    notes: 'Alternative source of +1 Reactor Power if Vasco is not assigned; Aneutronic Fusion does not stack across two crew.'
   }
 ];
 
@@ -147,76 +160,62 @@ export const StarfieldCrewBuffCalculator: React.FC = () => {
     }
   };
 
-  // Calculations: Crew Skills Stacking Rule: Highest rank applies for each unique skill!
+  // Calculations: Crew Skills Stacking Rule: Highest rank applies for each unique skill (non-stacking across crew)
   const buffs = useMemo(() => {
-    const assignedCrew = CREW_ROSTER.filter(c => assignedCrewIds.includes(c.id));
+    const has = (id: string) => assignedCrewIds.includes(id);
 
-    // Reactor Power (Vasco Aneutronic Fusion 1 = +1)
-    let bonusReactorPower = 0;
-    if (assignedCrewIds.includes('vasco')) bonusReactorPower += 1;
+    // Reactor Power (Aneutronic Fusion Rank 1 = +1 pip, non-stacking between Vasco & Andromeda)
+    const bonusReactorPower = (has('vasco') || has('andromeda_kepler')) ? 1 : 0;
 
     // Engine Free Power & Speed (Sam Coe Piloting 4 = +1 free engine pip & +30% top speed)
-    let freeEnginePower = 0;
-    let topSpeedBonusPercent = 0;
-    if (assignedCrewIds.includes('sam_coe')) {
-      freeEnginePower = 1;
-      topSpeedBonusPercent = 30;
-    }
+    const freeEnginePower = has('sam_coe') ? 1 : 0;
+    const topSpeedBonusPercent = has('sam_coe') ? 30 : 0;
 
-    // Shield Systems: Omari (Rank 3 = +60%) vs Vasco (Rank 2 = +40%). Highest wins!
+    // Shield Systems: Omari (Rank 3 = +20% + 1 Free Shield Pip) vs Vasco (Rank 2 = +20%). Highest rank wins!
     let shieldCapacityBonus = 0;
-    if (assignedCrewIds.includes('omari_hassan')) {
-      shieldCapacityBonus = 60;
-    } else if (assignedCrewIds.includes('vasco')) {
-      shieldCapacityBonus = 40;
+    let freeShieldPower = 0;
+    if (has('omari_hassan')) {
+      shieldCapacityBonus = 20;
+      freeShieldPower = 1;
+    } else if (has('vasco')) {
+      shieldCapacityBonus = 20;
     }
 
-    // Cargo Payloads: Sam Coe (Rank 2 = +20%)
-    let cargoBonusPercent = 0;
-    if (assignedCrewIds.includes('sam_coe')) {
-      cargoBonusPercent = 20;
-    }
+    // Cargo Payloads: Sam Coe (Rank 2 = +10%)
+    const cargoBonusPercent = has('sam_coe') ? 10 : 0;
 
-    // Grav Jump Fuel: Sarah Morgan (Astrodynamics 4 = -50% fuel)
-    let gravFuelDiscount = 0;
-    let jumpRangeBonus = 0;
-    if (assignedCrewIds.includes('sarah_morgan')) {
-      gravFuelDiscount = 50;
-      jumpRangeBonus = 30;
-    }
+    // Grav Jump Fuel: Sarah Morgan (Astrodynamics 4 = -30% fuel, +30% range)
+    const gravFuelDiscount = has('sarah_morgan') ? 30 : 0;
+    const jumpRangeBonus = has('sarah_morgan') ? 30 : 0;
 
-    // Particle Beam Weapons: Barrett (Rank 3 = +15%) vs Andreja (Rank 1 = +5%)
+    // Particle Beam Weapon Systems (Ship): Barrett (Rank 3 = +15%) vs Marika Boros (Rank 1 = +5%)
     let particleDamageBonus = 0;
-    if (assignedCrewIds.includes('barrett')) {
+    if (has('barrett')) {
       particleDamageBonus = 15;
-    } else if (assignedCrewIds.includes('andreja')) {
+    } else if (has('marika_boros')) {
       particleDamageBonus = 5;
     }
 
-    // Energy / Laser Weapons
-    let energyDamageBonus = 0;
-    if (assignedCrewIds.includes('andreja')) energyDamageBonus = 10;
-    else if (assignedCrewIds.includes('sarah_morgan')) energyDamageBonus = 10;
+    // Energy Weapon Systems (Ship): Andreja (Rank 2 = +10%)
+    const energyDamageBonus = has('andreja') ? 10 : 0;
 
-    // Ballistics & Missiles
-    let ballisticDamageBonus = 0;
-    let missileDamageBonus = 0;
-    if (assignedCrewIds.includes('gideon_aker')) {
-      ballisticDamageBonus = 10;
-      missileDamageBonus = 10;
-    }
+    // Ballistics, Missiles & EM (Ship)
+    const ballisticDamageBonus = has('gideon_aker') ? 10 : 0;
+    const missileDamageBonus = has('gideon_aker') ? 10 : 0;
+    const emDamageBonus = has('vasco') ? 5 : 0;
 
-    // Repair Rate
+    // Starship Engineering (Repair Speed): Barrett (Rank 4 = +20%) vs Omari (Rank 1 = +5%)
     let repairRateBonus = 0;
-    if (assignedCrewIds.includes('barrett')) {
-      repairRateBonus = 25;
-    } else if (assignedCrewIds.includes('omari_hassan')) {
-      repairRateBonus = 10;
+    if (has('barrett')) {
+      repairRateBonus = 20;
+    } else if (has('omari_hassan')) {
+      repairRateBonus = 5;
     }
 
     return {
       bonusReactorPower,
       freeEnginePower,
+      freeShieldPower,
       topSpeedBonusPercent,
       shieldCapacityBonus,
       cargoBonusPercent,
@@ -226,6 +225,7 @@ export const StarfieldCrewBuffCalculator: React.FC = () => {
       energyDamageBonus,
       ballisticDamageBonus,
       missileDamageBonus,
+      emDamageBonus,
       repairRateBonus
     };
   }, [assignedCrewIds]);
@@ -248,7 +248,7 @@ export const StarfieldCrewBuffCalculator: React.FC = () => {
               Crew Assignment Buff Calculator
             </h2>
             <p className="text-slate-400 text-sm max-w-2xl mt-1">
-              Select and assign up to 8 crew officers. Calculates non-stacking crew rules, bonus auxiliary reactor power, free engine pips, +60% shield capacity, and weapon system multipliers.
+              Assign up to 8 crew officers. Models non-stacking crew skill rules, bonus reactor power, free engine and shield pips, +20% shield capacity, and weapon system multipliers.
             </p>
           </div>
 
@@ -270,9 +270,9 @@ export const StarfieldCrewBuffCalculator: React.FC = () => {
         </div>
 
         {/* Ship Command Rank Selector */}
-        <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+        <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="text-slate-400">Player Ship Command Skill Rank (Social Tree):</span>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {[0, 1, 2, 3, 4].map(rank => (
               <button
                 key={rank}
@@ -301,27 +301,31 @@ export const StarfieldCrewBuffCalculator: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-2.5">
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">Auxiliary Reactor</div>
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Bonus Reactor</div>
                 <div className="text-2xl font-black text-amber-400 mt-1">+{buffs.bonusReactorPower} Pwr</div>
-                <div className="text-[10px] text-slate-500">Vasco Fusion</div>
+                <div className="text-[10px] text-slate-500">Vasco / Andromeda</div>
               </div>
 
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">Free Engine Power</div>
-                <div className="text-2xl font-black text-emerald-400 mt-1">+{buffs.freeEnginePower} Pip</div>
-                <div className="text-[10px] text-slate-500">Sam Coe Piloting</div>
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Free System Pips</div>
+                <div className="text-2xl font-black text-emerald-400 mt-1">
+                  +{buffs.freeEnginePower + buffs.freeShieldPower} Pip{(buffs.freeEnginePower + buffs.freeShieldPower) === 1 ? '' : 's'}
+                </div>
+                <div className="text-[10px] text-slate-500">
+                  {buffs.freeEnginePower} Eng / {buffs.freeShieldPower} Shd
+                </div>
               </div>
 
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
                 <div className="text-[10px] text-slate-400 uppercase font-semibold">Shield Capacity</div>
                 <div className="text-2xl font-black text-cyan-400 mt-1">+{buffs.shieldCapacityBonus}%</div>
-                <div className="text-[10px] text-slate-500">Omari / Vasco</div>
+                <div className="text-[10px] text-slate-500">Omari R3 / Vasco R2</div>
               </div>
 
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
                 <div className="text-[10px] text-slate-400 uppercase font-semibold">Cargo Expansion</div>
                 <div className="text-2xl font-black text-purple-400 mt-1">+{buffs.cargoBonusPercent}%</div>
-                <div className="text-[10px] text-slate-500">Sam Coe Payloads</div>
+                <div className="text-[10px] text-slate-500">Sam Coe Payloads 2</div>
               </div>
             </div>
 
@@ -333,24 +337,34 @@ export const StarfieldCrewBuffCalculator: React.FC = () => {
               </div>
 
               <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-between">
-                <span className="text-slate-300">Grav Jump Fuel Discount:</span>
-                <span className="font-bold text-amber-400">-{buffs.gravFuelDiscount}%</span>
+                <span className="text-slate-300">Grav Jump Fuel / Range:</span>
+                <span className="font-bold text-amber-400">-{buffs.gravFuelDiscount}% Fuel / +{buffs.jumpRangeBonus}% LY</span>
               </div>
 
               <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-between">
-                <span className="text-slate-300">Particle Beam Weapon Multiplier:</span>
+                <span className="text-slate-300">Particle Beam Ship DMG:</span>
                 <span className="font-bold text-cyan-400">+{buffs.particleDamageBonus}%</span>
               </div>
 
               <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-between">
-                <span className="text-slate-300">Ship System Repair Recovery Speed:</span>
+                <span className="text-slate-300">Energy / Ballistic / Missile / EM:</span>
+                <span className="font-bold text-slate-200">
+                  +{buffs.energyDamageBonus}% / +{buffs.ballisticDamageBonus}% / +{buffs.missileDamageBonus}% / +{buffs.emDamageBonus}%
+                </span>
+              </div>
+
+              <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-between">
+                <span className="text-slate-300">Ship System Repair Speed:</span>
                 <span className="font-bold text-purple-400">+{buffs.repairRateBonus}%</span>
               </div>
             </div>
 
             {/* Crew Stacking Note */}
-            <div className="p-3 bg-amber-950/20 border border-amber-500/30 rounded-xl text-[11px] text-slate-300 leading-relaxed">
-              <strong className="text-amber-400">Stacking Rule:</strong> Duplicate crew skills do not stack with each other (e.g. Omari's Shield Systems 3 overrides Vasco's Shield Systems 2), but they DO stack with the player's personal perks!
+            <div className="p-3 bg-amber-950/20 border border-amber-500/30 rounded-xl text-[11px] text-slate-300 leading-relaxed flex gap-2">
+              <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <strong className="text-amber-400">Stacking Rule:</strong> Duplicate crew skills do not stack with each other (only the highest rank applies, e.g. Omari&apos;s Shield Systems 3 overrides Vasco&apos;s Rank 2, and Vasco/Andromeda Aneutronic Fusion stays +1), but crew ranks stack with the player&apos;s personal skills.
+              </div>
             </div>
           </div>
         </div>
@@ -393,8 +407,8 @@ export const StarfieldCrewBuffCalculator: React.FC = () => {
                     </div>
 
                     <div className={`px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 flex items-center gap-1.5 ${
-                      isAssigned 
-                        ? 'bg-cyan-500 text-slate-950' 
+                      isAssigned
+                        ? 'bg-cyan-500 text-slate-950'
                         : 'bg-slate-950 border border-slate-800 text-slate-400'
                     }`}>
                       {isAssigned ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -402,7 +416,7 @@ export const StarfieldCrewBuffCalculator: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Skills Pills */}
+                  {/* Skills */}
                   <div className="flex flex-wrap gap-1.5 mt-2.5">
                     {crew.skills.map((s, i) => (
                       <span key={i} className="px-2 py-0.5 rounded text-[10px] bg-slate-950 border border-slate-800 text-slate-300">

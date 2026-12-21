@@ -257,12 +257,12 @@ const SKILL_DATABASE: StarfieldSkill[] = [
     name: 'Stealth',
     category: 'physical',
     tier: 1,
-    description: 'Adds a stealth detection bar and amplifies suppressed sneak attack damage.',
+    description: 'Adds a stealth detection bar and boosts suppressed sneak attack damage.',
     ranks: [
-      'Rank 1: Adds a Stealth Meter; 25% harder to detect; suppressed +3x sneak.',
-      'Rank 2: Up to 50% harder to detect; suppressed sneak attacks do 2.5x.',
-      'Rank 3: Up to 75% harder to detect; suppressed sneak attacks do 3x.',
-      'Rank 4: Up to 100% harder to detect; opening doors makes no noise.'
+      'Rank 1: Adds a Stealth Meter; 25% more difficult to detect; suppressed weapons do 5% more sneak attack damage.',
+      'Rank 2: 50% more difficult to detect; suppressed weapons do 10% more sneak attack damage.',
+      'Rank 3: 75% more difficult to detect; suppressed weapons do 15% more sneak attack damage.',
+      'Rank 4: 100% more difficult to detect; opening doors no longer alerts enemies; suppressed weapons do 20% more sneak attack damage.'
     ]
   }
 ];

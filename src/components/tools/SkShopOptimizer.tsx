@@ -64,19 +64,19 @@ export default function SkShopOptimizer() {
   const [bundles, setBundles] = useState<Bundle[]>(PRESET_BUNDLES);
   const [activeTab, setActiveTab] = useState<string>('monthly_hero');
 
-  // Benchmark weights (in Ruby-equivalents):
-  // 1 Ticket = 100 Rubies
-  // 100 Keys = 120 Rubies (1.2 per key)
-  // 1 Million Gold = 300 Rubies
-  // 1 Reforge Stone = 50 Rubies
+  // Benchmark weights (in Ruby-equivalents based on standard shop exchange rates):
+  // 1 Summon Ticket = 100 Rubies
+  // 100 Keys = 50 Rubies (0.50 rubies per key)
+  // 1 Million Gold = 120 Rubies
+  // 1 Reforge Stone = 25 Rubies
   // Base dollar value: 100 Rubies = $1.00 USD baseline
 
   const evaluatedBundles = useMemo(() => {
     return bundles.map(b => {
       const ticketVal = b.tickets * 100;
-      const keyVal = b.keys * 1.2;
-      const goldVal = b.goldMillions * 300;
-      const stoneVal = b.reforgeStones * 50;
+      const keyVal = b.keys * 0.5;
+      const goldVal = b.goldMillions * 120;
+      const stoneVal = b.reforgeStones * 25;
       const totalRubyEquivalent = Math.round(b.rubies + ticketVal + keyVal + goldVal + stoneVal);
 
       // Baseline dollar value is $1.00 per 100 rubies

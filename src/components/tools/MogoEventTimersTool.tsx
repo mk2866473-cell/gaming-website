@@ -6,30 +6,130 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Clock, Calendar, Info } from 'lucide-react';
 
-function getNextDailyUtcReset(nowMs: number): Date {
-  const now = new Date(nowMs);
-  return new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0, 0)
-  );
+/**
+ * Checks whether US Eastern Time (America/New_York) is observing Daylight Saving Time (EDT, UTC-4)
+ * vs Eastern Standard Time (EST, UTC-5) for the given timestamp.
+ * Quick Wins / Daily Reset typically occurs around 9:00 AM Eastern Time (~13:00 UTC during EDT, ~14:00 UTC during EST;
+ * Quick Wins itself often remains anchored near 13:00 UTC / 8:00 AM EST - 9:00 AM EDT).
+ */
+function isUsEasternDst(date: Date): boolean {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      timeZoneName: 'short',
+    }).formatToParts(date);
+    const tzName = parts.find((p) => p.type === 'timeZoneName')?.value;
+    if (tzName === 'EDT') return true;
+    if (tzName === 'EST') return false;
+  } catch {
+    // Fallback below if Intl timeZone is unavailable
+  }
+
+  // Fallback US DST rule: 2nd Sunday of March 07:00 UTC to 1st Sunday of November 06:00 UTC
+  const year = date.getUTCFullYear();
+  const marchFirst = new Date(Date.UTC(year, 2, 1));
+  const dstStartDay = 1 + ((7 - marchFirst.getUTCDay()) % 7) + 7; // 2nd Sunday
+  const dstStartMs = Date.UTC(year, 2, dstStartDay, 7, 0, 0, 0);
+
+  const novFirst = new Date(Date.UTC(year, 10, 1));
+  const dstEndDay = 1 + ((7 - novFirst.getUTCDay()) % 7); // 1st Sunday
+  const dstEndMs = Date.UTC(year, 10, dstEndDay, 6, 0, 0, 0);
+
+  const ms = date.getTime();
+  return ms >= dstStartMs && ms < dstEndMs;
 }
 
-function getNextWeeklyUtcReset(nowMs: number): Date {
+function getDailyResetUtcHour(date: Date): number {
+  // 09:00 AM US Eastern Time -> 13:00 UTC during EDT (DST), 14:00 UTC during EST (Standard Time)
+  return isUsEasternDst(date) ? 13 : 14;
+}
+
+function getNextDailyReset(nowMs: number): { target: Date; utcHour: number; isDst: boolean } {
   const now = new Date(nowMs);
-  const utcDay = now.getUTCDay(); // 0 = Sun, 1 = Mon, ...
-  const daysUntilMonday = utcDay === 1 ? 7 : (8 - utcDay) % 7;
-  let target = Date.UTC(
+  const utcHourToday = getDailyResetUtcHour(now);
+  const todayTargetMs = Date.UTC(
     now.getUTCFullYear(),
     now.getUTCMonth(),
-    now.getUTCDate() + daysUntilMonday,
-    0,
+    now.getUTCDate(),
+    utcHourToday,
     0,
     0,
     0
   );
-  if (target <= nowMs) {
-    target += 7 * 24 * 60 * 60 * 1000;
+
+  if (nowMs < todayTargetMs) {
+    return {
+      target: new Date(todayTargetMs),
+      utcHour: utcHourToday,
+      isDst: isUsEasternDst(now),
+    };
   }
-  return new Date(target);
+
+  const tomorrowSample = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 12, 0, 0, 0)
+  );
+  const utcHourTomorrow = getDailyResetUtcHour(tomorrowSample);
+  const tomorrowTargetMs = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate() + 1,
+    utcHourTomorrow,
+    0,
+    0,
+    0
+  );
+
+  return {
+    target: new Date(tomorrowTargetMs),
+    utcHour: utcHourTomorrow,
+    isDst: isUsEasternDst(tomorrowSample),
+  };
+}
+
+function getNextWeeklyReset(nowMs: number): { target: Date; utcHour: number } {
+  const now = new Date(nowMs);
+  const utcDay = now.getUTCDay(); // 0 = Sun, 1 = Mon, ...
+  const daysToMonday = (8 - utcDay) % 7;
+
+  const candidateDay = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysToMonday, 12, 0, 0, 0)
+  );
+  let utcHour = getDailyResetUtcHour(candidateDay);
+  let targetMs = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate() + daysToMonday,
+    utcHour,
+    0,
+    0,
+    0
+  );
+
+  if (targetMs <= nowMs) {
+    const nextWeekDay = new Date(
+      Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate() + daysToMonday + 7,
+        12,
+        0,
+        0,
+        0
+      )
+    );
+    utcHour = getDailyResetUtcHour(nextWeekDay);
+    targetMs = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() + daysToMonday + 7,
+      utcHour,
+      0,
+      0,
+      0
+    );
+  }
+
+  return { target: new Date(targetMs), utcHour };
 }
 
 function formatDuration(diffMs: number, includeDays = false): string {
@@ -93,19 +193,22 @@ export default function MogoEventTimersTool() {
     nextDailyLocal,
     nextWeeklyLocal,
     currentUtcLabel,
+    dailyUtcLabel,
+    weeklyUtcLabel,
+    dstLabel,
   } = useMemo(() => {
-    const nextDaily = getNextDailyUtcReset(nowMs);
-    const nextWeekly = getNextWeeklyUtcReset(nowMs);
+    const nextDaily = getNextDailyReset(nowMs);
+    const nextWeekly = getNextWeeklyReset(nowMs);
     const nowDate = new Date(nowMs);
 
     return {
-      dailyCountdown: formatDuration(nextDaily.getTime() - nowMs, false),
-      weeklyCountdown: formatDuration(nextWeekly.getTime() - nowMs, true),
-      nextDailyLocal: nextDaily.toLocaleTimeString([], {
+      dailyCountdown: formatDuration(nextDaily.target.getTime() - nowMs, false),
+      weeklyCountdown: formatDuration(nextWeekly.target.getTime() - nowMs, true),
+      nextDailyLocal: nextDaily.target.toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
       }),
-      nextWeeklyLocal: nextWeekly.toLocaleString([], {
+      nextWeeklyLocal: nextWeekly.target.toLocaleString([], {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
@@ -113,6 +216,11 @@ export default function MogoEventTimersTool() {
         minute: '2-digit',
       }),
       currentUtcLabel: nowDate.toISOString().slice(11, 19) + ' UTC',
+      dailyUtcLabel: `~${nextDaily.utcHour}:00 UTC Daily (${nextDaily.isDst ? 'EDT' : 'EST'})`,
+      weeklyUtcLabel: `Monday ~${nextWeekly.utcHour}:00 UTC`,
+      dstLabel: nextDaily.isDst
+        ? 'US DST active (EDT): 13:00 UTC (~9:00 AM EDT)'
+        : 'US Standard Time (EST): ~13:00–14:00 UTC (8–9 AM EST)',
     };
   }, [nowMs]);
 
@@ -123,14 +231,14 @@ export default function MogoEventTimersTool() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-red-500/20 text-red-300 border border-red-500/30">
-              Live UTC Reset Clock
+              DST-Aware Reset Clock (~13:00–14:00 UTC)
             </span>
             <h2 className="text-2xl font-bold text-white flex items-center gap-2 mt-2">
               <Clock className="w-6 h-6 text-red-400" />
-              Monopoly GO Reset & Event Timers
+              Monopoly GO Reset &amp; Event Timers
             </h2>
             <p className="text-sm text-zinc-300 mt-1">
-              Live countdowns to Monopoly GO&apos;s fixed daily and weekly UTC resets calculated from your clock, plus variable in-game flash event guidance.
+              Live countdowns to Monopoly GO&apos;s daily Quick Wins &amp; weekly milestone cycle resets (~13:00 UTC during US DST / ~14:00 UTC during Standard Time), plus variable in-game flash event guidance.
             </p>
           </div>
           <div className="bg-zinc-950/80 border border-zinc-800 rounded-lg px-4 py-2.5 text-left md:text-right shrink-0">
@@ -138,23 +246,24 @@ export default function MogoEventTimersTool() {
             <div className="text-base font-bold font-mono tabular-nums text-white mt-0.5">
               {currentUtcLabel}
             </div>
+            <div className="text-[10px] text-zinc-400 mt-0.5">{dstLabel}</div>
           </div>
         </div>
       </div>
 
-      {/* Fixed Live Countdowns */}
+      {/* Daily & Weekly Reset Countdowns */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-5 rounded-xl border bg-red-950/20 border-red-500/40 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-zinc-400 font-mono">Fixed Daily Reset</span>
+            <div className="flex items-center justify-between mb-2 gap-2">
+              <span className="text-xs text-zinc-400 font-mono">Quick Wins &amp; Daily Reset</span>
               <span className="text-xs px-2.5 py-0.5 rounded font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700">
-                00:00 UTC Daily
+                {dailyUtcLabel}
               </span>
             </div>
             <h3 className="text-base font-bold text-white">Next Daily Reset</h3>
             <p className="text-xs text-zinc-300 mt-1">
-              Daily Treats, gift shop refresh, and daily UTC cycle rollover. Resets at {nextDailyLocal} in your local time.
+              Quick Wins daily tasks and primary reset cycle (~13:00 UTC in EDT, ~14:00 UTC in EST; Quick Wins often locks at 13:00 UTC / 8–9 AM Eastern). Next window: {nextDailyLocal} local time.
             </p>
           </div>
 
@@ -171,10 +280,10 @@ export default function MogoEventTimersTool() {
 
         <div className="p-5 rounded-xl border bg-zinc-950/80 border-zinc-700 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-zinc-400 font-mono">Fixed Weekly Reset</span>
+            <div className="flex items-center justify-between mb-2 gap-2">
+              <span className="text-xs text-zinc-400 font-mono">Weekly Quick Wins Reset</span>
               <span className="text-xs px-2.5 py-0.5 rounded font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700">
-                Monday 00:00 UTC
+                {weeklyUtcLabel}
               </span>
             </div>
             <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -182,7 +291,7 @@ export default function MogoEventTimersTool() {
               Next Weekly Event Reset
             </h3>
             <p className="text-xs text-zinc-300 mt-1">
-              Weekly milestone cycle rollover. Resets on {nextWeeklyLocal} in your local time.
+              Weekly Quick Wins progress bar rollover aligned with the Monday ~13:00–14:00 UTC cycle. Resets on {nextWeeklyLocal} in your local time.
             </p>
           </div>
 
@@ -203,7 +312,7 @@ export default function MogoEventTimersTool() {
         <div className="flex items-start gap-2 text-xs text-zinc-400 bg-zinc-950/60 border border-zinc-800 rounded-lg p-3">
           <Info className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
           <span>
-            Flash events and special mini-events do not run on a permanently fixed global timer — Scopely rotates them dynamically by album season and tournament cycle. No simulated countdown is shown below.
+            Flash events and special mini-events do not run on a permanently fixed global timer — Scopely rotates them dynamically by album season and tournament cycle. Note: Daily Treats reset individually based on local login/midnight, while Quick Wins &amp; main reset cycles follow ~13:00 UTC (accounting for DST). No simulated flash countdown is shown below.
           </span>
         </div>
 

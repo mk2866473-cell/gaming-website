@@ -3324,8 +3324,8 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Topping Set Bonus & Cooldown Threshold Math',
-      details: 'Total Stat Boost = Main Stat Sum + Substat Sum + Set Bonus (5-set Swift Chocolate grants +5% CD, 5-set Solid Almond grants +5% DMG Resist).\n\nWorked Example 1: 5x Swift Chocolate (+3% CD each) with a +5% set bonus gives 15% + 5% = 20% total Cooldown bonus.\nWorked Example 2: To hit a 3s start on a 15s skill, you typically need 22.3% total Cooldown (including substat rolls).',
-      mathSnippet: 'Total_Bonus = Main_Stats + Sub_Stats + Set_Bonus'
+      details: 'Total Stat Boost = Main Stat Sum + Substat Sum + Set Bonus (5-set Swift Chocolate grants +3% CD, 5-set Searing Raspberry grants +10% ATK, 5-set Solid Almond grants +5% DMG Resist). Damage reduction from DEF is calculated as DEF / (DEF + 3000), stacking multiplicatively with DMG Resist.\n\nWorked Example 1: 5x Swift Chocolate (+4% CD main stat each) with a +3% 5-set bonus gives 20% + 3% = 23% total Cooldown bonus before substats.\nWorked Example 2: A cookie with 30,000 DEF has 30,000 / (30,000 + 3,000) = 90.9% mitigation factor against unpenetrated hits.',
+      mathSnippet: 'Mitigated_DMG = Raw_DMG × (1 - DMG_Resist%) × (3000 / (DEF + 3000))'
     },
     faqs: [
       { question: 'What is the minimum Cooldown for a 3-second Arena start?', answer: 'Most 4-second base CD skills require 24.1% total Cooldown (including Jelly Watch) to start cast at 3 seconds into the match.' },
@@ -3401,18 +3401,18 @@ export const TOOLS: ToolItem[] = [
     howToGuide: {
       overview: 'Input current cookie level, skill level, and target level to view detailed EXP Jelly and Skill Powder requirements.',
       steps: [
-        { title: 'Enter Current & Target Level', description: 'Specify starting level and desired target level (up to 80).' },
+        { title: 'Enter Current & Target Level', description: 'Specify starting level and desired target level (up to Level 100).' },
         { title: 'Select Cookie Class', description: 'Choose Charge, Defense, Magic, Ambush, Ranged, Bomber, Support, or Healing for Skill Powders.' },
         { title: 'View Resource Breakdown', description: 'See exact counts for Level 1–10 EXP Jellies and Refined/Pristine Skill Powders.' }
       ]
     },
     formulaExplained: {
       title: 'EXP & Powder Scaling Matrix',
-      details: 'EXP EXP(Lv) increases exponentially per bracket. Skill Powders transition from Regular (Lv 1-20) -> Refined (Lv 21-40) -> Pristine (Lv 41-80).\n\nWorked Example 1: Leveling from 1 to 60 requires approx 2.5M EXP points, while 60 to 80 requires an additional 10M+ EXP.\nWorked Example 2: One talent upgrade from Level 79 to 80 requires 20 Pristine Skill Powders and 150,000 Mora.',
+      details: 'EXP(Lv) increases exponentially per bracket up to Level 100. Skill Powders transition from Regular (Lv 1-20) -> Refined (Lv 21-40) -> Pristine (Lv 41-100).\n\nWorked Example 1: Leveling from 1 to 80 requires approx 12.8M EXP points, while pushing to Level 100 requires high-density Concentrated EXP Jellies.\nWorked Example 2: One talent upgrade past Level 80 requires Pristine Skill Powders and high-tier coins.',
       mathSnippet: 'Total_EXP = Sum(EXP_Cost_Per_Level)'
     },
     faqs: [
-      { question: 'How many EXP Jellies are needed for Level 1 to 80?', answer: 'Upgrading a cookie from Level 1 to Level 80 requires approximately 12.8 million total EXP points (or ~20,000 Level 4 EXP Jellies).' },
+      { question: 'What is the maximum Cookie level and Skill level in CRK?', answer: 'The maximum level cap for both Cookies and Skills is Level 100.' },
       { question: 'Where is the best place to farm Skill Powders?', answer: 'The Daily Bounties in the World Exploration menu are the primary source of Skill Powders, rotating by class every day.' },
       { question: 'What are Soulcores used for?', answer: 'Soulcores are used for the Ascension system (stars 6–10) once a cookie has reached 5-star Promotion.' }
     ],
@@ -3441,21 +3441,21 @@ export const TOOLS: ToolItem[] = [
     h1: 'Cookie Run: Kingdom Gacha Pity & Gem Budget Planner',
     canonicalPath: '/tools/crk-pity-planner',
     howToGuide: {
-      overview: 'Enter your stored Crystals and Cutters to calculate total pulls and probability of hitting 250 hard pity.',
+      overview: 'Enter your stored Crystals and Cutters to calculate total pulls and probability of hitting 100 Featured Banner or 250 Nether-Gacha hard pity.',
       steps: [
         { title: 'Input Currency', description: 'Enter current Crystals, Special Cutters, and Standard Cutters.' },
-        { title: 'Select Banner Type', description: 'Choose Featured Epic/Super Epic or Nether-Gacha (Ancient/Beast).' },
+        { title: 'Select Banner Type', description: 'Choose Featured Epic (100 hard pity) or Nether-Gacha (250 hard pity).' },
         { title: 'Analyze Odds', description: 'View probability curves, guaranteed pity milestone dates, and mileage returns.' }
       ]
     },
     formulaExplained: {
       title: 'Pity & Probability Formula',
-      details: 'Pulls = (Crystals / 300) + Cutters. Cumulative Probability P(At least 1 success) = 1 - (1 - Drop_Rate)^Pulls. Hard pity triggers at 250 pulls.\n\nWorked Example 1: 30,000 Crystals provide 100 pulls, giving a ~45% chance of pulling a featured Epic (0.582% rate) before pity.\nWorked Example 2: Reaching 250 pulls guarantees the featured Ancient/Beast cookie, regardless of previous RNG outcomes.',
+      details: 'Pulls = (Crystals / 300) + Cutters. Cumulative Probability P(At least 1 success) = 1 - (1 - Drop_Rate)^Pulls. Featured Epic Banners feature a 100-pull hard pity (30,000 Crystals), while Nether-Gacha uses 250 pulls.\n\nWorked Example 1: 30,000 Crystals provide 100 pulls, reaching the 100-pull hard pity guarantee for the featured Epic cookie banner.\nWorked Example 2: Reaching 250 pulls guarantees the featured Ancient/Beast cookie in Nether-Gacha events.',
       mathSnippet: 'P(Success) = 1 - (1 - Rate)^Pulls'
     },
     faqs: [
-      { question: 'How many Crystals are needed for 250 hard pity?', answer: '250 pulls cost 75,000 Crystals (at 300 Crystals per pull), assuming no Cookie Cutters are used.' },
-      { question: 'Does pity reset if I pull the cookie early?', answer: 'For standard banners, no, the hard pity counter at 250 is usually for a one-time guarantee or reward cycle. Check the specific banner rules for Nether-Gacha.' },
+      { question: 'What is the hard pity for Featured Cookie Banners?', answer: 'Featured Epic banners guarantee the featured cookie at 100 pulls (30,000 Crystals or 100 Special Cookie Cutters). Nether-Gacha events maintain a 250-pull pity.' },
+      { question: 'Does pity reset if I pull the cookie early?', answer: 'On banners with milestone-based pity, pulling early does not deduct your progress toward guaranteed chest rewards. Always check active banner rules.' },
       { question: 'What is the "Soulstone" rate?', answer: 'Featured cookies have a separate rate for individual Soulstones (usually ~8%), which help you promote the cookie even if you don\'t pull the full character.' }
     ],
     proTips: [
@@ -3777,22 +3777,22 @@ export const TOOLS: ToolItem[] = [
     h1: 'Monopoly GO Album Sticker & Duplicate Vault Tracker',
     canonicalPath: '/tools/mogo-sticker-tracker',
     howToGuide: {
-      overview: 'Mark owned and duplicate stickers across Sets 1 to 21 to view completion percentage and total vault stars.',
+      overview: 'Enter duplicate sticker counts across star tiers and mark owned progress across your seasonal album sets (1–21).',
       steps: [
-        { title: 'Select Album Set', description: 'Choose Sets 1 through 21 (e.g. Monopoly Games / Marvel GO).' },
-        { title: 'Check Off Stickers', description: 'Toggle owned stickers and input duplicate count (+1, +2, +3).' },
-        { title: 'View Vault Stars', description: 'Check remaining stars required for the 800-Star Wild Sticker Vault.' }
+        { title: 'Choose Target Vault', description: 'Pick the 250★ Orange, 450★ Blue, or 700★ Gold Safe Vault tier.' },
+        { title: 'Enter Duplicates', description: 'Input regular (1★–5★) and Gold duplicate counts (Gold = 2× vault stars).' },
+        { title: 'Track Album Sets', description: 'Record cards collected per set (9 stickers per set) for seasonal progress.' }
       ]
     },
     formulaExplained: {
       title: 'Vault Star Value Math',
-      details: 'Vault Stars = Sum(Duplicate_Count × Sticker_Star_Rating). 1-star duplicate = 1 pt, 5-star duplicate = 5 pts. Gold stickers yield double star value.\n\nWorked Example 1: Having 10x 1-star duplicates and 2x 5-star duplicates gives 10*1 + 2*5 = 20 vault stars.\nWorked Example 2: A single 5-star Gold duplicate is worth 10 stars towards your 800-star Wild Vault goal.',
-      mathSnippet: 'Total_Stars = Sum(Dupes × Star_Rating)'
+      details: 'Vault Stars = Sum(Duplicate_Count × Sticker_Star_Rating × (2 if Gold else 1)). Current Monopoly GO Vault tiers unlock at 250★, 450★, and 700★.\n\nWorked Example 1: Having 10× 1-star duplicates and 2× 5-star duplicates gives 10×1 + 2×5 = 20 vault stars.\nWorked Example 2: A single 5-star Gold duplicate counts as 10 stars toward the 700-star Gold Safe Vault.',
+      mathSnippet: 'Total_Stars = Sum(Dupes × Star_Rating × (Gold ? 2 : 1))'
     },
     faqs: [
-      { question: 'When is the best time to open the 800-Star Vault in Monopoly GO?', answer: 'Open the 800-Star Vault during a Sticker Boom flash event (+50% extra stickers per pack) to maximize new cards and wild sticker value.' },
-      { question: 'Do Gold stickers count for more stars?', answer: 'Yes, Gold stickers are worth double their star rating when traded in for vault rewards (e.g., a 4-star Gold is worth 8 stars).' },
-      { question: 'What is a Wild Sticker?', answer: 'A Wild Sticker allows you to choose ANY missing sticker from your current album, including Gold stickers, to complete a set.' }
+      { question: 'When is the best time to open the 700-Star Gold Safe Vault?', answer: 'Wait until a Sticker Boom flash event (+50% extra stickers per pack) so packs inside the 700-star vault yield more cards.' },
+      { question: 'Do Gold stickers count for more stars?', answer: 'Yes, Gold duplicates are worth double their star rating in the vault (e.g., a 4-star Gold = 8 stars, a 5-star Gold = 10 stars).' },
+      { question: 'What is a Wild Sticker?', answer: 'A Wild Sticker lets you pick any missing sticker from your current album, including Golds, though availability rotates by event and vault season.' }
     ],
     proTips: [
       'Save your 5-star duplicates for Golden Blitz trading windows or 1:1 direct trades rather than turning them into vault stars.'
@@ -3827,14 +3827,14 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Sticker Trade Value Index',
-      details: '1x 5★ Regular = 1x 5★ Regular OR ~15-20 Stars | 1x 5★ Gold = 2x 5★ Regular (during Golden Blitz event).\n\nWorked Example 1: Trading a Room to Rent (4-star) for 12 stars is considered a standard fair trade ratio (3:1).\nWorked Example 2: During Golden Blitz, you can trade 1x 5-star Gold sticker for 2x 5-star Regular stickers or approx 30-40 stars.',
-      mathSnippet: 'Trade_Fairness = Offered_Star_Value / Target_Market_Value'
+      title: 'Community Trade Value Estimate',
+      details: 'Vault parity treats Golds at 2× star value (4★ Gold = 8★, 5★ Gold = 10★). Daily regular trades are capped at 5 sends/day, with 5 separate Golden Blitz sends reserved ONLY for the 2 featured Golds during an active Blitz.\n\nNote: Star-for-sticker ratios (like 15–25 stars for a 5★ card) are community estimates based on player demand, not fixed official rates.',
+      mathSnippet: 'Vault_Star_Ratio = Offered_Vault_Stars / Requested_Vault_Stars'
     },
     faqs: [
-      { question: 'How does Safe Exchange work in Monopoly GO?', answer: 'When sending a sticker trade, toggle "Make an exchange!" in-game so both players must accept the proposal before stickers leave your inventory.' },
-      { question: 'Can you trade Gold stickers anytime?', answer: 'No, Gold stickers can only be traded during limited-time "Golden Blitz" events, and only specific Gold stickers are tradeable each time.' },
-      { question: 'What is a fair star price for a 5-star sticker?', answer: 'The market rate usually fluctuates between 15 and 25 stars for a single non-gold 5-star sticker depending on rarity and demand.' }
+      { question: 'How does Safe Exchange work in Monopoly GO?', answer: 'Toggle "Make an exchange!" before sending so both players confirm the proposal. Exchanges still count toward your 5 daily regular sends (or 5 Gold sends during Blitz).' },
+      { question: 'Can you trade Gold stickers anytime?', answer: 'No, Gold stickers cannot be traded normally. During a Golden Blitz event, only 2 featured Gold stickers become tradeable (max 5 sends).' },
+      { question: 'How many stickers can you send per day?', answer: 'You get 5 regular sticker sends per day, plus up to 5 separate Golden Blitz sends when a Blitz event is live.' }
     ],
     proTips: [
       'Always use in-game Safe Exchange when trading with players outside your trusted friends list.'
@@ -3953,9 +3953,9 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Bank Heist & Shutdown Protection Math',
-      details: 'Large Bank Heist steals ~15-25% of unspent cash. Rebuilding a destroyed landmark costs 50% of its original upgrade cash.\n\nWorked Example 1: If your landmark upgrade costs 10 Million, repairing it after a Shutdown costs exactly 5 Million.\nWorked Example 2: Holding 100 Million cash with 0 shields puts you at risk of losing 25 Million in a single Mega Heist.',
-      mathSnippet: 'Rebuild_Cost = Base_Upgrade_Cost × 0.50'
+      title: 'Shutdown Defense vs Bank Heist Mechanics',
+      details: 'Shields block Landmark Shutdown attacks only—they NEVER block Bank Heists. Rebuilding a damaged landmark after an unshielded Shutdown costs 50% of that landmark upgrade price. On a classic 40-tile board with 4 active shield tiles, missing shields take ~10 rolls each on 1x on average. Bank Heist cash stolen scales dynamically with Net Worth, stored cash, and attacker multiplier.',
+      mathSnippet: 'Shutdown_Repair_Cost = Upgrade_Cost × 0.50 | Avg_Rolls_Per_Shield ≈ 10 (at 1x)'
     },
     faqs: [
       { question: 'Is it better to leave landmarks unbuilt to avoid Shutdowns?', answer: 'Yes! If you do not have enough cash to complete the entire board in one sitting, keep cash stored or complete board instantly to prevent attackers from destroying landmarks.' },
@@ -3987,22 +3987,22 @@ export const TOOLS: ToolItem[] = [
     h1: 'Monopoly GO Board Upgrade & Net Worth Cost Planner',
     canonicalPath: '/tools/mogo-upgrade-cost-planner',
     howToGuide: {
-      overview: 'Enter your current board number and net worth to calculate total cash needed to complete the board.',
+      overview: 'Enter your cheapest 1st landmark upgrade cost to estimate total cash required to finish all 25 upgrades on the board.',
       steps: [
-        { title: 'Input Board Number', description: 'Select board level (e.g. Board 50 or Board 150).' },
-        { title: 'Apply Builder\'s Bash', description: 'Toggle -30% or -50% flash event discount.' },
-        { title: 'View Cash Requirement', description: 'See complete cash breakdown for all 5 landmarks and 25 house upgrades.' }
+        { title: 'Input 1st Upgrade Cost', description: 'Check the cheapest initial landmark upgrade on a fresh board.' },
+        { title: 'Apply Builder\'s Bash', description: 'Select the active Builder\'s Bash discount tier (-10% to -50%).' },
+        { title: 'Review 112×–115× Estimate', description: 'Use the 115× safe buffer to finish all 5 landmarks in one sitting.' }
       ]
     },
     formulaExplained: {
-      title: 'Board Upgrade Cost Formula',
-      details: 'Total Board Cost = Base_Board_Cash × (1.12)^Board_Number × (1 - Discount_Percent). Completing 25 house upgrades spawns hotels on all tiles.\n\nWorked Example 1: If Board 10 costs 10M, Board 11 will cost approx 11.2M due to the 12% escalation factor.\nWorked Example 2: During a 50% Builder\'s Bash, a board that normally costs 100M can be completed for just 50M cash.',
-      mathSnippet: 'Final_Board_Cost = Base_Cost × (1.12)^Board_Num × (1 - Discount%)'
+      title: 'Community 112× Board Cost Estimator',
+      details: 'Scopely adjusts exact board prices dynamically based on Net Worth and patches. Community tracking shows finishing all 25 upgrades (5 landmarks × 5 levels) reliably totals ~112× your first upgrade price (115× safe buffer).\n\nWorked Example: If the first landmark upgrade costs $1.0B, clearing the full board takes ~$112B (or ~$78.4B during a -30% Builder\'s Bash).',
+      mathSnippet: 'Est_Board_Cost = First_Upgrade_Cost × 112 × (1 - Discount%)'
     },
     faqs: [
-      { question: 'What is Builder\'s Bash in Monopoly GO?', answer: 'Builder\'s Bash is a flash event that reduces landmark upgrade cash costs by 30% to 50%, allowing you to clear boards for far less cash.' },
-      { question: 'How many upgrades are needed per board?', answer: 'Each board has 5 landmarks, and each landmark requires 5 upgrade levels, totaling 25 upgrades to progress to the next map.' },
-      { question: 'Does Net Worth affect board costs?', answer: 'Directly, no. Board costs are tied to your current Board Number, though higher Net Worth unlocks permanent landmark cost reduction bonuses.' }
+      { question: 'What is Builder\'s Bash in Monopoly GO?', answer: 'Builder\'s Bash is a flash event that discounts landmark upgrades by tiered amounts between 10% and 50%, saving cash when finishing full boards.' },
+      { question: 'How many upgrades are needed per board?', answer: 'Each board has 5 landmarks, and each landmark has 5 upgrade stages, totaling 25 upgrades to move to the next board.' },
+      { question: 'Does Net Worth affect board costs?', answer: 'Yes—board prices scale with Net Worth and game updates, which is why estimating from your live 1st landmark upgrade (×112) is far more accurate than a fixed board formula.' }
     ],
     proTips: [
       'Save your cash and upgrade boards exclusively during Builder\'s Bash or Landmark Rush flash events for bonus dice rewards.'
@@ -4037,9 +4037,9 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Damage Output Calculation',
-      details: 'Total Damage = (Hero ATK × Skill Coefficient) × (1 + Crit DMG) × (1 - Enemy DEF Shred).\n\nWorked Example 1: A hero with 3,000 ATK and a 200% skill coefficient deals 6,000 base damage before modifiers.\nWorked Example 2: If the same hit crits with 100% Crit DMG bonus, total damage becomes 6,000 * (1 + 1.0) = 12,000.',
-      mathSnippet: 'Dmg = (ATK × Coeff) × CritMult × DEFShred'
+      title: 'Seven Knights Damage Mitigation & Buff Formula',
+      details: 'Final Damage = (Hero ATK × Formation Buff × Passive Buffs × Skill Coeff) × [1000 / (1000 + Effective DEF)] × Crit Multiplier × Lethal Multiplier (1.3x) × Damage Amp.\n\nWorked Example 1: A hero with 3,000 ATK in a solo backline (+100% ATK formation) has 6,000 effective ATK. A 200% skill yields 12,000 raw base damage.\nWorked Example 2: Against 1,000 enemy DEF, defense mitigation factor is 1000 / (1000 + 1000) = 0.50 (50% reduction). With Lethal (+30%), damage is 12,000 × 0.50 × 1.30 = 7,800.',
+      mathSnippet: 'Final_Damage = Raw_Power × (1000 / (1000 + DEF)) × Crit × Lethal'
     },
     faqs: [
       { question: 'What is the maximum damage limit in raids?', answer: 'Damage limit depends on boss difficulty; focusing on defense shred is usually more impactful than raw ATK once base stats are optimized.' },
@@ -4073,19 +4073,19 @@ export const TOOLS: ToolItem[] = [
     howToGuide: {
       overview: 'Enter gear piece stats to receive a keep/sell recommendation based on current meta gear standards.',
       steps: [
-        { title: 'Input Gear Details', description: 'Select slot, base stat, and sub-stat values.' },
-        { title: 'Check Set Bonus', description: 'Input gear set.' },
+        { title: 'Input Gear Details', description: 'Select slot (Weapon 1/2, Armor 1/2, Accessory), base stat, and sub-stat values.' },
+        { title: 'Check Set Bonus', description: 'Select verified set (Dragon Slayer, Destruction, Swiftness, Guardian, Bloodthirst).' },
         { title: 'View Valuation', description: 'Receive recommendation: Keep, Sell, or Upgrade.' }
       ]
     },
     formulaExplained: {
-      title: 'Gear Utility Scoring',
-      details: 'Utility Score = Sum(Weighted Substat Values) + Set Bonus Synergy Score. High scores indicate priority keeping.\n\nWorked Example 1: A piece of gear with two Gold-tier ATK rolls (weight 10 each) scores 20 points, placing it in the "Keep" category.\nWorked Example 2: A piece with flat HP and low-tier resistance rolls scores under 5 points, resulting in a "Sell" recommendation.',
+      title: 'Gear Utility Scoring & Seven Knights Equipment Slots',
+      details: 'Utility Score = Sum(Weighted Substat Values) + Set Bonus Synergy Score. Evaluates authentic Seven Knights equipment: 2 Weapons (Physical/Magic ATK), 2 Armors (Physical/Magic DEF), and 1 Accessory across verified sets like Dragon Slayer, Destruction, Swiftness, Guardian, and Bloodthirst.\n\nWorked Example 1: A Dragon Slayer Weapon with dual Crit Rate/Damage sub-rolls scores 24 points, marking it as high-priority "Keep".\nWorked Example 2: Armor with flat defense and low resistance rolls scores under 5 points, resulting in a "Sell" recommendation.',
       mathSnippet: 'Score = Σ(Substat_Weight) + Set_Score'
     },
     faqs: [
-      { question: 'What stats should I prioritize for DPS gear?', answer: 'Focus on Crit Rate, Crit Damage, and ATK sub-stats for all DPS heroes.' },
-      { question: 'Should I keep gear with flat stats?', answer: 'Generally, percentage-based stats are significantly better than flat stats for end-game progression, so flat-stat gear is usually safe to sell.' },
+      { question: 'What equipment slots exist in Seven Knights?', answer: 'Each hero equips 5 items: Weapon 1, Weapon 2, Armor 1, Armor 2, and 1 Accessory.' },
+      { question: 'What stats should I prioritize for DPS gear?', answer: 'Focus on Crit Rate, Crit Damage, and Speed/Lethal sub-stats on Weapons for all primary DPS heroes.' },
       { question: 'What is a "God Roll" for gear?', answer: 'A "God Roll" is a piece of gear where all sub-stats are the highest possible tier and perfectly match the hero\'s role (e.g., all offensive stats for a DPS).' }
     ],
     proTips: [
@@ -4163,13 +4163,13 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Ruby Spend Efficiency',
-      details: 'Efficiency = (Item Value / Ruby Cost). Prioritize items with Efficiency Score > 1.5.\n\nWorked Example 1: Buying a 10+1 summon for 3,000 rubies (approx 272 per hero) is more efficient than single pulls (300 each).\nWorked Example 2: A limited-time growth pack that provides materials worth 5,000 rubies for only 2,000 rubies has an efficiency score of 2.5.',
+      title: 'Ruby Spend Efficiency & Fodder Farming',
+      details: 'Efficiency = (Item Value / Ruby Cost). Reaching hard pity requires 10,000 rubies (100 pulls). Hero leveling (+2 rubies per level 30 fodder hero) provides consistent daily ruby income alongside Arena weekly tier payouts.\n\nWorked Example 1: Leveling 50 fodder heroes to Level 30 yields 100 rubies per day (3,000 rubies per month).\nWorked Example 2: Reaching Master rank in Arena provides 550 rubies weekly, providing ~2,200 rubies monthly toward banner pity.',
       mathSnippet: 'Efficiency = Value / Cost'
     },
     faqs: [
       { question: 'Is it better to spend rubies on gear summons or hero summons?', answer: 'Generally, prioritize hero summons to fill out your roster before heavily investing in gear.' },
-      { question: 'How can I earn free rubies fast?', answer: 'Complete all daily and weekly missions, participate in Arena rankings, and climb the Tower of Abyss for the highest ruby income.' },
+      { question: 'How can I earn free rubies fast?', answer: 'Farming fodder heroes to Level 30 (+2 rubies each), completing daily/weekly quests, and pushing weekly Arena rank tiers provide the fastest ruby generation.' },
       { question: 'Should I spend rubies on shop refreshes?', answer: 'Only refresh the shop if you are looking for specific high-tier progression materials and have rubies to spare.' }
     ],
     proTips: [
@@ -4205,8 +4205,8 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Bundle Value Index',
-      details: 'Value Index = (Resource Quantity / Bundle Price). Higher index is better.\n\nWorked Example 1: A $10 pack containing 3,000 rubies has a value index of 300 per dollar.\nWorked Example 2: A $20 pack containing 5,000 rubies and 10 summon tickets (worth 3,000 rubies) has a value index of 400 per dollar.',
+      title: 'Bundle Value Index & Key Conversion Benchmarks',
+      details: 'Value Index = (Resource Quantity / Ruby Cost). Keys are benchmarked at 50 rubies per 100 keys (0.5 rubies/key). Compare packages against standard ruby conversion benchmarks to optimize summons, keys, and gold.\n\nWorked Example 1: Purchasing 100 Adventure Keys for 50 rubies has an efficiency ratio of 1.0x baseline.\nWorked Example 2: A bundle offering 200 keys, 50,000 gold, and 5 summon tickets for 500 rubies delivers a 1.6x value index compared to buying items separately.',
       mathSnippet: 'ValueIndex = Qty / Price'
     },
     faqs: [
@@ -4247,12 +4247,12 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Summon Probability',
-      details: 'Probability = 1 - (1 - Featured_Rate)^Summons. Pity resets upon successful featured pull.\n\nWorked Example 1: With a featured rate of 1%, making 100 pulls gives you a ~63.4% chance of getting the hero before pity.\nWorked Example 2: To guarantee a 5-star, you must reach the hard pity threshold (usually 180 pulls), which resets the counter upon success.',
+      title: 'Summon Probability & 100-Pity Guarantee',
+      details: 'Probability = 1 - (1 - Featured_Rate)^Summons. Seven Knights features a 100-pull hard pity guarantee (10,000 rubies at 100 rubies per pull or 1,000 rubies per 10-pull).\n\nWorked Example 1: With a featured rate of 1.0%, making 100 pulls gives you a ~63.4% chance of getting the hero naturally before reaching pity.\nWorked Example 2: Reaching 100 pulls without the hero triggers the guaranteed hard pity reward, securing the rate-up unit.',
       mathSnippet: 'P(Success) = 1 - (1 - Rate)^Summons'
     },
     faqs: [
-      { question: 'What is the hard pity rate for featured heroes?', answer: 'Check in-game banner details for the specific hard pity threshold.' },
+      { question: 'What is the hard pity rate for featured heroes?', answer: 'The hard pity guarantee is exactly 100 summons (10,000 rubies at 100 rubies per single pull or 1,000 rubies per 10-pull).' },
       { question: 'Does pity carry over between banners?', answer: 'In Seven Knights Re:BIRTH, pity usually only carries over between banners of the exact same type. Check the rules for each specific limited-time banner.' },
       { question: 'What happens if I pull the hero before pity?', answer: 'The pity counter resets to zero immediately upon pulling the featured hero, regardless of how many pulls were remaining.' }
     ],

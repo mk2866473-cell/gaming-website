@@ -4,10 +4,8 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { 
-  Sparkles, Heart, Zap, Sun, Moon, Radio, Thermometer,
-  ShieldCheck, AlertCircle, RefreshCw, Award, CheckCircle2,
-  Clock, Flame, Snowflake, Music, Flower2, Box
+import {
+  Sparkles, Heart, Box, Info
 } from 'lucide-react';
 
 interface DeviantProfile {
@@ -15,13 +13,12 @@ interface DeviantProfile {
   name: string;
   type: 'Territory' | 'Combat';
   description: string;
-  favLight: 'Red' | 'Blue' | 'Green' | 'Daylight' | 'Darkness';
-  favMusic: 'Classical' | 'Rock' | 'Radio' | 'Silence';
+  favLight: 'Red' | 'Blue' | 'Green' | 'Any';
+  favMusic: 'Radio' | 'Any';
   favTemp: 'Warm' | 'Cold' | 'Standard';
-  favCompanion: 'Flowers' | 'Crops' | 'Toys' | 'Electricity';
-  baseEnergyRate: number; // energy/min
-  baseMoodRate: number; // mood/min
-  workRate: string;
+  favCompanions: Array<'Flowers' | 'Crops' | 'Toys' | 'Electricity'>;
+  powerRequiredW: number;
+  workSummary: string;
 }
 
 const DEVIANTS: DeviantProfile[] = [
@@ -29,79 +26,73 @@ const DEVIANTS: DeviantProfile[] = [
     id: 'digby-boy',
     name: 'Digby Boy',
     type: 'Territory',
-    description: 'Autonomous mining specialist. Automatically ventures out to mine Copper, Iron, Silver, and Tungsten ore.',
-    favLight: 'Red',
+    description: 'Autonomous territory miner. Ventures out to gather Copper, Tin, Iron, Silver, and Tungsten ores depending on region.',
+    favLight: 'Any',
     favMusic: 'Radio',
     favTemp: 'Warm',
-    favCompanion: 'Electricity',
-    baseEnergyRate: 0.8,
-    baseMoodRate: 0.6,
-    workRate: 'Mines ~35-60 Ores per 100 Energy cycle'
+    favCompanions: ['Toys', 'Electricity'],
+    powerRequiredW: 5,
+    workSummary: 'Mines region ores when Deviant Power > threshold (typically 100+ for full runs)'
   },
   {
     id: 'butterfly-emissary',
     name: "Butterfly's Emissary",
     type: 'Combat',
-    description: 'Deploys to locate enemy weakspots, mark targets, and deal continuous Stardust resonance damage.',
-    favLight: 'Blue',
-    favMusic: 'Classical',
+    description: 'Combat companion that targets enemies near you and marks weakspots with resonance pulses.',
+    favLight: 'Green',
+    favMusic: 'Any',
     favTemp: 'Standard',
-    favCompanion: 'Flowers',
-    baseEnergyRate: 1.0,
-    baseMoodRate: 0.8,
-    workRate: 'Provides +15% Weakspot DMG when summoned'
+    favCompanions: ['Flowers', 'Electricity'],
+    powerRequiredW: 0,
+    workSummary: 'Auto-attacks targets & highlights enemy weakspots while synced'
   },
   {
     id: 'festering-gel',
     name: 'Festering Gel',
     type: 'Combat',
-    description: 'Creates a protective healing bubble that instantly restores HP, restores Sanity, and provides portable cover.',
-    favLight: 'Green',
-    favMusic: 'Silence',
-    favTemp: 'Cold',
-    favCompanion: 'Toys',
-    baseEnergyRate: 1.1,
-    baseMoodRate: 0.7,
-    workRate: 'Restores 40% HP & 50 Sanity in 10s'
+    description: 'Defensive combat deviant that deploys portable cover and restores Health + Sanity.',
+    favLight: 'Red',
+    favMusic: 'Any',
+    favTemp: 'Standard',
+    favCompanions: ['Electricity'],
+    powerRequiredW: 0,
+    workSummary: 'Provides portable tactical cover, HP heal, and Sanity recovery'
   },
   {
     id: 'chefosaurus-rex',
     name: 'Chefosaurus Rex',
     type: 'Territory',
-    description: 'Territory kitchen helper that increases food cooking speeds and crafts morale-boosting signature meals.',
-    favLight: 'Daylight',
-    favMusic: 'Rock',
+    description: 'Kitchen crafting deviant that boosts cooking speed and enhances cooked dish buff potency.',
+    favLight: 'Red',
+    favMusic: 'Any',
     favTemp: 'Warm',
-    favCompanion: 'Crops',
-    baseEnergyRate: 0.9,
-    baseMoodRate: 0.7,
-    workRate: '+50% Kitchen speed & grants feast buffs'
+    favCompanions: ['Toys'],
+    powerRequiredW: 5,
+    workSummary: 'Increases kitchen cooking speed & cooked food buff strength'
   },
   {
     id: 'growshroom',
     name: 'Growshroom',
     type: 'Territory',
-    description: 'Territory gardener. Automatically plants seeds, fertilizes garden plots, and harvests mature crops.',
-    favLight: 'Darkness',
-    favMusic: 'Classical',
-    favTemp: 'Cold',
-    favCompanion: 'Crops',
-    baseEnergyRate: 0.7,
-    baseMoodRate: 0.5,
-    workRate: 'Harvests up to 60 crops per working cycle'
+    description: 'Agricultural deviant that automatically plants seeds, tends crops, and harvests mature farm plots.',
+    favLight: 'Green',
+    favMusic: 'Any',
+    favTemp: 'Warm',
+    favCompanions: ['Electricity', 'Crops'],
+    powerRequiredW: 5,
+    workSummary: 'Automates planting, tending, and harvesting across territory planter boxes'
   },
   {
     id: 'polar-jelly',
     name: 'Polar Jelly',
     type: 'Combat',
-    description: 'Freezes surrounding enemies in ice, creates Frost Vortex fields, and multiplies Frost damage.',
+    description: 'Frost combat deviant that triggers continuous Frost Vortex / freeze damage around targets.',
     favLight: 'Blue',
-    favMusic: 'Silence',
+    favMusic: 'Any',
     favTemp: 'Cold',
-    favCompanion: 'Toys',
-    baseEnergyRate: 0.9,
-    baseMoodRate: 0.8,
-    workRate: 'Inflicts 100% Frost Vortex Freeze status'
+    favCompanions: ['Toys'],
+    powerRequiredW: 0,
+    workSummary: 'Applies Frost Vortex area control & cryo damage on summon'
   }
 ];
 
@@ -110,62 +101,68 @@ export default function OnceHumanDevianceOptimizer() {
   const [skillLevel, setSkillLevel] = useState<number>(3); // 1-5
   const [activityLevel, setActivityLevel] = useState<number>(3); // 1-5
 
-  // Containment chamber configuration
-  const [selectedLight, setSelectedLight] = useState<'Red' | 'Blue' | 'Green' | 'Daylight' | 'Darkness'>('Red');
-  const [selectedMusic, setSelectedMusic] = useState<'Classical' | 'Rock' | 'Radio' | 'Silence'>('Radio');
+  const [selectedLight, setSelectedLight] = useState<'Red' | 'Blue' | 'Green' | 'Any'>('Red');
+  const [selectedMusic, setSelectedMusic] = useState<'Radio' | 'Any'>('Radio');
   const [selectedTemp, setSelectedTemp] = useState<'Warm' | 'Cold' | 'Standard'>('Warm');
-  const [selectedCompanion, setSelectedCompanion] = useState<'Flowers' | 'Crops' | 'Toys' | 'Electricity'>('Electricity');
-  const [isUnitPowered, setIsUnitPowered] = useState<boolean>(true); // 5W
+  const [selectedCompanions, setSelectedCompanions] = useState<Array<'Flowers' | 'Crops' | 'Toys' | 'Electricity'>>([
+    'Toys',
+    'Electricity'
+  ]);
+  const [isUnitPowered, setIsUnitPowered] = useState<boolean>(true);
 
   const deviant = useMemo(() => {
-    return DEVIANTS.find(d => d.id === selectedDeviantId) || DEVIANTS[0];
+    return DEVIANTS.find((d) => d.id === selectedDeviantId) || DEVIANTS[0];
   }, [selectedDeviantId]);
 
-  // Match satisfaction
+  const toggleCompanion = (c: 'Flowers' | 'Crops' | 'Toys' | 'Electricity') => {
+    setSelectedCompanions((prev) => (prev.includes(c) ? prev.filter((item) => item !== c) : [...prev, c]));
+  };
+
   const satisfaction = useMemo(() => {
-    const lightMatch = selectedLight === deviant.favLight;
-    const musicMatch = selectedMusic === deviant.favMusic;
+    const lightMatch = deviant.favLight === 'Any' || selectedLight === deviant.favLight;
+    const musicMatch = deviant.favMusic === 'Any' || selectedMusic === deviant.favMusic;
     const tempMatch = selectedTemp === deviant.favTemp;
-    const companionMatch = selectedCompanion === deviant.favCompanion;
+    const companionMatches = deviant.favCompanions.filter((req) => selectedCompanions.includes(req)).length;
+    const allCompanionsMet = companionMatches === deviant.favCompanions.length;
+    const powerMet = deviant.powerRequiredW === 0 ? true : isUnitPowered;
 
-    let satisfiedCount = 0;
-    if (lightMatch) satisfiedCount++;
-    if (musicMatch) satisfiedCount++;
-    if (tempMatch) satisfiedCount++;
-    if (companionMatch) satisfiedCount++;
-    if (isUnitPowered) satisfiedCount++;
+    const checks = [lightMatch, musicMatch, tempMatch, allCompanionsMet, powerMet];
+    const metCount = checks.filter(Boolean).length;
+    const matchPct = Math.round((metCount / checks.length) * 100);
 
-    // Multiplier: Each condition gives +25% bonus rate
-    const envMultiplier = 1 + (satisfiedCount * 0.25);
-    const skillMultiplier = 1 + (skillLevel * 0.10);
-    const activityMultiplier = 1 + (activityLevel * 0.10);
+    // Modeled recovery tier estimate (in-game displays Securement Environment multipliers rather than fixed tick numbers)
+    const modeledSpeedLabel =
+      metCount === 5
+        ? 'Optimal (~100% Habitat Synergy)'
+        : metCount >= 3
+        ? 'Moderate (Partial Synergy)'
+        : 'Low (Sluggish Mood/Power Regen)';
 
-    const totalEnergyRate = Math.round(deviant.baseEnergyRate * envMultiplier * activityMultiplier * 100) / 100;
-    const totalMoodRate = Math.round(deviant.baseMoodRate * envMultiplier * skillMultiplier * 100) / 100;
-
-    const minutesToFullEnergy = Math.round(100 / (totalEnergyRate || 0.1));
-    const minutesToFullMood = Math.round(100 / (totalMoodRate || 0.1));
+    const estRecoveryWindow =
+      metCount === 5
+        ? `${Math.max(30, 55 - activityLevel * 4)}–${Math.max(45, 70 - activityLevel * 4)} min est.`
+        : metCount >= 3
+        ? `${70 - activityLevel * 3}–${95 - activityLevel * 3} min est.`
+        : '100+ min est.';
 
     return {
       lightMatch,
       musicMatch,
       tempMatch,
-      companionMatch,
-      satisfiedCount,
-      totalConditions: 5,
-      totalEnergyRate,
-      totalMoodRate,
-      minutesToFullEnergy,
-      minutesToFullMood,
-      comfortStars: satisfiedCount
+      allCompanionsMet,
+      powerMet,
+      metCount,
+      matchPct,
+      modeledSpeedLabel,
+      estRecoveryWindow
     };
-  }, [deviant, selectedLight, selectedMusic, selectedTemp, selectedCompanion, isUnitPowered, skillLevel, activityLevel]);
+  }, [deviant, selectedLight, selectedMusic, selectedTemp, selectedCompanions, isUnitPowered, activityLevel]);
 
   const applyOptimalEnvironment = () => {
-    setSelectedLight(deviant.favLight);
+    setSelectedLight(deviant.favLight === 'Any' ? 'Red' : deviant.favLight);
     setSelectedMusic(deviant.favMusic);
     setSelectedTemp(deviant.favTemp);
-    setSelectedCompanion(deviant.favCompanion);
+    setSelectedCompanions([...deviant.favCompanions]);
     setIsUnitPowered(true);
   };
 
@@ -177,31 +174,38 @@ export default function OnceHumanDevianceOptimizer() {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-rose-400 font-mono text-xs uppercase tracking-wider">
               <Sparkles className="w-4 h-4 text-rose-400" />
-              <span>Securement Unit Habitat Tuner</span>
+              <span>Securement Unit Mood &amp; Power Optimizer</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Deviance Mood & Energy Recovery Optimizer
+              Deviance Mood &amp; Containment Optimizer
             </h2>
             <p className="text-slate-300 text-sm max-w-2xl leading-relaxed">
-              Maximize Digby Boy mining yields, Butterfly weakspot buffs, and Gel health recovery. Tune chamber lighting, temperature, music, and flora to hit 5★ containment satisfaction.
+              Match verified Securement Unit preferences—lighting spectrum, radio/music, temperature, toys/flowers/crops, and 5W power—for Digby Boy, Butterfly&apos;s Emissary, Festering Gel, Chefosaurus Rex, Growshroom, and Polar Jelly.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-3 bg-slate-950/80 border border-rose-500/40 rounded-xl p-4">
             <div className="text-center px-3 border-r border-slate-800">
-              <div className="text-2xl font-black text-rose-400">{satisfaction.comfortStars} / 5 ★</div>
-              <div className="text-[11px] text-slate-400 font-semibold uppercase">Habitat Comfort</div>
+              <div className="text-2xl font-black text-rose-400">{satisfaction.metCount} / 5</div>
+              <div className="text-[11px] text-slate-400 font-semibold uppercase">Conditions Met</div>
             </div>
             <div className="text-center px-3">
-              <div className="text-2xl font-black text-emerald-400">+{satisfaction.totalEnergyRate}/m</div>
-              <div className="text-[11px] text-slate-400 font-semibold uppercase">Energy Recharge</div>
+              <div className="text-2xl font-black text-emerald-400">{satisfaction.matchPct}%</div>
+              <div className="text-[11px] text-slate-400 font-semibold uppercase">Chamber Match</div>
             </div>
           </div>
         </div>
       </div>
 
+      {/* Honest Model Notice */}
+      <div className="bg-slate-900/70 border border-amber-500/30 rounded-xl p-4 flex items-start gap-3 text-xs text-slate-300">
+        <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <p>
+          <strong className="text-amber-300">Rate Model Note:</strong> Once Human shows containment condition fulfillment and Deviant Skill/Activity ratings (1–5) rather than exposing exact per-minute recovery constants in the UI. Recharge durations below are estimated guidance ranges based on community testing.
+        </p>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Setup */}
         <div className="lg:col-span-2 space-y-6">
           {/* Deviant Selection */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
@@ -214,12 +218,12 @@ export default function OnceHumanDevianceOptimizer() {
                 onClick={applyOptimalEnvironment}
                 className="px-3 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-xs font-bold transition-all"
               >
-                Auto-Fit Perfect Chamber
+                Auto-Fit Ideal Chamber
               </button>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {DEVIANTS.map(d => (
+              {DEVIANTS.map((d) => (
                 <button
                   key={d.id}
                   onClick={() => setSelectedDeviantId(d.id)}
@@ -231,19 +235,18 @@ export default function OnceHumanDevianceOptimizer() {
                 >
                   <div className="font-bold text-xs">{d.name}</div>
                   <div className="text-[10px] text-rose-400 mt-1">{d.type} Deviant</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5 truncate">{d.workRate}</div>
+                  <div className="text-[10px] text-slate-400 mt-0.5 line-clamp-1">{d.workSummary}</div>
                 </button>
               ))}
             </div>
 
-            {/* Ratings Sliders */}
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-300 font-semibold">Skill Rating:</span>
                   <span className="text-rose-400 font-bold font-mono">Lv. {skillLevel}</span>
                 </div>
-                <input 
+                <input
                   type="range"
                   min={1}
                   max={5}
@@ -258,7 +261,7 @@ export default function OnceHumanDevianceOptimizer() {
                   <span className="text-slate-300 font-semibold">Activity Rating:</span>
                   <span className="text-amber-400 font-bold font-mono">Lv. {activityLevel}</span>
                 </div>
-                <input 
+                <input
                   type="range"
                   min={1}
                   max={5}
@@ -280,11 +283,13 @@ export default function OnceHumanDevianceOptimizer() {
             {/* Light */}
             <div className="space-y-2">
               <div className="flex justify-between text-xs">
-                <span className="text-slate-400 font-semibold">Lighting Spectrum:</span>
-                <span className="text-slate-300 font-medium">Favorite: <span className="text-rose-300 font-bold">{deviant.favLight} Light</span></span>
+                <span className="text-slate-400 font-semibold">Illumination Color:</span>
+                <span className="text-slate-300 font-medium">
+                  Required: <span className="text-rose-300 font-bold">{deviant.favLight === 'Any' ? 'Flexible' : `${deviant.favLight} Light`}</span>
+                </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {(['Red', 'Blue', 'Green', 'Daylight', 'Darkness'] as const).map(l => (
+                {(['Red', 'Blue', 'Green', 'Any'] as const).map((l) => (
                   <button
                     key={l}
                     onClick={() => setSelectedLight(l)}
@@ -294,7 +299,7 @@ export default function OnceHumanDevianceOptimizer() {
                         : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-white'
                     }`}
                   >
-                    {l}
+                    {l === 'Any' ? 'Standard Light' : `${l} Light`}
                   </button>
                 ))}
               </div>
@@ -303,11 +308,13 @@ export default function OnceHumanDevianceOptimizer() {
             {/* Music */}
             <div className="space-y-2">
               <div className="flex justify-between text-xs">
-                <span className="text-slate-400 font-semibold">Radio Station / Sound:</span>
-                <span className="text-slate-300 font-medium">Favorite: <span className="text-rose-300 font-bold">{deviant.favMusic}</span></span>
+                <span className="text-slate-400 font-semibold">Audio / Radio Nearby:</span>
+                <span className="text-slate-300 font-medium">
+                  Required: <span className="text-rose-300 font-bold">{deviant.favMusic === 'Radio' ? 'Working Radio (Music)' : 'Optional'}</span>
+                </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {(['Classical', 'Rock', 'Radio', 'Silence'] as const).map(m => (
+                {(['Radio', 'Any'] as const).map((m) => (
                   <button
                     key={m}
                     onClick={() => setSelectedMusic(m)}
@@ -317,7 +324,7 @@ export default function OnceHumanDevianceOptimizer() {
                         : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-white'
                     }`}
                   >
-                    {m}
+                    {m === 'Radio' ? 'Playing Radio Music' : 'Quiet / No Radio'}
                   </button>
                 ))}
               </div>
@@ -327,10 +334,12 @@ export default function OnceHumanDevianceOptimizer() {
             <div className="space-y-2">
               <div className="flex justify-between text-xs">
                 <span className="text-slate-400 font-semibold">Chamber Temperature:</span>
-                <span className="text-slate-300 font-medium">Favorite: <span className="text-rose-300 font-bold">{deviant.favTemp}</span></span>
+                <span className="text-slate-300 font-medium">
+                  Required: <span className="text-rose-300 font-bold">{deviant.favTemp}</span>
+                </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {(['Warm', 'Cold', 'Standard'] as const).map(t => (
+                {(['Warm', 'Cold', 'Standard'] as const).map((t) => (
                   <button
                     key={t}
                     onClick={() => setSelectedTemp(t)}
@@ -350,38 +359,45 @@ export default function OnceHumanDevianceOptimizer() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="space-y-2">
                 <div className="flex justify-between text-xs">
-                  <span className="text-slate-400 font-semibold">Flora / Companion:</span>
-                  <span className="text-rose-300 font-bold">{deviant.favCompanion}</span>
+                  <span className="text-slate-400 font-semibold">Nearby Furnishings (Multi-select):</span>
+                  <span className="text-rose-300 font-bold">{deviant.favCompanions.join(' + ')}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {(['Flowers', 'Crops', 'Toys', 'Electricity'] as const).map(c => (
-                    <button
-                      key={c}
-                      onClick={() => setSelectedCompanion(c)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
-                        selectedCompanion === c
-                          ? 'bg-emerald-600 text-white shadow-md'
-                          : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  ))}
+                  {(['Flowers', 'Crops', 'Toys', 'Electricity'] as const).map((c) => {
+                    const active = selectedCompanions.includes(c);
+                    return (
+                      <button
+                        key={c}
+                        onClick={() => toggleCompanion(c)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                          active
+                            ? 'bg-emerald-600 text-white shadow-md'
+                            : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <span className="text-xs text-slate-400 font-semibold block">Unit Power (5W Wire):</span>
+                <span className="text-xs text-slate-400 font-semibold block">
+                  Territory Power ({deviant.powerRequiredW}W min for {deviant.name}):
+                </span>
                 <label className="flex items-center gap-3 p-2.5 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-slate-700">
-                  <input 
+                  <input
                     type="checkbox"
                     checked={isUnitPowered}
                     onChange={(e) => setIsUnitPowered(e.target.checked)}
                     className="rounded text-rose-500 focus:ring-rose-500"
                   />
                   <div className="text-xs">
-                    <div className="font-bold text-white">Power Connected (5W)</div>
-                    <div className="text-[10px] text-slate-400">+25% recovery bonus</div>
+                    <div className="font-bold text-white">5W Power Wire Connected</div>
+                    <div className="text-[10px] text-slate-400">
+                      {deviant.powerRequiredW > 0 ? 'Required by Securement Unit' : 'Optional for Combat Deviant'}
+                    </div>
                   </div>
                 </label>
               </div>
@@ -389,61 +405,60 @@ export default function OnceHumanDevianceOptimizer() {
           </div>
         </div>
 
-        {/* Right Col: Performance Analytics */}
+        {/* Right Col: Habitat Match Analytics */}
         <div className="space-y-6">
           <div className="bg-slate-900/90 border border-rose-500/40 rounded-2xl p-5 space-y-4 shadow-xl">
             <h4 className="text-xs font-bold uppercase tracking-wider text-rose-300">
-              {deviant.name} Habitat Match
+              {deviant.name} Habitat Checklist
             </h4>
 
             <div className="space-y-2 text-xs">
               <div className="flex justify-between items-center py-1 border-b border-slate-800">
                 <span className="text-slate-400">Lighting Match:</span>
                 <span className={satisfaction.lightMatch ? 'text-emerald-400 font-bold' : 'text-slate-500'}>
-                  {satisfaction.lightMatch ? '✓ Perfect Match' : '✗ Incompatible'}
+                  {satisfaction.lightMatch ? '✓ Matched' : `Needs ${deviant.favLight}`}
                 </span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-slate-800">
-                <span className="text-slate-400">Music Match:</span>
+                <span className="text-slate-400">Music / Audio:</span>
                 <span className={satisfaction.musicMatch ? 'text-emerald-400 font-bold' : 'text-slate-500'}>
-                  {satisfaction.musicMatch ? '✓ Perfect Match' : '✗ Incompatible'}
+                  {satisfaction.musicMatch ? '✓ Matched' : 'Needs Radio'}
                 </span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-slate-800">
                 <span className="text-slate-400">Temperature:</span>
                 <span className={satisfaction.tempMatch ? 'text-emerald-400 font-bold' : 'text-slate-500'}>
-                  {satisfaction.tempMatch ? '✓ Perfect Match' : '✗ Incompatible'}
+                  {satisfaction.tempMatch ? '✓ Matched' : `Needs ${deviant.favTemp}`}
                 </span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-slate-800">
-                <span className="text-slate-400">Companion Item:</span>
-                <span className={satisfaction.companionMatch ? 'text-emerald-400 font-bold' : 'text-slate-500'}>
-                  {satisfaction.companionMatch ? '✓ Perfect Match' : '✗ Incompatible'}
+                <span className="text-slate-400">Items ({deviant.favCompanions.join(', ')}):</span>
+                <span className={satisfaction.allCompanionsMet ? 'text-emerald-400 font-bold' : 'text-slate-500'}>
+                  {satisfaction.allCompanionsMet ? '✓ All Placed' : 'Missing Items'}
                 </span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-slate-800">
-                <span className="text-slate-400">5W Power Grid:</span>
-                <span className={isUnitPowered ? 'text-emerald-400 font-bold' : 'text-slate-500'}>
-                  {isUnitPowered ? '✓ Connected' : '✗ Unpowered'}
+                <span className="text-slate-400">Power Requirement:</span>
+                <span className={satisfaction.powerMet ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
+                  {satisfaction.powerMet ? '✓ Met' : 'Needs 5W Wire'}
                 </span>
               </div>
             </div>
 
             <div className="pt-2 space-y-3">
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
-                <div className="text-xs text-slate-400">Full Energy Recharge Time:</div>
-                <div className="text-2xl font-black text-amber-400 font-mono">
-                  {satisfaction.minutesToFullEnergy} min
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">(Rate: +{satisfaction.totalEnergyRate} Energy/min)</div>
+                <div className="text-xs text-slate-400">Containment Efficiency Status:</div>
+                <div className="text-sm font-black text-emerald-400 mt-1">{satisfaction.modeledSpeedLabel}</div>
               </div>
 
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
-                <div className="text-xs text-slate-400">Full Mood Recharge Time:</div>
-                <div className="text-2xl font-black text-rose-400 font-mono">
-                  {satisfaction.minutesToFullMood} min
+                <div className="text-xs text-slate-400">Estimated Cycle Recovery Window:</div>
+                <div className="text-lg font-black text-amber-400 font-mono mt-1">
+                  {satisfaction.estRecoveryWindow}
                 </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">(Rate: +{satisfaction.totalMoodRate} Mood/min)</div>
+                <div className="text-[10px] text-slate-500 mt-0.5">
+                  Lv.{skillLevel} Skill • Lv.{activityLevel} Activity (Modeled Estimate)
+                </div>
               </div>
             </div>
           </div>

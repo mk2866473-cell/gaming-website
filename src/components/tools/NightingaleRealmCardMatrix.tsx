@@ -2,15 +2,7 @@ import React, { useState, useMemo } from 'react';
 import {
   Compass,
   Layers,
-  Sparkles,
-  TreePine,
-  Sun,
-  Droplets,
   Scroll,
-  ShieldAlert,
-  Feather,
-  Zap,
-  HelpCircle,
   Package,
   Boxes,
   CheckCircle2,
@@ -23,52 +15,60 @@ interface BiomeCard {
   description: string;
   weather: string;
   hazards: string[];
-  icon: string;
   keyResources: string[];
+  paperType: string;
+  inkType: string;
+  essenceDustCost: number;
 }
+
+type DifficultyMode = 'Explorer' | 'Balanced' | 'Champion' | 'Nightmare';
 
 interface MajorCard {
   id: string;
   name: string;
-  tier: number;
-  minGearScore: number;
-  enemyLevel: number;
-  realmPower: number;
-  bossType: string;
+  progressionTier: string;
+  essenceEarned: string;
+  gearScoreByDifficulty: Record<DifficultyMode, number>;
   paperType: string;
   inkType: string;
-  essenceTier: string;
-  essenceCost: number;
+  dustCost: number;
+  extraCatalyst?: string;
   description: string;
 }
 
 const BIOMES: BiomeCard[] = [
   {
     id: 'forest',
-    name: 'Forest Biome',
-    description: 'Lush temperate woodland filled with ancient timber, fey flora, and freshwater lakes.',
+    name: 'Forest Biome Card',
+    description: 'Temperate woodlands rich in hardwood timber, fey flora, and freshwater lakes.',
     weather: 'Temperate Rain & Light Fog',
-    hazards: ['Wetness Drain', 'Spore Mites'],
-    icon: 'TreePine',
-    keyResources: ['Hardwood', 'Fey Fiber', 'Freshwater Fish', 'Quartz']
+    hazards: ['Wetness Drain', 'Cold Nights'],
+    keyResources: ['Hardwood / Timber', 'Plant Fiber', 'Quartz', 'Bound Drops'],
+    paperType: 'Paper',
+    inkType: 'Ink',
+    essenceDustCost: 25
   },
   {
     id: 'swamp',
-    name: 'Swamp Biome',
-    description: 'Murky wetlands laden with miasma, poisonous flora, and dense subterranean caverns.',
-    weather: 'Heavy Miasma & Constant Rain',
-    hazards: ['Poison Miasma', 'Sinking Mud', 'Disease'],
-    icon: 'Droplets',
-    keyResources: ['Toxic Fungi', 'Bog Iron', 'Alchemical Slime', 'Silk Wood']
+    name: 'Swamp Biome Card',
+    description: 'Flooded wetlands home to miasma hazards, Harpies, Humbaba, and Jana encounters.',
+    weather: 'Miasma Fog & Heavy Rain',
+    hazards: ['Poison Miasma', 'Disease', 'Wetness'],
+    keyResources: ['Humbaba / Jana Drops', 'Fabled Harpy Loot', 'Grendel Druid Wood', 'Swamp Fibers'],
+    paperType: 'Paper',
+    inkType: 'Ink',
+    essenceDustCost: 25
   },
   {
     id: 'desert',
-    name: 'Desert Biome',
-    description: 'Sun-drenched arid canyons with scorching day temperatures and frozen nights.',
-    weather: 'Extreme Sunstroke & Sandstorms',
-    hazards: ['Sunstroke / Heat Exhaustion', 'Freezing Night', 'Dehydration'],
-    icon: 'Sun',
-    keyResources: ['Sun Gem', 'Sandstone Ingot', 'Cactus Resin', 'Scorpion Carapace']
+    name: 'Desert Biome Card',
+    description: 'Arid mesas and dunes where scorching heat requires shade and Sun Giants roam.',
+    weather: 'Scorching Heat & Sandstorms',
+    hazards: ['Heat / Sunstroke', 'Stamina Drain', 'Cold Nights'],
+    keyResources: ['Pellucidic Ore', 'Sun Giant Loot', 'Pursuit / Gems', 'Arid Stone'],
+    paperType: 'Paper',
+    inkType: 'Ink',
+    essenceDustCost: 25
   }
 ];
 
@@ -76,121 +76,100 @@ const MAJOR_CARDS: MajorCard[] = [
   {
     id: 'abeyance',
     name: 'Abeyance Card',
-    tier: 1,
-    minGearScore: 0,
-    enemyLevel: 1,
-    realmPower: 10,
-    bossType: 'Bound Sentinel',
-    paperType: 'Wood Pulp Paper',
-    inkType: 'Basic Alchemical Ink',
-    essenceTier: 'Essence Dust',
-    essenceCost: 25,
-    description: 'Safe estate realm ideal for home building, crafting base establishment, and peaceful farming.'
+    progressionTier: 'Tier 1',
+    essenceEarned: 'T1 Essence (Yellow)',
+    gearScoreByDifficulty: { Explorer: 0, Balanced: 10, Champion: 20, Nightmare: 35 },
+    paperType: 'Paper',
+    inkType: 'Ink',
+    dustCost: 25,
+    description: 'Entry estate realm used for your main homestead, early T1 Essence gathering, and base crafting.'
   },
   {
     id: 'antiquarian',
     name: 'Antiquarian Card',
-    tier: 1,
-    minGearScore: 20,
-    enemyLevel: 15,
-    realmPower: 25,
-    bossType: 'Ancient Automaton Knight',
-    paperType: 'Refined Plant Paper',
-    inkType: 'Beetle Juice Ink',
-    essenceTier: 'Tier 1 Essence',
-    essenceCost: 50,
-    description: 'Ancient forgotten ruins containing basic Essence Traders and initial tier crafting recipes.'
+    progressionTier: 'Tier 2',
+    essenceEarned: 'T2 Essence (Green)',
+    gearScoreByDifficulty: { Explorer: 7, Balanced: 20, Champion: 40, Nightmare: 60 },
+    paperType: 'Paper',
+    inkType: 'Ink',
+    dustCost: 25,
+    description: 'Wild Tier 2 portal exploring ancient ruins, Fae sites, and Refined-tier progression POIs.'
   },
   {
     id: 'astrolabe',
     name: 'Astrolabe Card',
-    tier: 2,
-    minGearScore: 30,
-    enemyLevel: 30,
-    realmPower: 40,
-    bossType: 'Bound Fiend Swarm',
-    paperType: 'Refined Plant Paper',
-    inkType: 'Beetle Juice Ink',
-    essenceTier: 'Tier 1 Essence',
-    essenceCost: 75,
-    description: 'Navigational towers and stargazer observatories with elevated Bound presence.'
+    progressionTier: 'Tier 2',
+    essenceEarned: 'T2 Essence (Green)',
+    gearScoreByDifficulty: { Explorer: 15, Balanced: 30, Champion: 55, Nightmare: 80 },
+    paperType: 'Paper',
+    inkType: 'Ink',
+    dustCost: 25,
+    description: 'Observatory & puzzle wild realm yielding T2 Essence and mid-tier schematic resources.'
   },
   {
     id: 'provisioner',
     name: 'Provisioner Card',
-    tier: 2,
-    minGearScore: 40,
-    enemyLevel: 45,
-    realmPower: 60,
-    bossType: 'Bound Assassin Captain',
-    paperType: 'High-Grade Linen Paper',
-    inkType: 'Shroom Glow Ink',
-    essenceTier: 'Tier 2 Essence',
-    essenceCost: 100,
-    description: 'Trader outposts offering advanced firearm schematics, refined metals, and leather armor.'
+    progressionTier: 'Tier 3',
+    essenceEarned: 'T3 Essence (Blue)',
+    gearScoreByDifficulty: { Explorer: 22, Balanced: 40, Champion: 70, Nightmare: 100 },
+    paperType: 'Paper',
+    inkType: 'Ink',
+    dustCost: 25,
+    description: 'Entry Tier 3 wild realm offering blue T3 Essence and refined-to-excellent resource nodes.'
   },
   {
     id: 'herbarium',
     name: 'Herbarium Card',
-    tier: 3,
-    minGearScore: 60,
-    enemyLevel: 60,
-    realmPower: 80,
-    bossType: 'Elder Harpy Queen',
-    paperType: 'High-Grade Linen Paper',
-    inkType: 'Shroom Glow Ink',
-    essenceTier: 'Tier 2 Essence',
-    essenceCost: 150,
-    description: 'Botanical paradises with rare magical flora, alchemical ingredients, and flying apex creatures.'
+    progressionTier: 'Tier 3',
+    essenceEarned: 'T3 Essence (Blue)',
+    gearScoreByDifficulty: { Explorer: 30, Balanced: 50, Champion: 85, Nightmare: 120 },
+    paperType: 'Paper',
+    inkType: 'Ink',
+    dustCost: 25,
+    description: 'Botanical wild realm rich in high-tier plants, alchemical ingredients, and T3 Essence POIs.'
   },
   {
     id: 'gloom',
     name: 'Gloom Card',
-    tier: 3,
-    minGearScore: 80,
-    enemyLevel: 80,
-    realmPower: 110,
-    bossType: 'Shadow Bound Behemoth',
-    paperType: 'Vellum Leather Paper',
-    inkType: 'Void Pigment Ink',
-    essenceTier: 'Tier 3 Essence',
-    essenceCost: 200,
-    description: 'Eternal twilight realm with hazardous weather conditions and shadow elite mobs.'
+    progressionTier: 'Tier 3',
+    essenceEarned: 'T3 Essence (Blue)',
+    gearScoreByDifficulty: { Explorer: 37, Balanced: 60, Champion: 100, Nightmare: 140 },
+    paperType: 'Paper',
+    inkType: 'Ink',
+    dustCost: 25,
+    description: 'Dark high-tier wild realm tuned for serious T3 Essence farming and elite Bound combat.'
   },
   {
     id: 'hunt',
     name: 'Hunt Card',
-    tier: 4,
-    minGearScore: 100,
-    enemyLevel: 100,
-    realmPower: 140,
-    bossType: 'Carnute Fey Apex Predator',
-    paperType: 'Vellum Leather Paper',
-    inkType: 'Void Pigment Ink',
-    essenceTier: 'Tier 3 Essence',
-    essenceCost: 300,
-    description: 'Wild hunting grounds populated by massive Legendary Apex Beasts carrying Tier 4 materials.'
+    progressionTier: 'Tier 3',
+    essenceEarned: 'T3 Essence (Blue)',
+    gearScoreByDifficulty: { Explorer: 37, Balanced: 60, Champion: 100, Nightmare: 140 },
+    paperType: 'Paper',
+    inkType: 'Ink',
+    dustCost: 25,
+    description: 'Wild apex hunting realm featuring Sun Giants, Humbaba, and rare Fabled creature spawns.'
   },
   {
-    id: 'vault',
-    name: 'Ascended Vault Card',
-    tier: 5,
-    minGearScore: 160,
-    enemyLevel: 160,
-    realmPower: 220,
-    bossType: 'Sun Giant Colossus / Apex Vault Guardian',
-    paperType: 'Enchanted Fey Paper',
-    inkType: 'Astral Essence Ink',
-    essenceTier: 'Tier 4 Essence',
-    essenceCost: 500,
-    description: 'Endgame dungeon realm containing multi-stage puzzle chambers, apex bosses, and T4 schematics.'
+    id: 'ascended',
+    name: 'Ascended Major Cards',
+    progressionTier: 'Tier 4 Endgame',
+    essenceEarned: 'T4 Essence (Purple)',
+    gearScoreByDifficulty: { Explorer: 70, Balanced: 95, Champion: 115, Nightmare: 135 },
+    paperType: 'Coated Paper / Foil Paper',
+    inkType: 'Vibrant Ink / Lustrous Ink',
+    dustCost: 0,
+    extraCatalyst: 'Ascended Trader / T4 Essence (varies by card)',
+    description: 'Endgame Ascended variations of Major Cards paired with The Watch / Apex Vaults for Tier 4–5 progression.'
   }
 ];
 
 export default function NightingaleRealmCardMatrix() {
   const [selectedBiomeId, setSelectedBiomeId] = useState<string>('forest');
   const [selectedMajorId, setSelectedMajorId] = useState<string>('antiquarian');
+  const [difficulty, setDifficulty] = useState<DifficultyMode>('Balanced');
   const [batchQuantity, setBatchQuantity] = useState<number>(1);
+  const [includeBiomeCard, setIncludeBiomeCard] = useState<boolean>(true);
 
   const selectedBiome = useMemo(
     () => BIOMES.find((b) => b.id === selectedBiomeId) || BIOMES[0],
@@ -202,10 +181,16 @@ export default function NightingaleRealmCardMatrix() {
     [selectedMajorId]
   );
 
-  // Math totals
-  const totalPaperNeeded = batchQuantity;
-  const totalInkNeeded = batchQuantity;
-  const totalEssenceNeeded = selectedMajor.essenceCost * batchQuantity;
+  const targetGS = selectedMajor.gearScoreByDifficulty[difficulty];
+  const standardPaperTotal =
+    (selectedMajor.paperType === 'Paper' ? batchQuantity : 0) +
+    (includeBiomeCard ? batchQuantity : 0);
+  const standardInkTotal =
+    (selectedMajor.inkType === 'Ink' ? batchQuantity : 0) +
+    (includeBiomeCard ? batchQuantity : 0);
+  const totalDustNeeded =
+    selectedMajor.dustCost * batchQuantity +
+    (includeBiomeCard ? selectedBiome.essenceDustCost * batchQuantity : 0);
 
   return (
     <div className="bg-slate-900 border border-emerald-500/20 rounded-2xl p-4 sm:p-6 lg:p-8 space-y-8 text-slate-100 shadow-xl">
@@ -217,10 +202,10 @@ export default function NightingaleRealmCardMatrix() {
           </div>
           <div>
             <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              Realm Card Crafting Matrix & Portal Simulator
+              Realm Card Crafting Matrix & Portal Planner
             </h2>
             <p className="text-slate-400 text-sm mt-0.5">
-              Combine Biome Cards & Major Cards to simulate target Realm Power, Enemy Levels, Boss Spawns, and exact crafting material costs in Nightingale.
+              Combine Biome Cards and Major Cards at the Enchanter&apos;s Focus, check difficulty Gear Score targets, and budget real Paper, Ink, and Essence Dust costs.
             </p>
           </div>
         </div>
@@ -258,15 +243,15 @@ export default function NightingaleRealmCardMatrix() {
 
           <div className="bg-slate-900/60 p-3.5 rounded-lg border border-slate-800 text-xs space-y-2">
             <div className="flex justify-between">
-              <span className="text-slate-400">Environment Weather:</span>
+              <span className="text-slate-400">Weather:</span>
               <span className="text-emerald-300 font-medium">{selectedBiome.weather}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Environmental Hazards:</span>
+              <span className="text-slate-400">Hazards:</span>
               <span className="text-amber-400 font-medium">{selectedBiome.hazards.join(', ')}</span>
             </div>
             <div>
-              <span className="text-slate-400 block mb-1">Key Realm Resources:</span>
+              <span className="text-slate-400 block mb-1">Key Apex & Biome Drops:</span>
               <div className="flex flex-wrap gap-1.5">
                 {selectedBiome.keyResources.map((res, i) => (
                   <span
@@ -281,22 +266,38 @@ export default function NightingaleRealmCardMatrix() {
           </div>
         </div>
 
-        {/* Step 2: Select Major Card */}
+        {/* Step 2: Select Major Card & Difficulty */}
         <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-4">
           <h3 className="text-base font-semibold text-emerald-400 flex items-center gap-2">
-            <Scroll className="w-5 h-5" /> 2. Select Major Realm Card
+            <Scroll className="w-5 h-5" /> 2. Select Major Card & Portal Difficulty
           </h3>
           <select
             value={selectedMajorId}
             onChange={(e) => setSelectedMajorId(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500"
+            className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 text-sm"
           >
             {MAJOR_CARDS.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name} (Tier {m.tier} • Realm Power {m.realmPower} • GS {m.minGearScore}+)
+                {m.name} ({m.progressionTier} · Drops {m.essenceEarned})
               </option>
             ))}
           </select>
+
+          <div className="grid grid-cols-4 gap-1.5">
+            {(['Explorer', 'Balanced', 'Champion', 'Nightmare'] as DifficultyMode[]).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setDifficulty(mode)}
+                className={`py-1.5 rounded text-xs font-semibold border transition-all ${
+                  difficulty === mode
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
+                }`}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
 
           <p className="text-xs text-slate-400 bg-slate-900/60 p-3 rounded-lg border border-slate-800">
             {selectedMajor.description}
@@ -304,24 +305,32 @@ export default function NightingaleRealmCardMatrix() {
 
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="bg-slate-900 p-2.5 rounded border border-slate-800">
-              <span className="text-slate-400 block">Required Min GS:</span>
-              <span className="text-emerald-400 font-bold text-sm">GS {selectedMajor.minGearScore}+</span>
+              <span className="text-slate-400 block">Recommended Gear Score:</span>
+              <span className="text-emerald-400 font-bold text-sm">GS {targetGS}+ ({difficulty})</span>
             </div>
             <div className="bg-slate-900 p-2.5 rounded border border-slate-800">
-              <span className="text-slate-400 block">Enemy Level:</span>
-              <span className="text-rose-400 font-bold text-sm">Lv. {selectedMajor.enemyLevel}</span>
+              <span className="text-slate-400 block">Essence Tier Farmed:</span>
+              <span className="text-cyan-300 font-bold text-sm">{selectedMajor.essenceEarned}</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* Batch Crafting Quantity */}
-      <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
-          <Package className="w-5 h-5 text-emerald-400" />
+          <Package className="w-5 h-5 text-emerald-400 shrink-0" />
           <div>
-            <span className="font-semibold text-sm text-white block">Batch Portal Crafting Quantity</span>
-            <span className="text-xs text-slate-400">Calculate multi-realm portal card crafting materials</span>
+            <span className="font-semibold text-sm text-white block">Enchanter&apos;s Focus Batch Size</span>
+            <label className="flex items-center gap-2 text-xs text-slate-400 mt-0.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeBiomeCard}
+                onChange={(e) => setIncludeBiomeCard(e.target.checked)}
+                className="accent-emerald-500"
+              />
+              Include Biome Card materials (1x Paper, 1x Ink, 25x Dust per portal)
+            </label>
           </div>
         </div>
         <div className="flex items-center space-x-2">
@@ -343,7 +352,7 @@ export default function NightingaleRealmCardMatrix() {
             min="1"
             max="99"
             value={batchQuantity}
-            onChange={(e) => setBatchQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+            onChange={(e) => setBatchQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
             className="w-16 bg-slate-900 border border-slate-700 rounded p-1.5 text-center text-xs text-white"
           />
         </div>
@@ -354,74 +363,60 @@ export default function NightingaleRealmCardMatrix() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-emerald-500/20 pb-4">
           <div>
             <span className="text-xs font-semibold tracking-wider text-emerald-400 uppercase">
-              Target Realm Configuration
+              Target Portal Pair ({difficulty})
             </span>
             <h3 className="text-xl font-bold text-white mt-1">
-              {selectedBiome.name.split(' ')[0]} {selectedMajor.name} Realm
+              {selectedBiome.name.split(' ')[0]} + {selectedMajor.name}
             </h3>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="px-3 py-1 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 rounded-full text-xs font-semibold">
-              Realm Power: {selectedMajor.realmPower}
+              {selectedMajor.progressionTier}
             </span>
             <span className="px-3 py-1 bg-amber-500/20 border border-amber-500/40 text-amber-300 rounded-full text-xs font-semibold">
-              Tier {selectedMajor.tier} Card
+              Rec. GS {targetGS}+
             </span>
           </div>
         </div>
 
-        {/* Specs 4 Columns */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
-            <span className="text-xs text-slate-400 block mb-1">Target Enemy Level</span>
-            <span className="text-xl font-bold text-rose-400">Lv. {selectedMajor.enemyLevel}</span>
-          </div>
-          <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
-            <span className="text-xs text-slate-400 block mb-1">Min Gear Score</span>
-            <span className="text-xl font-bold text-amber-400">GS {selectedMajor.minGearScore}+</span>
-          </div>
-          <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
-            <span className="text-xs text-slate-400 block mb-1">Apex Boss Creature</span>
-            <span className="text-sm font-semibold text-emerald-300 truncate block">
-              {selectedMajor.bossType}
-            </span>
-          </div>
-          <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
-            <span className="text-xs text-slate-400 block mb-1">Essence Currency</span>
-            <span className="text-sm font-semibold text-cyan-300 truncate block">
-              {selectedMajor.essenceTier}
-            </span>
-          </div>
-        </div>
-
-        {/* Crafting Requirements Breakdown */}
+        {/* Real Crafting Requirements Breakdown */}
         <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-4">
           <h4 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <Boxes className="w-4 h-4 text-emerald-400" /> Required Crafting Materials ({batchQuantity}x Crafting Batch)
+            <Boxes className="w-4 h-4 text-emerald-400" /> Enchanter&apos;s Focus Material Requirements ({batchQuantity}x)
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-            <div className="bg-slate-900 p-3.5 rounded-lg border border-slate-800 flex items-center justify-between">
+            <div className="bg-slate-900 p-3.5 rounded-lg border border-slate-800 flex items-center justify-between gap-2">
               <div>
                 <span className="text-xs text-slate-400 block">Card Paper</span>
                 <span className="font-semibold text-slate-200">{selectedMajor.paperType}</span>
               </div>
-              <span className="text-lg font-bold text-emerald-400">x{totalPaperNeeded}</span>
+              <span className="text-lg font-bold text-emerald-400">
+                {selectedMajor.paperType === 'Paper' ? `x${standardPaperTotal}` : `x${batchQuantity} + ${includeBiomeCard ? `${batchQuantity} Paper` : '0'}`}
+              </span>
             </div>
-            <div className="bg-slate-900 p-3.5 rounded-lg border border-slate-800 flex items-center justify-between">
+            <div className="bg-slate-900 p-3.5 rounded-lg border border-slate-800 flex items-center justify-between gap-2">
               <div>
                 <span className="text-xs text-slate-400 block">Card Ink</span>
                 <span className="font-semibold text-slate-200">{selectedMajor.inkType}</span>
               </div>
-              <span className="text-lg font-bold text-emerald-400">x{totalInkNeeded}</span>
+              <span className="text-lg font-bold text-emerald-400">
+                {selectedMajor.inkType === 'Ink' ? `x${standardInkTotal}` : `x${batchQuantity} + ${includeBiomeCard ? `${batchQuantity} Ink` : '0'}`}
+              </span>
             </div>
-            <div className="bg-slate-900 p-3.5 rounded-lg border border-slate-800 flex items-center justify-between">
+            <div className="bg-slate-900 p-3.5 rounded-lg border border-slate-800 flex items-center justify-between gap-2">
               <div>
-                <span className="text-xs text-slate-400 block">{selectedMajor.essenceTier}</span>
-                <span className="font-semibold text-cyan-300">Essence Fee</span>
+                <span className="text-xs text-slate-400 block">Essence Dust</span>
+                <span className="font-semibold text-cyan-300">25 Dust per std. card</span>
               </div>
-              <span className="text-lg font-bold text-cyan-400">{totalEssenceNeeded.toLocaleString()}</span>
+              <span className="text-lg font-bold text-cyan-400">{totalDustNeeded.toLocaleString()}</span>
             </div>
           </div>
+          {selectedMajor.extraCatalyst && (
+            <div className="flex items-start gap-2 text-xs text-amber-300/90 pt-1">
+              <Info className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{selectedMajor.extraCatalyst}</span>
+            </div>
+          )}
         </div>
       </div>
     </div>

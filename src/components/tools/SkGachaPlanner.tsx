@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Target, Zap, RotateCcw, Award, CheckCircle2, AlertTriangle, ShieldCheck, Play } from 'lucide-react';
+import { Target, Play } from 'lucide-react';
 
 interface SimulatedDrop {
   name: string;
@@ -20,15 +20,14 @@ const HERO_NAMES = {
 };
 
 export default function SkGachaPlanner() {
-  const [currentPity, setCurrentPity] = useState<number>(24);
-  const [rubiesHeld, setRubiesHeld] = useState<number>(4500);
-  const [ticketsHeld, setTicketsHeld] = useState<number>(12);
-  const [targetCopies, setTargetCopies] = useState<number>(1);
-  const [bannerRate, setBannerRate] = useState<number>(0.8); // 0.8% rate-up
+  const [currentPity, setCurrentPity] = useState<number>(30);
+  const [rubiesHeld, setRubiesHeld] = useState<number>(5000);
+  const [ticketsHeld, setTicketsHeld] = useState<number>(15);
+  const [bannerRate, setBannerRate] = useState<number>(1.0); // 1.0% rate-up
   const [simResults, setSimResults] = useState<SimulatedDrop[]>([]);
-  const [simPityCount, setSimPityCount] = useState<number>(24);
+  const [simPityCount, setSimPityCount] = useState<number>(30);
 
-  const hardPityCap = 80;
+  const hardPityCap = 100; // Seven Knights 100-pull guarantee system
 
   const calculations = useMemo(() => {
     const pullsFromRubies = Math.floor(rubiesHeld / 100);
@@ -108,14 +107,14 @@ export default function SkGachaPlanner() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-blue-400 font-mono">
-                  Seven Knights Re:BIRTH Summon Chamber
+                  Seven Knights Summon Chamber
                 </span>
                 <span className="text-zinc-600">·</span>
-                <span className="text-[10px] font-mono text-zinc-400">80-Pity Assurance System</span>
+                <span className="text-[10px] font-mono text-zinc-400">100-Pity Guarantee System</span>
               </div>
               <h2 className="text-2xl font-bold text-white tracking-tight">Banner Pity Planner & Summon Simulator</h2>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Calculate real binomial success probability, pity deficit, and run 10x summon tests with official gacha drop rates.
+                Calculate binomial success probability, pity deficit, and run 10x summon tests with verified 100-pull hard pity.
               </p>
             </div>
           </div>
@@ -139,14 +138,14 @@ export default function SkGachaPlanner() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs text-zinc-400 font-bold uppercase tracking-wider block mb-1">
-                Current Banner Pity (0 to 80)
+                Current Banner Pity (0 to 100)
               </label>
               <input
                 type="number"
                 min="0"
-                max="80"
+                max="100"
                 value={currentPity}
-                onChange={e => setCurrentPity(Math.max(0, Math.min(80, Number(e.target.value))))}
+                onChange={e => setCurrentPity(Math.max(0, Math.min(100, Number(e.target.value))))}
                 className="w-full bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 text-white font-mono text-sm"
               />
               <span className="text-[10px] text-zinc-500 mt-1 block">
@@ -163,9 +162,10 @@ export default function SkGachaPlanner() {
                 onChange={e => setBannerRate(Number(e.target.value))}
                 className="w-full bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 text-white text-xs cursor-pointer"
               >
-                <option value={0.8}>Featured 0.8% (Rate-Up Event)</option>
-                <option value={1.2}>Special Debut 1.2% (Collab)</option>
-                <option value={0.5}>Standard Pool 0.5%</option>
+                <option value={1.0}>Featured Rate-Up 1.0%</option>
+                <option value={0.8}>Standard Rate-Up 0.8%</option>
+                <option value={1.2}>Special Debut 1.2% (Event)</option>
+                <option value={0.5}>Non-Rate-Up Pool 0.5%</option>
               </select>
             </div>
           </div>
@@ -182,7 +182,7 @@ export default function SkGachaPlanner() {
                 className="w-full bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 text-white font-mono text-sm"
               />
               <span className="text-[10px] text-blue-400 mt-1 block font-mono">
-                = {calculations.pullsFromRubies} Pulls
+                = {calculations.pullsFromRubies} Pulls ({rubiesHeld.toLocaleString()} Rubies)
               </span>
             </div>
 
@@ -205,7 +205,7 @@ export default function SkGachaPlanner() {
           {/* Guarantee Meter */}
           <div className="pt-2 border-t border-zinc-800 space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-zinc-300 font-medium">Progress to Hard Pity (80 Summons):</span>
+              <span className="text-zinc-300 font-medium">Progress to Hard Pity (100 Summons):</span>
               <span className="font-mono text-blue-400 font-bold">
                 {currentPity} / {hardPityCap} ({Math.round((currentPity / hardPityCap) * 100)}%)
               </span>
@@ -226,7 +226,7 @@ export default function SkGachaPlanner() {
             <div className="flex justify-between">
               <span className="text-zinc-400">Pity Shortfall:</span>
               <span className="font-mono text-amber-400 font-bold">
-                {calculations.rubiesNeededToGuarantee === 0 ? 'FULLY GUARANTEED' : `${calculations.rubiesNeededToGuarantee} Rubies needed`}
+                {calculations.rubiesNeededToGuarantee === 0 ? 'FULLY GUARANTEED' : `${calculations.rubiesNeededToGuarantee.toLocaleString()} Rubies needed`}
               </span>
             </div>
           </div>
@@ -250,7 +250,7 @@ export default function SkGachaPlanner() {
             </div>
 
             <div className="flex justify-between items-center text-xs text-zinc-400 font-mono">
-              <span>Simulated Pity: {simPityCount} / 80</span>
+              <span>Simulated Pity: {simPityCount} / 100</span>
               <button
                 onClick={() => { setSimPityCount(0); setSimResults([]); }}
                 className="text-[10px] text-zinc-500 hover:text-zinc-300 underline"
@@ -274,7 +274,7 @@ export default function SkGachaPlanner() {
               </div>
             ) : (
               <div className="p-6 text-center border border-dashed border-zinc-800 rounded-lg text-xs text-zinc-500">
-                Click "Pull 10x" above to simulate RNG rolls against Seven Knights Re:BIRTH gacha rates.
+                Click &quot;Pull 10x&quot; above to simulate RNG rolls against Seven Knights gacha rates.
               </div>
             )}
           </div>
@@ -299,7 +299,7 @@ export default function SkGachaPlanner() {
             </div>
 
             <p className="text-[11px] text-zinc-400 leading-relaxed pt-1">
-              Due to Seven Knights Re:BIRTH's 80-pull guarantee, you will never need more than <strong>{hardPityCap} pulls</strong> to obtain the featured unit.
+              Due to Seven Knights&apos; 100-pull guarantee, you will never need more than <strong>{hardPityCap} pulls (10,000 Rubies)</strong> to obtain the featured rate-up hero.
             </p>
           </div>
         </div>

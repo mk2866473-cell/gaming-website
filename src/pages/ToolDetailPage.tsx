@@ -238,6 +238,7 @@ const HsrDamageCalculator = React.lazy(() => import('../components/tools/HsrDama
 const HsrRelicScorer = React.lazy(() => import('../components/tools/HsrRelicScorer'));
 const GachaGearSubstatOptimizer = React.lazy(() => import('../components/tools/GachaGearSubstatOptimizer'));
 const TypeSoulStatPlanner = React.lazy(() => import('../components/tools/TypeSoulStatPlanner').then(m => ({ default: m.TypeSoulStatPlanner })));
+const TypeSoulStatTreeAllocator = React.lazy(() => import('../components/tools/TypeSoulStatTreeAllocator'));
 const TypeSoulGradeCalculator = React.lazy(() => import('../components/tools/TypeSoulGradeCalculator'));
 const TypeSoulEvolutionTracker = React.lazy(() => import('../components/tools/TypeSoulEvolutionTracker'));
 const TypeSoulRaidDropChecker = React.lazy(() => import('../components/tools/TypeSoulRaidDropChecker'));
@@ -971,10 +972,11 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
       case 'wuwa-echo-optimizer':
         return <GachaGearSubstatOptimizer />;
       case 'type-soul-stat-planner':
-      case 'type-soul-stat-tree-allocator':
-      case 'stat-build-planner-skill-tree-allocator':
       case 'type-soul-planner':
         return <TypeSoulStatPlanner />;
+      case 'type-soul-stat-tree-allocator':
+      case 'stat-build-planner-skill-tree-allocator':
+        return <TypeSoulStatTreeAllocator />;
       case 'type-soul-grade-calculator':
         return <TypeSoulGradeCalculator />;
       case 'type-soul-evolution-tracker':
@@ -1054,10 +1056,11 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
         return <EnshroudedFlameAltarCalculator />;
       case 'enshrouded-building-block-calculator':
       case 'building-block-material-requirements-tool':
+        return <EnshroudedBuildingBlockCalculator />;
       case 'enshrouded-base-calculator':
       case 'survival-base-building-material-requirements-calculator':
       case 'enshrouded-crafting-calculator':
-        return <EnshroudedBuildingBlockCalculator />;
+        return <EnshroudedBaseCalculator />;
       case 'enshrouded-survivor-recipe-finder':
       case 'survivor-npc-unlock-recipe-finder':
         return <EnshroudedSurvivorRecipeFinder />;

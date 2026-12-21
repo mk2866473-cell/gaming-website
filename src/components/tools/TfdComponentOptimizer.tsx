@@ -21,37 +21,37 @@ const COMPONENT_SETS: ComponentSet[] = [
   {
     id: 'slayer',
     name: 'Slayer Set',
-    twoPieceBonus: '+9.1% Skill Power',
-    fourPieceBonus: '+26.1% Skill Power Modifier when casting skills (costs 15% more MP)',
-    bestFor: 'Ultimate Lepic, Hailey, Bunny (Max Skill Damage)'
+    twoPieceBonus: 'General Rounds Capacity +8%',
+    fourPieceBonus: 'Rounds per Magazine +9%, Skill Cost +15%, Skill Power Boost Ratio +26.1% (MP/Resource recovery proc vs Towed)',
+    bestFor: 'Ultimate Lepic, Hailey, Bunny (Max Skill Burst)'
   },
   {
     id: 'annihilation',
     name: 'Annihilation Set',
-    twoPieceBonus: '+5.7% Skill Duration UP',
-    fourPieceBonus: '+23.5% Firearm ATK when HP drops below 50%',
-    bestFor: 'Ultimate Gley, Enzo (Infinite Ammo & Duration)'
+    twoPieceBonus: 'Skill Duration +5.7%',
+    fourPieceBonus: 'Firearm ATK scales proportionally with HP lost (plus HP recovery/Max HP synergy)',
+    bestFor: 'Ultimate Gley, Viessa (Duration Splash / Low-HP Gunfire)'
   },
   {
     id: 'supernova',
     name: 'Supernova Set',
-    twoPieceBonus: '+8.4% Electric Skill Power',
-    fourPieceBonus: 'Chance to summon Lightning Strike dealing 450% damage on electrocution',
-    bestFor: 'Ultimate Bunny, Sharen (Electric Burst)'
+    twoPieceBonus: 'Electric Skill Power Modifier +8.6%',
+    fourPieceBonus: 'Fusion Skill Power Modifier +12%; 50% chance on Electric Skill hit vs Electrocuted target for Thunderbolt (100% SP, 2s CD)',
+    bestFor: 'Bunny, Sharen (Electric Fusion Synergy)'
   },
   {
     id: 'polar-night',
     name: 'Polar Night Set',
-    twoPieceBonus: '+8.4% Chill Skill Power',
-    fourPieceBonus: 'Applies Frostbite debuff increasing critical hit damage on target by 18%',
-    bestFor: 'Viessa, Hailey (Chill Crits)'
+    twoPieceBonus: 'Chill Skill Power +6.2%',
+    fourPieceBonus: 'On Frostbite stacks (max 10): Firearm Crit DMG +1.7% & Skill Crit DMG +6% per stack + burst on Frostbite kill',
+    bestFor: 'Viessa, Hailey (Chill Frostbite Scaling)'
   },
   {
     id: 'bravery',
     name: 'Bravery Set',
-    twoPieceBonus: '+8.4% Fire Skill Power',
-    fourPieceBonus: 'Restores 15% Shield on Burn detonation',
-    bestFor: 'Blair, Lepic (Fire Tanking)'
+    twoPieceBonus: 'HP Recovery +1.8%, Max Shield +11.9%',
+    fourPieceBonus: 'Skill Duration scales with Custom Resource ratio (up to +6.6%); 35% chance for -1.63s Cooldown on Stunned kill',
+    bestFor: 'Custom Resource & Shield/Cooldown Builds'
   }
 ];
 
@@ -62,17 +62,16 @@ export default function TfdComponentOptimizer() {
   const [processorSet, setProcessorSet] = useState<string>('slayer');
 
   // Stats input
-  const [baseHp, setBaseHp] = useState<number>(640);
-  const [componentHp, setComponentHp] = useState<number>(1280); // Aux Power + Memory
+  const [baseHp, setBaseHp] = useState<number>(1200);
+  const [componentHp, setComponentHp] = useState<number>(2200); // Aux Power + Component Base HP rolls
   const [hpModulePercent, setHpModulePercent] = useState<number>(218); // Increased HP module
 
-  const [baseDef, setBaseDef] = useState<number>(2500);
-  const [componentDef, setComponentDef] = useState<number>(8500); // Sensor + Memory
+  const [baseDef, setBaseDef] = useState<number>(2400);
+  const [componentDef, setComponentDef] = useState<number>(6000); // Memory + DEF rolls
   const [defModulePercent, setDefModulePercent] = useState<number>(160); // Increased DEF module
 
   // Calculations
   const calculated = useMemo(() => {
-    // Count pieces per set
     const setCounts: Record<string, number> = {};
     [auxiliarySet, sensorSet, memorySet, processorSet].forEach(s => {
       setCounts[s] = (setCounts[s] || 0) + 1;
@@ -86,18 +85,16 @@ export default function TfdComponentOptimizer() {
       if (count >= 4) activeBonuses.push({ setName: def.name, type: '4-Piece', text: def.fourPieceBonus });
     });
 
-    // Effective HP = (Base HP + Component HP) * (1 + HP Module %)
     const totalMaxHp = Math.round((baseHp + componentHp) * (1 + hpModulePercent / 100));
-
-    // Effective DEF = (Base DEF + Component DEF) * (1 + DEF Module %)
     const totalDef = Math.round((baseDef + componentDef) * (1 + defModulePercent / 100));
 
-    // TFD Damage Reduction from DEF formula:
-    // Reduction % = DEF / (DEF + 3500)
-    const damageReductionPct = (totalDef / (totalDef + 3500)) * 100;
+    // Community-tested TFD physical DEF Damage Reduction curve:
+    // DR = 1 - (150 / (sqrt(DEF) + 150))  (~50% DR near ~22,500–27,500 DEF)
+    const damageReductionRatio = totalDef > 0 ? Math.max(0, Math.min(0.85, 1 - 150 / (Math.sqrt(totalDef) + 150))) : 0;
+    const damageReductionPct = damageReductionRatio * 100;
 
-    // Effective Health Pool (EHP) = Total HP / (1 - Damage Reduction)
-    const ehp = Math.round(totalMaxHp / (1 - (damageReductionPct / 100)));
+    // Effective Health Pool (EHP vs physical/non-elemental damage)
+    const ehp = Math.round(totalMaxHp / Math.max(0.15, 1 - damageReductionRatio));
 
     return {
       setCounts,
@@ -127,14 +124,14 @@ export default function TfdComponentOptimizer() {
               Component Set Bonus & EHP Optimizer
             </h1>
             <p className="text-sm text-slate-300 max-w-2xl">
-              Equip 2-piece and 4-piece Legendary component sets (Slayer, Annihilation, Supernova) and calculate true Effective Health Pool (EHP) with DEF scaling.
+              Mix 2-piece and 4-piece Ultimate component sets (Slayer, Annihilation, Supernova, Polar Night, Bravery) and estimate Effective Health Pool (EHP) with TFD's diminishing-returns DEF curve.
             </p>
           </div>
 
           <div className="flex items-center gap-3 bg-slate-900/90 border border-slate-700/80 px-4 py-3 rounded-xl shadow-inner shrink-0">
             <Shield className="w-6 h-6 text-emerald-400" />
             <div>
-              <span className="text-[11px] text-slate-400 block">Effective Health (EHP)</span>
+              <span className="text-[11px] text-slate-400 block">Est. Physical EHP</span>
               <span className="text-2xl font-black text-emerald-300 font-mono">{calculated.ehp.toLocaleString()}</span>
             </div>
           </div>
@@ -151,7 +148,7 @@ export default function TfdComponentOptimizer() {
             <span className="text-lg font-bold font-mono text-cyan-400">{calculated.totalDef.toLocaleString()} DEF</span>
           </div>
           <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-            <span className="text-xs text-slate-400 block">Damage Reduction</span>
+            <span className="text-xs text-slate-400 block">Est. Physical DR</span>
             <span className="text-lg font-bold font-mono text-amber-400">{calculated.damageReductionPct}%</span>
           </div>
           <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
@@ -173,7 +170,7 @@ export default function TfdComponentOptimizer() {
 
             <div className="space-y-3">
               <div>
-                <label className="text-xs text-slate-300 font-medium block mb-1">Slot 1: Auxiliary Power (HP Main)</label>
+                <label className="text-xs text-slate-300 font-medium block mb-1">Slot 1: Auxiliary Power (Max HP / Fire Resist / Kuiper Drop Sub-stats)</label>
                 <select
                   value={auxiliarySet}
                   onChange={(e) => setAuxiliarySet(e.target.value)}
@@ -184,7 +181,7 @@ export default function TfdComponentOptimizer() {
               </div>
 
               <div>
-                <label className="text-xs text-slate-300 font-medium block mb-1">Slot 2: Sensor (DEF Main)</label>
+                <label className="text-xs text-slate-300 font-medium block mb-1">Slot 2: Sensor (Max MP / Chill Resist / Consumable Drop Sub-stats)</label>
                 <select
                   value={sensorSet}
                   onChange={(e) => setSensorSet(e.target.value)}
@@ -195,7 +192,7 @@ export default function TfdComponentOptimizer() {
               </div>
 
               <div>
-                <label className="text-xs text-slate-300 font-medium block mb-1">Slot 3: Memory (HP / DEF Main)</label>
+                <label className="text-xs text-slate-300 font-medium block mb-1">Slot 3: Memory (DEF / Electric Resist / Gold Drop Sub-stats)</label>
                 <select
                   value={memorySet}
                   onChange={(e) => setMemorySet(e.target.value)}
@@ -206,7 +203,7 @@ export default function TfdComponentOptimizer() {
               </div>
 
               <div>
-                <label className="text-xs text-slate-300 font-medium block mb-1">Slot 4: Processor (Shield Main)</label>
+                <label className="text-xs text-slate-300 font-medium block mb-1">Slot 4: Processor (Max Shield / Toxic Resist / Equipment Drop Sub-stats)</label>
                 <select
                   value={processorSet}
                   onChange={(e) => setProcessorSet(e.target.value)}
@@ -227,12 +224,27 @@ export default function TfdComponentOptimizer() {
             <div className="space-y-3">
               <div>
                 <div className="flex justify-between text-xs text-slate-300 mb-1">
-                  <span>Component Flat HP: +{componentHp}</span>
+                  <span>Descendant Base HP (Lv 40): {baseHp}</span>
+                </div>
+                <input
+                  type="range"
+                  min="500"
+                  max="3000"
+                  step="50"
+                  value={baseHp}
+                  onChange={(e) => setBaseHp(parseInt(e.target.value))}
+                  className="w-full accent-emerald-500 cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs text-slate-300 mb-1">
+                  <span>Components Total Flat HP: +{componentHp}</span>
                 </div>
                 <input
                   type="range"
                   min="0"
-                  max="2000"
+                  max="4000"
                   step="50"
                   value={componentHp}
                   onChange={(e) => setComponentHp(parseInt(e.target.value))}
@@ -242,12 +254,12 @@ export default function TfdComponentOptimizer() {
 
               <div>
                 <div className="flex justify-between text-xs text-slate-300 mb-1">
-                  <span>Increased HP Module Bonus: +{hpModulePercent}%</span>
+                  <span>HP Module Bonus Total: +{hpModulePercent}%</span>
                 </div>
                 <input
                   type="range"
                   min="0"
-                  max="300"
+                  max="350"
                   value={hpModulePercent}
                   onChange={(e) => setHpModulePercent(parseInt(e.target.value))}
                   className="w-full accent-emerald-500 cursor-pointer"
@@ -256,15 +268,44 @@ export default function TfdComponentOptimizer() {
 
               <div>
                 <div className="flex justify-between text-xs text-slate-300 mb-1">
-                  <span>Component Flat DEF: +{componentDef}</span>
+                  <span>Descendant Base DEF (Lv 40): {baseDef}</span>
+                </div>
+                <input
+                  type="range"
+                  min="500"
+                  max="6000"
+                  step="100"
+                  value={baseDef}
+                  onChange={(e) => setBaseDef(parseInt(e.target.value))}
+                  className="w-full accent-cyan-500 cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs text-slate-300 mb-1">
+                  <span>Components Total Flat DEF: +{componentDef}</span>
                 </div>
                 <input
                   type="range"
                   min="0"
-                  max="15000"
+                  max="16000"
                   step="200"
                   value={componentDef}
                   onChange={(e) => setComponentDef(parseInt(e.target.value))}
+                  className="w-full accent-cyan-500 cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs text-slate-300 mb-1">
+                  <span>DEF Module Bonus Total: +{defModulePercent}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="300"
+                  value={defModulePercent}
+                  onChange={(e) => setDefModulePercent(parseInt(e.target.value))}
                   className="w-full accent-cyan-500 cursor-pointer"
                 />
               </div>
@@ -301,9 +342,9 @@ export default function TfdComponentOptimizer() {
             )}
 
             <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2 text-xs text-slate-300">
-              <h3 className="font-bold text-white uppercase tracking-wider">DEF Diminishing Returns Warning</h3>
+              <h3 className="font-bold text-white uppercase tracking-wider">DEF Diminishing Returns Note (Estimate)</h3>
               <p className="leading-relaxed">
-                In The First Descendant, DEF hits diminishing returns past 25,000 DEF (~87% damage reduction). Stacking pure Max HP on Auxiliary Power and Memory yields significantly more survivability against high-level Colossi like Gluttony!
+                Per community testing (<code className="text-emerald-300">DR ≈ 1 - 150 / (√DEF + 150)</code>), ~22.5k–27.5k DEF gives roughly 50% non-elemental physical damage reduction, with diminishing returns beyond ~30,000 DEF. Note that DEF does not mitigate elemental attacks—stacking Max HP plus boss-matched Antibody/resistance stats delivers far more survivability in Hard Void Intercepts.
               </p>
             </div>
           </div>

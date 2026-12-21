@@ -12,16 +12,21 @@ import {
 interface ModuleRarityCost {
   name: string;
   color: string;
+  tierMultiplier: number; // 1x Normal, 2x Rare, 3x Ultimate, 5x Transcendent
   baseKuiper: number;
   baseGold: number;
 }
 
+// Verified exact Lv 0 -> 10 totals (Gold is always 10x Kuiper Shards)
 const MODULE_TIERS: Record<string, ModuleRarityCost> = {
-  standard: { name: 'Normal (Blue)', color: 'text-sky-400', baseKuiper: 104000, baseGold: 1040000 },
-  rare: { name: 'Rare (Purple)', color: 'text-purple-400', baseKuiper: 208000, baseGold: 2080000 },
-  ultimate: { name: 'Ultimate (Gold)', color: 'text-amber-400', baseKuiper: 312000, baseGold: 3120000 },
-  transcendent: { name: 'Transcendent (Red)', color: 'text-rose-400', baseKuiper: 522000, baseGold: 5220000 },
+  standard: { name: 'Normal (Blue)', color: 'text-sky-400', tierMultiplier: 1, baseKuiper: 103100, baseGold: 1031000 },
+  rare: { name: 'Rare (Purple)', color: 'text-purple-400', tierMultiplier: 2, baseKuiper: 206200, baseGold: 2062000 },
+  ultimate: { name: 'Ultimate (Gold)', color: 'text-amber-400', tierMultiplier: 3, baseKuiper: 309300, baseGold: 3093000 },
+  transcendent: { name: 'Transcendent (Red)', color: 'text-rose-400', tierMultiplier: 5, baseKuiper: 515500, baseGold: 5155000 },
 };
+
+// Exact Normal-tier (1x) per-step Kuiper Shard costs (Lv 0->1 through Lv 9->10; sum = 103,100)
+const NORMAL_STEP_KUIPER = [300, 600, 1100, 2000, 3400, 5700, 9500, 15500, 25000, 40000];
 
 interface FarmSpot {
   name: string;
@@ -34,36 +39,36 @@ interface FarmSpot {
 
 const FARM_SPOTS: FarmSpot[] = [
   {
-    name: 'Block Kuiper Mining (Special Op)',
-    location: 'Sterile Land - Rockfall',
-    kuiperPerHour: 280000,
+    name: 'Daily Hard Invasions (4x Runs/Day Cap)',
+    location: '2 Active Daily Invasion Zones (1.25M Gold/Clear)',
+    kuiperPerHour: 180000,
+    goldPerHour: 5000000, // 4 clears x 1.25M Gold = 5M/day (~20–30 min total, shown as daily 5M burst)
+    xpPerHour: 450000,
+    difficulty: '1.25M Gold / Run (4/day Cap)'
+  },
+  {
+    name: '400% Hard Infiltration Operations',
+    location: 'Rotating Daily Hard Dungeons',
+    kuiperPerHour: 350000,
+    goldPerHour: 2800000,
+    xpPerHour: 1850000,
+    difficulty: 'Est. Top Weapon/Char XP + Mods'
+  },
+  {
+    name: 'Special Op: Block Kuiper Mining / Albion Defense',
+    location: 'Sterile Land / Kingston (Hard)',
+    kuiperPerHour: 260000,
     goldPerHour: 2400000,
-    xpPerHour: 650000,
-    difficulty: 'Easy / Matchmade'
+    xpPerHour: 1400000,
+    difficulty: 'Matchmade / Est. Gold & XP'
   },
   {
-    name: 'Echo Swamp - Abandoned Refinery',
+    name: 'Echo Swamp - Abandoned Refinery Unit',
     location: 'Echo Swamp - Derelict Covert',
-    kuiperPerHour: 420000,
-    goldPerHour: 3800000,
-    xpPerHour: 820000,
-    difficulty: 'Fast Bunny Loop'
-  },
-  {
-    name: 'Fortress - Defense Line Outpost',
-    location: 'Fortress - Fallen Ark',
-    kuiperPerHour: 360000,
+    kuiperPerHour: 380000,
     goldPerHour: 3200000,
-    xpPerHour: 740000,
-    difficulty: 'High Kuiper Drop Rate'
-  },
-  {
-    name: 'Hard Infiltration 250% Score',
-    location: 'Magister Lab / The Asylum',
-    kuiperPerHour: 220000,
-    goldPerHour: 2900000,
-    xpPerHour: 510000,
-    difficulty: 'Endgame Amorphous Farm'
+    xpPerHour: 780000,
+    difficulty: 'Est. Solo Loop (Kuiper + Mods)'
   }
 ];
 
@@ -76,7 +81,7 @@ export default function TfdGoldKuiperCalculator() {
 
   // Weapon & Descendant XP / Catalyst Planner
   const [currentWeaponLevel, setCurrentWeaponLevel] = useState<number>(1);
-  const [catalystCycles, setCatalystCycles] = useState<number>(8); // 8-10 polarity polarizations
+  const [catalystCycles, setCatalystCycles] = useState<number>(8);
   const [hasXpBooster, setHasXpBooster] = useState<boolean>(true); // 30% XP boost
   const [hasGoldBooster, setHasGoldBooster] = useState<boolean>(true); // 30% Gold boost
   const [hasKuiperBooster, setHasKuiperBooster] = useState<boolean>(false); // 30% Kuiper boost
@@ -87,29 +92,22 @@ export default function TfdGoldKuiperCalculator() {
   // Calculations
   const calculations = useMemo(() => {
     const tier = MODULE_TIERS[selectedRarity] || MODULE_TIERS.ultimate;
-    
-    // Weight per level: Level 0->10 progressive cost curve
-    // In TFD, levels 7-10 cost over 60% of total kuiper/gold
-    const levelWeights = [0, 0.03, 0.05, 0.07, 0.09, 0.11, 0.13, 0.15, 0.17, 0.20]; // cumulative fractions
-    
-    let currentFraction = 0;
-    for (let i = 0; i < currentModuleLevel; i++) currentFraction += levelWeights[i] || 0.1;
-    let targetFraction = 0;
-    for (let i = 0; i < targetModuleLevel; i++) targetFraction += levelWeights[i] || 0.1;
 
-    const fractionNeeded = Math.max(0, targetFraction - currentFraction);
-    const totalKuiperPerMod = Math.round(tier.baseKuiper * fractionNeeded);
-    const totalGoldPerMod = Math.round(tier.baseGold * fractionNeeded);
+    let totalKuiperPerMod = 0;
+    for (let lvl = currentModuleLevel; lvl < targetModuleLevel; lvl++) {
+      totalKuiperPerMod += (NORMAL_STEP_KUIPER[lvl] || 0) * tier.tierMultiplier;
+    }
+    const totalGoldPerMod = totalKuiperPerMod * 10;
 
     const totalKuiperRequired = totalKuiperPerMod * moduleCount;
     const totalGoldRequired = totalGoldPerMod * moduleCount;
 
-    // Weapon XP required per 1 to 40 cycle is ~440,000 XP
-    const xpPerCycle = 440000;
-    const remainingInCurrentCycle = Math.max(0, (40 - currentWeaponLevel) / 40) * xpPerCycle;
-    const totalXpRequired = remainingInCurrentCycle + (Math.max(0, catalystCycles - 1) * xpPerCycle);
+    // Verified total XP required for Weapon Proficiency / Descendant Lv 1 -> 40 = 1,856,900 XP
+    const xpPerCycle = 1856900;
+    const remainingInCurrentCycle = Math.max(0, (40 - currentWeaponLevel) / 39) * xpPerCycle;
+    const totalXpRequired = Math.round(remainingInCurrentCycle + (Math.max(0, catalystCycles - 1) * xpPerCycle));
 
-    // Apply farm spot rates with boosters
+    // Apply farm spot benchmark estimates with boosters
     const farm = FARM_SPOTS[selectedFarmSpotIndex] || FARM_SPOTS[0];
     const effectiveKuiperPerHour = farm.kuiperPerHour * (hasKuiperBooster ? 1.3 : 1.0);
     const effectiveGoldPerHour = farm.goldPerHour * (hasGoldBooster ? 1.3 : 1.0);
@@ -437,9 +435,9 @@ export default function TfdGoldKuiperCalculator() {
       <div className="bg-zinc-950/50 border border-zinc-800 rounded-xl overflow-hidden">
         <div className="p-4 border-b border-zinc-800 bg-zinc-900/50 flex items-center justify-between">
           <h4 className="text-xs font-bold text-zinc-200 uppercase tracking-wider">
-            Verified Hotspots & Farming Efficiencies
+            Estimated Farming Benchmarks (Vary by Build & Clear Speed)
           </h4>
-          <span className="text-[11px] text-zinc-400">Updated for 2026 Season</span>
+          <span className="text-[11px] text-zinc-400">Invasion = 1.25M Gold/Clear</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">

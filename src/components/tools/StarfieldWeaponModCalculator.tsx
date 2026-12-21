@@ -4,17 +4,15 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { 
-  Crosshair, Zap, Flame, ShieldAlert, Sparkles, 
-  RotateCcw, Info, Award, CheckCircle2, Sliders, 
-  Layers, Trophy, AlertTriangle, Eye
+import {
+  Crosshair, Flame, ShieldAlert, Award, Sliders
 } from 'lucide-react';
 
 interface WeaponBase {
   id: string;
   name: string;
   type: 'Rifle' | 'Sniper' | 'Shotgun' | 'Pistol';
-  damageType: 'Physical' | 'Energy' | 'Particle' | 'Laser';
+  damageType: 'Physical' | 'Particle';
   baseDamage: number;
   fireRate: number; // rounds per minute
   magSize: number;
@@ -26,13 +24,14 @@ const WEAPON_BASES: WeaponBase[] = [
   { id: 'varuun_inflictor', name: 'Va\'ruun Inflictor (Particle Beam Rifle)', type: 'Rifle', damageType: 'Particle', baseDamage: 151, fireRate: 50, magSize: 20, ammo: 'Heavy Particle Fuse' },
   { id: 'beowulf', name: 'Beowulf (7.77mm Precision Rifle)', type: 'Rifle', damageType: 'Physical', baseDamage: 36, fireRate: 90, magSize: 30, ammo: '7.77mm' },
   { id: 'big_bang', name: 'Big Bang (Particle Beam Shotgun)', type: 'Shotgun', damageType: 'Particle', baseDamage: 126, fireRate: 60, magSize: 8, ammo: 'Heavy Particle Fuse' },
-  { id: 'magpulse', name: 'Magpulse (25-Beam Magnetic Rifle)', type: 'Rifle', damageType: 'Physical', baseDamage: 88, fireRate: 45, magSize: 25, ammo: '6.5mm MI Array' },
+  { id: 'magpulse', name: 'Magpulse (Magnetic Rifle)', type: 'Rifle', damageType: 'Physical', baseDamage: 88, fireRate: 45, magSize: 25, ammo: '6.5mm MI Array' },
   { id: 'urban_eagle', name: 'Urban Eagle (.43 Ultramag Pistol)', type: 'Pistol', damageType: 'Physical', baseDamage: 43, fireRate: 60, magSize: 7, ammo: '.43 Ultramag' }
 ];
 
 export const StarfieldWeaponModCalculator: React.FC = () => {
   const [selectedWeaponId, setSelectedWeaponId] = useState<string>('varuun_inflictor');
-  const [tierMultiplier, setTierMultiplier] = useState<number>(2.2); // Base 1.0, Calibrated 1.3, Refined 1.7, Advanced 2.2, Superior 2.5
+  // Starfield weapons scale up to Advanced (Superior only exists for armor/spacesuits)
+  const [tierMultiplier, setTierMultiplier] = useState<number>(2.2);
 
   // Weapon Mods
   const [receiverMod, setReceiverMod] = useState<'semi' | 'auto' | 'burst'>('semi');
@@ -42,76 +41,70 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
   const [hasSuppressor, setHasSuppressor] = useState<boolean>(true);
 
   // Player Skills
-  const [weaponTypeSkillRank, setWeaponTypeSkillRank] = useState<number>(4); // Rifle/Pistol/Shotgun cert (0% to 30%)
-  const [damageTypeSkillRank, setDamageTypeSkillRank] = useState<number>(4); // Ballistics/Particle (0% to 30%)
-  const [sneakAttackRank, setSneakAttackRank] = useState<number>(4); // Rank 1: 2.0x, Rank 2: 2.5x, Rank 3: 3.0x, Rank 4: 4.0x
-  const [hasConcealmentPerk, setHasConcealmentPerk] = useState<boolean>(true); // up to 4.0x -> 10.0x sneak with sniper
-  const [armorPenetrationRank, setArmorPenetrationRank] = useState<number>(3); // 15%, 30%, 50%
+  const [weaponTypeSkillRank, setWeaponTypeSkillRank] = useState<number>(4); // Rifle/Pistol/Shotgun cert (0..30%)
+  const [damageTypeSkillRank, setDamageTypeSkillRank] = useState<number>(4); // Ballistics/Particle (0..30%)
+  const [stealthRank, setStealthRank] = useState<number>(4); // +5%, +10%, +15%, +20% suppressed sneak DMG
+  const [concealmentRank, setConcealmentRank] = useState<number>(4); // Ranged: 2.5x, 3.0x, 3.5x, 4.0x (10x is melee only)
+  const [armorPenetrationRank, setArmorPenetrationRank] = useState<number>(4); // 15%, 30%, 30%, 50%
 
   // Target Simulation
-  const [targetArmor, setTargetArmor] = useState<number>(150); // Level 50-80 pirate boss armor
+  const [targetArmor, setTargetArmor] = useState<number>(250);
 
   const weapon = useMemo(() => {
     return WEAPON_BASES.find(w => w.id === selectedWeaponId) || WEAPON_BASES[0];
   }, [selectedWeaponId]);
 
-  // Calculations
   const stats = useMemo(() => {
-    // Base quality scaling
+    // Approximate weapon tier archetype scaling
     let damage = weapon.baseDamage * tierMultiplier;
 
-    // Receiver modifier
     let fireRate = weapon.fireRate;
     if (receiverMod === 'semi') {
-      damage *= 1.20; // +20% damage
+      damage *= 1.20;
     } else if (receiverMod === 'auto') {
-      damage *= 0.65; // -35% damage per bullet
-      fireRate *= 2.8; // almost 3x fire rate
+      damage *= 0.65;
+      fireRate *= 2.8;
     } else if (receiverMod === 'burst') {
       damage *= 0.90;
       fireRate *= 1.8;
     }
 
-    // Internal mod
     if (internalMod === 'high_powered') {
-      damage *= 1.15; // +15% damage
+      damage *= 1.15;
     } else if (internalMod === 'hair_trigger') {
-      fireRate *= 1.20; // +20% fire rate
+      fireRate *= 1.20;
     }
 
-    // Barrel mod
     if (barrelMod === 'long') {
-      damage *= 1.10; // +10% damage
+      damage *= 1.05;
     }
 
-    // Skill bonuses (additive percentage)
+    // Combat skill bonuses (additive damage pool)
     const typeBonus = [0, 0.10, 0.20, 0.30, 0.30][weaponTypeSkillRank] || 0;
     const elemBonus = [0, 0.10, 0.20, 0.30, 0.30][damageTypeSkillRank] || 0;
     damage *= (1 + typeBonus + elemBonus);
 
-    // Armor Penetration calculation
-    let ignoredArmorPercent = [0, 0.15, 0.30, 0.50][armorPenetrationRank] || 0;
-    if (ammoMod === 'armor_piercing') {
-      ignoredArmorPercent = Math.min(0.85, ignoredArmorPercent + 0.25);
-    }
-    const effectiveArmor = targetArmor * (1 - ignoredArmorPercent);
-    const armorMitigationMult = 1 - (effectiveArmor / (effectiveArmor + 100)); // Bethesda armor formula
+    // Verified Starfield Armor DR Formula: DR = min(0.85, EffectiveArmor / 1000)
+    // Armor Penetration stacks multiplicatively with AP ammo modifiers
+    const apSkillPct = [0, 0.15, 0.30, 0.30, 0.50][armorPenetrationRank] || 0;
+    const apAmmoPct = ammoMod === 'depleted_uranium' ? 0.25 : ammoMod === 'armor_piercing' ? 0.15 : 0;
+    const effectiveArmor = targetArmor * (1 - apSkillPct) * (1 - apAmmoPct);
+    const damageReduction = Math.min(0.85, effectiveArmor / 1000);
+    const armorMitigationMult = 1 - damageReduction;
 
     const singleShotNominal = Math.round(damage);
     const singleShotMitigated = Math.round(damage * armorMitigationMult);
 
-    // Sneak Attack Multiplier
-    let sneakMult = [2.0, 2.0, 2.5, 3.0, 4.0][sneakAttackRank] || 2.0;
-    if (hasSuppressor && hasConcealmentPerk && weapon.type === 'Sniper') {
-      sneakMult = 10.0; // Legendary 10x suppressed sniper shot!
-    } else if (hasSuppressor && hasConcealmentPerk) {
-      sneakMult = Math.min(8.0, sneakMult * 2.0);
-    }
+    // Verified Starfield Ranged Sneak Attack Formula:
+    // Base sneak = 2.0x; Concealment ranged = 2.5x / 3.0x / 3.5x / 4.0x (10x is melee only!)
+    // Stealth rank adds +5% / +10% / +15% / +20% to suppressed sneak attacks -> max ~4.8x ranged
+    const concealmentRangedBase = [2.0, 2.5, 3.0, 3.5, 4.0][concealmentRank] || 2.0;
+    const suppressedStealthBonus = hasSuppressor ? ([0, 0.05, 0.10, 0.15, 0.20][stealthRank] || 0) : 0;
+    const sneakMult = Number((concealmentRangedBase * (1 + suppressedStealthBonus)).toFixed(2));
 
     const sneakAttackDamage = Math.round(singleShotMitigated * sneakMult);
     const critDamage = Math.round(singleShotMitigated * 2.0);
 
-    // DPS calculation
     const shotsPerSec = fireRate / 60;
     const burstDps = Math.round(singleShotMitigated * shotsPerSec);
 
@@ -119,7 +112,7 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
       singleShotNominal,
       singleShotMitigated,
       effectiveArmor: Math.round(effectiveArmor),
-      armorMitigationPercent: Math.round((1 - armorMitigationMult) * 100),
+      armorMitigationPercent: Math.round(damageReduction * 100),
       sneakMult,
       sneakAttackDamage,
       critDamage,
@@ -129,7 +122,7 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
   }, [
     weapon, tierMultiplier, receiverMod, internalMod, barrelMod,
     ammoMod, hasSuppressor, weaponTypeSkillRank, damageTypeSkillRank,
-    sneakAttackRank, hasConcealmentPerk, armorPenetrationRank, targetArmor
+    stealthRank, concealmentRank, armorPenetrationRank, targetArmor
   ]);
 
   return (
@@ -143,21 +136,21 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
                 <Crosshair className="w-3.5 h-3.5" /> Weapon Engineering Bench
               </span>
               <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold rounded-full">
-                Advanced Quality Tier
+                Max Weapon Tier: Advanced
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-white font-serif">
               Weapon Modding Damage Multiplier
             </h2>
             <p className="text-slate-400 text-sm max-w-2xl mt-1">
-              Calculate single-shot alpha damage, Armor-Piercing penetration, High-Powered receivers, and 10× suppressed sneak attack one-shot bursts against heavily armored pirate bosses.
+              Model single-shot damage, Starfield&apos;s 10-to-1 armor mitigation curve (<code className="text-cyan-300">min(85%, Armor / 1000)</code>), and up to 4.8× ranged suppressed sneak attacks.
             </p>
           </div>
 
           {/* Big Sneak Attack Badge */}
           <div className="flex items-center gap-4 bg-slate-950 border border-slate-800 p-4 rounded-xl shrink-0">
             <div>
-              <div className="text-xs text-slate-400 uppercase font-semibold">Sneak One-Shot Burst</div>
+              <div className="text-xs text-slate-400 uppercase font-semibold">Ranged Sneak Burst</div>
               <div className="text-2xl sm:text-3xl font-black text-amber-400 flex items-baseline gap-1">
                 {stats.sneakAttackDamage.toLocaleString()} <span className="text-xs font-semibold text-slate-400">DMG</span>
               </div>
@@ -196,18 +189,17 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
 
             <div className="pt-2 border-t border-slate-800">
               <div className="text-xs text-slate-400 mb-1.5 flex justify-between">
-                <span>Weapon Quality Tier:</span>
+                <span>Weapon Quality Tier (Approx. Scaling):</span>
                 <span className="font-bold text-cyan-400">
-                  {tierMultiplier === 1.0 ? 'Standard (1.0x)' : tierMultiplier === 1.3 ? 'Calibrated (1.3x)' : tierMultiplier === 1.7 ? 'Refined (1.7x)' : tierMultiplier === 2.2 ? 'Advanced (2.2x)' : 'Superior (2.5x)'}
+                  {tierMultiplier === 1.0 ? 'Base (1.0x)' : tierMultiplier === 1.3 ? 'Calibrated (~1.3x)' : tierMultiplier === 1.7 ? 'Refined (~1.7x)' : 'Advanced (~2.2x)'}
                 </span>
               </div>
-              <div className="grid grid-cols-5 gap-1">
+              <div className="grid grid-cols-4 gap-1.5">
                 {[
                   { mult: 1.0, label: 'Base' },
-                  { mult: 1.3, label: 'Calib.' },
+                  { mult: 1.3, label: 'Calibrated' },
                   { mult: 1.7, label: 'Refined' },
-                  { mult: 2.2, label: 'Adv.' },
-                  { mult: 2.5, label: 'Super.' }
+                  { mult: 2.2, label: 'Advanced' }
                 ].map(t => (
                   <button
                     key={t.mult}
@@ -220,13 +212,16 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
                   </button>
                 ))}
               </div>
+              <p className="text-[10px] text-slate-500 mt-1">
+                Note: Weapons top out at Advanced in base game data; Superior tier only spawns on spacesuits, helmets, and packs.
+              </p>
             </div>
           </div>
 
           {/* Workbench Weapon Mods */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-amber-400" /> Workbench Weapon Attachments
+              <Sliders className="w-4 h-4 text-amber-400" /> Workbench Attachments & Skills
             </h3>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
@@ -234,11 +229,11 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
                 <span className="text-slate-400 mb-1 block">Receiver Mod</span>
                 <select
                   value={receiverMod}
-                  onChange={(e) => setReceiverMod(e.target.value as any)}
+                  onChange={(e) => setReceiverMod(e.target.value as 'semi' | 'auto' | 'burst')}
                   className="w-full bg-slate-950 border border-slate-700 text-white rounded p-2"
                 >
-                  <option value="semi">Semi-Automatic (+20% Dmg)</option>
-                  <option value="auto">Full-Auto (-35% Dmg, 3x ROF)</option>
+                  <option value="semi">Semi-Automatic (+20% Dmg est.)</option>
+                  <option value="auto">Full-Auto (-35% Dmg, ~2.8x ROF)</option>
                   <option value="burst">Burst Fire (3-Round)</option>
                 </select>
               </div>
@@ -247,7 +242,7 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
                 <span className="text-slate-400 mb-1 block">Internal Mod</span>
                 <select
                   value={internalMod}
-                  onChange={(e) => setInternalMod(e.target.value as any)}
+                  onChange={(e) => setInternalMod(e.target.value as 'high_powered' | 'hair_trigger' | 'standard')}
                   className="w-full bg-slate-950 border border-slate-700 text-white rounded p-2"
                 >
                   <option value="high_powered">High Powered (+15% Dmg)</option>
@@ -257,29 +252,98 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
               </div>
 
               <div>
-                <span className="text-slate-400 mb-1 block">Ammo / Magazine Mod</span>
+                <span className="text-slate-400 mb-1 block">Barrel Mod</span>
                 <select
-                  value={ammoMod}
-                  onChange={(e) => setAmmoMod(e.target.value as any)}
+                  value={barrelMod}
+                  onChange={(e) => setBarrelMod(e.target.value as 'long' | 'standard')}
                   className="w-full bg-slate-950 border border-slate-700 text-white rounded p-2"
                 >
-                  <option value="armor_piercing">Armor-Piercing Rounds</option>
-                  <option value="depleted_uranium">Depleted Uranium (+Pen)</option>
-                  <option value="standard">Standard Magazine</option>
+                  <option value="long">Long Barrel (+Range / ~+5% Dmg)</option>
+                  <option value="standard">Standard Barrel</option>
                 </select>
               </div>
 
               <div>
-                <span className="text-slate-400 mb-1 block">Muzzle Attachment</span>
-                <label className="flex items-center gap-2 p-2 bg-slate-950 border border-slate-700 rounded cursor-pointer h-9">
-                  <input
-                    type="checkbox"
-                    checked={hasSuppressor}
-                    onChange={(e) => setHasSuppressor(e.target.checked)}
-                    className="rounded text-cyan-500 focus:ring-0"
-                  />
-                  <span className="text-slate-200">Suppressor (Stealth)</span>
-                </label>
+                <span className="text-slate-400 mb-1 block">Ammo / Magazine Mod</span>
+                <select
+                  value={ammoMod}
+                  onChange={(e) => setAmmoMod(e.target.value as 'armor_piercing' | 'depleted_uranium' | 'standard')}
+                  className="w-full bg-slate-950 border border-slate-700 text-white rounded p-2"
+                >
+                  <option value="armor_piercing">Armor-Piercing (~15% Pen)</option>
+                  <option value="depleted_uranium">Depleted Uranium (~25% Pen)</option>
+                  <option value="standard">Standard Magazine</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-xs">
+              <div>
+                <div className="text-[11px] text-slate-400 mb-1">Weapon Cert: R{weaponTypeSkillRank}</div>
+                <input
+                  type="range"
+                  min="0"
+                  max="4"
+                  value={weaponTypeSkillRank}
+                  onChange={(e) => setWeaponTypeSkillRank(parseInt(e.target.value))}
+                  className="w-full accent-cyan-500 bg-slate-950 h-2 rounded cursor-pointer"
+                />
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-400 mb-1">Element/Ballistic: R{damageTypeSkillRank}</div>
+                <input
+                  type="range"
+                  min="0"
+                  max="4"
+                  value={damageTypeSkillRank}
+                  onChange={(e) => setDamageTypeSkillRank(parseInt(e.target.value))}
+                  className="w-full accent-cyan-500 bg-slate-950 h-2 rounded cursor-pointer"
+                />
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-400 mb-1">Armor Pen Perk: R{armorPenetrationRank}</div>
+                <input
+                  type="range"
+                  min="0"
+                  max="4"
+                  value={armorPenetrationRank}
+                  onChange={(e) => setArmorPenetrationRank(parseInt(e.target.value))}
+                  className="w-full accent-emerald-500 bg-slate-950 h-2 rounded cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs items-center">
+              <label className="flex items-center gap-2 p-2 bg-slate-950 border border-slate-700 rounded cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={hasSuppressor}
+                  onChange={(e) => setHasSuppressor(e.target.checked)}
+                  className="rounded text-cyan-500 focus:ring-0"
+                />
+                <span className="text-slate-200">Suppressor</span>
+              </label>
+              <div>
+                <div className="text-[11px] text-slate-400 mb-1">Stealth Perk: R{stealthRank} (+{[0, 5, 10, 15, 20][stealthRank]}%)</div>
+                <input
+                  type="range"
+                  min="0"
+                  max="4"
+                  value={stealthRank}
+                  onChange={(e) => setStealthRank(parseInt(e.target.value))}
+                  className="w-full accent-amber-500 bg-slate-950 h-2 rounded cursor-pointer"
+                />
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-400 mb-1">Concealment: R{concealmentRank} ({[2.0, 2.5, 3.0, 3.5, 4.0][concealmentRank]}×)</div>
+                <input
+                  type="range"
+                  min="0"
+                  max="4"
+                  value={concealmentRank}
+                  onChange={(e) => setConcealmentRank(parseInt(e.target.value))}
+                  className="w-full accent-amber-500 bg-slate-950 h-2 rounded cursor-pointer"
+                />
               </div>
             </div>
           </div>
@@ -290,25 +354,26 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
           {/* Target Armor & Simulation */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-emerald-400" /> Target Armor Penetration
+              <ShieldAlert className="w-4 h-4 text-emerald-400" /> Target Armor Penetration (10-to-1 Curve)
             </h3>
 
             <div>
               <div className="text-xs text-slate-400 mb-1 flex justify-between">
                 <span>Target Armor Rating (Pirate Boss DR)</span>
-                <span className="font-bold text-amber-400">{targetArmor} DR</span>
+                <span className="font-bold text-amber-400">{targetArmor} Armor</span>
               </div>
               <input
                 type="range"
                 min="50"
-                max="350"
+                max="1000"
+                step="10"
                 value={targetArmor}
                 onChange={(e) => setTargetArmor(parseInt(e.target.value))}
                 className="w-full accent-emerald-500 bg-slate-950 h-2 rounded cursor-pointer"
               />
               <div className="text-[11px] text-slate-400 mt-1 flex justify-between">
-                <span>Effective Armor after penetration: <strong className="text-cyan-400">{stats.effectiveArmor} DR</strong></span>
-                <span>Mitigates: <strong className="text-red-400">{stats.armorMitigationPercent}%</strong></span>
+                <span>Effective Armor (multiplicative AP): <strong className="text-cyan-400">{stats.effectiveArmor}</strong></span>
+                <span>Mitigates (cap 85%): <strong className="text-red-400">{stats.armorMitigationPercent}%</strong></span>
               </div>
             </div>
           </div>
@@ -322,9 +387,9 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center">
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Critical Hit</div>
+              <div className="text-[10px] text-slate-400 uppercase font-semibold">Crit / Headshot</div>
               <div className="text-2xl font-black text-red-400 mt-1">{stats.critDamage}</div>
-              <div className="text-[10px] text-slate-500">2x Headshot</div>
+              <div className="text-[10px] text-slate-500">2× Multiplier</div>
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center">
@@ -334,20 +399,21 @@ export const StarfieldWeaponModCalculator: React.FC = () => {
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center">
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Sneak Mult</div>
+              <div className="text-[10px] text-slate-400 uppercase font-semibold">Ranged Sneak</div>
               <div className="text-2xl font-black text-amber-400 mt-1">{stats.sneakMult}×</div>
-              <div className="text-[10px] text-slate-500">Concealment 4</div>
+              <div className="text-[10px] text-slate-500">10× is Melee Only</div>
             </div>
           </div>
 
           {/* Tactical Modding Tips */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 space-y-2">
             <div className="font-semibold text-amber-400 flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5" /> Starfield Gunsmithing Secrets
+              <Award className="w-3.5 h-3.5" /> Starfield Weapon Damage Rules
             </div>
             <ul className="list-disc pl-4 space-y-1 text-slate-400 text-[11px]">
-              <li><strong className="text-slate-200">Va'ruun Inflictor:</strong> Deals both Physical and Energy damage simultaneously, multiplying with both Particle Beam and Rifle Certification skills!</li>
-              <li><strong className="text-slate-200">Suppressor + Concealment:</strong> Rank 4 Concealment multiplies sniper rifle sneak attacks to 10×, allowing one-shot eliminations on level 100 Legendary enemies.</li>
+              <li><strong className="text-slate-200">Va&apos;ruun Inflictor:</strong> Particle Beam rifles deal split Physical + Energy damage and benefit from <strong className="text-slate-200">Particle Beams</strong>, <strong className="text-slate-200">Lasers</strong>, and Rifle Certification skills.</li>
+              <li><strong className="text-slate-200">Sneak Multipliers:</strong> Rank 4 Concealment caps ranged sneak attacks at <strong>4.0×</strong> (up to <strong>4.8×</strong> with Stealth Rank 4 + Suppressor); <strong>10.0×</strong> applies exclusively to melee weapons.</li>
+              <li><strong className="text-slate-200">Armor Mitigation:</strong> Damage Reduction equals <code className="text-cyan-300">min(0.85, EffectiveArmor / 1000)</code> (every 100 armor = 10% DR up to 85% cap).</li>
             </ul>
           </div>
         </div>

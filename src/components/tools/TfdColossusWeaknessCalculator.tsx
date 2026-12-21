@@ -28,14 +28,27 @@ const COLOSSUS_LIST: ColossusData[] = [
     id: 'grave-walker',
     name: 'Grave Walker',
     difficulty: 'Normal',
-    elementalWeakness: 'Fire',
-    elementalResistance: 'Toxic',
+    elementalWeakness: 'Chill',
+    elementalResistance: 'Fire',
     physicalWeakness: 'Crush',
-    recommendedDescendants: ['Lepic', 'Ajax', 'Bunny'],
-    recommendedWeapons: ['Thunder Cage (Electric / Fire Mod)', 'Greg\'s Reversed Fate'],
+    recommendedDescendants: ['Viessa', 'Hailey', 'Ajax'],
+    recommendedWeapons: ['Thunder Cage (Chill Mod)', 'Enduring Legacy (Chill Mod)'],
     removableParts: ['Sensor (Head)', 'Core (Chest)', 'Rear Booster'],
-    enrageTrick: 'Aim for knee joints when enrage lights ignite.',
-    recommendedResistModule: 'Fire Resistance (+3,200)'
+    enrageTrick: 'Aim for knee canisters and weak points when frenzy activates.',
+    recommendedResistModule: 'Heat Antibody (Fire Resistance)'
+  },
+  {
+    id: 'stunning-beauty',
+    name: 'Stunning Beauty',
+    difficulty: 'Normal',
+    elementalWeakness: 'Toxic',
+    elementalResistance: 'Electric',
+    physicalWeakness: 'Burst',
+    recommendedDescendants: ['Freyna', 'Lepic', 'Gley'],
+    recommendedWeapons: ['Python (Toxic)', 'Thunder Cage (Toxic Mod)'],
+    removableParts: ['Head Sensor', 'Shoulder Pylons', 'Chest Core'],
+    enrageTrick: 'Break cover or sprint perpendicularly during her homing electric eye beam.',
+    recommendedResistModule: 'Electric Antibody (Electric Resistance)'
   },
   {
     id: 'executioner',
@@ -47,8 +60,8 @@ const COLOSSUS_LIST: ColossusData[] = [
     recommendedDescendants: ['Freyna', 'Ultimate Gley', 'Enzo'],
     recommendedWeapons: ['Python (Toxic Shred)', 'Enduring Legacy'],
     removableParts: ['Shoulder Armor Plate', 'Core (Chest)', 'Rear Thruster'],
-    enrageTrick: 'Use Absolute Curse module or Piercing Light sniper to dispel his DEF/ATK buff instantly.',
-    recommendedResistModule: 'Electric Resistance (+3,800)'
+    enrageTrick: 'Use Absolute Curse or Piercing Light sniper to dispel his DEF/ATK buff.',
+    recommendedResistModule: 'Electric Antibody (Electric Resistance)'
   },
   {
     id: 'dead-bride',
@@ -60,8 +73,8 @@ const COLOSSUS_LIST: ColossusData[] = [
     recommendedDescendants: ['Ultimate Lepic', 'Blair', 'Gley'],
     recommendedWeapons: ['Enduring Legacy (Fire Firearm ATK)', 'Afterglow Sword'],
     removableParts: ['Head Sensor', 'Left/Right Shoulder Pods', 'Core'],
-    enrageTrick: 'Immediately sprint out when she teleports and summons the Snowstorm Blizzard Dome.',
-    recommendedResistModule: 'Chill Resistance (+4,200)'
+    enrageTrick: 'Sprint outside the arena radius when she teleports and summons the Snowstorm Blizzard Dome.',
+    recommendedResistModule: 'Cold Antibody (Chill Resistance)'
   },
   {
     id: 'devourer',
@@ -73,8 +86,8 @@ const COLOSSUS_LIST: ColossusData[] = [
     recommendedDescendants: ['Ultimate Bunny', 'Sharen', 'Hailey'],
     recommendedWeapons: ['Thunder Cage', 'Enduring Legacy (Electric Mod)'],
     removableParts: ['Chest Core', 'Left/Right Shoulders', 'Knee Guards'],
-    enrageTrick: 'Spread team to all 3 Symbiont Pylons and burst them down before he regenerates 100% of his shield.',
-    recommendedResistModule: 'Toxic Resistance (+4,000)'
+    enrageTrick: 'Split squad across the 3 Symbiont Pylons and destroy them rapidly before he heals back up.',
+    recommendedResistModule: 'Toxin Antibody (Toxic Resistance)'
   },
   {
     id: 'pyromaniac',
@@ -86,8 +99,8 @@ const COLOSSUS_LIST: ColossusData[] = [
     recommendedDescendants: ['Viessa / Ultimate Viessa', 'Hailey', 'Valby'],
     recommendedWeapons: ['Naziestra\'s Devotion', 'Afterglow Sword (Chill Mod)'],
     removableParts: ['Rear Fluid Tank', 'Head Sensor', 'Chest Core'],
-    enrageTrick: 'Pyromaniac takes 90% reduced firearm damage! You MUST rely on Chill skill power or Hailey Zenith sniper hits.',
-    recommendedResistModule: 'Fire Resistance (+4,500)'
+    enrageTrick: 'Pyromaniac has heavy firearm resistance! Rely primarily on Chill skill damage or high-crit Hailey Zenith shots.',
+    recommendedResistModule: 'Heat Antibody (Fire Resistance)'
   },
   {
     id: 'swamp-walker',
@@ -98,35 +111,35 @@ const COLOSSUS_LIST: ColossusData[] = [
     physicalWeakness: 'Pierce',
     recommendedDescendants: ['Ultimate Bunny', 'Enzo', 'Gley'],
     recommendedWeapons: ['Thunder Cage', 'Enduring Legacy'],
-    removableParts: ['Sensor Dome', 'Four Leg Joints', 'Core'],
-    enrageTrick: 'Shoot the 6 floating micro-missile pods above his shell to stop homing acid barrages.',
-    recommendedResistModule: 'Toxic Resistance (+4,300)'
+    removableParts: ['Sensor Dome', 'Leg Joints', 'Core'],
+    enrageTrick: 'Destroy leg weakpoints during frenzy to collapse his shield dome and stop homing acid barrages.',
+    recommendedResistModule: 'Toxin Antibody (Toxic Resistance)'
   },
   {
     id: 'hanged-man',
     name: 'Hanged Man',
-    difficulty: 'Hard',
+    difficulty: 'Normal',
     elementalWeakness: 'Toxic',
     elementalResistance: 'Electric',
     physicalWeakness: 'Burst',
-    recommendedDescendants: ['Ultimate Lepic', 'Gley', 'Runner Ajax'],
-    recommendedWeapons: ['Enduring Legacy', 'Afterglow Sword'],
+    recommendedDescendants: ['Freyna', 'Gley', 'Ajax'],
+    recommendedWeapons: ['Enduring Legacy', 'Python'],
     removableParts: ['Mouth Laser Tube', 'Chest Core'],
-    enrageTrick: 'Designated runner grabs the central glowing cube at 8:00 mark. Team shoots the glowing mouth tube until tube breaks before wipe laser!',
-    recommendedResistModule: 'Electric Resistance (+4,500)'
+    enrageTrick: 'Runner picks up the central altar cube before vials fill; team shoots the exposed mouth charger until it breaks.',
+    recommendedResistModule: 'Electric Antibody (Electric Resistance)'
   },
   {
     id: 'obstructor',
     name: 'Obstructor',
     difficulty: 'Hard',
-    elementalWeakness: 'Chill',
+    elementalWeakness: 'Electric',
     elementalResistance: 'Toxic',
     physicalWeakness: 'Crush',
-    recommendedDescendants: ['Ultimate Bunny (Orb Clearer)', 'Viessa', 'Enzo'],
-    recommendedWeapons: ['Thunder Cage', 'Enduring Legacy'],
+    recommendedDescendants: ['Ultimate Bunny (Orb Clearer)', 'Enzo', 'Hailey'],
+    recommendedWeapons: ['Thunder Cage', 'Enduring Legacy (Electric Mod)'],
     removableParts: ['Head Fin', 'Shoulder Plates', 'Chest Core'],
-    enrageTrick: 'Bunny must run circles shooting every purple orb drifting toward the boss to stop party wipe.',
-    recommendedResistModule: 'Toxic Resistance (+4,600)'
+    enrageTrick: 'Clear drifting orbs heading toward Obstructor before his wipe threshold fills, and free trapped teammates from cubes.',
+    recommendedResistModule: 'Toxin Antibody (Toxic Resistance)'
   },
   {
     id: 'frost-walker',
@@ -138,8 +151,8 @@ const COLOSSUS_LIST: ColossusData[] = [
     recommendedDescendants: ['Ultimate Lepic', 'Fast Runner Bunny', 'Gley'],
     recommendedWeapons: ['Enduring Legacy (Fire Element)', 'Afterglow Sword'],
     removableParts: ['4 Leg Cylinders', 'Head Sensor', 'Back Thruster'],
-    enrageTrick: 'Runner collects 6 glowing fire embers. When the 7:30 wipe pulse fires, stand close to the runner\'s fire bubble!',
-    recommendedResistModule: 'Chill Resistance (+4,800)'
+    enrageTrick: 'Collect Fire Embers from destroyed parts/weakpoints to melt frozen allies and survive the 7:30 arena freeze.',
+    recommendedResistModule: 'Cold Antibody (Chill Resistance)'
   },
   {
     id: 'molten-fortress',
@@ -148,11 +161,11 @@ const COLOSSUS_LIST: ColossusData[] = [
     elementalWeakness: 'Chill',
     elementalResistance: 'Fire',
     physicalWeakness: 'Burst',
-    recommendedDescendants: ['Viessa', 'Ultimate Lepic', 'Valby'],
+    recommendedDescendants: ['Viessa', 'Hailey', 'Valby'],
     recommendedWeapons: ['Enduring Legacy', 'Greg\'s Reversed Fate'],
     removableParts: ['Shoulder Basins', 'Head Visor', 'Core'],
-    enrageTrick: 'Turn all outer arena pillar arrows pointing RIGHT simultaneously while shooting incoming flying meteors.',
-    recommendedResistModule: 'Fire Resistance (+5,000)'
+    enrageTrick: 'Shoot outer pillar dials until all arrows connect in a right-facing loop while shooting incoming magma meteors.',
+    recommendedResistModule: 'Heat Antibody (Fire Resistance)'
   },
   {
     id: 'gluttony',
@@ -164,8 +177,8 @@ const COLOSSUS_LIST: ColossusData[] = [
     recommendedDescendants: ['Spiral Tidal Wave Valby', 'Enzo', 'Gley', 'Hailey'],
     recommendedWeapons: ['Enduring Legacy', 'Greg\'s Reversed Fate'],
     removableParts: ['Shoulder Cannons', 'Core Sensor', 'Arm Blades'],
-    enrageTrick: 'Use Valby Clean Water or Chill gun to herd chilled white orbs directly into Gluttony to cool his wipe gauge.',
-    recommendedResistModule: 'Chill Resistance (+5,200)'
+    enrageTrick: 'Shoot or herd cooled white orbs into Gluttony (especially alongside purple vacuum orbs) to lower his wipe temperature gauge.',
+    recommendedResistModule: 'Cold Antibody (Chill Resistance)'
   },
   {
     id: 'death-stalker',
@@ -174,17 +187,30 @@ const COLOSSUS_LIST: ColossusData[] = [
     elementalWeakness: 'Electric',
     elementalResistance: 'Toxic',
     physicalWeakness: 'Crush',
-    recommendedDescendants: ['Ultimate Bunny', 'Hailey', 'Enzo'],
-    recommendedWeapons: ['Thunder Cage', 'Enduring Legacy'],
-    removableParts: ['Stinger Tail', 'Abdomen Sensor', 'Front Claw Armor'],
-    enrageTrick: 'Collect floating luminescence essence to prevent pitch-black darkness blindness debuff.',
-    recommendedResistModule: 'Toxic Resistance (+5,500)'
+    recommendedDescendants: ['Ultimate Bunny', 'Shield Enzo', 'Shield Ajax', 'Hailey'],
+    recommendedWeapons: ['Thunder Cage', 'Enduring Legacy (Electric Mod)'],
+    removableParts: ['Skull Weakpoints', 'Chest Core', 'Claw Armor'],
+    enrageTrick: 'Build around high Max Shield / HP cleansing, shoot cursed totems, and use glowing rings to clear darkness stacks.',
+    recommendedResistModule: 'Toxin Antibody (Toxic Resistance)'
+  },
+  {
+    id: 'infernal-walker',
+    name: 'Infernal Walker',
+    difficulty: 'Hard',
+    elementalWeakness: 'Chill',
+    elementalResistance: 'Fire',
+    physicalWeakness: 'Pierce',
+    recommendedDescendants: ['Ultimate Viessa', 'Hailey', 'Valby'],
+    recommendedWeapons: ['Afterglow Sword (Chill Mod)', 'Enduring Legacy (Chill Mod)'],
+    removableParts: ['Leg Joints', 'Sensor Dome', 'Core'],
+    enrageTrick: 'Abyss Fire-variant Colossus: avoid standing in lava pools and burst legs or Chill skill weakpoints while stacking Heat Antibody + HP.',
+    recommendedResistModule: 'Heat Antibody (Fire Resistance)'
   }
 ];
 
 export default function TfdColossusWeaknessCalculator() {
   const [selectedColossusId, setSelectedColossusId] = useState<string>('gluttony');
-  const [filterDifficulty, setFilterDifficulty] = useState<'all' | 'Normal' | 'Hard'>('Hard');
+  const [filterDifficulty, setFilterDifficulty] = useState<'all' | 'Normal' | 'Hard'>('all');
 
   const filteredBosses = useMemo(() => {
     if (filterDifficulty === 'all') return COLOSSUS_LIST;
@@ -251,7 +277,7 @@ export default function TfdColossusWeaknessCalculator() {
             Colossus Void Intercept Boss Weakness & Resistance Matrix
           </h2>
           <p className="text-zinc-400 text-sm mt-1 max-w-2xl">
-            Elemental weaknesses, firearm physical types (Crush, Pierce, Burst), removable armor parts, and wipe prevention tactics for every Void Colossus.
+            Verified elemental weaknesses, boss resistances, firearm weakpoint types, removable armor parts, and wipe prevention tactics across all 14 Void Colossi.
           </p>
         </div>
 
@@ -265,7 +291,7 @@ export default function TfdColossusWeaknessCalculator() {
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
-            All
+            All ({COLOSSUS_LIST.length})
           </button>
           <button
             onClick={() => setFilterDifficulty('Hard')}
@@ -291,7 +317,7 @@ export default function TfdColossusWeaknessCalculator() {
       </div>
 
       {/* Boss Selector Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
         {filteredBosses.map((boss) => (
           <button
             key={boss.id}
@@ -333,21 +359,21 @@ export default function TfdColossusWeaknessCalculator() {
           <div className="space-y-4">
             <div>
               <div className="text-xs text-zinc-400 uppercase tracking-wider font-semibold mb-1.5">
-                Primary Elemental Weakness (Deal +40% DMG)
+                Primary Elemental Weakness (Lowest Boss Resist)
               </div>
               <div>{getElementBadge(activeBoss.elementalWeakness, 'weak')}</div>
             </div>
 
             <div>
               <div className="text-xs text-zinc-400 uppercase tracking-wider font-semibold mb-1.5">
-                Strong Resistance (DO NOT USE)
+                Strong Resistance / Attack Attribute (Avoid)
               </div>
               <div>{getElementBadge(activeBoss.elementalResistance, 'resist')}</div>
             </div>
 
             <div>
               <div className="text-xs text-zinc-400 uppercase tracking-wider font-semibold mb-1.5">
-                Firearm Physical Weakness Type
+                Primary Firearm Physical Weakness
               </div>
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                 <Crosshair className="w-3.5 h-3.5" /> {activeBoss.physicalWeakness} Damage
@@ -356,12 +382,15 @@ export default function TfdColossusWeaknessCalculator() {
 
             <div className="pt-2 border-t border-zinc-800">
               <div className="text-xs text-zinc-400 uppercase tracking-wider font-semibold mb-1">
-                Required Defensive Module:
+                Recommended Defense Module:
               </div>
               <div className="text-xs font-bold text-cyan-300 bg-cyan-950/40 border border-cyan-500/30 px-3 py-2 rounded-lg flex items-center gap-1.5">
                 <Shield className="w-4 h-4 text-cyan-400" />
                 {activeBoss.recommendedResistModule}
               </div>
+              <p className="text-[11px] text-zinc-500 mt-1.5">
+                Match your Antibody module / component sub-stat to the boss's in-game Recommended Resistance tooltip.
+              </p>
             </div>
           </div>
         </div>
@@ -437,7 +466,7 @@ export default function TfdColossusWeaknessCalculator() {
               Grapple Hold Advice:
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              When a removable part turns yellow, grapple onto it immediately and HOLD on without striking it. This freezes the Colossus in place for up to 10 seconds, allowing your squad to unload uninterrupted damage!
+              When a removable part turns yellow, grapple onto it immediately and HOLD on without breaking it right away. Holding the part freezes the Colossus movement and buys up to ~8–10 seconds for your squad to deal uninterrupted damage.
             </p>
           </div>
         </div>

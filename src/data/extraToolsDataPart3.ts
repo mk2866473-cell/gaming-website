@@ -1515,32 +1515,32 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'The First Descendant Skill Damage Simulator (2026)',
     canonicalPath: '/tools/tfd-skill-damage-simulator',
     howToGuide: {
-      overview: 'Calculate precise ability hit damage taking base skill power, reactor mounting, and skill power modifier into account.',
+      overview: 'Simulate skill hit damage taking Reactor Skill Power, mounting optimization, multiplicative boost buckets, and additive Skill Power Modifiers into account.',
       steps: [
-        { title: 'Select Descendant Preset', description: 'Choose Bunny, Lepic, Gley, Freyna, Valby, or Hailey to load base archetypes and multipliers.' },
-        { title: 'Input Reactor Power & Optimization', description: 'Enter reactor skill power (e.g. 23,000) and verify if the 160% mounting requirement is active.' },
-        { title: 'Configure Module Modifiers & Crit', description: 'Set Skill Power Boost %, Skill Power Modifier Add %, and Crit Rate/Crit DMG mod percentages.' },
-        { title: 'View True Hit Damage & DPS', description: 'Analyze non-crit base damage, critical strike ceiling, and mathematical expected average per cast.' }
+        { title: 'Select Descendant Preset', description: 'Choose Bunny, Lepic, Gley, Freyna, Valby, or Hailey to load archetype and reference skill modifiers.' },
+        { title: 'Input Reactor Power & Optimization', description: 'Enter your Reactor base Skill Power and toggle the 160% (1.6×) Ultimate weapon mounting bonus.' },
+        { title: 'Configure Buckets & Modifiers', description: 'Adjust General, Elemental, and Archetype Skill Power Boost Ratios, additive Skill Power Modifier %, and Crit stats.' },
+        { title: 'View Pre- & Post-Mitigation Output', description: 'Analyze raw non-crit/crit hits alongside estimated post-mitigation target damage.' }
       ]
     },
     formulaExplained: {
       title: 'TFD Skill Damage Multiplier Pipeline',
-      details: 'Total Skill Power = (BaseSkillPower + ReactorPower * MountingMult) * (1 + SkillPowerBoost%). Hit Damage = TotalSkillPower * TotalModifier * (1 + Element%) * (1 + Archetype%). Expected Hit = HitDamage * (1 + FinalCritRate * (FinalCritDamage - 1)).',
-      mathSnippet: 'TotalSkillPower = (BaseSP + ReactorSP * 1.6) * (1 + SPBoost)\nHitDamage = TotalSkillPower * (BaseModifier + AddedModifier) * ElementMult * ArchetypeMult'
+      details: 'Boosted Skill Power = (ReactorPower * MountingMult) * (1 + GeneralBoost%) * (1 + ElementBoost%) * (1 + ArchetypeBoost%). Raw Hit Damage = BoostedSkillPower * (BaseModifier% + AddedModifier%). Expected Hit = RawHitDamage * (1 + FinalCritRate * (FinalCritDamage - 1)).',
+      mathSnippet: 'BoostedSP = (ReactorSP * 1.6) * (1 + Gen) * (1 + Elem) * (1 + Arch)\nHitDamage = BoostedSP * (BaseModifier + AddedModifier)'
     },
     faqs: [
       {
         question: 'What is the difference between Skill Power and Skill Power Modifier in TFD?',
-        answer: 'Skill Power is the flat base number added to your abilities from your Descendant and Reactor. Skill Power Modifier is the percentage multiplier applied to that base skill power.'
+        answer: 'Skill Power starts from your Reactor and multiplies across separate Boost Ratio buckets (General, Element, Archetype). Skill Power Modifier adds directly onto a skill\'s base percentage multiplier.'
       },
       {
         question: 'Why does Reactor 160% mounting matter so much?',
-        answer: 'Ultimate Reactors grant a 160% Skill Power increase when holding the specified Ultimate weapon in active combat hands, resulting in a direct massive damage multiplier.'
+        answer: 'Meeting an Ultimate Reactor\'s weapon mounting requirement unlocks its 160% Skill Power rate (1.6× instead of 1.0×), forming the base multiplier for every downstream skill damage bucket.'
       }
     ],
     proTips: [
-      'For Descendants with low base modifier skills (like Bunny\'s Lightning Emission at ~320%), flat Skill Power Modifier modules yield higher percentage increases than flat Skill Power modules.',
-      'For high base modifier skills (like Lepic\'s Overkill at 2,450%), flat Skill Power Boost % scales substantially higher.'
+      'For Descendants with low base modifier skills (like Bunny\'s Lightning Emission at ~320%), flat Skill Power Modifier modules yield higher percentage gains than small flat Skill Power boosts.',
+      'For high base modifier skills (like Lepic\'s Overkill at 2,450%), balancing General, Elemental, and Archetype Skill Power Boost buckets scales substantially higher.'
     ],
     relatedToolIds: ['tfd-weapon-dps-calculator', 'tfd-reactor-checker', 'tfd-component-optimizer']
   },
@@ -1671,23 +1671,23 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Component Slot Main Stats & Set Activation',
-      details: 'Auxiliary Power rolls Max HP, Sensor rolls Max MP/HP, Memory rolls Max DEF, and Processor rolls Max Shield. Equipping 2 items of the same set activates Tier 1 bonus; equipping 4 items activates Tier 2 bonus.',
-      mathSnippet: 'ActiveTier = Count(SetItems) >= 4 ? "4-Piece" : Count(SetItems) >= 2 ? "2-Piece" : "None"'
+      title: 'Component Slot Sub-Stats, Set Activation & DEF Curve',
+      details: 'Each External Component slot draws from distinct sub-stat pools (Auxiliary Power: Max HP/Fire Resist; Sensor: Max MP/Chill Resist; Memory: DEF/Electric Resist; Processor: Max Shield/Toxic Resist). Equipping 2 or 4 pieces of the same set activates its 2-piece or 4-piece bonus. Physical DR estimate follows DR ≈ 1 - 150 / (sqrt(DEF) + 150).',
+      mathSnippet: 'ActiveTier = Count(SetItems) >= 4 ? "4-Piece" : Count(SetItems) >= 2 ? "2-Piece" : "None"\nDR ≈ 1 - 150 / (Math.sqrt(TotalDEF) + 150)'
     },
     faqs: [
       {
         question: 'Why is the Slayer 4-piece set so popular for Lepic and Hailey?',
-        answer: 'The Slayer 4-piece bonus grants +26.1% Skill Power Modifier when casting skills, which directly multiplies boss-killing skill burst damage.'
+        answer: 'The Slayer 4-piece bonus grants +26.1% Skill Power Boost Ratio alongside +9% Magazine capacity (at the cost of +15% Skill Cost), making it premier for boss-killing skill burst damage.'
       },
       {
         question: 'Is Max HP better than Max DEF on external components?',
-        answer: 'Due to severe diminishing returns on DEF beyond 30,000, stacking Max HP provides much higher effective health (EHP) across all Hard Mode Colossus encounters.'
+        answer: 'Because DEF only mitigates non-elemental physical hits and suffers diminishing returns past ~27,500 DEF (~50% physical DR), stacking Max HP with boss-specific Antibody resistances yields much higher overall survivability.'
       }
     ],
     proTips: [
-      'Prioritize rolling Max HP as the primary stat on your Auxiliary Power and Sensor slots for maximum surviveability.',
-      'A 2-piece Slayer + 2-piece Annihilation hybrid provides both +9.1% Skill Power and +5.7% Skill Duration UP with zero MP penalty.'
+      'Look for double HP rolls or Max HP + boss-matching Elemental Resistance on your External Components for Hard Void Intercepts.',
+      'Mixing 2-piece Annihilation (+5.7% Skill Duration) with other sets is an easy way to extend buff uptime without committing to a full 4-piece set.'
     ],
     relatedToolIds: ['tfd-reactor-checker', 'tfd-skill-damage-simulator', 'tfd-colossus-weakness-calculator']
   },
@@ -1720,23 +1720,23 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Module Cost Progression Curve',
-      details: 'Module enhancement costs follow a progressive scaling curve where levels 7 to 10 cost approximately 63% of the total investment. Gold to Kuiper ratio is fixed at approximately 10:1.',
-      mathSnippet: 'TotalCost = BaseRarityCost * (TargetProgress - CurrentProgress) * ModuleCount\nWeaponXP = (RemainingInCycle + (CatalystCycles - 1) * 440000)'
+      title: 'Module Cost Progression & Weapon XP Curve',
+      details: 'Module enhancement follows an exact step-by-step curve across Lv 0→10 totaling 103,100 Kuiper (Normal), 206,200 (Rare), 309,300 (Ultimate), and 515,500 (Transcendent), with Gold always equal to 10× Kuiper. Leveling a weapon or Descendant from Lv 1 to 40 takes 1,856,900 XP.',
+      mathSnippet: 'TotalGold = TotalKuiper * 10\nWeaponXP_1_to_40 = 1856900 * CatalystCycles'
     },
     faqs: [
       {
         question: 'How much Gold and Kuiper does an Ultimate module cost to max out?',
-        answer: 'Maxing one Ultimate module from Level 0 to Level 10 costs approximately 312,000 Kuiper Shards and 3,120,000 Gold.'
+        answer: 'Maxing one Ultimate module from Level 0 to Level 10 costs 309,300 Kuiper Shards and 3,093,000 Gold (and Transcendent costs 515,500 Kuiper / 5,155,000 Gold).'
       },
       {
-        question: 'What is the fastest spot to farm weapon proficiency XP?',
-        answer: 'Echo Swamp Abandoned Refinery and Sterile Land Block Kuiper Mining yield the fastest weapon XP per hour when running with a mob-clearing Bunny.'
+        question: 'What is the fastest spot to farm Gold and weapon proficiency XP?',
+        answer: 'Daily Hard Invasions grant a guaranteed 1.25M Gold per run (up to 5M Gold/day for 4 clears), while 400% Hard Infiltration Operations and Block Kuiper Mining Special Ops are top picks for Weapon Proficiency XP.'
       }
     ],
     proTips: [
-      'Dismantle duplicate blue and purple modules at Silion in Albion regularly; hoarding thousands of duplicates provides millions in passive Kuiper Shards!',
-      'Equip a component sensor with +19% Kuiper Drop Rate and a memory with +19% Gold Drop Rate to boost farming returns.'
+      'Dismantle duplicate modules with Silion in Albion regularly to convert extras into steady Kuiper Shards.',
+      'Equip Auxiliary Power with Kuiper Drop Rate and Memory with Gold Drop Rate + Firearm Proficiency Gain when grinding 400% Infiltrations.'
     ],
     relatedToolIds: ['tfd-weapon-dps-calculator', 'tfd-invasion-timer', 'tfd-amorphous-tracker']
   },
@@ -1760,32 +1760,32 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Daily Invasion & Void Boss Mechanics Timer',
     canonicalPath: '/tools/tfd-invasion-timer',
     howToGuide: {
-      overview: 'Time your Invasion Dungeon runs to lock in Gold tier rewards and practice Colossus enrage grapple timings.',
+      overview: 'Monitor the 07:00 UTC daily reset, time your Invasion runs against reference Gold pace targets, and practice Colossus grapple-hold windows.',
       steps: [
         { title: 'Check Daily UTC Reset', description: 'Monitor the live countdown to the 07:00 UTC daily reset.' },
-        { title: 'Select Invasion Dungeon', description: 'Pick Magister Lab, The Asylum, Forgotten Basin, or Caligo Ossuary.' },
-        { title: 'Use Run Stopwatch', description: 'Start the live timer to ensure your completion time stays under the Gold tier cutoff.' },
-        { title: 'Practice Colossus Grapple Stalls', description: 'Switch to the Colossus tab and practice the 10-second yellow part hold mechanism.' }
+        { title: 'Select Invasion Dungeon', description: 'Pick Magister Lab, The Asylum, Forgotten Basin, or Caligo Ossuary mechanics.' },
+        { title: 'Use Run Stopwatch', description: 'Track your clear time against reference Gold/Silver/Bronze pacing targets.' },
+        { title: 'Practice Colossus Grapple Stalls', description: 'Switch to the Colossus tab for the manual fight stopwatch and ~8–10s grapple-hold practice timer.' }
       ]
     },
     formulaExplained: {
-      title: 'Invasion Tier Thresholds & Hailey Rewards',
-      details: 'Gold Tier (Under Target Time) grants 12x Hailey Craft Materials per clear (max 2 clears daily per dungeon = 24 total per day). Silver grants 8x; Bronze grants 4x.',
-      mathSnippet: 'DailyHaileyParts = Sum(DungeonClears * TierMultiplier)'
+      title: 'Invasion Clear Rewards & Daily Caps',
+      details: 'Since Hotfix 1.1.1, clearing Daily Invasions awards 5 Hailey research materials on Gold, 4 on Silver, and 3 on Bronze (up to 4 runs/day across the 2 active dungeons = up to 20/day), plus a flat 1,250,000 Gold per clear (5,000,000 Gold/day).',
+      mathSnippet: 'DailyGold = Clears * 1250000 // up to 5,000,000/day (4 clears)\nDailyHaileyParts = Clears * TierParts // 5 Gold, 4 Silver, 3 Bronze'
     },
     faqs: [
       {
         question: 'When is the daily reset in The First Descendant?',
-        answer: 'The daily reset occurs every day at 07:00 UTC (12:00 AM PDT / 3:00 AM EDT).'
+        answer: 'The daily reset occurs every day at 07:00 UTC (11:00 PM PST / 12:00 AM PDT).'
       },
       {
         question: 'How do you stall a Colossus frenzy enrage?',
-        answer: 'When a removable part turns yellow, shoot your grapple hook onto it and HOLD ON. Do not attack! Holding on freezes the boss and stalls its rage meter for up to 10 seconds.'
+        answer: 'When a removable part turns yellow, grapple onto it and HOLD ON without immediately breaking it. Holding freezes the boss and delays its frenzy meter (which builds from damage dealt) for roughly 8–10 seconds.'
       }
     ],
     proTips: [
-      'In Drone Symbol Invasions, quickly glance at the overhead drone symbol and locate the matching floor color circle to instantly drop invader shields.',
-      'Equip Arche Defusal mods to gain immunity to environmental laser traps inside Invasion dungeons.'
+      'Even Bronze clears still grant the full 1.25M Gold per Invasion clear, so completing all 4 daily runs is one of the best Gold farms in the game.',
+      'Equip Antibody / environmental resistance modules if soloing Invasion boss rooms without high Max HP.'
     ],
     relatedToolIds: ['tfd-colossus-weakness-calculator', 'tfd-gold-kuiper-calculator', 'tfd-skill-damage-simulator']
   },
@@ -1809,32 +1809,32 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Colossus Void Intercept Boss Weakness & Resistance Matrix',
     canonicalPath: '/tools/tfd-colossus-weakness-calculator',
     howToGuide: {
-      overview: 'Identify Colossus weaknesses, counter elements, firearm physical damage types, and wipe prevention mechanics.',
+      overview: 'Identify each Colossus\'s verified elemental weakness, strong resistances, firearm weakpoint types, and wipe prevention mechanics.',
       steps: [
-        { title: 'Select Difficulty & Colossus', description: 'Filter by Normal or Hard mode and select your target Void Colossus.' },
-        { title: 'Check Elemental & Physical Weakness', description: 'Identify the elemental weakness (e.g. Fire, Chill, Toxic, Electric) and physical type (Crush, Pierce, Burst).' },
-        { title: 'Equip Recommended Resist Module', description: 'Install the recommended element resistance module (e.g. +4,500 Fire Resistance) to survive enrage bursts.' },
-        { title: 'Study Wipe Enrage Mechanics', description: 'Read the exact boss wipe prevention tricks (Gluttony coolant orbs, Molten Fortress pillar arrows).' }
+        { title: 'Select Difficulty & Colossus', description: 'Filter by All, Hard, or Normal mode across all 14 Void Intercept Colossi.' },
+        { title: 'Check Elemental & Physical Weakness', description: 'Match your weapons and skills to the boss\'s primary elemental weakness and Crush/Pierce/Burst weakpoint type.' },
+        { title: 'Equip Recommended Antibody Module', description: 'Install the matching elemental Antibody resistance module to survive boss bursts.' },
+        { title: 'Study Wipe Enrage Mechanics', description: 'Review the exact wipe bypass mechanics (Gluttony orbs, Molten Fortress dials, Obstructor orbs).' }
       ]
     },
     formulaExplained: {
-      title: 'Colossus Elemental Multiplier Formula',
-      details: 'Matching a Colossus\'s Primary Elemental Weakness multiplies elemental damage by 1.4x (+40%), while hitting a Resistant element reduces damage by up to 75%.',
-      mathSnippet: 'NetElementalDmg = OutboundElementalATK * (WeakElement ? 1.4 : ResistantElement ? 0.25 : 1.0)'
+      title: 'Colossus Elemental Matchup Principle',
+      details: 'Every Void Colossus has a Very Weak primary element paired with Strong/Very Strong resistances against its own attack element and a secondary attribute. Always align weapons and descendants with the Very Weak attribute and avoid resisted elements.',
+      mathSnippet: 'MatchElement = Boss.VeryWeakAttribute\nDefenseMod = Boss.AttackAttributeAntibody'
     },
     faqs: [
       {
         question: 'How do you stop the wipe mechanic on Gluttony?',
-        answer: 'Players must shoot and herd cooling white orbs into purple vacuum sensors on Gluttony using Valby or chill weapon rounds to cool his temperature gauge.'
+        answer: 'Players must shoot and herd cooled white orbs into Gluttony (alongside purple vacuum anomalies) using Valby or Chill damage to reduce his temperature gauge.'
       },
       {
-        question: 'Why doesn\'t Pyromaniac take weapon bullet damage?',
-        answer: 'Pyromaniac has a 90% firearm damage resistance passive. You must bring high-scaling Chill skill Descendants like Viessa or Hailey to bypass bullet reduction.'
+        question: 'Why does Pyromaniac shrug off standard firearm shots?',
+        answer: 'Pyromaniac has strong firearm resistance alongside Fire/Electric resistance, making Chill skill Descendants like Viessa or Hailey far more effective.'
       }
     ],
     proTips: [
-      'Equip an element resistance module matching the boss (e.g., +4,000 to +5,000 resistance) on Hard Mode to prevent being one-shot by basic attacks.',
-      'Assign one mobile Descendant (like Bunny or Valby) specifically to manage arena wipe mechanics during Hard Colossus encounters.'
+      'Equip the elemental Antibody module matching the boss\'s Attack Attribute when pushing Hard Mode Void Intercepts.',
+      'Assign one mobile Descendant (like Bunny or Valby) to clear arena wipe orbs or totems during squad Void Intercept runs.'
     ],
     relatedToolIds: ['tfd-weapon-dps-calculator', 'tfd-skill-damage-simulator', 'tfd-invasion-timer']
   },
@@ -1964,15 +1964,15 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     howToGuide: {
       overview: 'Design and balance an automated passive Acid generation base in Once Human.',
       steps: [
-        { title: 'Set Pollution Zone', description: 'Choose High Pollution (75% polluted water), Medium Pollution (50%), or Low Pollution (25%).' },
-        { title: 'Configure Facilities & Power', description: 'Adjust Water Pumps, Osmosis Purifiers, Brewing Barrels, Solar Panels, and Deviant Generators.' },
-        { title: 'Identify Bottlenecks & Yields', description: 'Check the real-time bottleneck alerts to ensure your purifiers and barrels match pump production.' }
+        { title: 'Set Pollution & Pump Ratio', description: 'Place Water Pumps in Polluted zones for Polluted Water and in clean zones/rain collectors for Pure Water.' },
+        { title: 'Configure Purifiers, Barrels & Power', description: 'Balance Osmosis Water Purifiers (2 Polluted Water -> 1 Impure Acid), Brewing Barrels (10 Impure Acid + 10 Purified Water -> 1 Pure Acid in ~5 mins), and Solar/Deviant/Biomass wattage.' },
+        { title: 'Check Bottlenecks & Sulfur Chemist', description: 'Inspect Impure Acid, Clean Water, and Power grid alerts, or toggle Sulfur Chemist synthesis.' }
       ]
     },
     formulaExplained: {
       title: 'Automated Acid Production Chain',
-      details: 'Pumps draw 12 units/hr. High Pollution = 75% Polluted Water. Purifier converts 1 Polluted Water -> 0.5 Impure Acid. Fermentation: 2 Impure Acid + 1 Purified Water -> 1 Pure Acid every 20 minutes (or ~15.4 min with Brewery Master). Worked Examples: 1. Standard Setup: 4 Water Pumps in High Pollution (12 units/hr * 0.75 = 9 Impure Acid/hr each). Total 36 Impure Acid/hr. Needs 3 Brewing Barrels (3 * 3 = 9 Pure Acid/hr). 2. With Brewery Master: 10 Brewing Barrels with 25% speed bonus. Yields 10 * 3 * 1.25 = 37.5 Pure Acid/hr.',
-      mathSnippet: 'AcidPerHour = Min(ImpureAcidRate, Barrels * (3 * BreweryMasterMult)) / 2'
+      details: 'Verified Chain Ratios: Water Pumps extract ~30 Polluted Water/hr in polluted soil. Osmosis Water Purifiers convert 2 Polluted Water into 1 Impure Acid. Brewing Barrels ferment 10 Impure Acid + 10 Purified Water into 1 Pure Acid every ~5 minutes (up to 12 Pure Acid/hr per fully supplied barrel). Market EL outputs are player-trade estimates that vary by server phase.',
+      mathSnippet: 'PureAcidPerHour = Math.min(Barrels * 12, ImpureAcidPerHr / 10, PurifiedWaterPerHr / 10)'
     },
     faqs: [
       {
@@ -1981,16 +1981,16 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       },
       {
         question: 'How does the Sulfur Chemist Memetic Specialization work?',
-        answer: 'Sulfur Chemist unlocks a craft at the Advanced Chemistry Workbench: 5 Sulfur + 50 Energy Links crafts 1 Pure Acid, providing an instant alternative to water pump setups.'
+        answer: 'Sulfur Chemist unlocks a craft at the Synthesis Bench: 5 Sulfur + 50 Energy Links crafts 1 Pure Acid, providing a direct crafting alternative to water pump setups.'
       },
       {
         question: 'Does rain affect my water pumps?',
-        answer: 'Yes, rain increases the yield of Dirty Water from pumps in Low/Medium pollution zones, but does not increase the yield of Polluted Water in High Pollution areas.'
+        answer: 'In polluted zones, pumps pull Polluted Water continuously; Rainwater Collectors paired with Water Purifiers give an easy Clean Water stream for the 10 Purified Water barrel requirement.'
       }
     ],
     proTips: [
-      'Stack your base with 6+ Solar Generators and at least 2 Deviant Generators to prevent midnight brownouts!',
-      'Selling surplus Acid on player vending machines at 80–100 Energy Links each will make you millions of EL weekly.'
+      'Stack your base with Solar Generators (15W/25W), Deviant Generators (35W), or Biomass Generators (25W) before connecting Osmosis Purifiers (10W each) and Pumps (10W each)!',
+      'Market Energy Link prices for Acid fluctuate heavily between Scenario Phases—treat vending prices as rough server estimates.'
     ],
     relatedToolIds: ['once-human-memetic-specialization-planner', 'once-human-blueprint-calculator', 'once-human-weapon-calibration-tool']
   },
@@ -2219,35 +2219,35 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Monolith Boss & Prime War Loot Calculator (2026)',
     canonicalPath: '/tools/once-human-boss-loot-calculator',
     howToGuide: {
-      overview: 'Optimize your Controller usage and learn boss weakness counters in Once Human.',
+      overview: 'Plan Monolith Boss, Prime War, and LEA Research Lab farm runs and learn boss weakness counters in Once Human.',
       steps: [
-        { title: 'Select Boss Encounter', description: 'Choose Foul Shadow Hunter, Treant, Arachsiam, Rabid Shadow Hound, Prime War, or Lea Lab.' },
-        { title: 'Set Difficulty & Controllers', description: 'Select Normal, Hard, Master, or Pro difficulty and enter your Controller budget (1–50).' },
-        { title: 'Review Expected Drops & Mechanics', description: 'Analyze expected Stardust Source, Gold Mod drops, elemental counters, and phase hazards.' }
+        { title: 'Select Boss Encounter', description: 'Choose Ravenous Hunter (Monolith of Greed), Treant, Arachsiam, Shadow Hound, Forsaken Giant, Prime War, or LEA Research Lab.' },
+        { title: 'Set Valid Difficulty & Clear Count', description: 'Select only valid difficulties unlocked for that encounter and set your target number of clears (Controllers were removed—endless farming is enabled).' },
+        { title: 'Review Modeled Estimates & Mechanics', description: 'Analyze estimated Stardust Source, Energy Link, and Mod yields alongside weakspot locations and shield mechanics.' }
       ]
     },
     formulaExplained: {
-      title: 'Controller Drop Rate Math',
-      details: 'TotalStardust = BaseStardust * DifficultyMultiplier * ControllersSpent. Pro Mode guarantees 100% Gold Mod drops per Controller spent. Worked Examples: 1. Pro Monolith: 10 Controllers spent. Yield = 10 Gold Mods + ~800 Stardust Source. 2. Hard Prime War: 5 Controllers spent. Yield = 2-3 Gold Mods + ~400 Stardust Source + Calamity weapon blueprint fragments.',
-      mathSnippet: 'ExpectedGoldMods = ControllersSpent * GoldModDropRate[DifficultyTier]'
+      title: 'Encounter Yield Modeling (No Controller Limit)',
+      details: 'Controllers have been removed from Once Human—Monolith and Silo rewards can now be claimed indefinitely without a currency gate. Expected Stardust Source, Energy Links, and Gold Mod counts shown are community-sourced modeled estimates across Pro/Nightmare/Apocalypse tiers.',
+      mathSnippet: 'EstimatedStardust = ClearCount * ModeledStardustPerClear[Boss][Difficulty]'
     },
     faqs: [
       {
-        question: 'Should I spend Controllers on Normal or Hard mode bosses in Once Human?',
-        answer: 'Never spend Controllers on Normal difficulty! Save your Controllers for Master and Pro difficulty Monoliths or Prime Wars, where Legendary (Gold) Weapon Mods have a guaranteed or near-guaranteed drop rate.'
+        question: 'Do I still need Controllers to claim Monolith or Silo boss loot in Once Human?',
+        answer: 'No! Starry Studio removed Controllers from Once Human, allowing players to farm Monolith bosses and Securement Silos without spending Controllers for full loot.'
       },
       {
         question: 'Why do conventional weapons deal 0 damage to Prime War bosses?',
         answer: 'Prime War bosses spawn with a Silver Calamity Shield that is immune to conventional firearm damage. Players must construct Gatling Cannons and shoot Biomass Missiles or Red Plasma rounds to shatter the shield.'
       },
       {
-        question: 'How do I get more Controllers?',
-        answer: 'Controllers are earned via Daily Commissions (3 per day), Public Crisis Events (limited per week), and purchasing from the Severance/War Merit shops in settlements.'
+        question: 'Which Monolith houses which boss?',
+        answer: 'Ravenous Hunter is in Monolith of Greed (Dayton), Treant in Gaia Cliff Monolith (Broken Delta), Arachsiam in Mirage Monolith (Iron River), Shadow Hound in Monolith of Thirst (Red Sands), and Forsaken Giant in Forsaken Monolith.'
       }
     ],
     proTips: [
-      'Coordinate with your hive to bring at least 30 Biomass Missiles into Prime War Hard/Nightmare raids before firing bullets!',
-      'Target Treant\'s human torso after breaking the vine creepers to deal 2.5x critical weakspot damage.'
+      'Coordinate with your hive to bring at least 30 Biomass Missiles into Prime War Hard/Nightmare/Apocalypse raids before firing bullets!',
+      'Target Treant\'s human torso after breaking the vine creepers to deal critical weakspot damage.'
     ],
     relatedToolIds: ['once-human-weapon-calibration-tool', 'once-human-cradle-override-planner', 'once-human-blueprint-calculator']
   },
@@ -2710,8 +2710,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Shipbuilder Dynamics & Mobility Math',
-      details: 'Mobility = Min(100, (EngineManeuveringThrust * 100) / (TotalMass * 1.85)). Grav Jump Distance = Min(30, (GravThrust * 750) / TotalMass). Required Landing Gears = Ceil(TotalMass / 400). Worked Examples: 1. Class A Scout: Thrust 12,000, Mass 500. Mobility = Min(100, (12,000 * 100) / (500 * 1.85)) = 100. 2. Class C Hauler: Thrust 18,000, Mass 2,500. Mobility = Min(100, (18,000 * 100) / (2,500 * 1.85)) = 38.',
-      mathSnippet: 'Mobility = Min(100, Math.round(Thrust * 100 / (Mass * 1.85)))'
+      details: 'Mobility = Clamp(0..100, (EngineManeuveringThrust / TotalMass) * 11.9 - 47.5). Grav Jump Distance = Min(30, ((682.911 * GravThrust^3) / TotalMass)^(1/3) * AstrodynamicsMult). Required Landing Gear Thrust = Ceil(TotalMass / 200). Worked Examples: 1. 4x SA-4330 Engines (12,600 thrust) on 1,000 Mass: (12,600 / 1,000) * 11.9 - 47.5 = 102.4 -> 100 Mobility. 2. 36 Grav Thrust on 1,000 Mass = 30 LY max jump.',
+      mathSnippet: 'Mobility = Clamp(0, 100, (Thrust / Mass) * 11.9 - 47.5) | GearReq = Ceil(Mass / 200)'
     },
     faqs: [
       {
@@ -2913,34 +2913,34 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     howToGuide: {
       overview: 'Choose a weapon, configure attachments at the workbench, and calculate true single-shot and sneak burst damage.',
       steps: [
-        { title: 'Select Weapon & Quality', description: 'Choose Hard Target, Va\'ruun Inflictor, or Beowulf and select Advanced or Superior quality.' },
+        { title: 'Select Weapon & Quality', description: 'Choose Hard Target, Va\'ruun Inflictor, or Beowulf and select Calibrated, Refined, or Advanced quality (max tier for weapons).' },
         { title: 'Install Workbench Mods', description: 'Add Semi-Automatic receiver, High Powered internal, and Armor-Piercing ammo.' },
-        { title: 'Enable Suppressor & Concealment', description: 'Toggle suppressor and stealth perks to calculate sneak attack multipliers.' },
-        { title: 'Simulate Enemy Armor', description: 'Adjust target DR slider to see mitigated damage against armored pirate bosses.' }
+        { title: 'Enable Suppressor & Concealment', description: 'Toggle suppressor, Stealth, and Concealment ranks to calculate ranged sneak attack multipliers (up to 4.8×).' },
+        { title: 'Simulate Enemy Armor', description: 'Adjust target armor slider to model Starfield\'s 10-to-1 armor mitigation curve (capped at 85% DR).' }
       ]
     },
     formulaExplained: {
-      title: 'Bethesda Weapon Damage & Armor Mitigation Curve',
-      details: 'EffectiveDamage = NominalDamage * (1 - (EffectiveArmor / (EffectiveArmor + 100))). Suppressed sneak attacks with Concealment Rank 4 multiply sniper damage up to 10.0x. Worked Examples: 1. Sniper Headshot: Base 200, High-Powered Receiver (+20%), Stealth Mult (4.0x). Damage = 240 * 4.0 = 960. 2. Stealth Specialist: Base 300, Superior Quality (+50%), Concealment Rank 4 (10x). Damage = 450 * 10 = 4,500.',
-      mathSnippet: 'MitigatedDmg = RawDmg * (1 - (Armor_Eff / (Armor_Eff + 100))) * SneakMult'
+      title: 'Starfield Armor Mitigation & Sneak Multiplier Math',
+      details: 'DamageReduction = Min(0.85, EffectiveArmor / 1000), where EffectiveArmor stacks Armor Penetration perks and AP ammo multiplicatively. Ranged Concealment caps at 4.0x (up to 4.8x with Stealth Rank 4 + Suppressor; 10.0x applies only to Melee). Worked Example: 250 Armor with Rank 4 Armor Penetration (50%) = 125 Effective Armor -> 12.5% DR (87.5% damage dealt).',
+      mathSnippet: 'MitigatedDmg = RawDmg * (1 - Min(0.85, EffectiveArmor / 1000)) * SneakMult'
     },
     faqs: [
       {
         question: 'What is the highest single-shot damage weapon in Starfield?',
-        answer: 'An Advanced Hard Target with Long Barrel, High Powered receiver, and Depleted Uranium rounds deals over 500 base damage per shot, reaching over 5,000+ damage on a 10x sneak headshot!'
+        answer: 'An Advanced Hard Target or Magsniper with Long Barrel, High Powered receiver, and Penetrator/AP rounds hits the highest physical sniper per-shot damage, reaching up to 4.8× sneak damage when suppressed with maxed Stealth and Concealment.'
       },
       {
         question: 'Why is the Va\'ruun Inflictor considered the best rifle in Starfield?',
-        answer: 'The Va\'ruun Inflictor deals both Physical and Energy damage simultaneously. It benefits from both Particle Beam and Rifle Certification perks, and spreads an AOE radiation hazard on hit.'
+        answer: 'The Va\'ruun Inflictor deals both Physical and Energy damage simultaneously as a Particle Beam weapon, so it double-dips into Particle Beams and Lasers skills alongside Rifle Certification.'
       },
       {
         question: 'Does the "Superior" quality tier exist for all weapons?',
-        answer: 'No, weapons currently only scale up to "Advanced" in the base game data, while Spacesuits and Helmets can reach "Superior" quality tiers.'
+        answer: 'No, weapons only scale up to "Advanced" in the base game data, while Spacesuits, Helmets, and Packs can reach "Superior" quality tiers.'
       }
     ],
     proTips: [
-      'Always equip a Suppressor on semi-automatic rifles; it triggers both the Stealth and Concealment damage multipliers without alarming surrounding enemies.',
-      'Armor-Piercing rounds ignore 25% to 50% of armor, providing the highest DPS increase against level 75+ Legendary enemies.'
+      'Equip a Suppressor on rifles to add Stealth\'s +5% to +20% suppressed sneak multiplier on top of Concealment\'s 4.0× ranged cap.',
+      'Remember that 10.0× sneak attack multipliers only apply to melee weapons; ranged builds max out around 4.8×.'
     ],
     relatedToolIds: ['starfield-ship-builder-calculator', 'starfield-skill-tree-allocator', 'starfield-crew-buff-calculator']
   },
@@ -2973,13 +2973,13 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Crew Skill Stacking Rules',
-      details: 'Crew skills do NOT stack with other crew members sharing the same skill (highest rank applies, e.g. Omari\'s Shield Systems 3 overrides Vasco\'s Shield Systems 2). However, crew skills DO stack additively with the player\'s personal skills. Worked Examples: 1. Engine Boost: Player Piloting 4 (+15% speed) + Sam Coe Piloting 4 (+30% speed). Total = +45% top speed. 2. Reactor Max: Vasco (+1) + Constellation Crew (+1). Total = +2 bonus reactor pips for the ship\'s power pool.',
+      details: 'Crew skills do NOT stack with other crew members sharing the same skill (only the highest rank applies, e.g. Omari\'s Shield Systems 3 overrides Vasco\'s Rank 2, and Vasco/Andromeda Aneutronic Fusion stays +1 reactor power). However, crew skills DO stack with the player\'s personal skills. Worked Examples: 1. Shield Systems: Omari Hassan adds +20% shield capacity and +1 free green Shield power pip. 2. Reactor Max: Player Aneutronic Fusion R4 (+5) + Vasco (+1) = +6 bonus reactor power.',
       mathSnippet: 'ActiveBuff = Max(CrewMemberSkillRanks) + PlayerPersonalSkillRank'
     },
     faqs: [
       {
         question: 'Do crew skills stack with each other in Starfield?',
-        answer: 'No. If you assign two crew members with Shield Systems (e.g. Omari Hassan with Rank 3 and Vasco with Rank 2), only the highest rank (Omari\'s Rank 3) takes effect.'
+        answer: 'No. If you assign two crew members with Shield Systems (e.g. Omari Hassan with Rank 3 and Vasco with Rank 2), only the highest rank (Omari\'s Rank 3: +20% capacity & +1 free shield pip) takes effect.'
       },
       {
         question: 'How do you get 8 crew slots on a ship?',
@@ -2987,12 +2987,12 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       },
       {
         question: 'Where can I hire generic crew members if I don\'t want companions?',
-        answer: 'Visit "The Viewport" in New Atlantis or "The Hitching Post" in Akila City to hire procedural crew specialists like "Reactor Technician" or "Shield Specialist".'
+        answer: 'Visit "The Viewport" in New Atlantis, "The Hitching Post" in Akila City, or "The Broken Spear" in Cydonia to hire named and procedural crew specialists like Omari Hassan, Marika Boros, or Andromeda Kepler.'
       }
     ],
     proTips: [
-      'Assigning both Sam Coe and Vasco grants 2 free bonus power pips to your ship (1 to Engines, 1 to Reactor) with zero credit investment!',
-      'Sarah Morgan\'s Leadership skill allows her to accompany your ship without counting against your crew limit in certain story missions.'
+      'Assigning Sam Coe, Vasco, and Omari Hassan grants 3 free bonus system/reactor power pips (+1 Engine from Sam, +1 Reactor from Vasco, +1 Shield from Omari)!',
+      'Sarah Morgan\'s Leadership skill lets her accompany your ship without counting against your standard crew limit.'
     ],
     relatedToolIds: ['starfield-ship-builder-calculator', 'starfield-skill-tree-allocator', 'starfield-weapon-mod-calculator']
   },
@@ -3556,25 +3556,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Bangboo Synergy Activation Logic',
-      details: 'Each Bangboo possesses an additional passive that activates only when at least 2 squad members share the required faction (e.g. Victoria Housekeeping) or attribute (e.g. Ether, Ice). Worked Examples: 1. Sharkboo: Needs 2 Ice or 2 Victoria Housekeeping. Team (Ellen, Lycaon, Soukaku) = 3 Ice. Result: Active! 2. Resonaboo: Needs 2 Ether. Team (Zhu Yuan, Nicole, Anby) = 2 Ether. Result: Active!',
-      mathSnippet: 'IsSynergyActive = FactionCount[TargetFaction] >= 2 || AttributeCount[TargetAttribute] >= 2'
+      details: 'Each Bangboo\'s Additional Ability (B-Skill) activates only when your squad satisfies its required Faction (e.g. 2+ Victoria Housekeeping for Butler/Sharkboo, 2+ Criminal Investigation for Officer Cui) or Attribute (e.g. 2+ Ether for Resonaboo, 2+ Electric for Plugboo) or Specialty (e.g. 1+ Support for Avocaboo) count.',
+      mathSnippet: 'IsSynergyActive = MatchingMembers >= BangbooRequiredCount'
     },
     faqs: [
       {
         question: 'Which Bangboo is best for an Ellen Joe and Lycaon team?',
-        answer: 'Sharkboo is the premier S-Rank Bangboo for Ellen and Lycaon, offering massive Ice damage and +100% Ice Anomaly buildup when paired with 2 Victoria Housekeeping or 2 Ice Agents.'
+        answer: 'Sharkboo is the premier S-Rank offensive Bangboo for Ellen and Lycaon (2+ Ice), while S-Rank Butler (2+ Victoria Housekeeping) restores Energy directly to your active Agent.'
       },
       {
-        question: 'What does the Butler Bangboo do?',
-        answer: 'Butler bakes afternoon tea pancakes that restore 18 to 24 Energy directly to your active Agent, making him one of the most powerful utility Bangboos in the game.'
+        question: 'What does the S-Rank Butler Bangboo do?',
+        answer: 'Butler is an S-Rank Bangboo from Victoria Housekeeping whose active tea-serving skill restores Energy to the on-field Agent, gaining +20% extra Energy restored when paired with 2+ Victoria Housekeeping squadmates.'
       },
       {
         question: 'Is it better to have S-Rank Bangboos or maxed A-Ranks?',
-        answer: 'A-Rank Bangboos at Max Level/Refinement can often outperform R1 S-Ranks in pure utility (like Butler\'s energy), but S-Ranks generally provide much higher raw damage in chain attacks.'
+        answer: 'S-Rank Bangboos (like Resonaboo, Sharkboo, Butler, and Officer Cui) offer stronger base stats and signature utility, while A-Ranks like Avocaboo (+1 Support healing) or Cryboo are easy early-game fills until Boopons unlock your target S-Rank.'
       }
     ],
     proTips: [
-      'Officer Cui is mandatory for Zhu Yuan and Qingyi squads, providing bulletproof barricades and heavy Daze support.',
+      'Officer Cui excels in Zhu Yuan and Qingyi squads (2+ Criminal Investigation Special Response Team), dealing extra Chain Attack DMG and repeated extra bites against low-HP targets.',
       'Because Boopons are 100% free and have zero Polychrome cost, prioritize pulling S-Rank Bangboos that match your two primary Shiyu Defense teams.'
     ],
     relatedToolIds: ['zzz-daze-stun-calculator', 'zzz-drive-disc-optimizer', 'zzz-polychrome-pity-calculator']
@@ -3609,8 +3609,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Inter-Knot EXP to Battery Conversion',
-      details: '1 Battery Charge consumed yields 1 Inter-Knot EXP. Daily Errands grant +600 EXP. Coff Cafe gives +60 Battery (+60 EXP). Total daily EXP = 900 EXP. Worked Examples: 1. Level Up: Need 1,800 EXP to next level. At 900 EXP/day, will take exactly 2 days. 2. Battery Burn: Consuming 10 Ether Batteries (600 charge) grants 600 instant Inter-Knot EXP.',
-      mathSnippet: 'DailyEXP = 600 + NaturalBattery(240) + Coffee(60) = 900 EXP/day'
+      details: '1 Battery Charge consumed yields 10 Inter-Knot EXP. Daily Errands grant +600 EXP. Natural Battery Regen (240/day) = 2,400 EXP, and Coff Cafe (+60/day) = 600 EXP. Total steady daily EXP = 3,600 EXP/day. Consuming 1 Ether Battery (60 charge) grants 600 Inter-Knot EXP.',
+      mathSnippet: 'DailyEXP = 600 (Errands) + (240 * 10) + (60 * 10) = 3,600 EXP/day'
     },
     faqs: [
       {
@@ -3762,14 +3762,14 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       steps: [
         { title: 'Select Evolution Path', description: 'Choose Bankai (Shinigami), Resurrección (Arrancar), or Voltstanding (Quincy).' },
         { title: 'Track Stage 1 Tasks', description: 'Record Bawabawa/Jawabawa world boss kills, hollow purifications, or gliding trials.' },
-        { title: 'Complete Stage 2 Grips & Raids', description: 'Track 26 Player Grips, 15 Raid victories, and the Hollow parry mini-game.' },
+        { title: 'Complete Stage 2 Grips & Milestones', description: 'Complete 26 Player Grips and 13 Raid victories OR 7 Clan War wins OR 26 1v1 Ranked wins.' },
         { title: 'Execute Stage 3 Boss Cheese', description: 'Follow custom positioning and skill rotation cheese strategies to defeat your inner spirit.' }
       ]
     },
     formulaExplained: {
       title: 'Pinnacle Evolution Requirements',
-      details: 'Stage 1 requires 7 World Bosses or 80 Hollows. Stage 2 requires exactly 26 Grips and 15 Raid wins. Stage 3 requires 1v1 spirit defeat. Worked Examples: 1. Bankai Stage 2: Need 26 Grips. Have 12. Progress: 46%. 2. Voltstanding Stage 1: Need 7 World Bosses. Have 3. Progress: 42%.',
-      mathSnippet: 'Stage2Status = (Grips >= 26) && (Raids >= 15) && ParryGameCleared'
+      details: 'Stage 1 requires 7 World Bosses or 80 Hollows. Stage 2 requires 26 Grips plus one victory pathway: 13 Faction Raids, 7 Clan Wars, or 26 1v1 Ranked Wins. Stage 3 requires 1v1 inner spirit defeat. Worked Examples: 1. Bankai Stage 2 (Raid path): Need 13 Raids and 26 Grips. 2. Ranked path: Need 26 1v1 Ranked wins and 26 Grips.',
+      mathSnippet: 'Stage2Status = (Grips >= 26) && (Raids >= 13 || ClanWars >= 7 || RankedWins >= 26)'
     },
     faqs: [
       {
@@ -3874,7 +3874,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Clan Reroll Rarity Distribution',
-      details: 'Mythical (0.5%), Legendary (1.0%), Rare (10.0%), and Common (88.5%). Mythical clans grant unique signature abilities and the highest stat pools. Worked Examples: 1. Kurosaki Clan (0.5%): On average, requires 1 / 0.005 = 200 rerolls to hit. 2. Legendary Clan (1.0%): In 100 rerolls, probability of at least one is 1 - (0.99)^100 = 63.4%.',
+      details: 'Mythical (0.5%), Legendary (3.0%), Rare (10.0%), and Common (86.5%). Mythical clans grant unique signature abilities and the highest stat pools. Worked Examples: 1. Kurosaki Clan (0.5%): On average, requires 1 / 0.005 = 200 rerolls to hit. 2. Legendary Clan (3.0%): In 50 rerolls, probability of at least one is 1 - (0.97)^50 = 78.2%.',
       mathSnippet: 'RerollsExpectedForMythical = 1 / 0.005 = 200 Spins'
     },
     faqs: [
@@ -4129,30 +4129,30 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Companion Approval & Romance Tracker (2026)',
     canonicalPath: '/tools/bg3-companion-approval-tracker',
     howToGuide: {
-      overview: 'Select a companion to explore their approval tiers, romance prerequisites, and major Act 1–3 decision branches.',
+      overview: 'Select any of the 10 companions to inspect their -100 to +100 approval tiers, romance eligibility, and Act 1–3 decision outcomes.',
       steps: [
-        { title: 'Select Companion', description: 'Choose from Astarion, Shadowheart, Gale, Karlach, Lae\'zel, Wyll, Minthara, or Halsin.' },
-        { title: 'Check Approval Meter', description: 'Adjust the approval rating slider to inspect tier perks from Neutral to Exceptional.' },
-        { title: 'Filter Decisions by Act', description: 'Review dialogue options that grant +5 to +25 approval and note romance trigger moments.' }
+        { title: 'Select Companion', description: 'Choose from Astarion, Shadowheart, Gale, Karlach, Lae\'zel, Wyll, Minthara, Halsin, Jaheira, or Minsc.' },
+        { title: 'Check Approval Meter', description: 'Adjust the -100 to +100 approval rating slider to inspect relationship tiers from Very Low to Exceptional.' },
+        { title: 'Filter Decisions by Act', description: 'Review key Act 1–3 choices, romance milestones, and permanent departure lockouts.' }
       ]
     },
     formulaExplained: {
       title: 'Approval Tiers & Romance Milestones',
-      details: 'Approval ranges from -50 to +100. Worked Example: If Astarion starts at 0 (Neutral) and you succeed on the "Bite" dialogue (+25) and "Gandrel" interaction (+10), his approval reaches 35 (Fair). Romance requires initiating the romantic flag in Act 1.',
-      mathSnippet: 'ApprovalTier = Clamped(Score, -50, 100)'
+      details: 'Approval spans -100 to +100 (-100..-50 Very Low, -49..-20 Low, -19..20 Neutral, 21..40 Medium, 41..60 High, 61..80 Very High, 81..100 Exceptional). Jaheira and Minsc join in Act 2/3 and are non-romanceable.',
+      mathSnippet: 'ApprovalTier = Clamped(Score, -100, 100)'
     },
     faqs: [
       {
         question: 'Which actions make companions leave the party permanently?',
-        answer: 'Raiding the Druid Grove causes Wyll and Karlach to leave immediately and permanently. Failing to give Gale 3 magic artifacts causes him to leave. Sacrificing a companion to BOOOAL or giving Astarion to Gandrel removes them forever.'
+        answer: 'Raiding the Emerald Grove causes Wyll and Karlach to leave permanently. Refusing Gale magic artifacts causes him to leave. Sacrificing a companion to BOOOAL or handing Astarion to Gandrel removes them permanently, and killing Minsc instead of knocking him out prevents recruiting him.'
       },
       {
         question: 'Can you romance multiple companions simultaneously in BG3?',
-        answer: 'In Act 1 you can flirt with multiple companions, but in Act 2 you must commit to one primary partner. Halsin is the notable exception, allowing polyamorous relationships if your partner consents.'
+        answer: 'In Act 1 you can flirt with multiple companions, but in Act 2 you must commit to one primary partner. Halsin can form a consensual polyamorous arrangement with certain partners in Act 3, while Jaheira and Minsc cannot be romanced.'
       },
       {
         question: 'Can you regain approval after a companion leaves?',
-        answer: 'No. If a companion reaches -50 (Hostile) or triggers a departure event, they leave permanently. Some companions also leave if you make specific story choices in Act 2 or 3.'
+        answer: 'No. If approval drops to critical departure thresholds (near -50 to -100) or you trigger a walk-out event, that companion leaves permanently.'
       }
     ],
     proTips: [
@@ -4341,36 +4341,36 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Flame Altar Upgrade Cost Calculator (2026)',
     canonicalPath: '/tools/enshrouded-flame-altar-calculator',
     howToGuide: {
-      overview: 'Select your current and target Flame Altar levels to calculate required sacrifice materials and unlocked Shroud passage areas.',
+      overview: 'Select your current and target Flame Altar levels (up to Level 11) to calculate sacrifice materials, Shroud Passage level, and active Flame Altar cap.',
       steps: [
-        { title: 'Set Current & Target Level', description: 'Select your starting Flame Altar level (1 to 5) and desired target level (up to Level 6).' },
-        { title: 'Inspect Shroud Passage Tier', description: 'Check unlocked Shroud Immunity Level required to explore Revelwood, Nomad Highlands, and Kindlewastes.' },
-        { title: 'Review Sacrifice Shopping List', description: 'Get total counts for Resin, Sparks, Red Mushrooms, Bones, and Elixir Well boss heads.' },
-        { title: 'Copy Upgrade Manifest', description: 'Click "Copy Manifest" to share required resources with server members.' }
+        { title: 'Set Current & Target Level', description: 'Select your starting Flame Altar level (1 to 10) and desired target level (up to Level 11).' },
+        { title: 'Inspect Shroud Passage & Timer', description: 'Check unlocked Shroud Passage Level, Shroud Timer bonus (5–15 mins), Water Sources, and Max Active Altars (2–16).' },
+        { title: 'Review Sacrifice Shopping List', description: 'Get total counts for Sparks, Resin, Bones, Animal Fur, Shroud Liquid, and boss trophy heads.' },
+        { title: 'Check Individual Altar Size Upgrades', description: 'Optionally plan per-altar footprint expansions (40×40m up to 160×160m using Shroud Cores).' }
       ]
     },
     formulaExplained: {
-      title: 'Flame Altar Expansion & Shroud Passage Formula',
-      details: 'Each Flame Altar upgrade increases Shroud Passage Level by +1, expands base build boundaries ($80\\times 80$m ➔ $100\\times 100$m ➔ $120\\times 120$m ➔ $140\\times 140$m ➔ $160\\times 160$m), and increases max active Flame Altars cap up to 8. Worked Examples: 1. Level 2 Upgrade: Extends area from 80m to 100m. Increases Shroud Immunity to Level 2. 2. Level 6 Upgrade: Reaches max area of 160m. Increases Shroud Immunity to Level 6, allowing entry to the Kindlewastes.',
-      mathSnippet: 'PassageLevel = AltarLevel | BuildArea = Min(160, 80 + (Level - 1) * 20)'
+      title: 'Flame Strengthening vs. Individual Altar Size',
+      details: 'Strengthening the Flame upgrades your global progression up to Level 11 (Passage Lv 1–11, Shroud Timer 5–15 mins, Max Altars 2–16, Water Sources 1–50). Expanding an individual base boundary (40m -> 80m -> 120m -> 160m) is done separately at each altar using 1, 5, and 10 Shroud Cores.',
+      mathSnippet: 'PassageLevel = FlameLevel (1–11) | MaxAltars = 2 to 16 | AltarFootprint = 40m to 160m via Shroud Cores'
     },
     faqs: [
       {
-        question: 'What happens if you enter a Shroud zone above your Flame Altar Passage Level?',
-        answer: 'If your Flame Altar Passage Level is lower than the Deadly Red Shroud level of a region, you will die within 5 seconds of entering!'
+        question: 'What is the maximum Flame Altar level in Enshrouded?',
+        answer: 'The Flame Altar upgrades up to Level 11 across Embervale updates, increasing your Shroud Passage Level, Shroud survival timer (up to 15 minutes), and global max active altars (up to 16).'
       },
       {
         question: 'Where do you get Sparks for Flame Altar upgrades in Enshrouded?',
-        answer: 'Sparks are obtained by inspecting Flame Shrines and Flame Sanctuaries scattered across Embervale. Each shrine grants 1 Spark.'
+        answer: 'Sparks are obtained by inspecting Flame Shrines and Flame Sanctuaries scattered across Embervale. Each shrine grants Sparks.'
       },
       {
-        question: 'How do I increase the number of active Flame Altars?',
-        answer: 'Upgrading the level of the Flame itself (using boss heads) increases the global cap for active altars across the entire server.'
+        question: 'How do I increase my base build area boundary?',
+        answer: 'Base build size is upgraded per individual Flame Altar using Shroud Cores: 40×40m starter -> 80×80m (1 Core) -> 120×120m (5 Cores) -> 160×160m (10 Cores).'
       }
     ],
     proTips: [
-      'Defeat the Fell Thunderbrute in the Springlands Elixir Well to obtain the head needed for Flame Altar Level 3.',
-      'Upgrading your Flame Altar expands the protected build boundary, allowing massive castle constructions.'
+      'Defeat the Fell Thunderbrute in the Springlands Elixir Well to obtain the trophy head needed for Flame Level 3.',
+      'Upgrade individual altar size with Shroud Cores when your castle blueprint exceeds the starter 40×40×40m cube.'
     ],
     relatedToolIds: ['enshrouded-building-block-calculator', 'enshrouded-survivor-recipe-finder', 'enshrouded-comfort-buff-timer']
   },
@@ -4498,26 +4498,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Comfort Level & Rested Buff Timer (2026)',
     canonicalPath: '/tools/enshrouded-comfort-buff-timer',
     howToGuide: {
-      overview: 'Select placed house furniture to compute your total base Comfort score and Rested Buff duration.',
+      overview: 'Select placed house furniture across all 16 unique categories to compute your total base Comfort score and Rested Buff duration.',
       steps: [
-        { title: 'Toggle Shelter & Warmth', description: 'Ensure house has a roof/walls (+5m base) and an active fireplace or hearth.' },
-        { title: 'Select Placed Furniture', description: 'Select highest tier Beds, Armchairs, Tables, Rugs, and Trophies.' },
-        { title: 'Review Rested Buff Timer', description: 'Inspect total Rested Buff duration in minutes and bonus stamina regen percentage.' }
+        { title: 'Toggle Shelter, Warmth & Well Rested', description: 'Ensure shelter (+5m base), active fire/hearth, and optional Survivor Well Rested node (+5m).' },
+        { title: 'Select Placed Furniture', description: 'Choose your highest-tier Bed, Chair, Stool, Bench, Table, Throne, Bath/Shower/Sink/Toilet, Lighting, Rug, and Gold Trophy.' },
+        { title: 'Review Rested Buff Timer', description: 'Inspect total Comfort score and exact Rested Buff duration (5m base + 1m per Comfort).' }
       ]
     },
     formulaExplained: {
       title: 'Enshrouded Comfort & Rested Duration Formula',
-      details: 'Total Comfort = Sum(Max Comfort Item in Each Category). Rested Duration (Minutes) = 5 (Shelter Base) + Total Comfort Score. Duplicate items in the same sub-category do not stack. Worked Examples: 1. Basic Setup: Shelter (5m) + Comfort 10. Total Rested = 15m. 2. Luxury Lodge: Shelter (5m) + Royal Bed (8) + Royal Hearth (8) + Tables (5) + Rugs (4) = 30 Comfort. Total Rested = 35m.',
-      mathSnippet: 'RestedMinutes = 5 + Sum(MaxCategoryComfort) | StaminaBonus% = Min(50, Comfort * 1.2)'
+      details: 'Total Comfort = Sum(Highest Item per Unique Category across ~16 categories). Rested Duration (Minutes) = 5 (Shelter Base) + Total Comfort Score (+5m if Well Rested skill is unlocked). Duplicate items in the same category do not stack; Comfort governs buff duration rather than stamina percentage.',
+      mathSnippet: 'RestedMinutes = 5 + Sum(MaxCategoryComfort) + (WellRested ? 5 : 0)'
     },
     faqs: [
       {
         question: 'Do duplicate beds or chairs stack Comfort in Enshrouded?',
-        answer: 'No! Only the single highest Comfort item in each furniture category (Bed, Seating, Table, Fireplace, Rug, Lighting, Trophy) contributes to your total Comfort score.'
+        answer: 'No! Only the single highest Comfort item in each unique category (Bed, Chair, Stool, Bench, Table, Throne, Hearth, Illumination, Bathtub, Shower, Sink, Toilet, Trophy, etc.) contributes to your Comfort score.'
       },
       {
         question: 'How long does the Rested Buff last at Comfort level 35?',
-        answer: 'At Comfort level 35 with shelter, your Rested Buff lasts exactly 40 minutes (5m base + 35m Comfort).'
+        answer: 'At Comfort level 35 with shelter and warmth, your Rested Buff lasts 40 minutes (5m base + 35m Comfort), or 45 minutes with the Well Rested skill.'
       },
       {
         question: 'Does the Rested buff decay while I am logged out?',
@@ -4525,8 +4525,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       }
     ],
     proTips: [
-      'Craft the Palm Wood Bed (+8) and Royal Hearth (+8) to quickly push your Comfort level past 30+!',
-      'Always sit by your fireplace before setting out on long Shroud Elixir Well boss fights to keep the Rested buff active.'
+      'Place Maritime bathroom fixtures and Ancient wood/stone sets for 100+ endgame Comfort!',
+      'Always refresh your Rested buff by a warm hearth inside a sheltered room before entering deep Shroud zones.'
     ],
     relatedToolIds: ['enshrouded-flame-altar-calculator', 'enshrouded-survivor-recipe-finder', 'enshrouded-building-block-calculator']
   },
@@ -4550,35 +4550,35 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Skill Tree Simulator & Attribute Points Planner (2026)',
     canonicalPath: '/tools/enshrouded-skill-tree-planner',
     howToGuide: {
-      overview: 'Set your level and Shroud Root count to allocate skill points and preview combat attribute scaling.',
+      overview: 'Calculate your exact skill point budget (up to 212 points) and plan keystones across the 231 investable nodes in all 12 class branches.',
       steps: [
-        { title: 'Set Character Level & Shroud Roots', description: 'Adjust level (1–35) and Shroud Roots cleared (0–25) to set your total skill point budget.' },
-        { title: 'Select Active Skill Nodes', description: 'Click Double Jump, Runner, Mercy Kill, Chain Lightning, Blink, or Multishot.' },
-        { title: 'Inspect Derived Attribute Totals', description: 'Review maximum Health, Mana, Stamina, and percentage Melee/Magic damage boosts.' }
+        { title: 'Set Level, Roots & Elixir Wells', description: 'Adjust Character Level (1–50, 2 pts/level), Shroud Roots (0–60, 1 pt each), and Elixir Wells (0–18, 3 pts each).' },
+        { title: 'Filter Wings & Select Skill Nodes', description: 'Pick keystones and attribute nodes across Strength, Intelligence, and Dexterity branches within your point budget.' },
+        { title: 'Inspect Attribute Bonuses & Respec Cost', description: 'Review bonus Health (+50/Con), Melee/Ranged/Magic (+5%/pt), Mana/Stamina (+20/pt), and Rune respec cost.' }
       ]
     },
     formulaExplained: {
-      title: 'Skill Point Budget & Stat Scaling Formula',
-      details: 'Total Skill Points = (CharacterLevel - 1) + ShroudRootsCleared. Constitution (+50 HP/pt), Strength (+5% Melee/pt), Dexterity (+5% Ranged/pt), Intelligence (+5% Magic/pt), Spirit (+20 Mana/pt), Endurance (+10 Stamina/pt). Worked Examples: 1. Level 10 Hero: 9 points from level + 5 from Roots = 14 total points. 2. Max Level Build: 34 points from Level 35 + 25 from all Roots = 59 total points.',
-      mathSnippet: 'TotalPoints = Math.max(0, Level - 1) + ShroudRoots | MaxHealth = 100 + (Constitution - 10) * 50'
+      title: 'Skill Point Cap & Stat Scaling Formula',
+      details: 'Total Skill Points = 2 × (Level - 1) + ShroudRoots + (3 × ElixirWells) = 98 + 60 + 54 = 212 Max Points across 231 investable skill nodes (+12 free center Spark nodes = 243 total nodes). Respecs at any Flame Altar cost 1 Rune per spent Skill Point.',
+      mathSnippet: 'TotalPoints = 2 * (Level - 1) + Roots + (3 * Wells) | MaxCap = 212'
     },
     faqs: [
       {
-        question: 'What is the single best skill in Enshrouded?',
-        answer: 'Double Jump in the Survivor tree is widely considered the single most essential skill in Enshrouded, providing immense vertical mobility for exploration and dodging boss swipes.'
+        question: 'What is the maximum number of Skill Points in Enshrouded?',
+        answer: 'At Level 50 (98 pts at 2 pts/level) plus all 60 Shroud Roots (60 pts) and 18 Elixir Wells (54 pts), the skill point cap is 212 points.'
       },
       {
-        question: 'How do you gain extra skill points beyond leveling up in Enshrouded?',
-        answer: 'Destroying Shroud Roots inside Shroud zones and Elixir Wells awards +1 permanent bonus Skill Point per root cleared.'
+        question: 'How many nodes are in the Enshrouded skill tree?',
+        answer: 'The skill ring contains 243 total nodes: 231 investable skill and attribute nodes branching out from 12 free central Spark nodes across 12 class branches.'
       },
       {
         question: 'Can I respec my skill points in Enshrouded?',
-        answer: 'Yes! You can reset your entire skill tree at any Flame Altar by spending a small amount of Runes, allowing you to switch between Mage, Warrior, or Ranger builds.'
+        answer: 'Yes! You can reset your skill tree at any Flame Altar for 1 Rune per spent Skill Point.'
       }
     ],
     proTips: [
-      'Unlock Blink in the Wizard tree to replace your dodge roll with a invulnerable teleport!',
-      'Clear all 25 Shroud Roots across Embervale to gain 25 extra skill points on top of your level 35 cap.'
+      'Unlock Double Jump in Survivor early for massive vertical mobility and safe exploration.',
+      'Elixir Wells award 3 Skill Points per clear—prioritize them alongside Shroud Roots to scale toward the 212-point cap.'
     ],
     relatedToolIds: ['enshrouded-glider-grapple-upgrader', 'enshrouded-flame-altar-calculator', 'enshrouded-comfort-buff-timer']
   },
@@ -4602,35 +4602,35 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Glider & Grappling Hook Tier Upgrader (2026)',
     canonicalPath: '/tools/enshrouded-glider-grapple-upgrader',
     howToGuide: {
-      overview: 'Compare Gliders and Grappling Hooks side-by-side to plan upgrade progression.',
+      overview: 'Compare all 4 Gliders and verified Grappling Hook upgrades side-by-side to plan traversal recipes.',
       steps: [
-        { title: 'Select Category', description: 'Toggle between Glider Upgrades or Grappling Hook Upgrades.' },
-        { title: 'Pick Equipment Tier', description: 'Select Basic, Advanced, Extra Velocity, or Ghost Glider.' },
-        { title: 'Review Velocity & Materials', description: 'Check flight speed in m/s, stamina drain per second, and craftsman workstation requirements.' }
+        { title: 'Select Category', description: 'Toggle between Gliders (4 tiers) or Grappling Hooks (Standard vs. Improved).' },
+        { title: 'Pick Equipment Tier', description: 'Select Basic, Advanced, Extraordinary, or Ghost Glider—or Grappling Hook vs. Improved Grappling Hook.' },
+        { title: 'Review Stats & Crafting Materials', description: 'Check glider speed/range %, stamina cost per second or swing, and required NPC/unlock quest.' }
       ]
     },
     formulaExplained: {
-      title: 'Glider Traversal Efficiency Formula',
-      details: 'Flight Distance = FlightSpeed * (TotalStamina / StaminaDrainPerSec). Upgrading from Basic ($10\\text{ m/s}$, $8\\text{/s}$) to Ghost Glider ($25\\text{ m/s}$, $2\\text{/s}$) increases max flight range by 1,000%! Worked Examples: 1. Basic Glider: 100 Stamina. Distance = 10 * (100 / 8) = 125 meters. 2. Ghost Glider: 100 Stamina. Distance = 25 * (100 / 2) = 1,250 meters.',
-      mathSnippet: 'MaxFlightRange = SpeedMs * (StaminaPool / DrainPerSec)'
+      title: 'Glider Range & Grapple Stamina Efficiency',
+      details: 'Gliders scale in Speed (10 -> 15 -> 20 -> 25), Range (100% -> 150% -> 200% -> 250%), and Stamina drain (4/s on Basic/Advanced, 5/s on Extraordinary/Ghost). Upgrading from Standard to Improved Grappling Hook lowers stamina cost from 40 to 30 Stamina per grapple (-25%).',
+      mathSnippet: 'GliderSpeed = 10/15/20/25 | GrappleStamina = 40 (Base) -> 30 (Improved)'
     },
     faqs: [
       {
         question: 'Which glider is the fastest in Enshrouded?',
-        answer: 'The Ghost Glider is the fastest glider in Enshrouded, providing a top speed of 25 m/s with a minimal stamina drain rate of only 2 stamina per second.'
+        answer: 'The Ghost Glider is the fastest glider in Enshrouded, offering Speed 25 and 250% range at 5 Stamina/sec. You must first loot it from the Kindlewastes Sun Temple gold chest ("Among the Bluejays") to unlock its recipe.'
       },
       {
-        question: 'Where do you craft the Extra Velocity Glider?',
-        answer: 'The Extra Velocity Glider is crafted by Cade Hawthorn the Carpenter using Electric Sparks, Leather, and Shroud Sacks.'
+        question: 'Where do you craft the Extraordinary Glider?',
+        answer: 'The Extraordinary Glider is crafted at Cade Hawthorn the Carpenter using 4 Shroud Wood, 2 Leather, 2 Linen, and 25 Shroud Adhesive.'
       },
       {
-        question: 'How do I use the Grappling Hook?',
-        answer: 'Equip the Grappling Hook in your character slot, then look for glowing blue anchor points on cliffs or castle walls and press the "E" key (default) to pull yourself toward them.'
+        question: 'What does the Improved Grappling Hook do?',
+        answer: 'Crafted at the Carpenter (1 Grappling Hook, 1 Shroud Core, 2 Shroud Liquid, 3 Shroud Spores), the Improved Grappling Hook lowers grapple stamina consumption from 40 to 30 Stamina per swing.'
       }
     ],
     proTips: [
-      'Pair the Ghost Glider with the Double Jump skill to launch into flight directly from flat ground!',
-      'Electric Sparks for Tier 3 Gliders are found inside Flame Shrines in Nomad Highlands.'
+      'Pair the Ghost Glider with Double Jump and Updraft in the Survivor tree for massive map traversal!',
+      'Bring your base Grappling Hook in your inventory when crafting the Improved Grappling Hook at the Carpenter.'
     ],
     relatedToolIds: ['enshrouded-skill-tree-planner', 'enshrouded-flame-altar-calculator', 'enshrouded-survivor-recipe-finder']
   },
@@ -4654,35 +4654,35 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Realm Card Crafting Matrix (2026)',
     canonicalPath: '/tools/nightingale-realm-card-crafting-matrix',
     howToGuide: {
-      overview: 'Select your target Biome Card and Major Card to compute Realm Power, enemy levels, and portal crafting requirements.',
+      overview: 'Select your Biome Card, Major Card, and Difficulty Mode to check Gear Score targets and Enchanter’s Focus crafting costs.',
       steps: [
-        { title: 'Choose Biome Card', description: 'Select Forest, Swamp, or Desert Biome Card to view environmental weather and key resources.' },
-        { title: 'Select Major Realm Card', description: 'Pick Antiquarian, Provisioner, Herbarium, Gloom, Hunt, or Ascended Vault Card.' },
-        { title: 'Calculate Crafting Batch', description: 'Enter target card quantity to compute total Card Paper, Ink, and Essence fee required.' }
+        { title: 'Choose Biome Card', description: 'Select Forest, Swamp, or Desert Biome Card to review weather hazards and key apex drops.' },
+        { title: 'Select Major Card & Difficulty', description: 'Pick Abeyance through Hunt or Ascended variants across Explorer, Balanced, Champion, or Nightmare difficulty.' },
+        { title: 'Calculate Crafting Batch', description: 'Enter portal batch count to compute total Paper/Coated/Foil Paper, Ink/Vibrant/Lustrous Ink, and Essence Dust.' }
       ]
     },
     formulaExplained: {
-      title: 'Realm Power & Level Scaling Formula',
-      details: 'Target Enemy Level = MajorCardTier * 25 + BiomeBase. Total Essence Fee = CardEssenceCost * BatchQuantity. Worked Examples: 1. Antiquarian Forest: Tier 1 * 25 + 0 = Level 25 enemies. 2. Provisioner Swamp: Tier 2 * 25 + 15 = Level 65 enemies.',
-      mathSnippet: 'TotalEssence = CardEssenceFee * BatchQuantity'
+      title: 'Enchanter’s Focus Realm Card Costs',
+      details: 'Standard Biome and Major Realm Cards (Abeyance through Hunt) craft at an Enchanter’s Focus for 1x Paper, 1x Ink, and 25x Essence Dust per card. Opening a full portal consumes 1x Biome Card + 1x Major Card (2x Paper, 2x Ink, 50x Essence Dust total). Ascended variants require Coated/Foil Paper and Vibrant/Lustrous Ink.',
+      mathSnippet: 'PortalCost = BiomeCard + MajorCard (2 Paper, 2 Ink, 50 Dust)'
     },
     faqs: [
       {
         question: 'What materials are required to craft Realm Cards in Nightingale?',
-        answer: 'Realm Cards require Card Paper (made from Plant Fiber or Wood Pulp), Alchemical Ink (made from Beetle Juice or Shroom Ink), plus a tier-specific Essence fee.'
+        answer: 'Standard Biome and Major Realm Cards craft at an Enchanter’s Focus using 1x Paper, 1x Ink, and 25x Essence Dust. Higher Ascended or Eminent cards use Coated/Foil Paper and Vibrant/Lustrous Ink.'
       },
       {
-        question: 'How does Gear Score gating work for Realm Portals?',
-        answer: 'Each Major Realm Card has a minimum Gear Score requirement (e.g. Provisioner GS 40+, Hunt GS 100+, Ascended Vaults GS 160+). Portals will not activate unless your equipped GS meets the threshold.'
+        question: 'How does difficulty scaling affect Gear Score targets?',
+        answer: 'Explorer, Balanced, Champion, and Nightmare modes adjust recommended Gear Score (for example, Antiquarian runs ~20 Balanced vs ~60 Nightmare; Hunt runs ~60 Balanced vs ~140 Nightmare).'
       },
       {
         question: 'Can I reuse Realm Cards?',
-        answer: 'No, Realm Cards are consumed upon opening a portal. However, you can reset a realm at any time at the portal machine to generate a new instance of the same card combination.'
+        answer: 'No, Realm Cards are consumed upon opening a portal. Resetting or reopening a realm requires crafting a fresh pair of cards.'
       }
     ],
     proTips: [
-      'Craft cards in batches of 5x at your home base paper press to save time during realm exploration.',
-      'Always bring a matching Minor Card into the realm to transmute weather or boost harvesting yields!'
+      'Craft Paper at a Saw Table and Ink at a Mortar Station in batches before heading to your Enchanter’s Focus.',
+      'Bring a Minor Card into wild realms to apply beneficial Realmic Transmuter buffs while farming.'
     ],
     relatedToolIds: ['nightingale-minor-card-modifier-simulator', 'nightingale-gear-score-tier-calculator', 'nightingale-essence-trader-planner']
   },
@@ -4706,35 +4706,35 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Minor Card Modifier Simulator (2026)',
     canonicalPath: '/tools/nightingale-minor-card-modifier-simulator',
     howToGuide: {
-      overview: 'Select active Minor Cards to simulate real-time environmental weather shifts and stat deltas.',
+      overview: 'Browse verified Minor Cards, inspect weather shifts and crafting recipes, and compare buffs vs. trade-offs.',
       steps: [
-        { title: 'Filter Card Category', description: 'Browse Harvesting, Combat, Mobility, Environment, or Crafting Minor Cards.' },
-        { title: 'Activate Minor Card Slot', description: 'Choose Card 1 and optionally Card 2 for combo stacking.' },
-        { title: 'Review Net Multipliers', description: 'Analyze harvest yield %, damage output %, stamina cost %, and transmuted weather lighting.' }
+        { title: 'Filter Card Category', description: 'Browse Crafting, Harvesting, Combat, Mobility, or Environment Minor Cards.' },
+        { title: 'Inspect Active Card', description: 'Select the active Realmic Transmuter card to review its buffs, trade-offs, and weather state.' },
+        { title: 'Compare Alternatives', description: 'Pick a second card side-by-side to evaluate which modifier best fits your run before overwriting.' }
       ]
     },
     formulaExplained: {
-      title: 'Minor Card Stacking Multiplier',
-      details: 'Net Stat Delta = Card1_Delta + Card2_Delta. Harvest Yield = BaseYield * (1 + SumHarvestPct / 100). Worked Examples: 1. Fell Harvest: +100% yield. Total = 2x resources. 2. Stacking Yield: Card A (+50%) + Card B (+50%) = +100% (2x yield).',
-      mathSnippet: 'NetYieldMultiplier = 1 + (YieldCard1 + YieldCard2) / 100'
+      title: 'Realmic Transmuter Single-Slot Mechanics',
+      details: 'A Realmic Transmuter holds one active Minor Card modifier per realm instance. Playing a new Minor Card overwrites the currently active card rather than stacking two cards together; playing a Cleansing Card (1x Paper, 1x Ink, 10x Essence Dust) clears all Minor Card effects.',
+      mathSnippet: 'ActiveModifier = MostRecentCard (Cleansing clears slot)'
     },
     faqs: [
       {
         question: 'Where do you play Minor Cards in Nightingale?',
-        answer: 'Minor Cards are played at Realmic Transmuters found near major landmarks or towers inside any active Realm.'
+        answer: 'Minor Cards are played at Realmic Transmuters found at Fae Towers or at a crafted Remote Realmic Transmuter inside your base.'
       },
       {
         question: 'Does playing a new Minor Card override the existing card?',
-        answer: 'Yes, playing a new Minor Card at a Realmic Transmuter replaces the previously active realm modifier.'
+        answer: 'Yes, playing a new Minor Card at a Realmic Transmuter replaces the previously active realm modifier—Minor Cards do not stack.'
       },
       {
-        question: 'Are Minor Cards permanent for that Realm?',
-        answer: 'Minor Cards last as long as the Realm instance remains active. If you close the portal or the Realm resets, you must play a new card at the Transmuter.'
+        question: 'How do you clear a Minor Card effect?',
+        answer: 'Craft and play a Cleansing Card (1x Paper, 1x Ink, 10x Essence Dust) at the Realmic Transmuter to remove all active modifiers.'
       }
     ],
     proTips: [
-      'Play the Thistlebloom or Fell Harvest card before farming crops or cutting timber for double yields.',
-      'Use the Empyrean card to freeze perpetual midday sun and eliminate sprint stamina depletion!'
+      'Play Settler or Lumber Mill at your home estate while building or mass-refining materials.',
+      'Use Industry or Alchemist / Apothecary when crafting ammo, ingots, or potions to boost station yield and speed.'
     ],
     relatedToolIds: ['nightingale-realm-card-crafting-matrix', 'nightingale-resource-stats-optimizer', 'nightingale-gear-score-tier-calculator']
   },
@@ -4758,35 +4758,35 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Gear Score Tier & Leveling Calculator (2026)',
     canonicalPath: '/tools/nightingale-gear-score-tier-calculator',
     howToGuide: {
-      overview: 'Configure equipment quality tiers, bench upgrades, and infusion slots to evaluate overall Gear Score.',
+      overview: 'Configure your Main Hand weapon/tool and 7 Clothing slots to estimate equipped Gear Score under Realms Rebuilt scaling.',
       steps: [
-        { title: 'Select Quality Tier', description: 'Choose Simple, Refined, Advanced, or Mystic/Ascended for each gear slot.' },
-        { title: 'Set Workbench Upgrade Level', description: 'Toggle +1, +2, or +3 bench upgrade level per item (+15 GS per level).' },
-        { title: 'Add Infusion Slots', description: 'Equip up to 3 infusion slots per item (+10 GS per infusion slot).' }
+        { title: 'Select Material Tier', description: 'Choose Simple (T1), Refined (T2), Excellent (T3), or Ascended (T4–T5) for Main Hand and each Clothing slot.' },
+        { title: 'Apply Upgrades & Infusions', description: 'Set Upgrade Bench rarity steps and Infusion slots for each piece of gear.' },
+        { title: 'Check Main-Hand Draw State', description: 'Remember that sheathing your Main Hand drops that slot to 0, reducing your average Gear Score.' }
       ]
     },
     formulaExplained: {
-      title: 'Equipped Gear Score Averaging Formula',
-      details: 'SlotGS = BaseTierGS + (UpgradeLevel * 15) + (InfusionSlots * 10). TotalGS = Sum(SlotGS) / 9. Worked Examples: 1. Refined Set: 9 slots * 60 GS = 540 / 9 = GS 60. 2. Mixed Set: One GS 180 item, others GS 60. (180 + 8 * 60) / 9 = 660 / 9 = GS 73.',
-      mathSnippet: 'OverallGearScore = Round( Sum(SlotGS_1..9) / 9 )'
+      title: 'Realms Rebuilt 8-Slot Gear Score Average',
+      details: 'Equipped Gear Score averages 8 active slots: your held Main-Hand weapon/tool plus 7 Clothing slots (Hat, Gear, Top, Bottom, Gloves, Shoes, Back). Off-hand items such as Umbrellas or Lanterns do not count toward Gear Score. In Realms Rebuilt, fully upgraded endgame sets peak around GS ~135.',
+      mathSnippet: 'OverallGearScore = Round( Sum(MainHand + 7 Clothing Slots) / 8 )'
     },
     faqs: [
       {
-        question: 'What Gear Score is required for Ascended Vaults in Nightingale?',
-        answer: 'Ascended Vaults require an average Gear Score of GS 180+ to survive and access Apex boss encounters.'
+        question: 'Which slots count toward Gear Score in Nightingale?',
+        answer: 'Your active Main-Hand weapon/tool and 7 Clothing slots (Hat, Gear, Top, Bottom, Gloves, Shoes, Back) average together into your Gear Score. Off-hand items like Umbrellas do not count.'
       },
       {
-        question: 'How do infusions increase Gear Score?',
-        answer: 'Applying an Infusion to an item slot adds +10 Gear Score per slot in addition to granting elemental attribute bonuses.'
+        question: 'What is the Gear Score cap in Realms Rebuilt?',
+        answer: 'Post-Realms Rebuilt, fully upgraded Tier 4–5 endgame sets with optimal materials and infusions top out around GS ~135–136.'
       },
       {
-        question: 'Do tool belt items count towards Gear Score?',
-        answer: 'Only your active mainhand and offhand (like an Umbrella) count towards the calculation; passive items in your inventory do not affect your equipped score.'
+        question: 'Why does my Gear Score drop when I put away my weapon?',
+        answer: 'An empty/sheathed Main Hand contributes 0 to the 8-slot average, so always hold your highest-tier tool or weapon when checking Gear Score.'
       }
     ],
     proTips: [
-      'Upgrading all equipped gear slots to Refined Tier +1 easily gets you past the GS 40 Provisioner portal gate!',
-      'Prioritize weapon upgrades first, as mainhand weapon GS heavily influences combat damage output.'
+      'Avoid mixing low-tier materials into high-tier gear pieces, as lower-tier components can lower the item’s rarity cap.',
+      'Upgrade your Main Hand tool/weapon early so you can harvest higher-tier ore, wood, and creature nodes without tool power penalties.'
     ],
     relatedToolIds: ['nightingale-realm-card-crafting-matrix', 'nightingale-resource-stats-optimizer', 'nightingale-essence-trader-planner']
   },
@@ -4810,35 +4810,35 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Resource Inherent Stats Optimizer (2026)',
     canonicalPath: '/tools/nightingale-resource-stats-optimizer',
     howToGuide: {
-      overview: 'Select material options for Ingot, Wood, Leather, and Bone slots to compute net item stat bonuses.',
+      overview: 'Mix distinct high-tier Ingot, Wood, Leather, and Bone materials to optimize Melee, Ranged, Magick, or Movement Speed builds.',
       steps: [
-        { title: 'Choose Gear Template', description: 'Select Melee Weapon, Ranged Firearm, or Armor Coat template.' },
-        { title: 'Pick Material Components', description: 'Choose Sun Giant Ingot, Heartwood, Harpy Leather, and Titan Bone.' },
-        { title: 'Review Crafted Stats', description: 'Analyze final Physical Damage, Ranged Dmg, Magic Power, Crit %, and Durability.' }
+        { title: 'Choose Build Preset or Template', description: 'Test Ranged & Crit, Melee/Health Tank, Magick & Stamina, or Max Movement Speed presets.' },
+        { title: 'Mix Distinct Materials', description: 'Select Pellucidic, Pursuit, Sun Giant, Grendel Druid, Humbaba, Jana, and Fabled Harpy parts.' },
+        { title: 'Follow Non-Stacking Rules', description: 'Avoid repeating the exact same material in multiple sub-slots of one item since identical bonuses do not stack.' }
       ]
     },
     formulaExplained: {
-      title: 'Material Heritage Transfer Formula',
-      details: 'FinalDmg = BaseTemplateDmg * (1 + Sum(InherentDmgPct) / 100). FinalHealth = BaseHealth + Sum(InherentHealth). Worked Examples: 1. Sun Giant Axe: Base 100 * (1 + 0.25) = 125 Physical Damage. 2. Fey Bone Bow: Base 80 * (1 + 0.15) = 100 Magic Power.',
-      mathSnippet: 'FinalStat = BaseStat * (1 + InherentPct / 100) + FlatBonus'
+      title: 'Material Heritage & Non-Stacking Rule',
+      details: 'Each unique material transfers its stat modifiers once per crafted item—using the same material twice on the same piece does not double its percentage bonus. Verified T4–T5 highlights include Pellucidic (+12–14% Melee Dmg, +15–17.5% Injury Resist), Fabled Sun Giant (+10% Magick, +30 Stamina, +15% Fire Resist), and Fabled Humbaba (+50–60 HP, +8–10% Melee Dmg, +15% Poison Resist).',
+      mathSnippet: 'ItemBonus = Sum(Unique Material Modifiers)'
     },
     faqs: [
       {
-        question: 'Why do different ingots provide different stats in Nightingale?',
-        answer: 'Nightingale uses a Material Heritage system where the specific mob or ore harvested (e.g. Sun Giant vs Automaton) transfers unique stat attributes into crafted equipment.'
+        question: 'Do identical materials stack on the same item?',
+        answer: 'No! Nightingale only applies a given material’s stat percentages once per item, so mix distinct complementary metals, woods, hides, and bones across sub-components.'
       },
       {
-        question: 'Which material grants the highest Crit Damage in Nightingale?',
-        answer: 'Sun Giant Ingots grant the highest Critical Damage bonus (+25% Crit Dmg) for weapons and tools.'
+        question: 'Which material is best for Movement Speed?',
+        answer: 'Fabled Harpy materials (harvested from Harpies in Swamp/Ascended realms) are the premier choice for Movement Speed and Ranged builds.'
       },
       {
-        question: 'Do wood types matter for ranged weapons?',
-        answer: 'Yes! Heartwood lumber often provides bonuses to Ranged Damage and Critical Damage, making it the preferred choice for bow and gun frames.'
+        question: 'What is Pellucidic Ingot used for?',
+        answer: 'Pellucidic Ingots (dropped/traded from Desert Sun Giants) grant strong Melee Damage, Injury Resistance, and Fire Resistance.'
       }
     ],
     proTips: [
-      'Combine Sun Giant Ingot with Harpy Leather and Fey Bone for a devastating glass-cannon Critical Strike build!',
-      'Use Titan Ingots and Carnute Hide for high Durability and Max Health tanking gear.'
+      'Combine Pursuit Ingot with Jana Hide and Fabled Harpy components for high-damage ranged builds.',
+      'Farm Fabled Harpy drops in Ascended Swamp Hunt realms using a spyglass if you want fast on-foot movement speed gear.'
     ],
     relatedToolIds: ['nightingale-gear-score-tier-calculator', 'nightingale-minor-card-modifier-simulator', 'nightingale-realm-card-crafting-matrix']
   },
@@ -4862,35 +4862,35 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Essence Trader Inventory & Currency Planner (2026)',
     canonicalPath: '/tools/nightingale-essence-trader-planner',
     howToGuide: {
-      overview: 'Filter schematics by Realm Trader, check targeted blueprints, and view total Essence currency budgets.',
+      overview: 'Plan Tier 1–Tier 4 Essence progression unlocks across Realms Rebuilt Story and Wild realms.',
       steps: [
-        { title: 'Filter by Realm Tier', description: 'Browse Abeyance, Antiquarian, Provisioner, Herbarium, Gloom, Hunt, or Ascended Traders.' },
-        { title: 'Mark Target Schematics', description: 'Select desired blueprints to add them to your shopping cart.' },
-        { title: 'Check Currency & Salvage', description: 'Review total Essence Dust/T1/T2/T3/T4 required and compute wood/ore extraction goals.' }
+        { title: 'Filter by Realm Tier', description: 'Browse Abeyance (T1), Sylvan & Antiquarian (T2), Provisioner/Hunt (T3), and Ascended/The Watch (T4).' },
+        { title: 'Select Priority Branches', description: 'Check core workstations, weapons, augmentations, and Realm Cards needed for your build.' },
+        { title: 'Budget & Down-Convert', description: 'Review estimated T1–T4 Essence budgets and calculate downward extraction into lower tiers.' }
       ]
     },
     formulaExplained: {
-      title: 'Resource Extraction Dust Conversion Formula',
-      details: 'RequiredWood = Ceiling(TargetDust / 5). RequiredOre = Ceiling(TargetDust / 10). RequiredFiber = Ceiling(TargetDust / 3). Worked Examples: 1. Goal 100 Dust: Needs 100 / 5 = 20 Wood Logs. 2. Goal 500 Dust: Needs 500 / 10 = 50 Ore chunks.',
-      mathSnippet: 'ResourceUnitsNeeded = Ceiling( TargetEssenceDust / DustYieldPerUnit )'
+      title: 'Realms Rebuilt Essence Progression & Extraction',
+      details: 'In Realms Rebuilt, schematics unlock directly from the Progression tab using Tier 1 (Yellow), Tier 2 (Green), Tier 3 (Blue), and Tier 4 (Purple) Essence. Unlocking every node in the Tier 3 tree totals ~8,000+ T3 Essence, so prioritize core stations and gear first.',
+      mathSnippet: 'TotalTierBudget = Sum(Selected Branch Estimates)'
     },
     faqs: [
       {
-        question: 'How do you earn Tier 1 and Tier 2 Essence in Nightingale?',
-        answer: 'Tier 1 Essence is earned by completing POIs, puzzles, and defeating Bound in Antiquarian realms. Tier 2 Essence is earned in Provisioner and Herbarium realms.'
+        question: 'Where do you earn Tier 1 through Tier 4 Essence in Realms Rebuilt?',
+        answer: 'T1 Yellow comes from Abeyance; T2 Green comes from Sylvan’s Cradle, Welkin’s Reach, Antiquarian, and Astrolabe; T3 Blue drops in Magwytch Marshes, Gloriana’s Tears, Hollowed Moor, Provisioner, Herbarium, Gloom, and Hunt; T4 Purple drops in Ascended realms and The Gauntlet / Apex Vaults.'
       },
       {
-        question: 'What is the fastest way to farm Essence Dust early game?',
-        answer: 'Break down excess Plant Fiber (3 dust each) or Raw Wood Timber (5 dust each) directly in your inventory using the Extract command.'
+        question: 'Can I convert lower-tier Essence into higher-tier Essence?',
+        answer: 'No. You can extract higher-tier Essences downward into lower tiers or Dust in your inventory, but you cannot upgrade lower Essence upward.'
       },
       {
-        question: 'Can I convert Essence between tiers?',
-        answer: 'No, Essence cannot be converted directly (e.g. Tier 1 to Tier 2). You must earn the specific tier of essence from realms matching that difficulty level.'
+        question: 'Should I unlock every schematic in Tier 2 and Tier 3 immediately?',
+        answer: 'No—prioritize crafting stations, upgrade benches, and your main weapon/clothing set first so you do not stall before reaching ~8,000+ T3 Essence.'
       }
     ],
     proTips: [
-      'Prioritize buying workbench and crafting station blueprints first to unlock higher tier gear score equipment!',
-      'Save your Tier 3 and Tier 4 Essence for endgame Ascended Vault keycards and Apex weapons.'
+      'Unlock Upgraded/Refined/Excellent Crafting & Upgrade Benches first so your Gear Score scales smoothly.',
+      'Re-run high-difficulty Gloom or Herbarium encounters if you need to farm extra T3 Essence.'
     ],
     relatedToolIds: ['nightingale-realm-card-crafting-matrix', 'nightingale-gear-score-tier-calculator', 'nightingale-resource-stats-optimizer']
   },

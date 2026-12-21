@@ -4,65 +4,90 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Zap, Cookie, AlertTriangle, ShieldCheck, Flame, Award, ChevronUp } from 'lucide-react';
+import { Cookie, AlertTriangle, Clock, RotateCcw } from 'lucide-react';
+
+interface BonusAnchor {
+  level: number;
+  bonus: number;
+}
 
 interface PetSpec {
   id: string;
   name: string;
   title: string;
   role: string;
-  badge: string;
-  baseStat: string;
-  statFormula: (lvl: number) => string;
-  statPercent: (lvl: number) => number;
+  maxLevel: number;
+  unitLabel: string;
+  anchors: BonusAnchor[];
   description: string;
-  accent: string;
   borderAccent: string;
 }
 
+// Verified Coin Master pet bonus scaling & real level caps
 const PETS: PetSpec[] = [
   {
     id: 'foxy',
     name: 'Foxy',
     title: 'Master of Raids',
-    role: 'Raid Multiplier',
-    badge: 'Extra Coins on 4-Hole Raids',
-    baseStat: 'Raid Payout',
-    statFormula: (lvl) => `+${Math.min(108, 15 + Math.floor(lvl * 0.93))}% Coin Payout`,
-    statPercent: (lvl) => Math.min(100, Math.floor((15 + lvl * 0.93) / 108 * 100)),
-    description: 'Digs up the 4th hole during village raids, awarding up to 108% bonus coins from the Coin Master.',
-    accent: 'from-amber-500/20 to-orange-500/10 text-amber-400',
+    role: 'Raid Bonus',
+    maxLevel: 400,
+    unitLabel: 'Raid Bonus',
+    anchors: [
+      { level: 1, bonus: 16 },
+      { level: 100, bonus: 100 },
+      { level: 400, bonus: 119 }
+    ],
+    description: 'Digs up a 4th free spot during raids. Starts at +16% (Lv 1), doubles your raid at Lv 100 (+100%), and scales up to +119% at Lv 400.',
     borderAccent: 'border-amber-500/40 hover:border-amber-400'
   },
   {
     id: 'tiger',
     name: 'Tiger',
     title: 'Lord of Attacks',
-    role: 'Attack Multiplier',
-    badge: 'Bonus Loot on Attacks',
-    baseStat: 'Attack Damage',
-    statFormula: (lvl) => `+${Math.min(410, 50 + Math.floor(lvl * 3.6))}% Attack Loot`,
-    statPercent: (lvl) => Math.min(100, Math.floor((50 + lvl * 3.6) / 410 * 100)),
-    description: 'Massively increases attack payouts even when enemy targets have shields raised.',
-    accent: 'from-rose-500/20 to-red-500/10 text-rose-400',
+    role: 'Attack Bonus',
+    maxLevel: 300,
+    unitLabel: 'Attack Bonus',
+    anchors: [
+      { level: 1, bonus: 60 },
+      { level: 80, bonus: 300 },
+      { level: 200, bonus: 400 },
+      { level: 300, bonus: 417 }
+    ],
+    description: 'Unlocks from Beasts set. Boosts attack coin loot from +60% (Lv 1) to +300% (Lv 80) and up to +417% at Max Level 300.',
     borderAccent: 'border-rose-500/40 hover:border-rose-400'
   },
   {
     id: 'rhino',
     name: 'Rhino',
-    title: 'Shield Guardian',
-    role: 'Defense Blocker',
-    badge: 'Extra Attack Block Chance',
-    baseStat: 'Block Probability',
-    statFormula: (lvl) => `${Math.min(70, 10 + Math.floor(lvl * 0.6))}% Block Chance`,
-    statPercent: (lvl) => Math.min(100, Math.floor((10 + lvl * 0.6) / 70 * 100)),
-    description: 'Defends your village from incoming enemy attacks when regular shields are broken.',
-    accent: 'from-cyan-500/20 to-blue-500/10 text-cyan-400',
+    title: 'Village Defender',
+    role: 'Defense Block Rate',
+    maxLevel: 200,
+    unitLabel: 'Block Chance',
+    anchors: [
+      { level: 1, bonus: 10 },
+      { level: 49, bonus: 60 },
+      { level: 200, bonus: 70 }
+    ],
+    description: 'Unlocks from Creatures set. Gives a percentage chance (not a coin bonus) to block incoming attacks when shields are down: 10% at Lv 1 up to 70% at Max Level 200.',
     borderAccent: 'border-cyan-500/40 hover:border-cyan-400'
   }
 ];
 
-function PetVectorIcon({ petId, className = "w-10 h-10" }: { petId: string; className?: string }) {
+function computePetBonus(pet: PetSpec, level: number): number {
+  const lvl = Math.max(1, Math.min(pet.maxLevel, Math.round(level)));
+  const anchors = pet.anchors;
+  for (let i = 0; i < anchors.length - 1; i++) {
+    const a = anchors[i];
+    const b = anchors[i + 1];
+    if (lvl >= a.level && lvl <= b.level) {
+      const t = (lvl - a.level) / (b.level - a.level);
+      return Math.round(a.bonus + t * (b.bonus - a.bonus));
+    }
+  }
+  return anchors[anchors.length - 1].bonus;
+}
+
+function PetVectorIcon({ petId, className = 'w-10 h-10' }: { petId: string; className?: string }) {
   if (petId === 'foxy') {
     return (
       <svg className={className} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -103,7 +128,6 @@ function PetVectorIcon({ petId, className = "w-10 h-10" }: { petId: string; clas
       </svg>
     );
   }
-  // rhino
   return (
     <svg className={className} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M16 18L13 26L21 24Z" fill="#475569" stroke="#334155" strokeWidth="2" />
@@ -122,33 +146,94 @@ function PetVectorIcon({ petId, className = "w-10 h-10" }: { petId: string; clas
   );
 }
 
+const STORAGE_FOOD_END = 'cm-pet-food-end-ms';
+const STORAGE_FREE_CD_END = 'cm-pet-free-cd-end-ms';
+
 export default function CmPetTimer() {
   const [activePetId, setActivePetId] = useState<string>('foxy');
   const [petLevels, setPetLevels] = useState<Record<string, number>>({
-    foxy: 45,
-    tiger: 30,
-    rhino: 20
+    foxy: 100,
+    tiger: 80,
+    rhino: 49
   });
-  const [timeLeft, setTimeLeft] = useState<number | null>(7200); // 2 hours default active
 
-  const activePet = PETS.find(p => p.id === activePetId) || PETS[0];
-  const activeLevel = petLevels[activePetId] || 1;
+  const [foodEndMs, setFoodEndMs] = useState<number | null>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_FOOD_END);
+      if (saved) {
+        const parsed = Number(saved);
+        return parsed > Date.now() ? parsed : null;
+      }
+    } catch {
+      // Ignore
+    }
+    return null;
+  });
+
+  const [freeCooldownEndMs, setFreeCooldownEndMs] = useState<number | null>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_FREE_CD_END);
+      if (saved) {
+        const parsed = Number(saved);
+        return parsed > Date.now() ? parsed : null;
+      }
+    } catch {
+      // Ignore
+    }
+    return null;
+  });
+
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
-    if (timeLeft === null || timeLeft <= 0) return;
-    const interval = setInterval(() => {
-      setTimeLeft(prev => (prev && prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [timeLeft]);
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
-  const startTimer = (hours: number) => {
-    setTimeLeft(Math.floor(hours * 3600));
+  useEffect(() => {
+    try {
+      if (foodEndMs && foodEndMs > Date.now()) {
+        localStorage.setItem(STORAGE_FOOD_END, String(foodEndMs));
+      } else {
+        localStorage.removeItem(STORAGE_FOOD_END);
+      }
+    } catch {
+      // Ignore
+    }
+  }, [foodEndMs]);
+
+  useEffect(() => {
+    try {
+      if (freeCooldownEndMs && freeCooldownEndMs > Date.now()) {
+        localStorage.setItem(STORAGE_FREE_CD_END, String(freeCooldownEndMs));
+      } else {
+        localStorage.removeItem(STORAGE_FREE_CD_END);
+      }
+    } catch {
+      // Ignore
+    }
+  }, [freeCooldownEndMs]);
+
+  const activePet = PETS.find((p) => p.id === activePetId) || PETS[0];
+  const activeLevel = Math.min(activePet.maxLevel, petLevels[activePetId] || 1);
+  const currentBonus = computePetBonus(activePet, activeLevel);
+
+  const timeLeft = foodEndMs ? Math.max(0, Math.floor((foodEndMs - nowMs) / 1000)) : 0;
+  const freeCooldownLeft = freeCooldownEndMs
+    ? Math.max(0, Math.floor((freeCooldownEndMs - nowMs) / 1000))
+    : 0;
+
+  const startTimer = (hours: number, triggerDailyFreeCooldown = false) => {
+    const now = Date.now();
+    setFoodEndMs(now + Math.round(hours * 3600 * 1000));
+    if (triggerDailyFreeCooldown) {
+      setFreeCooldownEndMs(now + 24 * 3600 * 1000);
+    }
   };
 
   const setLevel = (newVal: number) => {
-    const clamped = Math.max(1, Math.min(100, newVal));
-    setPetLevels(prev => ({ ...prev, [activePetId]: clamped }));
+    const clamped = Math.max(1, Math.min(activePet.maxLevel, newVal));
+    setPetLevels((prev) => ({ ...prev, [activePetId]: clamped }));
   };
 
   const formatTime = (seconds: number) => {
@@ -159,7 +244,8 @@ export default function CmPetTimer() {
   };
 
   const maxDuration = 14400; // 4 hours in seconds
-  const currentRatio = timeLeft && timeLeft > 0 ? Math.min(100, (timeLeft / maxDuration) * 100) : 0;
+  const currentRatio = timeLeft > 0 ? Math.min(100, (timeLeft / maxDuration) * 100) : 0;
+  const cooldownRatio = freeCooldownLeft > 0 ? Math.min(100, (freeCooldownLeft / 86400) * 100) : 0;
 
   return (
     <div className="space-y-6">
@@ -173,14 +259,14 @@ export default function CmPetTimer() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 font-mono">
-                  Coin Master Companion Matrix
+                  Coin Master Pet Matrix
                 </span>
                 <span className="text-zinc-600">·</span>
-                <span className="text-[10px] font-mono text-zinc-400">Tactical Treat Sync</span>
+                <span className="text-[10px] font-mono text-zinc-400">Up to Level 400 (Foxy)</span>
               </div>
-              <h2 className="text-2xl font-bold text-white tracking-tight">Pet Buff & Food Duration Timer</h2>
+              <h2 className="text-2xl font-bold text-white tracking-tight">Pet Buff, Food & 24h Cooldown Timer</h2>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Calculate raid & attack multipliers based on exact pet level, and track remaining active food stamina.
+                Calculate Foxy (cap 400), Tiger (cap 300), and Rhino (cap 200) bonuses while tracking 4h food buffs and 24h free activation cooldowns.
               </p>
             </div>
           </div>
@@ -188,9 +274,9 @@ export default function CmPetTimer() {
           <div className="flex items-center gap-3 bg-zinc-950/80 px-4 py-3 rounded-xl border border-zinc-800">
             <div>
               <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Active Status</div>
-              <div className={`text-sm font-bold flex items-center gap-1.5 ${timeLeft && timeLeft > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                <span className={`w-2 h-2 rounded-full ${timeLeft && timeLeft > 0 ? 'bg-emerald-400 animate-pulse' : 'bg-rose-500'}`} />
-                {timeLeft && timeLeft > 0 ? 'BUFF ACTIVE' : 'ASLEEP (FEED TREAT)'}
+              <div className={`text-sm font-bold flex items-center gap-1.5 ${timeLeft > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <span className={`w-2 h-2 rounded-full ${timeLeft > 0 ? 'bg-emerald-400 animate-pulse' : 'bg-rose-500'}`} />
+                {timeLeft > 0 ? 'BUFF ACTIVE' : 'ASLEEP (FEED TREAT)'}
               </div>
             </div>
           </div>
@@ -201,11 +287,11 @@ export default function CmPetTimer() {
         {/* Left Column: Pet Selector & Level Config */}
         <div className="lg:col-span-5 space-y-4">
           <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-400">Select Companion</h3>
-          
+
           <div className="grid grid-cols-3 gap-3">
-            {PETS.map(pet => {
+            {PETS.map((pet) => {
               const isSelected = activePetId === pet.id;
-              const lvl = petLevels[pet.id] || 1;
+              const lvl = Math.min(pet.maxLevel, petLevels[pet.id] || 1);
               return (
                 <button
                   key={pet.id}
@@ -221,7 +307,7 @@ export default function CmPetTimer() {
                   </div>
                   <div className="text-center w-full">
                     <div className="text-xs font-bold text-white tracking-tight">{pet.name}</div>
-                    <div className="text-[10px] font-mono text-zinc-400">Lv. {lvl}</div>
+                    <div className="text-[10px] font-mono text-zinc-400">Lv. {lvl}/{pet.maxLevel}</div>
                   </div>
                 </button>
               );
@@ -238,9 +324,9 @@ export default function CmPetTimer() {
                 <h4 className="text-base font-bold text-white">{activePet.role}</h4>
               </div>
               <div className="text-right">
-                <span className="text-xs text-zinc-400 block font-mono">Current Buff</span>
+                <span className="text-xs text-zinc-400 block font-mono">Current {activePet.unitLabel}</span>
                 <span className="text-sm font-black text-amber-400 font-mono">
-                  {activePet.statFormula(activeLevel)}
+                  {activePet.id === 'rhino' ? `${currentBonus}% Block` : `+${currentBonus}%`}
                 </span>
               </div>
             </div>
@@ -253,43 +339,55 @@ export default function CmPetTimer() {
             <div className="space-y-2 pt-2 border-t border-zinc-800/60">
               <div className="flex justify-between items-center text-xs">
                 <span className="text-zinc-300 font-medium">Pet Upgrade Level:</span>
-                <span className="text-amber-400 font-mono font-bold">Level {activeLevel} / 100</span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="1"
+                    max={activePet.maxLevel}
+                    value={activeLevel}
+                    onChange={(e) => setLevel(Number(e.target.value) || 1)}
+                    className="w-16 bg-zinc-950 border border-zinc-700 rounded px-2 py-0.5 text-amber-400 font-mono font-bold text-right"
+                  />
+                  <span className="text-zinc-400 font-mono">/ {activePet.maxLevel}</span>
+                </div>
               </div>
               <input
                 type="range"
                 min="1"
-                max="100"
+                max={activePet.maxLevel}
                 value={activeLevel}
-                onChange={e => setLevel(Number(e.target.value))}
+                onChange={(e) => setLevel(Number(e.target.value))}
                 className="w-full accent-amber-500 bg-zinc-950 h-2 rounded cursor-pointer"
               />
               <div className="flex justify-between text-[10px] text-zinc-500 font-mono">
-                <span>Lv. 1 (Base)</span>
-                <span>Lv. 50 (Mid-Tier)</span>
-                <span>Lv. 100 (Max Cap)</span>
+                <span>Lv. 1 ({activePet.id === 'rhino' ? '' : '+'}{activePet.anchors[0].bonus}%)</span>
+                <span>
+                  Mid ({activePet.id === 'foxy' ? 'Lv 100: +100%' : activePet.id === 'tiger' ? 'Lv 80: +300%' : 'Lv 49: 60%'})
+                </span>
+                <span>Lv. {activePet.maxLevel} ({activePet.id === 'rhino' ? '' : '+'}{activePet.anchors[activePet.anchors.length - 1].bonus}%)</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Timer & Controls */}
+        {/* Right Column: Food Timer & 24h Free Cooldown Tracker */}
         <div className="lg:col-span-7 bg-zinc-900/60 border border-zinc-800 rounded-xl p-6 flex flex-col justify-between space-y-6">
           <div className="space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
               <div className="flex items-center gap-2.5">
-                <div className={`w-3 h-3 rounded-full ${timeLeft && timeLeft > 0 ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-rose-500'}`} />
+                <div className={`w-3 h-3 rounded-full ${timeLeft > 0 ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-rose-500'}`} />
                 <div>
                   <span className="text-xs font-bold text-white uppercase tracking-wider block">
-                    {timeLeft && timeLeft > 0 ? `${activePet.name} is Active & Feeding` : `${activePet.name} is Sleeping`}
+                    {timeLeft > 0 ? `${activePet.name} is Active & Fed` : `${activePet.name} is Sleeping`}
                   </span>
                   <span className="text-[11px] text-zinc-400 font-mono">
-                    {timeLeft && timeLeft > 0 ? 'Boost applied to every turn' : 'No bonus applied to spins or raids'}
+                    {timeLeft > 0 ? 'Bonus active on spins/raids/defense' : 'Feed a Pet Treat or use Daily Free (15m)'}
                   </span>
                 </div>
               </div>
 
               <div className="text-3xl font-mono font-black text-white tracking-wider">
-                {timeLeft !== null && timeLeft > 0 ? formatTime(timeLeft) : '00:00:00'}
+                {formatTime(timeLeft)}
               </div>
             </div>
 
@@ -298,9 +396,9 @@ export default function CmPetTimer() {
               <div className="flex justify-between text-xs font-mono font-medium">
                 <span className="flex items-center gap-1.5 text-zinc-300">
                   <Cookie className="w-3.5 h-3.5 text-amber-500" />
-                  Stamina Reservoir
+                  Food Duration Reservoir (4h Max)
                 </span>
-                <span className="text-amber-400">{Math.round(currentRatio)}% ({timeLeft && timeLeft > 0 ? Math.ceil(timeLeft / 60) : 0} mins)</span>
+                <span className="text-amber-400">{Math.round(currentRatio)}% ({timeLeft > 0 ? Math.ceil(timeLeft / 60) : 0} mins)</span>
               </div>
               <div className="w-full bg-zinc-950 h-3 rounded-full overflow-hidden border border-zinc-800 p-0.5">
                 <div
@@ -310,30 +408,78 @@ export default function CmPetTimer() {
               </div>
             </div>
 
+            {/* 24-Hour Free Activation Cooldown Tracker */}
+            <div className="p-4 rounded-xl bg-zinc-950/90 border border-zinc-800 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-zinc-200">
+                  <Clock className="w-4 h-4 text-cyan-400" />
+                  <span>24-Hour Free Activation Cooldown</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`font-mono text-sm font-black ${freeCooldownLeft > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                    {freeCooldownLeft > 0 ? formatTime(freeCooldownLeft) : 'READY'}
+                  </span>
+                  {freeCooldownLeft > 0 && (
+                    <button
+                      onClick={() => setFreeCooldownEndMs(null)}
+                      title="Mark Cooldown Ready"
+                      className="p-1 rounded bg-zinc-900 border border-zinc-700 text-zinc-400 hover:text-white"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="w-full bg-zinc-900 h-2 rounded-full overflow-hidden border border-zinc-800">
+                <div
+                  className="bg-cyan-500 h-full transition-all duration-500"
+                  style={{ width: `${freeCooldownLeft > 0 ? 100 - cooldownRatio : 100}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-zinc-500">
+                Clicking <strong>Daily Free</strong> below starts the 15-minute pet buff and logs the 24-hour free-activation cooldown (persisted locally).
+              </p>
+            </div>
+
             {/* Treat Quick Feed Buttons */}
             <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Feed Treat Action</span>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Activate / Feed Pet</span>
+                {timeLeft > 0 && (
+                  <button
+                    onClick={() => setFoodEndMs(null)}
+                    className="text-[11px] text-zinc-400 hover:text-rose-400 underline"
+                  >
+                    Clear Active Timer
+                  </button>
+                )}
+              </div>
               <div className="grid grid-cols-3 gap-3">
                 <button
-                  onClick={() => startTimer(4)}
+                  onClick={() => startTimer(4, false)}
                   className="px-4 py-3 bg-amber-500 hover:bg-amber-400 text-black font-black text-xs rounded-xl transition-all shadow-md shadow-amber-950/20 cursor-pointer flex flex-col items-center"
                 >
                   <span>Pet Treat</span>
                   <span className="text-[10px] font-normal opacity-90">Full 4 Hours</span>
                 </button>
                 <button
-                  onClick={() => startTimer(1)}
+                  onClick={() => startTimer(1, false)}
                   className="px-4 py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs rounded-xl transition-all cursor-pointer flex flex-col items-center"
                 >
-                  <span>Quick Snack</span>
+                  <span>Custom 1h Check</span>
                   <span className="text-[10px] font-normal text-zinc-400">1 Hour</span>
                 </button>
                 <button
-                  onClick={() => startTimer(0.25)}
-                  className="px-4 py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs rounded-xl transition-all cursor-pointer flex flex-col items-center"
+                  onClick={() => startTimer(0.25, true)}
+                  disabled={freeCooldownLeft > 0}
+                  className={`px-4 py-3 font-bold text-xs rounded-xl transition-all flex flex-col items-center ${
+                    freeCooldownLeft > 0
+                      ? 'bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed'
+                      : 'bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer'
+                  }`}
                 >
                   <span>Daily Free</span>
-                  <span className="text-[10px] font-normal text-zinc-400">15 Minutes</span>
+                  <span className="text-[10px] font-normal opacity-90">15m + 24h CD</span>
                 </button>
               </div>
             </div>
@@ -342,7 +488,7 @@ export default function CmPetTimer() {
           <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg flex items-start gap-3">
             <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
             <p className="text-xs text-rose-300/90 leading-relaxed">
-              <strong>Strategy Tip:</strong> Never execute high bet raids (10x–100x spins) without Foxy actively fed. A single sleeping raid forfeits over 100,000,000+ potential coins at higher villages.
+              <strong>Strategy Tip:</strong> Save Pet Treats for high-bet Raids with Foxy or Attack Madness with Tiger. Note that Rhino increases your village attack block rate (max 70%), rather than adding coins.
             </p>
           </div>
         </div>
