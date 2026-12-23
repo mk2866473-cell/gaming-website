@@ -34,14 +34,15 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Villager Major Positive Gossip',
-      details: 'Curing provides 20 Major Positive gossip points (-20 emerald price discount, capped at minimum 1 emerald). Worked Examples: 1. Mending (32 Emeralds) + 1 Cure = 12 Emeralds. 2. Paper (24) + 1 Cure = 4 Emeralds. 3. Bookshelf (9) + 1 Cure = 1 Emerald.',
-      mathSnippet: 'DiscountedPrice = Max(1, BasePrice - (CureDiscount + HeroDiscount))'
+      title: 'Post-1.20.2 Zombie Villager Single-Cure Math',
+      details: 'One zombie cure gives 20 Major Positive gossip points (−20 Emeralds), clamped at a minimum price of 1 Emerald. Worked Examples: 1. 32-Emerald Mending book + 1 cure = max(1, 32 − 20) = 12 Emeralds (20 saved). 2. 15-Emerald Unbreaking III book + 1 cure = max(1, 15 − 20) = 1 Emerald (14 saved).',
+      mathSnippet: 'FinalPrice = max(1, BasePrice - (IsCured ? 20 : 0))'
     },
     faqs: [
-      { question: 'Can you stack 5 zombie villager cures in 1.20.2+?', answer: 'No. Mojang patched cure stacking in 1.20.2; only 1 cure discount now applies to prevent 1-emerald exploits.' },
-      { question: 'What is the best profession for Emeralds?', answer: 'Fletchers (Sticks) and Librarians (Paper) are the most efficient because their resources are easily automated with tree and sugar cane farms.' },
-      { question: 'How do I get Hero of the Village V?', answer: 'Defeat a Level 5 Raid by killing a Pillager Captain with a Bad Omen V effect active.' }
+      { question: 'Why does curing a villager only give one discount in 1.20.2+?', answer: 'Mojang patched zombie-cure stacking in 1.20.2 so Major Positive gossip from curing no longer stacks multiple times; only one −20 Emerald discount applies per villager.' },
+      { question: 'Which base emerald prices drop all the way to 1 Emerald after curing?', answer: 'Any single-slot trade with a base price of 21 Emeralds or lower drops to the hard 1-Emerald minimum after a single zombie cure.' },
+      { question: 'Can Hero of the Village lower a 12-Emerald Mending trade even more?', answer: 'Yes. While curing caps at −20 Emeralds, winning a village raid adds Hero of the Village on top for an extra ~30% to ~55% temporary discount depending on level.' },
+      { question: 'How many times can you buy a discounted book before it locks?', answer: 'Most enchanted book and gear trades lock after 12 purchases until the villager visits their linked lectern or workstation, up to twice per Minecraft day.' }
     ],
     proTips: ['Hero of the Village level V provides an additional 30% discount on non-cured items.'],
     relatedToolIds: ['minecraft-anvil-cost-calculator', 'minecraft-enchantment-calculator']
@@ -72,14 +73,15 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Elytra Speed Dynamics',
-      details: 'Average cruising speed is 33.5 blocks per second with rockets. Worked Examples: 1. 1,000 block trip: Requires ~30 seconds and ~4 Duration-3 rockets. 2. 10,000 block trip: Requires ~300 seconds (5 mins) and ~40 Duration-3 rockets. 3. Durability: Unbreaking III Elytra lasts ~72 minutes of continuous flight.',
-      mathSnippet: 'RocketsNeeded = Ceiling(Distance / (Speed * BoostSeconds))'
+      title: 'Elytra Cruising Speed & Rocket Tier Scaling',
+      details: 'Estimates rocket consumption using 55, 85, and 120 blocks per rocket for Flight Durations 1, 2, and 3 at 33.5 blocks/sec cruising speed. Worked Examples: 1. 1,500 blocks at Duration 2: ceil(1,500 ÷ 85) = 18 rockets, 45s flight time, ~11 durability with Unbreaking III. 2. 5,000 blocks: 42 Duration-3 rockets vs 91 Duration-1 rockets (2m 29s flight).',
+      mathSnippet: 'Rockets = ceil(Distance / TierBoost) | FlightTime = round(Distance / 33.5)'
     },
     faqs: [
-      { question: 'Which firework rocket is most gunpowder efficient?', answer: 'Flight Duration 1 is the most gunpowder efficient per second of flight boost.' },
-      { question: 'How do I launch an Elytra from the ground?', answer: 'Jump twice quickly to deploy the wings, then immediately right-click with a firework rocket to propel yourself upward.' },
-      { question: 'Does Unbreaking work on Elytra?', answer: 'Yes! Unbreaking III gives each durability point a 75% chance to be ignored, effectively quadrupling your flight time per repair.' }
+      { question: 'Which firework duration is most gunpowder efficient for Elytra travel?', answer: 'Flight Duration 1 gives the most travel distance per unit of gunpowder (for example, 31 gunpowder for 5,000 blocks vs 42 gunpowder with Duration 3), though Duration 3 needs far fewer mid-air clicks.' },
+      { question: 'Should Elytra boost rockets include Firework Stars?', answer: 'No. Always craft blank rockets using only 1 Paper and 1–3 Gunpowder. Firework Stars deal explosion damage directly to you each time you boost.' },
+      { question: 'How fast does an Elytra lose durability during rocket flight?', answer: 'Without Unbreaking, an Elytra loses roughly 1 durability per second of flight (432 seconds max). Unbreaking III quarters that burn rate to roughly 1 durability every 4 seconds.' },
+      { question: 'How much vertical or Nether distance advantage do I get?', answer: 'Flying inside the Nether above the ceiling (or cleared tunnels) covers 8 Overworld blocks per 1 Nether block flown, reducing 10,000-block Overworld trips to 1,250 Nether blocks.' }
     ],
     proTips: ['Gliding at a pitch of 0° to 10° maintains forward momentum with minimal altitude decay.'],
     relatedToolIds: ['minecraft-distance-calculator', 'minecraft-coordinate-converter']
@@ -110,14 +112,15 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Full Pyramid Layer Mathematics',
-      details: 'Full Pyramid Layer Mathematics: Layer 1 = 9x9, Layer 2 = 7x7, Layer 3 = 5x5, Layer 4 = 3x3. Worked Examples: 1. Full 4-Tier Pyramid: 164 blocks = 1,476 ingots. 2. Total Stacks: ~23 stacks of iron blocks. 3. Mixed Pyramid: Using 81 Iron + 83 Gold blocks provides the same power as a pure diamond pyramid.',
-      mathSnippet: 'TotalIngots = 164 * 9 = 1,476 ingots = 23 stacks + 4 ingots'
+      title: 'Pyramid Layer Sums & Ingot Conversions',
+      details: 'Pyramid layers add 3×3 (9) + 5×5 (25) + 7×7 (49) + 9×9 (81) = 164 blocks total. Worked Examples: 1. 4-Layer Iron Pyramid: 164 blocks (3 carry stacks) = 1,476 Iron Ingots (23 full stacks + 4) with 60-block planner range. 2. 3-Layer Netherite: 83 blocks = 747 ingots (2,988 Netherite Scrap + 2,988 Gold).',
+      mathSnippet: 'Ingots = CumulativeBlocks × 9 | PlannerRange = 20 + 10 × Layers'
     },
     faqs: [
-      { question: 'Does Netherite make the beacon beam stronger?', answer: 'No. Netherite provides identical beacon power and range as Iron or Emerald; it is purely ornamental.' },
-      { question: 'How far does a 4-tier beacon reach?', answer: 'A full 4-tier beacon has a range of 50 blocks in every direction from the beacon block.' },
-      { question: 'Can I use raw ore for beacons?', answer: 'No. You must smelt ores into ingots and craft them into solid 3x3 blocks (9 ingots each) to build the pyramid.' }
+      { question: 'How many blocks and ingots does a full 4-layer beacon pyramid take?', answer: 'A 4-layer pyramid requires exactly 164 mineral blocks (2 stacks + 36 blocks), which equals 1,476 ingots or gems (23 full stacks + 4 loose items).' },
+      { question: 'Does a Netherite beacon pyramid work better than Iron or Emerald?', answer: 'No. Iron, Gold, Emerald, Diamond, and Netherite blocks provide identical range and status effects—and can even be mixed inside the same pyramid.' },
+      { question: 'Why does the planner show 60 blocks of range at Layer 4 instead of 50?', answer: 'This planner models range as 20 + 10 × Layers (30 / 40 / 50 / 60 blocks). Keep in mind that vanilla Java Edition beacons cap horizontal radius at 20 / 30 / 40 / 50 blocks.' },
+      { question: 'Can I make the inside of a 4-layer beacon pyramid hollow?', answer: 'No. Every block inside the 3×3, 5×5, 7×7, and 9×9 layers under the beacon must be a solid mineral block, and the column directly above the beacon must stay clear or transparent.' }
     ],
     proTips: ['Iron and Emeralds are the easiest blocks to mass produce using iron golem farms or villager trading halls.'],
     relatedToolIds: ['minecraft-stack-calculator', 'minecraft-beacon-calculator']
@@ -148,14 +151,15 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: '3D Euclidean Distance Matching',
-      details: 'NetherX = Floor(OverworldX / 8). Worked Examples: 1. Overworld (800, 70, 400) -> Nether (100, 70, 50). 2. Nether (-5, 120, 10) -> Overworld (-40, 120, 80). 3. Avoid bleeding by placing 3D pairs at exactly these offsets.',
-      mathSnippet: 'NetherCoord = Math.floor(OverworldCoord / 8)'
+      title: '8:1 Horizontal Scaling & Search Box Matching',
+      details: 'Scales X and Z by 8 while keeping Y 1:1, then checks ±16 blocks in the Nether and ±128 blocks in the Overworld. Worked Examples: 1. Overworld (800, 70, 400) → Nether (100, 70, 50) with ±16 Nether box X:84..116, Z:34..66. 2. Overworld (-1000, 64, 605) → exact (-125, 64, 75.625), rounded (-125, 64, 76).',
+      mathSnippet: 'Nether(X, Z) = Overworld(X, Z) ÷ 8 | Y_Nether = Y_Overworld'
     },
     faqs: [
-      { question: 'Why does Y coordinate matter when linking portals?', answer: 'If multiple portals exist within the 128-block radius, the game chooses the one with the smallest 3D Euclidean distance (including Y elevation).' },
-      { question: 'How do I link portals on a roof at Y=128?', answer: 'Build your Nether portal at exactly Y=128. If your Overworld portal is at Y=64, the game will still link them, but manual syncing is safer to prevent falling through the ceiling.' },
-      { question: 'What is "portal bleeding"?', answer: 'This occurs when two Overworld portals link to the same Nether portal because they are within each other\'s 128-block search radius.' }
+      { question: 'Why does Y-level still matter if only X and Z scale by 8?', answer: 'Minecraft selects the closest valid portal inside the search box using full 3D Euclidean distance. Matching Y ensures an underground base portal does not accidentally link to a Nether roof portal at Y=120+.' },
+      { question: 'What is the difference between the ±16 Nether box and ±128 Overworld box?', answer: 'When entering the Nether, the game scans ±16 blocks around your scaled X/Z target. Returning to the Overworld scans ±128 blocks horizontally around the ×8 coordinates.' },
+      { question: 'How close can two Overworld portals be without bleeding into each other?', answer: 'Without manually building both paired Nether portals at exact ÷8 coordinates, portals within 128 Overworld blocks (especially if auto-generated) often hijack the same Nether exit. Manual 3D linking lets you place them much closer safely.' },
+      { question: 'What should I do with fractional ÷8 coordinates like 75.625?', answer: 'Round to the nearest whole block (76) and light your portal there; being within 0.5 blocks beats almost any other nearby portal in 3D distance.' }
     ],
     proTips: ['Build your Nether portal roof at Y=120 near the bedrock ceiling for unobstructed highways.'],
     relatedToolIds: ['minecraft-nether-portal-calculator', 'minecraft-coordinate-converter']
@@ -187,14 +191,15 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Random Tick Growth Probability',
-      details: 'Random Tick Growth Probability. Worked Examples: 1. Wheat (Hydrated + Alternating): ~33% growth chance per tick, ~37 mins to harvest. 2. Carrots (Dry + Monoculture): ~8% growth chance, ~140 mins to harvest. 3. Light 15 vs 9: Light 15 ensures growth continues through the night.',
-      mathSnippet: 'ChancePerTick = Points / (Floor(25 / Points) + 1)'
+      title: 'Estimated Random-Tick Growth & Bone Meal Formula',
+      details: 'Models Poisson random-tick maturation ranges (~50–60 mins for 8-stage hydrated crops under 24/7 light, ~20–25 mins for 4-stage Beetroot, ~2× slower dry, ~25% faster alternating rows, 1.5× longer sunlight-only). Worked Examples: 1. 64 Hydrated Wheat (Monoculture): ~50–60 mins, ~171 Bone Meal, ~64 Wheat. 2. 80 Alternating Carrots: ~36–45 mins, ~280 Carrots.',
+      mathSnippet: 'BoneMealNeeded = ceil(Crops × Stages / 3) | AvgYield = Crops × AvgDropPerPlant'
     },
     faqs: [
-      { question: 'Why do alternating rows grow twice as fast?', answer: 'Minecraft applies a 50% growth penalty if the same crop is planted directly adjacent horizontally or diagonally.' },
-      { question: 'How far does one water source reach?', answer: 'One water block can hydrate farmland up to 4 blocks away in every direction (a 9x9 square with water in the center).' },
-      { question: 'Do crops grow faster in the dark?', answer: 'No. Crops require a light level of at least 9 to grow. Total darkness or low light will cause crops to uproot or stop growing.' }
+      { question: 'Why are growth times shown as estimated ranges instead of an exact countdown?', answer: 'Minecraft crops only advance when chosen by random block ticks (Poisson distribution), so individual wheat or carrot plants in the same 9×9 field finish at slightly different times.' },
+      { question: 'Why do alternating rows cut growth time by roughly 25%?', answer: 'Planting identical crops next to one another horizontally or diagonally triggers a 50% growth speed penalty. Alternating strips (such as Wheat, Carrots, Wheat, Carrots) removes that penalty completely.' },
+      { question: 'How many crops can one water block hydrate?', answer: 'A single water source block hydrates farmland up to 4 blocks outward in every horizontal and diagonal direction—covering an entire 9×9 grid (80 crops around 1 central water block).' },
+      { question: 'How much bone meal does it take to insta-grow 64 wheat?', answer: 'Each bone meal advances 2–5 growth stages (average 3). For 64 8-stage wheat plants, expect ceil(64 × 8 ÷ 3) = 171 bone meal (~3 stacks).' }
     ],
     proTips: ['Alternating rows of Wheat and Carrots eliminates the penalty and cuts growth time in half.'],
     relatedToolIds: ['minecraft-redstone-tick-calculator', 'minecraft-stack-calculator']
@@ -226,14 +231,15 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Firework Crafting Matrix',
-      details: 'Firework Crafting Matrix. Worked Examples: 1. 1 Diamond + 1 Glowstone + 1 Fire Charge + 1 Dye = Large Ball with Trail & Twinkle. 2. 7-Star Rocket: Paper + 3 Gunpowder + 7 Stars = Max flight duration with 7 massive explosions. 3. Flight 3 Blank: 1 Paper + 3 Gunpowder.',
-      mathSnippet: 'ExplosionDamage = StarCount * 5 + 1'
+      title: 'Firework Star Slots & 3-Rocket Crafting Totals',
+      details: 'Every star takes 1 Gunpowder + 1–8 dyes + optional Shape, Twinkle (Glowstone), and Trail (Diamond) inside a 9-slot grid; 3 rockets yield from 1 Paper + 1–3 Gunpowder + 0–7 Stars. Worked Examples: 1. Default Large Ball Red/Yellow Twinkle (Flight 2, 1 Star): 3 Gunpowder, 1 Paper, 1 Fire Charge, 2 Dyes, 1 Glowstone; up to 7 damage. 2. 3-Star Creeper Fade (Flight 3): 6 Gunpowder, 3 Heads; up to 11 damage.',
+      mathSnippet: 'TotalGunpowder = FlightDuration + StarCount | MaxDamage = 5 + StarCount × 2'
     },
     faqs: [
-      { question: 'Do firework rockets deal damage when fired from a crossbow?', answer: 'Yes! Crossbow rockets with 7 firework stars deal up to 18 points of splash damage.' },
-      { question: 'How many stars can I put in one rocket?', answer: 'A single rocket can hold up to 7 firework stars in its crafting recipe, resulting in 7 simultaneous explosions.' },
-      { question: 'What is the most expensive firework recipe?', answer: 'A Large Ball, Star-shaped, Twinkle, Trail firework with 8 dyes and a 7-star rocket configuration requires diamonds, gold, and fire charges.' }
+      { question: 'Why can’t I fit 8 primary dyes plus Shape, Twinkle, and Trail in one star?', answer: 'A Crafting Table only has 9 slots, and 1 slot is always taken by Gunpowder. Adding a Shape item, Glowstone Dust, and Diamond leaves room for at most 5 primary dyes unless you omit modifiers.' },
+      { question: 'How much crossbow damage does a 7-star firework rocket deal?', answer: 'A firework rocket loaded with 7 Firework Stars deals up to 5 + (7 × 2) = 19 explosion damage (9.5 hearts) at the blast center when shot from a Crossbow.' },
+      { question: 'Is it safe to use custom Firework Stars in Elytra rockets?', answer: 'No. Boosting an Elytra with any rocket containing 1 or more stars explodes on you for self-damage. Set Stars per Rocket to 0 for safe blank boost rockets.' },
+      { question: 'Do Fade colors take up slots during the first Firework Star craft?', answer: 'No. Fade-to dyes are added in an optional second craft by combining your finished Firework Star with 1–8 dyes—separate from the initial 9-slot star recipe.' }
     ],
     proTips: ['Use Flight Duration 1 blank rockets (1 paper + 1 gunpowder) for Elytra flying to avoid self-inflicted damage.'],
     relatedToolIds: ['minecraft-elytra-rocket-calculator', 'minecraft-anvil-cost-calculator']
@@ -265,14 +271,15 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Official 1.9+ Armor Reduction Formula',
-      details: 'Official 1.9+ Armor Reduction Formula. Worked Examples: 1. 20 Damage vs Full Netherite: ~14.4 damage taken. 2. 10 Damage vs Iron: ~4.0 damage taken. 3. Protection IV adds 64-80% further reduction to the final value.',
-      mathSnippet: 'DamageAfterArmor = RawDamage * (1 - ArmorReduction / 25)'
+      title: 'Official Java 1.9+ Armor, Toughness & EPF Formula',
+      details: 'Effective defense = min(20, max(Armor/5, Armor − Damage ÷ (2 + Toughness/4))) before multiplying by EPF × 4%. Worked Examples: 1. 10 HP vs Full Diamond (20 Armor, 8 Toughness, 0 Prot): 70.0% reduction → 3.00 HP (1.50 ♥), 7 hits to die. 2. 24 HP vs Full Prot IV Netherite (20 Armor, 12 Toughness, 16 Prot): 85.9% combined reduction → 3.39 HP (1.69 ♥), 6 hits.',
+      mathSnippet: 'FinalDamage = Damage × (1 - min(20, max(Armor/5, Armor - Damage/(2 + Toughness/4))) / 25) × (1 - min(20, Prot) × 0.04)'
     },
     faqs: [
-      { question: 'What does Armor Toughness actually do?', answer: 'Toughness prevents high-damage attacks (like Creepers or heavy axes) from bypassing your base armor defense percentage.' },
-      { question: 'What is the maximum damage reduction possible?', answer: 'By combining Full Netherite (base armor) with Protection IV (EPF) and Resistance II (potions), you can reach over 95% total damage reduction.' },
-      { question: 'Is gold armor better than iron?', answer: 'No. Gold armor has lower durability and lower defense points (11 total) compared to Iron (15 total).' }
+      { question: 'Why does Full Diamond block 70% instead of 80% against a 10-damage hit?', answer: 'In Java 1.9+, incoming damage pierces defense points via Damage ÷ (2 + Toughness ÷ 4). A 10 HP hit subtracts 10 ÷ 4 = 2.5 from Diamond’s 20 points, leaving 17.5 ÷ 25 = 70.0% reduction.' },
+      { question: 'How does Armor Toughness differ between Iron, Diamond, and Netherite?', answer: 'Iron has 0 Toughness (divisor 2), Diamond has 8 (divisor 4), and Netherite has 12 (divisor 5)—meaning Netherite preserves far more base armor reduction against Creeper blasts and axe crits.' },
+      { question: 'What is the maximum damage reduction from Protection IV alone?', answer: 'Full Protection IV across all four pieces totals 16 levels (16 EPF), blocking 16 × 4% = 64% of whatever damage remains after base armor—yielding up to 92.8% combined reduction against light hits.' },
+      { question: 'Does Fire, Blast, or Projectile Protection stack past level 16 EPF?', answer: 'Yes in-game: specialized protections give 2 EPF per level up to the global 20 EPF cap (80% enchantment reduction), whereas standard Protection gives 1 EPF per level (64% max on Prot IV × 4).' }
     ],
     proTips: ['Full Protection IV armor provides 64% flat damage reduction applied after base armor calculations.'],
     relatedToolIds: ['minecraft-damage-calculator', 'minecraft-enchantment-calculator']
@@ -303,14 +310,15 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Raid Wave Scaling',
-      details: 'Raid Wave Scaling. Worked Examples: 1. Hard Mode (Wave 7): Spawns 2 Evokers and 2 Ravagers. 2. Bad Omen V: Adds significant bonus waves and higher gear levels to mobs. 3. Loot: ~5-12 Totems of Undying possible per full raid session.',
-      mathSnippet: 'TotalTotems = EvokerCount * 1.0'
+      title: 'Raid Wave Scaling & Loot Expectations',
+      details: 'Standard Java wave counts scale as Easy (3–5), Normal (5–7), and Hard (7–8) across Bad Omen I–V, with Hero of the Village discounting ~30%–55%. Worked Examples: 1. Normal + Bad Omen I: 5 waves, Ravagers Wave 3+, Evoker Wave 5, ~30% Hero discount. 2. Hard + Bad Omen V: 8 waves, ~3–5+ Totems (approx.), ~35–85+ Emeralds, ~55% Hero discount.',
+      mathSnippet: 'HeroDiscount ≈ 30% + (BadOmenLevel − 1) × 6.25% | Totems ≈ 1 per Evoker'
     },
     faqs: [
-      { question: 'Do Evokers always drop a Totem of Undying?', answer: 'Yes! Every Evoker killed drops exactly 1 Totem of Undying regardless of Looting enchantments.' },
-      { question: 'How do I end a raid quickly?', answer: 'Locate the bell in the village center; ringing it applies a Glowing effect to all raid mobs, highlighting them through walls for 10 seconds.' },
-      { question: 'What is the "Hero of the Village" effect?', answer: 'This status effect is given after winning a raid, granting massive trading discounts and occasional free items thrown by villagers.' }
+      { question: 'How many waves does a village raid have in Java Edition?', answer: 'Standard Java scaling runs 3–5 waves on Easy, 5–7 waves on Normal, and 7–8 waves on Hard depending on your Bad Omen level (I through V).' },
+      { question: 'Which raid wave do Ravagers and Evokers first appear on?', answer: 'On Normal and Hard difficulties, Ravagers enter starting in Wave 3 and Evokers join from Wave 5 onward (on Easy, Evokers only appear if Bad Omen IV–V triggers Wave 5).' },
+      { question: 'Does Looting III increase Totem of Undying drops from Evokers?', answer: 'No. Every Evoker drops exactly 1 Totem of Undying regardless of Looting level, though Looting does boost emerald drops from illagers.' },
+      { question: 'How long does Hero of the Village last after winning a raid?', answer: 'Completing all raid waves grants Hero of the Village matching your Bad Omen level for 40 real-world minutes (2 full in-game days).' }
     ],
     proTips: ['Trapping a raid in a water funnel allows effortless semi-automatic emerald and totem farming.'],
     relatedToolIds: ['minecraft-villager-trade-calculator', 'minecraft-damage-calculator']
@@ -472,12 +480,15 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Roblox Audio Pitch Multiplier',
-      details: 'In Roblox Studio, Pitch scales both playback speed and frequency linearly: Frequency = BaseFrequency * Pitch.',
-      mathSnippet: 'PlaybackRate = PitchValue'
+      title: 'Roblox Audio ID Extraction & Studio Sound Snippet Rules',
+      details: 'Parses raw positive digits, rbxassetid://ID strings, and roblox.com library, catalog, store/asset, marketplace/asset, or asset?id= URLs via regular expressions to output rbxassetid://ID, the Library web URL, and a 5-line Instance.new("Sound") Lua script. Format validation does not stream audio or verify Roblox asset privacy.',
+      mathSnippet: 'Sound.SoundId = "rbxassetid://" .. ExtractedNumericId'
     },
     faqs: [
-      { question: 'Why do some Roblox sound IDs not play?', answer: 'Due to the Roblox copyright privacy update, sounds made private by their creators only play inside games owned by that creator.' }
+      { question: 'Why cannot this web tool play Roblox audio directly in my browser?', answer: 'Roblox copyright protection, CORS browser security restrictions, and creator privacy rules prevent external websites from streaming most Roblox audio files directly.' },
+      { question: 'Which input formats does the Roblox Sound ID tool accept?', answer: 'It accepts raw positive numeric IDs (like 1837635620), rbxassetid://1837635620 strings, and full roblox.com/library, /catalog, /store/asset, /marketplace/asset, or /asset?id= URLs.' },
+      { question: 'Does format validation confirm that a Sound ID exists or is public?', answer: 'No. The badge confirms valid numeric ID/URL syntax only—always paste the generated rbxassetid:// link or Lua snippet into Roblox Studio to verify audio playback and permissions.' },
+      { question: 'Why do some public-looking sound IDs stay silent inside Roblox Studio?', answer: 'Following Roblox’s audio privacy update, private sounds only play inside experiences owned by the creator who uploaded them, while public APM and Monstercat tracks work anywhere.' }
     ],
     proTips: ['Roblox licensed APM and Monstercat libraries are free to use across any Roblox experience.'],
     relatedToolIds: ['robux-to-usd-calculator', 'roblox-gamepass-revenue-calculator']
@@ -507,12 +518,15 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Fusion Power Thresholds',
-      details: 'Total input power must exceed target tier minimums. Fusing 3 pets gives standard odds; fusing 12 pets grants highest mutation chance.',
-      mathSnippet: 'TotalInputPower = Sum(PetPower * MutationMultiplier)'
+      title: 'Binomial Fusion Odds & Confidence Bankroll Formula',
+      details: 'Using p = (In-Game UI Success %) / 100: Expected Attempts = 1 / p; Cumulative Win Chance in N Attempts = (1 - (1 - p)^N) × 100; Probability all N fail = (1 - p)^N × 100. Required attempts for 50%, 90%, or 99% confidence = ceil(ln(1 - confidence) / ln(1 - p)).',
+      mathSnippet: 'WinInN = 1 - Math.pow(1 - p, N) | SafeAttempts = Math.ceil(Math.log(1 - conf) / Math.log(1 - p))'
     },
     faqs: [
-      { question: 'Can you fuse Huge pets?', answer: 'No, Huge and Titanic pets cannot be placed inside the standard fusion machine.' }
+      { question: 'Where do I get the fusion success percentage to enter?', answer: 'Read the percentage shown directly on the Fusion Machine screen inside Pet Simulator 99 or Pet Simulator X after placing your pets—the calculator uses your actual in-game rate rather than guessing hidden formulas.' },
+      { question: 'Why is 10 attempts at a 10% rate only 65.13% instead of 100%?', answer: 'Each fusion attempt is an independent roll. The chance of failing all 10 tries is 0.90^10 = 34.87%, leaving a 1 - 0.3487 = 65.13% chance of at least one win.' },
+      { question: 'How many tries do I need for 90% confidence at a 10% fusion rate?', answer: 'Solving ceil(ln(1 - 0.90) / ln(1 - 0.10)) equals 22 attempts—at 50,000 Diamonds and 3 pets per try, you should budget 1,100,000 Diamonds and 66 pets.' },
+      { question: 'Can you put Huge or Titanic pets into the Fusion Machine?', answer: 'No. Standard Fusion Machines accept 3 to 12 regular, Golden, or Rainbow stat pets only and exclude Huge and Titanic pets.' }
     ],
     proTips: ['Fusing Gold pets directly provides higher fusion points than standard base pets.'],
     relatedToolIds: ['blox-fruits-trading-calculator', 'robux-to-usd-calculator']
@@ -548,7 +562,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'USD = (VBucks / 1000) * 8.99'
     },
     faqs: [
-      { question: 'How much real money is the Fortnite Battle Pass?', answer: 'The 950 V-Bucks Battle Pass costs approximately $8.54 USD based on the standard 1,000 V-Buck bundle.' }
+      { question: 'How much are the current official V-Bucks packs in USD?', answer: 'The converter tracks Epic\'s current four bundles: 800 V-Bucks ($8.99), 2,400 V-Bucks ($22.99), 4,500 V-Bucks ($36.99), and 12,500 V-Bucks ($89.99).' },
+      { question: 'How much real money does an 800 V-Bucks Battle Pass cost?', answer: 'Buying the 800 V-Bucks bundle puts an 800 V-Bucks Battle Pass at $8.99 USD ($0.01124/V-Buck), whereas the same 800 V-Bucks equals $5.76 USD at the 12,500 bulk rate.' },
+      { question: 'How much does the 12,500 V-Bucks pack save per V-Buck?', answer: 'At $89.99 for 12,500 V-Bucks ($0.00720 per V-Buck), the bulk bundle saves 36% per V-Buck compared to the base 800 V-Bucks pack ($0.01124 per V-Buck).' },
+      { question: 'Can I convert custom item shop amounts like 1,500 or 2,000 V-Bucks?', answer: 'Yes. Enter any custom V-Bucks amount to see both its standard 800-pack rate and bulk 12,500-pack USD cost alongside an approximate Euro estimate.' }
     ],
     proTips: ['The 13,500 V-Buck pack offers a 25.8% discount per V-Buck compared to the base 1,000 pack.'],
     relatedToolIds: ['fortnite-battle-pass-calculator', 'fortnite-xp-calculator']
@@ -583,7 +600,9 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'DPS = Damage * FireRate'
     },
     faqs: [
-      { question: 'What is the health cap in Zero Build?', answer: 'Zero Build players have 250 total health (100 HP + 100 Shield + 50 regenerating Overshield).' }
+      { question: 'What is the difference between raw DPS and Sustained DPS (with Reload)?', answer: 'Raw DPS equals Damage × Fire Rate for pure burst firing, whereas Sustained DPS divides total magazine damage by magazine empty time ((MagSize − 1) ÷ FireRate) plus reload duration.' },
+      { question: 'Why does the TTK table show separate rows for 100, 150, 200, and 250 HP?', answer: 'Those four tiers represent unshielded HP (100), mini-shield skirmishes (150), full Build EHP (200), and full Zero Build EHP including 50 Overshield (250).' },
+      { question: 'How does the comparison tool handle Weapon A vs. Weapon B?', answer: 'Enter Damage, Fire Rate, Magazine Size, Reload Time, and Headshot Multiplier for two custom weapons—or load the Assault Rifle, Rapid SMG, Pump Shotgun, or Marksman presets—to highlight the winner on every metric.' }
     ],
     proTips: ['High fire-rate SMGs (12+ shots/sec) shred Zero Build overshield in under 0.25 seconds.'],
     relatedToolIds: ['fortnite-damage-calculator', 'fortnite-level-calculator']
@@ -617,7 +636,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'SurvivalSeconds = CurrentHP / StormDPS'
     },
     faqs: [
-      { question: 'Can you pop a Medkit in a 10-tick storm?', answer: 'No. At 10 damage per second, you die in 10 seconds, which matches the exact channel time of a Medkit; it will fail unless started while immune.' }
+      { question: 'Do Shields or Mini Shields extend survival time inside the Storm?', answer: 'No. Storm ticks bypass Shield and Overshield completely, depleting only white Health—though the calculator still tracks optimal Shield recovery for when you exit the storm.' },
+      { question: 'Can you complete a 10-second Medkit inside an 8-tick or 10-tick storm?', answer: 'No at 10 DPS (100 damage over 10s >= 100 HP cap). At 8 DPS (80 damage during the 10s cast), you can finish a Medkit only if your white HP sits strictly above 80 HP when starting the cast.' },
+      { question: 'How do Bandages and optimal white-HP heals extend storm time?', answer: 'Each Bandage restores 15 white HP up to 100 HP as the storm ticks down, and total white-HP heals plus starting HP are divided by your chosen Storm DPS (1, 2, 5, 8, or 10) to compute survival seconds and run/sprint distance.' },
+      { question: 'Does the built-in countdown timer drift if I switch browser tabs?', answer: 'No. The live countdown uses real wall-clock timestamps (Date.now()) so remaining seconds stay accurate even if the tab runs in the background.' }
     ],
     proTips: ['Floppers heal 40 HP in 1 second, making them the ultimate late-game storm survival item.'],
     relatedToolIds: ['fortnite-damage-calculator', 'fortnite-session-timer']
@@ -651,7 +673,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'TotalBuildPieces = Floor((Wood + Stone + Metal) / 10)'
     },
     faqs: [
-      { question: 'Why is Wood preferred in fast box fights?', answer: 'Wood starts with the highest initial health percentage and builds to maximum HP in just 4 seconds.' }
+      { question: 'How many materials does each build piece cost in Fortnite?', answer: 'Every wall, floor, ramp, or roof piece costs 10 materials, meaning a full 500-material stack of one type builds 50 pieces and the 1,500 total carry cap builds 150 pieces.' },
+      { question: 'How many materials do 1×1 Towers, Boxes, and Ramp Rushes use?', answer: 'The preset mode counts 60 mats per 1×1 Tower level (4 walls + 1 ramp + 1 floor), 50 mats per defensive Box (4 walls + 1 roof), and 30 mats per Ramp Rush tile (1 ramp + 1 wall + 1 floor).' },
+      { question: 'How do the Balanced, Wood-First, and Metal-First split strategies work?', answer: 'Balanced divides pieces evenly across Wood (150 HP), Brick (400 HP), and Metal (600 HP) in 10-mat increments up to 500 each; Wood-First and Metal-First fill priority material caps first and flag any overflow beyond 1,500 total mats.' },
+      { question: 'How is farming time estimated in the planner?', answer: 'Total required materials divide by your custom Harvesting Rate (default 150 mats/min) to show approximate minutes and seconds of farming needed.' }
     ],
     proTips: ['Metal is essential for late-game moving zone tarping because fully cured metal resists heavy explosives.'],
     relatedToolIds: ['fortnite-distance-calculator', 'fortnite-weapon-dps-calculator']
@@ -686,7 +711,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'SpreadDegrees = BaseSpread * MovementMultiplier * StanceMultiplier'
     },
     faqs: [
-      { question: 'Does crouching reduce weapon bloom?', answer: 'Yes! Crouching reduces weapon bloom spread angle by approximately 25–35% across all automatic weapons.' }
+      { question: 'Does crouching reduce weapon bloom in Fortnite?', answer: 'Yes. Crouching reduces weapon bloom spread angle by approximately 25% to 35% across assault rifles and pistols compared to standing hip-fire.' },
+      { question: 'What is First Shot Accuracy (FSA) and how does it reset?', answer: 'First Shot Accuracy guarantees 100% pinpoint accuracy (0.0° cone) on your initial shot when standing or crouching still. After firing, FSA takes 0.25 to 0.35 seconds of remaining motionless to reset.' },
+      { question: 'Why does jumping cause shots to miss wildly?', answer: 'Jumping triggers a massive spread multiplier (typically 2.0x to 2.5x base spread), making the bullet cone far wider than a player torso even at point-blank range.' },
+      { question: 'How is hit probability calculated from distance and cone angle?', answer: 'The bullet cone projects a spread circle at distance (spreadRadius = distance × tan(angle)). If that radius exceeds the enemy hitbox radius, hit probability drops quadratically as the ratio of target area to spread cone area.' }
     ],
     proTips: ['Tap-firing while crouched resets First Shot Accuracy between every trigger pull for 100% hit rate.'],
     relatedToolIds: ['fortnite-sensitivity-converter', 'fortnite-edpi-calculator']
@@ -723,7 +751,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'EffectiveKm = IsPoffin ? (BaseKm / 2) : BaseKm'
     },
     faqs: [
-      { question: 'How much does a Poffin reduce buddy distance?', answer: 'A Poffin halves the required walking distance (e.g. 20km Legendary tier becomes 10km) for 6 hours.' }
+      { question: 'How much does a Poffin reduce buddy distance?', answer: 'A Poffin halves the required walking distance (e.g. 20km Legendary tier becomes 10km, 5km becomes 2.5km) and keeps your buddy excited for 6 hours.' },
+      { question: 'What buddy level gives the highest Candy XL drop chance?', answer: 'Powering your buddy Pokémon to Level 31 or higher maximizes the Candy XL drop chance to approximately 75% per completed distance cycle.' },
+      { question: 'Is there a daily limit on walking candies in Pokémon GO?', answer: 'Yes. Niantic enforces a soft cap of approximately 40 km of registered walking candy distance per rolling 24-hour window (~80 km if excited with Poffin).' },
+      { question: 'Do Mega Evolved buddies earn walking candies faster?', answer: 'Mega Evolution does not alter walking speed or candy distance, but walking any member of a previously Mega-evolved species generates 5 Mega Energy per kilometer in addition to candies.' }
     ],
     proTips: ['Leveling your buddy to Level 31+ before farming walking candies increases Candy XL drop chance significantly.'],
     relatedToolIds: ['pokemon-go-candy-calculator', 'pokemon-go-level-calculator']
@@ -757,7 +788,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'EnergyPerWalk = (KmWalked / BaseBuddyKm) * (BaseBuddyKm * 5)'
     },
     faqs: [
-      { question: 'Can you walk any Pokémon for Mega Energy?', answer: 'You can only earn Mega Energy by walking a Pokémon if you have already Mega Evolved that species at least once before.' }
+      { question: 'Can you walk any Pokémon for Mega Energy?', answer: 'You can only earn Mega Energy by walking a Pokémon if you have already Mega Evolved at least one member of that evolutionary species family before.' },
+      { question: 'How much Mega Energy do you earn per kilometer walked?', answer: 'Walking an eligible buddy awards 5 Mega Energy per kilometer (e.g., 15 energy on a 3km starter cycle, or 25 energy on a 5km cycle).' },
+      { question: 'What are the perks of reaching Mega Level 3?', answer: 'Mega Level 3 (30 total mega evolutions) reduces the free rest cooldown to 3 days, grants +2 bonus catch candies, +100 catch XP, and provides a 25% increased chance of earning Candy XL on matching catches.' },
+      { question: 'How much Mega Energy is awarded from Mega Raids?', answer: 'Defeating a Mega Raid Boss awards between 150 and 250 Mega Energy depending on how quickly your lobby clears the battle (under 30 seconds yields the maximum 250 energy).' }
     ],
     proTips: ['Mega Level 3 grants a +2 Candy XL bonus and +50 bonus catch XP for matching Pokémon types.'],
     relatedToolIds: ['pokemon-go-evolution-cp-calculator', 'pokemon-go-buddy-distance-calculator']
@@ -792,7 +826,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'TotalMultiplier = BallMult * BerryMult * CurveMult * ThrowMult * MedalMult'
     },
     faqs: [
-      { question: 'What is the catch multiplier of an Excellent Curveball?', answer: 'An Excellent throw provides up to 1.95x multiplier, and a Curveball adds 1.7x, multiplying together to ~3.3x.' }
+      { question: 'What is the catch multiplier of an Excellent Curveball?', answer: 'An Excellent throw provides up to a 1.95x multiplier, and a Curveball adds 1.7x, multiplying together to approximately 3.3x over a standard straight throw.' },
+      { question: 'How does the official Niantic catch rate formula work?', answer: 'Catch probability = 1 - (1 - BCR / (2 * CPM))^TotalMultiplier, where TotalMultiplier is the product of Ball, Berry, Curveball, Throw Ring, and Medal bonuses.' },
+      { question: 'How much do elemental Platinum type medals boost catch rates?', answer: 'A Platinum medal grants a 1.4x catch multiplier for that type. For dual-type Pokémon, the bonus is the arithmetic average of both type medal multipliers.' },
+      { question: 'What are the individual berry multipliers in Pokémon GO?', answer: 'Regular Razz Berry provides a 1.5x multiplier, Silver Pinap provides 1.8x (with +1 candy), and Golden Razz Berry provides the maximum 2.5x catch multiplier.' }
     ],
     proTips: ['Dual-type Pokémon average the multipliers of both medal types; having Platinum medals on both types yields a 1.4x bonus.'],
     relatedToolIds: ['pokemon-go-catch-cp-calculator', 'pokemon-go-raid-damage-calculator']
@@ -826,7 +863,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'Level50CP = Floor(Atk * Sqrt(Def) * Sqrt(Sta) * (0.84029999^2) / 10)'
     },
     faqs: [
-      { question: 'What is the highest CP Pokémon in Pokémon GO?', answer: 'Slaking reaches the highest CP of 5,010 at Level 50 (5,069 at Level 51), followed by Primal Groudon/Kyogre at 5,910.' }
+      { question: 'What is the highest CP Pokémon in Pokémon GO?', answer: 'Slaking reaches the highest standard CP of 5,010 at Level 50 (5,069 at Level 51), followed by Primal Groudon and Primal Kyogre which reach 5,910 CP.' },
+      { question: 'How does Best Buddy boost CP past Level 50?', answer: 'Assigning a Best Buddy (300 hearts) as your active walking partner temporarily elevates its effective level by +1.0 (to Level 51, CPM 0.8453), boosting Combat Power and stats.' },
+      { question: 'How many Candy XL are required to reach Level 50?', answer: 'Powering a Pokémon from Level 40 to Level 50 requires exactly 296 Candy XL for regular and Lucky species (360 XL for Shadow Pokémon, 272 XL for Purified).' },
+      { question: 'What is the CP formula at Level 50 and Level 51?', answer: 'Max CP = Math.floor((BaseAtk + 15) * Math.sqrt(BaseDef + 15) * Math.sqrt(BaseSta + 15) * CPM^2 / 10), using CPM 0.84029999 for Level 50 and 0.8453 for Level 51.' }
     ],
     proTips: ['Best Buddy boost increases your active buddy effective level by +1.0, provided it is assigned as your active walking buddy.'],
     relatedToolIds: ['pokemon-go-cp-calculator', 'pokemon-go-pvp-calculator']
@@ -861,7 +901,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'StardustCost = Matrix[TradeType][FriendshipTier]'
     },
     faqs: [
-      { question: 'Can you trade a Pokémon more than once in Pokémon GO?', answer: 'No. Traded Pokémon cannot be traded again to protect against trade looping and stats re-rolling.' }
+      { question: 'Can you trade a Pokémon more than once in Pokémon GO?', answer: 'No. Traded Pokémon cannot be traded again to protect game economy balance and prevent stats re-rolling exploits.' },
+      { question: 'How much Stardust does an unregistered Shiny trade cost across friendship levels?', answer: 'An unregistered Shiny or Legendary costs 1,000,000 Stardust at Good Friends, 800,000 at Great Friends, 80,000 at Ultra Friends, and drops 96% to 40,000 at Best Friends.' },
+      { question: 'What are the benefits of a Lucky Trade?', answer: 'A Lucky Trade guarantees that both traded Pokémon become Lucky, which enforces a 12/12/12 minimum IV floor and permanently halves the Stardust cost for all subsequent power-ups.' },
+      { question: 'How many Special Trades are allowed per day?', answer: 'Players are restricted to 1 Special Trade per day (covering Legendary, Shiny, or unowned Pokédex entries), though special in-game events periodically raise this cap to 2 or more.' }
     ],
     proTips: ['Lucky Trades guarantee minimum 12/12/12 IVs and halve the Stardust power-up cost for both players.'],
     relatedToolIds: ['pokemon-go-stardust-calculator', 'pokemon-go-power-up-cost-calculator']
@@ -898,7 +941,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'TotalAttackBonus = Sum(SelectedPassiveAttackDeltas)'
     },
     faqs: [
-      { question: 'What is the best 4-passive attack combination in Palworld?', answer: 'Legend (+20% ATK, +20% DEF), Musclehead (+30% ATK), Ferocious (+20% ATK), and Serenity (+10% ATK, +30% Skill Cooldown reduction).' }
+      { question: 'Do Palworld passive skill percentages stack additively or multiplicatively?', answer: 'Percentage bonuses and penalties across your 4 passive slots add together linearly before applying as a single multiplier—for example, +20% + +30% + +20% yields +70% Attack (1.70×).' },
+      { question: 'What happens if I select conflicting traits like Work Slave and Musclehead?', answer: 'The stacker flags anti-synergy warnings automatically whenever Work Slave (−30% Attack) is paired with combat Attack passives or Musclehead (−50% Work Speed) is paired with Artisan/worker traits.' },
+      { question: 'Can the same passive trait be stacked twice on one Pal?', answer: 'No. Palworld enforces unique passive traits across the 4 available slots, and the stacker filters out duplicate selections automatically.' },
+      { question: 'Which passive categories can I compare in this tool?', answer: 'You can pick up to 4 traits from the 15-trait subset spanning Combat (Legend, Musclehead, Ferocious, Serenity, Burly Body), Work (Artisan, Work Slave, Serious), Speed (Swift, Runner, Nimble), and Utility (Lucky, Diet Lover, Dainty Eater, Nocturnal).' }
     ],
     proTips: ['Serenity (added in Sakurajima update) reduces cooldowns by 30% alongside a +10% Attack increase, making it best-in-slot.'],
     relatedToolIds: ['palworld-breeding-calculator', 'palworld-damage-calculator']
@@ -932,7 +978,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'HourlySaladNeeded = PalCount * 6'
     },
     faqs: [
-      { question: 'What is the single best base food in Palworld?', answer: 'Salad (requires Lettuce + Tomato) is the undisputed best base food because it grants +30% Work Speed and maintains positive SAN.' }
+      { question: 'Are the SAN drain and recovery numbers official datamined constants?', answer: 'No—these are labeled approximate planning rates designed to estimate net daily SAN balance: Relaxed (~1.0 SAN/hr), Normal (~2.2 SAN/hr), and Hard Work (~4.2 SAN/hr).' },
+      { question: 'How does working more than 16 hours per day affect daily SAN drain?', answer: 'Shifts exceeding 16 hours apply a 1.15× night-overtime multiplier in the planner, increasing estimated daily SAN drain by 15%.' },
+      { question: 'Why is Salad recommended for most mid-to-late bases?', answer: 'Salad offers solid approximate recovery (+11 SAN per meal) alongside a base Work Speed boost from Lettuce and Tomato farming, whereas Pizza (+23) and Cake (+82) handle heavier drain.' },
+      { question: 'How much does enabling a Hot Spring change daily recovery?', answer: 'Enabling a Hot Spring adds an approximate +14 SAN per day on top of mealsPerDay × food SAN gain, often flipping marginal deficits into sustainable builds.' }
     ],
     proTips: ['High-Quality Hot Springs recover SAN twice as fast as basic wooden springs.'],
     relatedToolIds: ['palworld-work-speed-calculator', 'palworld-base-team-calculator']
@@ -966,7 +1015,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'AllFourStatsMax = 4 * (10 Small + 6 Medium + 6 Large Souls)'
     },
     faqs: [
-      { question: 'Can you reset soul enhancements at the Statue of Power?', answer: 'Yes! The Statue of Power allows full soul refunds in exchange for a modest Gold fee.' }
+      { question: 'How many total Pal Souls does it take to max one stat to Rank 20?', answer: 'Upgrading one stat from Rank 0 to Rank 20 (+60% bonus at +3% per rank) requires 52 Pal Souls: 10 Small (Ranks 1–4), 6 Medium (Ranks 5–7), 6 Large (Ranks 8–10), and 30 Giant (Ranks 11–20).' },
+      { question: 'How many Pal Souls are needed to max all four stats on a Pal?', answer: 'Maxing Max HP, Attack, Defense, and Work Speed from Rank 0 to Rank 20 multiplies the single-stat cost by 4: 40 Small, 24 Medium, 24 Large, and 120 Giant Pal Souls (208 Souls total).' },
+      { question: 'Are Giant Pal Souls required above Rank 10?', answer: 'Yes. Ranks 11–20 each step up using Giant Pal Souls in pairs: 1, 1, 2, 2, 3, 3, 4, 4, 5, and 5 (30 Giant Souls per stat).' },
+      { question: 'Does this calculator include Lifmunk Effigies or Capture Power?', answer: 'No—Statue of Power Pal Souls enhance individual Pal combat/work stats (+3% per rank), whereas Capture Power comes from Lifmunk Effigies (+0.5 per rank up to Rank 15).' }
     ],
     proTips: ['Anubis drops Small Pal Souls, Frostallion Noct drops Medium, and Necromus/Paladius drop Large Pal Souls.'],
     relatedToolIds: ['palworld-iv-calculator', 'palworld-condensation-calculator']
@@ -1001,7 +1053,10 @@ export const EXTRA_TOOLS_PART_2: ToolItem[] = [
       mathSnippet: 'HourlyYield = BaseDropRate * StarMultiplier * (1 + WorkSpeedBonus)'
     },
     faqs: [
-      { question: 'Which Pal is best to farm for Gold in the Ranch?', answer: 'Mau and Mau Cryst produce piles of Gold coins regularly while grazing in the Ranch.' }
+      { question: 'How many Pals can work in a single Palworld Ranch?', answer: 'Each Ranch holds a maximum of 4 assigned grazing Pals, so the calculator accepts whole-number counts from 1 to 4 Pals per Ranch.' },
+      { question: 'Why does the calculator show a Low–High yield range instead of an exact number?', answer: 'Grazing drop intervals vary by Pal animation cycles, walking paths, feeding breaks, and star rank, so the planner gives an approximate hourly low–high range multiplied by Pal count and hours (0–168).' },
+      { question: 'How many Ranch Pals and items are supported in the tool?', answer: 'It covers 29 Ranch Pals across essential base resources including Chikipi (Eggs), Mozzarina (Milk), Beegarde (Honey), Lamball/Cremis/Melpaca (Wool), Sibelyx (High Quality Cloth), Mau (Gold Coins), Vixy (Arrows/Spheres), Kelpsea (Pal Fluids), and Kitsun (Flame Organs).' },
+      { question: 'Can Beegarde or other multi-suitability Pals leave the Ranch?', answer: 'Yes—Pals with multiple base work suitabilities (such as Beegarde\'s Planting, Handiwork, and Transporting) may wander to other tasks unless you assign them directly or use a Monitoring Stand.' }
     ],
     proTips: ['Sibelyx produces High Quality Cloth, bypassing the expensive wool-to-cloth loom process entirely.'],
     relatedToolIds: ['palworld-condensation-calculator', 'palworld-base-team-calculator']

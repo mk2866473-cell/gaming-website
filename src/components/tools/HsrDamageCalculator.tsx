@@ -425,7 +425,7 @@ export default function HsrDamageCalculator() {
           </span>
           , where{' '}
           <span className="font-mono">
-            DEF = (Lv_atk + 80) / ((Lv_enemy + 80) × (1 − DEF Reduction) × (1 − DEF Ignore) + Lv_atk + 80)
+            DEF = (Lv_atk + 20) / ((Lv_enemy + 20) × (1 − min(1, DEF Reduction + DEF Ignore)) + Lv_atk + 20)
           </span>
           .
         </p>

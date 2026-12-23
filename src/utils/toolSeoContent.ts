@@ -250,6 +250,50 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  // 1b. Minecraft Sphere Generator
+  if (slug === 'minecraft-sphere-generator') {
+    return [
+      {
+        title: 'Example 1: Default 21-Block Hollow Survival Dome Base (Equator Slice)',
+        scenario: 'A builder plans a 21-block diameter hollow glass sphere for a sky observatory and checks total blocks plus the equator layer.',
+        inputValues: { 'Diameter': '21 blocks (Radius 10.5)', 'Mode': 'Hollow Shell', 'Active Slice': 'Layer 11 (Equator)' },
+        calculation: 'Each voxel checks dx² + dy² + dz² ≤ (10.5 + 0.05)² and retains surface blocks with at least one empty 6-connected neighbor. Layer 1 base = 37 blocks; Layer 11 equator ring = 56 blocks; all 21 slices sum to 1,082 blocks.',
+        result: '1,082 blocks total (16.9 stacks of 64) · 56 blocks on Layer 11',
+        takeaway: 'Using Hollow mode saves 3,863 blocks compared with a solid 21-block sphere (4,945 blocks) while keeping an identical outer curve.'
+      },
+      {
+        title: 'Example 2: Small 11-Block Decorative Planet (Solid vs. Hollow)',
+        scenario: 'Comparing material costs between a solid terraformed asteroid and a hollow balloon gondola at diameter 11.',
+        inputValues: { 'Diameter': '11 blocks', 'Modes Compared': 'Solid vs. Hollow' },
+        calculation: 'Odd diameter 11 centers on a single middle block. Solid volume includes all interior voxels across 11 layers (21 + 45 + 69 + 89 + 97 + 97 + 97 + 89 + 69 + 45 + 21 = 739); hollow strips interior blocks leaving 278 shell blocks.',
+        result: 'Solid: 739 blocks (11.5 stacks) · Hollow: 278 blocks (4.3 stacks)',
+        takeaway: 'Even on compact spheres, hollowing cuts block mining and placement by more than 62%.'
+      }
+    ];
+  }
+
+  // 1c. Minecraft Dome Generator
+  if (slug === 'minecraft-dome-generator') {
+    return [
+      {
+        title: 'Example 1: 25×13 Hemispherical Glass Observatory Dome',
+        scenario: 'Constructing a standard hemispherical greenhouse with a 25-block base diameter and 13-block height in Hollow mode.',
+        inputValues: { 'Base Diameter': '25 blocks', 'Dome Height': '13 blocks', 'Mode': 'Hollow Shell' },
+        calculation: 'At each level y (0..12), normalized height ny = (y + 0.5) / 13 scales radius by sqrt(1 − ny²). Layer 1 ground ring = 72 blocks, tapering smoothly up to Layer 13 apex cap = 37 blocks; total shell = 813 blocks.',
+        result: '813 blocks total (12.7 stacks of 64) · Base Layer 72 blocks → Top Layer 37 blocks',
+        takeaway: 'Build the outer shell first when placing underwater, then clear interior water using sponges or temporary sand pillars.'
+      },
+      {
+        title: 'Example 2: 21×11 Compact Circular Tower Roof',
+        scenario: 'Topping an odd-width watchtower with a 21-block diameter hollow hemisphere standing 11 blocks tall.',
+        inputValues: { 'Base Diameter': '21 blocks', 'Dome Height': '11 blocks', 'Mode': 'Hollow Shell' },
+        calculation: 'Semi-ellipsoid slicing evaluates horizontal radii across 11 Y-levels: Layer 1 ring uses 60 blocks, narrowing through 56, 52, 48, and closing with a 37-block crown at Layer 11.',
+        result: '577 blocks total (9.0 stacks of 64)',
+        takeaway: 'Keeping Base Diameter odd guarantees a 1-block central apex rather than a 2×2 flat top.'
+      }
+    ];
+  }
+
   // 2. Minecraft Circle Generator
   if (slug === 'minecraft-circle-generator') {
     return [
@@ -344,6 +388,402 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
         calculation: 'Required XP = 1,200 ÷ 2 = 600 XP points. Average XP per Bottle = 7 points. Bottles needed = 600 ÷ 7 = ~86 bottles.',
         result: '86 Bottles o\' Enchanting (~1.3 stacks)',
         takeaway: 'Hold the damaged tool in your off-hand while throwing bottles at your feet for instant 100% durability restoration.'
+      }
+    ];
+  }
+
+  // 3a-1. Minecraft Coordinate & Chunk Converter
+  if (id === 'minecraft-coordinate-converter') {
+    return [
+      {
+        title: 'Example 1: Positive & Negative Survival Base Breakdown',
+        scenario: 'Converting a survival base at F3 coordinates (1450, 72, -860) into chunk IDs, in-chunk offsets, MCA region file, and Nether coordinates.',
+        inputValues: { 'Point A (X, Y, Z)': '1450, 72, -860' },
+        calculation: 'Chunk = (floor(1450 ÷ 16), floor(-860 ÷ 16)) = (90, -54). In-chunk offset = ((1450 % 16 + 16) % 16, (-860 % 16 + 16) % 16) = [10, 4]. Region = (floor(1450 ÷ 512), floor(-860 ÷ 512)) = r.2.-2.mca. Nether = (floor(1450 ÷ 8), floor(-860 ÷ 8)) = (181, -108).',
+        result: 'Chunk (90, -54) · Offset [10, 4] · Region r.2.-2.mca · Nether (181, -108)',
+        takeaway: 'Always back up the exact r.X.Z.mca file shown here before trimming unused chunks in MCA Selector.'
+      },
+      {
+        title: 'Example 2: Negative Coordinate Floor-Division Edge Case',
+        scenario: 'Locating the chunk and region file for a chest room placed just west and north of origin at (-1, 64, -513).',
+        inputValues: { 'Point A (X, Y, Z)': '-1, 64, -513' },
+        calculation: 'Floor division shifts negative remainders down: Chunk X = floor(-1 ÷ 16) = -1 (offset 15); Chunk Z = floor(-513 ÷ 16) = -33 (offset 15). Region = r.floor(-1 ÷ 512).floor(-513 ÷ 512).mca = r.-1.-2.mca.',
+        result: 'Chunk (-1, -33) · Offset [15, 15] · Region r.-1.-2.mca · Nether (-1, -65)',
+        takeaway: 'Block -1 never sits in Chunk 0—it occupies offset 15 inside Chunk -1 inside region r.-1.-1.mca.'
+      }
+    ];
+  }
+
+  // 3a-2. Minecraft Distance & Travel Time Calculator
+  if (id === 'minecraft-distance-calculator') {
+    return [
+      {
+        title: 'Example 1: Diagonal Overworld Crossing & Blue Ice Nether Shortcut',
+        scenario: 'Measuring straight-line 3D distance and travel times between Point A (0, 64, 0) and Point B (1000, 70, 1000).',
+        inputValues: { 'Point A': '(0, 64, 0)', 'Point B': '(1000, 70, 1000)' },
+        calculation: 'Deltas: dX = 1000, dY = 6, dZ = 1000. 2D = sqrt(1000² + 1000²) = 1,414.2 blocks. 3D = sqrt(1000² + 6² + 1000²) = 1,414.2 blocks. Manhattan = 1000 + 6 + 1000 = 2,006 blocks. Elytra + Rockets (33.5 b/s) = 1,414.2 ÷ 33.5 = 42.2s. Nether endpoint (125, 125) is 176.8 blocks; Blue Ice boat (72.73 b/s) = 2.4s.',
+        result: '1,414.2 blocks 3D (2,006 Manhattan) · 42.2s Elytra · 2.4s Nether Blue Ice',
+        takeaway: 'Building a Nether Blue Ice boat track shrinks a 5m 28s Overworld walk into under 3 seconds.'
+      },
+      {
+        title: 'Example 2: Deep Underground Stronghold Route (Spawn to End Portal)',
+        scenario: 'Planning a tunnel from spawn (0, 64, 0) to a Stronghold at (1200, 30, 900) where Y drops 34 blocks.',
+        inputValues: { 'Point A': '(0, 64, 0)', 'Point B': '(1200, 30, 900)' },
+        calculation: '2D = sqrt(1200² + 900²) = 1,500.0 blocks; 3D = sqrt(1200² + (-34)² + 900²) = 1,500.4 blocks; Manhattan tunnel path = 1200 + 34 + 900 = 2,134 blocks; Nether horizontal = 187.5 blocks.',
+        result: '1,500.0 blocks 2D · 1,500.4 blocks 3D · 2,134 Manhattan blocks',
+        takeaway: 'Use Manhattan distance when budgeting pickaxes and rails for orthogonal X/Z underground tunnels.'
+      }
+    ];
+  }
+
+  // 3a-3. Minecraft Enchantment Optimizer
+  if (id === 'minecraft-enchantment-calculator') {
+    return [
+      {
+        title: 'Example 1: God Fortune Pickaxe (4 Books Without "Too Expensive!")',
+        scenario: 'Combining Efficiency V, Fortune III, Unbreaking III, and Mending I onto a clean Netherite Pickaxe using balanced binary pairing.',
+        inputValues: { 'Base Tool': 'Pickaxe (PWP 0)', 'Books': 'Fortune III, Efficiency V, Unbreaking III, Mending I' },
+        calculation: 'Step 1: Book (Fortune 3) + Book (Efficiency 5) = 5 levels (PWP 1). Step 2: Book (Unbreaking 3) + Book (Mending 1) = 4 levels (PWP 1). Step 3: Combo Book (PWP 1) + Combo Book (PWP 1) = 12 levels (PWP 3). Step 4: Pickaxe (PWP 0) + Master Book (PWP 3) = 30 levels.',
+        result: '51 Total XP Levels · Max Anvil Step: 30 Levels (Survival Safe ≤ 39)',
+        takeaway: 'Pairing books in level-balanced pairs keeps the Master Book at PWP 3 instead of stacking PWP sequentially.'
+      },
+      {
+        title: 'Example 2: Maxed Elytra Pair (Unbreaking III + Mending)',
+        scenario: 'Applying Unbreaking III and Mending onto an unworked Elytra in the lowest possible anvil steps.',
+        inputValues: { 'Base Item': 'Elytra (PWP 0)', 'Books': 'Unbreaking III, Mending I' },
+        calculation: 'Step 1: Book (Unbreaking 3, cost 6) + Book (Mending 1, cost 4) = 4 levels (Combo Book PWP 1). Step 2: Elytra (PWP 0) + Combo Book (PWP 1) = 1 + (6 + 4) = 11 levels.',
+        result: '15 Total XP Levels · Max Anvil Step: 11 Levels',
+        takeaway: 'Combining the two books before touching the Elytra keeps the Elytra at just 1 anvil use (PWP 1) for future repairs.'
+      }
+    ];
+  }
+
+  // 3a-4. Minecraft Anvil Cost Calculator
+  if (id === 'minecraft-anvil-cost-calculator') {
+    return [
+      {
+        title: 'Example 1: Repairing & Renaming a 4-Use God Sword With Diamonds',
+        scenario: 'A player repairs a sword worked 4 prior times (PWP = 15) using 2 Diamonds (+50% durability, no right-slot PWP), adds an 8-level transfer cost, and renames it (+1 level).',
+        inputValues: { 'Left Uses': '4 uses (PWP 15)', 'Right Uses': '0 uses (PWP 0)', 'Raw Repair': '2 units (+2 lvl)', 'Transfer + Rename': '8 lvl + 1 lvl' },
+        calculation: 'Total Cost = Left PWP (15) + Right PWP (0) + Repair (2) + Transfer (8) + Rename (1) = 26 levels. Resulting uses advance to max(4, 0) + 1 = 5 (next PWP = 31).',
+        result: '26 XP Levels (Valid ≤ 39) · Next PWP becomes 31 levels',
+        takeaway: 'Always add Mending before reaching 5 anvil uses (PWP 31), because raw material repairs alone quickly push the next step over 39.'
+      },
+      {
+        title: 'Example 2: Hitting the 40-Level "Too Expensive!" Wall',
+        scenario: 'Attempting to combine a 5-use item (PWP = 31) with a 3-use sacrifice (PWP = 7), 2 transfer levels, and a rename (+1).',
+        inputValues: { 'Left Uses': '5 uses (PWP 31)', 'Right Uses': '3 uses (PWP 7)', 'Transfer + Rename': '2 lvl + 1 lvl' },
+        calculation: 'Total Cost = 31 + 7 + 2 + 1 = 41 levels. Because 41 ≥ 40, Survival mode blocks the operation.',
+        result: '41 XP Levels ("Too Expensive!" — Blocked in Survival)',
+        takeaway: 'Swapping slots does not help when combining high-use items; disenchant with a Grindstone or rebuild fresh gear.'
+      }
+    ];
+  }
+
+  // 3a-5. Minecraft Stack & Storage Calculator
+  if (id === 'minecraft-stack-calculator') {
+    return [
+      {
+        title: 'Example 1: Packing 10,000 Building Blocks into Shulkers & Double Chests',
+        scenario: 'Estimating chests, shulker boxes, and hopper unload time for a 10,000-block cobblestone mega-build (stack size 64).',
+        inputValues: { 'Total Items': '10,000 blocks', 'Max Stack Size': '64' },
+        calculation: 'Full Stacks = floor(10,000 ÷ 64) = 156 stacks + 16 loose items (157 total slots). Shulker Boxes (1,728 each) = 5 full + 1,360 items. Double Chests (3,456 each) = 2 full + 3,088 items. Hopper time (2.5 items/s) = 10,000 ÷ 2.5 = 4,000s.',
+        result: '156 stacks + 16 · 5 Shulkers + 1,360 · 2 Double Chests + 3,088 · 66m 40s hopper',
+        takeaway: 'Using dual-hopper speed (5 items/sec) or water streams cuts chest unloading of 10,000 blocks in half.'
+      },
+      {
+        title: 'Example 2: Storing 320 Ender Pearls (16-Stack Limit)',
+        scenario: 'Checking inventory slots and shulker capacity for 320 Ender Pearls dropped from an Enderman farm.',
+        inputValues: { 'Total Items': '320 Ender Pearls', 'Max Stack Size': '16' },
+        calculation: 'Full Stacks = 320 ÷ 16 = 20 stacks (0 loose). Because 1 Shulker Box of 16-stack items holds 27 × 16 = 432 pearls, 320 fills 74.1% of one Shulker Box and unloads in 320 ÷ 2.5 = 128s.',
+        result: '20 stacks (20 slots) · Fits in 1 Shulker Box (432 cap) · 2 min 8 sec hopper',
+        takeaway: 'Items stacked to 16 consume 4× more chest space per item than standard 64-stackable blocks.'
+      }
+    ];
+  }
+
+  // 3a-6. Minecraft Beacon Calculator
+  if (id === 'minecraft-beacon-calculator') {
+    return [
+      {
+        title: 'Example 1: Full Single Tier 4 Haste II Iron Beacon Pyramid',
+        scenario: 'Budgeting iron blocks and ingots to unlock Haste II mining speed with a single Tier 4 beacon.',
+        inputValues: { 'Tier': 'Tier 4 (4 Layers)', 'Array': 'Single (1 Beam)', 'Mineral': 'Iron' },
+        calculation: 'Layers add 3×3 (9) + 5×5 (25) + 7×7 (49) + 9×9 (81) = 164 blocks (~2.6 stacks of blocks). Multiplied by 9 ingots/block = 1,476 Iron Ingots (23 stacks + 4 ingots). Range = 4×10 + 10 = 50 blocks; Duration = 9 + 4×2 = 17s.',
+        result: '164 Blocks (1,476 Ingots / 23 stacks + 4) · 50-block radius · 17s',
+        takeaway: 'Mining 23 stacks of iron ore—or running an iron golem farm overnight—covers the entire Tier 4 pyramid.'
+      },
+      {
+        title: 'Example 2: Quad Tier 4 Array Sharing a 10×10 Pyramid Base',
+        scenario: 'Powering 4 adjacent beacon beams (Haste II, Speed II, Resistance II, Strength II + Regen) in one shared pyramid.',
+        inputValues: { 'Tier': 'Tier 4 (4 Layers)', 'Array': 'Quad (4 Beams)', 'Mineral': 'Emerald / Iron' },
+        calculation: 'Shared layers use 4×4 (16) + 6×6 (36) + 8×8 (64) + 10×10 (100) = 244 blocks = 2,196 ingots (34 stacks + 20 ingots), instead of 4 × 164 = 656 blocks if built separately.',
+        result: '244 Blocks (2,196 Ingots) · Saves 412 mineral blocks vs 4 single pyramids',
+        takeaway: 'Adding 3 extra beacons costs only 80 more blocks than a single Tier 4 pyramid—only 61 blocks per beam.'
+      }
+    ];
+  }
+
+  // 3a-7. Minecraft Damage & Armor Calculator
+  if (id === 'minecraft-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: Java Netherite Sword Crit vs God Protection IV Netherite',
+        scenario: 'Testing a Sharpness V Netherite Sword critical hit (no Strength) against a defender wearing full 20-Armor, 12-Toughness, 16-EPF Protection IV Netherite.',
+        inputValues: { 'Edition': 'Java', 'Attack': 'Netherite Sword (8) + Sharp V (+3) × Crit (1.5×)', 'Defense': '20 Armor · 12 Toughness · 16 EPF (Prot IV × 4)' },
+        calculation: 'Raw damage = (8 + 3) × 1.5 = 16.5. Effective defense = min(20, max(4, 20 − 16.5 ÷ (2 + 12/4))) = 16.7 → Armor blocks 16.7/25 = 66.8%, leaving 5.478 dmg. Protection 16 EPF blocks 16 × 4% = 64%, leaving 5.478 × 0.36 = 1.97 dmg.',
+        result: '2.0 Final Damage (1.0 Heart) · 88% Total Reduction',
+        takeaway: 'Against maxed Protection IV Netherite, Toughness and EPF turn a 16.5-damage critical hit into just 1 heart.'
+      },
+      {
+        title: 'Example 2: Sharpness V Diamond Sword vs Full Unenchanted Iron',
+        scenario: 'Measuring a non-crit Java Sharpness V Diamond Sword swing against a mid-game opponent in Full Iron armor (15 Armor, 0 Toughness, 0 EPF).',
+        inputValues: { 'Edition': 'Java', 'Attack': 'Diamond Sword (7) + Sharp V (+3), Non-Crit', 'Defense': '15 Armor · 0 Toughness · 0 EPF' },
+        calculation: 'Raw damage = 7 + 3 = 10.0. Because Toughness is 0, effective defense drops: max(15/5, 15 − 10 ÷ 2) = 10.0 → Armor absorbs 10/25 = 40.0%. Post-armor damage = 10 × 0.60 = 6.0.',
+        result: '6.0 Final Damage (3.0 Hearts) · 40% Total Reduction',
+        takeaway: 'Zero Armor Toughness lets 10-damage hits punch straight through 20 percentage points of Iron’s nominal 60% armor.'
+      }
+    ];
+  }
+
+  // 3a-8. Minecraft Redstone Tick & Clock Calculator
+  if (id === 'minecraft-redstone-tick-calculator') {
+    return [
+      {
+        title: 'Example 1: Converting a 1-Second Delay (10 RT) to Repeaters & Hoppers',
+        scenario: 'Synchronizing a piston door delay of exactly 1.00 second (10 Redstone Ticks) in a survival circuit.',
+        inputValues: { 'Redstone Ticks': '10 RT' },
+        calculation: 'Game Ticks = 10 × 2 = 20 GT. Real Time = 10 × 0.1 = 1.00s (1,000 ms, 1.00 Hz). Repeater chain = floor(10 ÷ 4) = 2× 4-tick repeaters + 1× 2-tick repeater (3 repeaters). Hoppers transfer 20 ÷ 8 = 2.5 items in 1 second.',
+        result: '20 Game Ticks · 1.00s · 3 Repeaters (4+4+2) · 2.5 Hopper Items',
+        takeaway: 'Maximizing 4-tick repeaters before adding a remainder repeater minimizes redstone dust and footprint space.'
+      },
+      {
+        title: 'Example 2: Building a 60-Second Etho Hopper Clock (600 RT)',
+        scenario: 'Timing a 60.00-second farm harvest cycle without laying down 150 repeaters.',
+        inputValues: { 'Target Time': '60.00 seconds (600 RT)' },
+        calculation: '600 RT = 1,200 Game Ticks = 60,000 ms. A repeater chain would need 600 ÷ 4 = 150 repeaters, whereas a two-hopper Etho clock adds 0.8s per round-trip item: round(60 ÷ 0.8) = 75 items.',
+        result: '75 Hopper Clock Items (saves 148 blocks vs 150 repeaters)',
+        takeaway: 'For delays longer than 4 seconds, switching from repeater chains to an Etho hopper clock saves massive space and lag.'
+      }
+    ];
+  }
+
+  // 3a-9. Minecraft Furnace Fuel Calculator
+  if (id === 'minecraft-furnace-fuel-calculator') {
+    return [
+      {
+        title: 'Example 1: Smelting 500 Raw Iron in a Blast Furnace with Dried Kelp Blocks',
+        scenario: 'Running a large iron batch through a Blast Furnace (5s per item) using renewable Dried Kelp Blocks (20 items smelted per block).',
+        inputValues: { 'Items to Smelt': '500', 'Smelter': 'Blast Furnace (5s/item)', 'Fuel': 'Dried Kelp Block (20 items)' },
+        calculation: 'Fuel needed = ceil(500 ÷ 20) = 25 Dried Kelp Blocks (500 item capacity, 0 residual burn waste). Smelting time = 500 × 5s = 2,500s (41m 40s), half of a Regular Furnace’s 83m 20s.',
+        result: '25 Dried Kelp Blocks · 41m 40s Duration · 0% Residual Burn Waste',
+        takeaway: 'Exact multiples of 20 items waste zero fuel ticks when smelting with Dried Kelp Blocks.'
+      },
+      {
+        title: 'Example 2: Cooking 172 Cobblestone with Coal in a Regular Furnace',
+        scenario: 'Smelting an uneven 2 stacks + 44 cobblestone batch in a standard Furnace (10s per item) with Coal (8 items per unit).',
+        inputValues: { 'Items to Smelt': '172', 'Smelter': 'Regular Furnace (10s/item)', 'Fuel': 'Coal (8 items)' },
+        calculation: 'Fuel needed = ceil(172 ÷ 8) = 22 Coal, supplying 22 × 8 = 176 items of burn time. Residual waste = 176 − 172 = 4 items (2.3% of total capacity). Duration = 172 × 10s = 1,720s.',
+        result: '22 Coal · 28m 40s Duration · 4 Items Residual Waste (2.3%)',
+        takeaway: 'Using 1 Block of Coal (80 items) plus Coal pieces or tossing 4 extra stone into the queue avoids wasting the 22nd Coal.'
+      }
+    ];
+  }
+
+  // 3a-10. Minecraft Oval & Ellipse Generator
+  if (id === 'minecraft-oval-generator') {
+    return [
+      {
+        title: 'Example 1: Default 31×19 Elliptical Base Perimeter vs Solid Platform',
+        scenario: 'Comparing block requirements between a 1-block thick hollow outer wall and a filled floor on a 31×19 oval footprint.',
+        inputValues: { 'Width (X-Axis)': '31 blocks', 'Length (Z-Axis)': '19 blocks', 'Thickness': '1 block' },
+        calculation: 'Radii Rx = 15.5 and Rz = 9.5 test dx²/Rx² + dz²/Rz² ≤ 1.05 across all 31×19 cells. Filled counts every interior voxel (489 blocks); Hollow subtracts interior cells inside (Rx−1, Rz−1) to leave the perimeter ring.',
+        result: 'Hollow: 100 Blocks (~1.6 stacks) · Filled: 489 Blocks (~7.6 stacks)',
+        takeaway: 'Odd X and Z diameters guarantee single-block cardinal midpoints at North, South, East, and West.'
+      },
+      {
+        title: 'Example 2: 45×65 Colosseum Arena Floor & Wall Shell',
+        scenario: 'Budgeting stone bricks for a 45-wide by 65-long elliptical colosseum outline and full floor slab.',
+        inputValues: { 'Width (X-Axis)': '45 blocks', 'Length (Z-Axis)': '65 blocks', 'Mode': 'Hollow vs Filled' },
+        calculation: 'Radii Rx = 22.5 and Rz = 32.5 produce a 256-block perimeter ring for each vertical layer of seating walls, while a solid floor layer fills 2,389 blocks across the ellipse.',
+        result: 'Hollow Ring: 256 Blocks (4.0 stacks/layer) · Filled Floor: 2,389 Blocks (~37.3 stacks)',
+        takeaway: 'Multiply the 256-block perimeter count by your wall height to budget stacks before mining.'
+      }
+    ];
+  }
+
+  // 3a-11. Minecraft Villager Trade & Cure Discount Calculator
+  if (id === 'minecraft-villager-trade-calculator') {
+    return [
+      {
+        title: 'Example 1: Discounting a 32-Emerald Mending Librarian After 1 Cure',
+        scenario: 'Curing a Zombie Villager Librarian selling Mending for 32 Emeralds under Minecraft 1.20.2+ single-cure rules.',
+        inputValues: { 'Base Villager Price': '32 Emeralds', 'Zombie Cured Bonus': 'ON (1 Cure)' },
+        calculation: 'A single zombie cure grants −20 Emeralds from Major Positive gossip: max(1, 32 − 20) = 12 Emeralds. Savings per purchase = 32 − 12 = 20 Emeralds.',
+        result: 'Final Price: 12 Emeralds (20 Emeralds Saved per Trade)',
+        takeaway: 'Because cure stacking above 1 was removed in 1.20.2+, curing the same villager five times no longer lowers 32 Emeralds down to 1.'
+      },
+      {
+        title: 'Example 2: Hitting the 1-Emerald Minimum Floor on a 15-Emerald Book',
+        scenario: 'Applying the single −20 cure discount to an Unbreaking III trade priced at 15 Emeralds.',
+        inputValues: { 'Base Villager Price': '15 Emeralds', 'Zombie Cured Bonus': 'ON (1 Cure)' },
+        calculation: 'Subtracting 20 from 15 would yield −5, so Minecraft clamps the final cost to the hard 1-Emerald minimum: max(1, 15 − 20) = 1 Emerald (14 saved).',
+        result: 'Final Price: 1 Emerald (14 Emeralds Saved · Hard Floor Reached)',
+        takeaway: 'Any base trade at or below 21 Emeralds drops all the way to 1 Emerald from a single zombie cure.'
+      }
+    ];
+  }
+
+  // 3a-12. Minecraft Elytra Flight & Firework Rocket Calculator
+  if (id === 'minecraft-elytra-rocket-calculator') {
+    return [
+      {
+        title: 'Example 1: 1,500-Block Crossing with Flight Duration 2 Rockets',
+        scenario: 'Flying 1,500 blocks across the Overworld using standard Flight Duration 2 firework rockets.',
+        inputValues: { 'Trip Distance': '1,500 blocks', 'Rocket Flight Duration': '2 (85 blocks/rocket)' },
+        calculation: 'Rockets needed = ceil(1,500 ÷ 85) = 18 rockets. Flight time at 33.5 blocks/s cruising speed = round(1,500 ÷ 33.5) = 45 seconds (~45 durability, or ~11 with Unbreaking III).',
+        result: '18 Rockets · 45s Flight Time · ~11 Durability (Unbreaking III)',
+        takeaway: 'Crafting 6 batches (18 rockets) covers a 1,500-block leg with minimal gunpowder overhead.'
+      },
+      {
+        title: 'Example 2: 5,000-Block End Island Run with Duration 3 vs Duration 1',
+        scenario: 'Comparing rocket count and gunpowder cost across a 5,000-block outer End raid.',
+        inputValues: { 'Trip Distance': '5,000 blocks', 'Duration Tiers': 'Tier 3 (120 b) vs Tier 1 (55 b)' },
+        calculation: 'Duration 3 needs ceil(5,000 ÷ 120) = 42 rockets (14 crafts × 3 GP = 42 gunpowder total). Duration 1 needs ceil(5,000 ÷ 55) = 91 rockets (31 crafts × 1 GP = 31 gunpowder). Flight time = round(5,000 ÷ 33.5) = 149s.',
+        result: 'Duration 3: 42 Rockets (2m 29s) · Duration 1: 91 Rockets (Saves 11 Gunpowder)',
+        takeaway: 'Duration 3 minimizes hotbar reloads, whereas Duration 1 stretches your creeper-farm gunpowder furthest.'
+      }
+    ];
+  }
+
+  // 3a-13. Minecraft Beacon Pyramid Planner
+  if (id === 'minecraft-pyramid-beacon-planner') {
+    return [
+      {
+        title: 'Example 1: Full 4-Layer Iron Beacon Pyramid (Haste II)',
+        scenario: 'Planning blocks, iron ingots, and shulker-ready stacks for a complete 4-layer 9×9 beacon base.',
+        inputValues: { 'Target Layers': '4 Layers', 'Block Material': 'Block of Iron' },
+        calculation: 'Layers sum 3×3 (9) + 5×5 (25) + 7×7 (49) + 9×9 (81) = 164 blocks (3 carry stacks: 2 full + 36). Ingots = 164 × 9 = 1,476 Iron Ingots = 23 full stacks + 4 ingots (24 stacks to carry). Range output = 20 + 10 × 4 = 60.',
+        result: '164 Blocks (3 stacks) · 1,476 Ingots (23 full + 4) · 60-Block Range Display',
+        takeaway: 'Mining or farming 24 stacks of ingots gives you enough metal for all 164 blocks plus a tiny reserve.'
+      },
+      {
+        title: 'Example 2: 3-Layer Netherite Prestige Pyramid',
+        scenario: 'Checking total Ancient Debris scrap and Gold Ingots required to build a 3-layer (7×7) solid Netherite pyramid.',
+        inputValues: { 'Target Layers': '3 Layers', 'Block Material': 'Block of Netherite' },
+        calculation: '3 layers need 9 + 25 + 49 = 83 blocks = 747 Netherite Ingots (11 full stacks + 43). Because 1 ingot requires 4 Scrap + 4 Gold, you need 747 × 4 = 2,988 Netherite Scrap and 2,988 Gold Ingots.',
+        result: '83 Blocks · 747 Netherite Ingots · 2,988 Ancient Debris + 2,988 Gold',
+        takeaway: 'Mixing cheap Iron underneath visible Netherite caps unlocks identical beacon effects at 1% of the grind.'
+      }
+    ];
+  }
+
+  // 3a-14. Minecraft 3D Nether Portal Linker
+  if (id === 'minecraft-3d-portal-linker') {
+    return [
+      {
+        title: 'Example 1: Exact 8:1 Overworld Base to Nether Hub Pair',
+        scenario: 'Linking an Overworld portal at (800, 70, 400) directly to its matching Nether hub portal without cross-linking.',
+        inputValues: { 'Direction': 'Overworld → Nether', 'Overworld (X, Y, Z)': '(800, 70, 400)' },
+        calculation: 'Divide X and Z by 8 and keep Y identical: (800 ÷ 8, 70, 400 ÷ 8) = (100, 70, 50). Destination Nether search box spans ±16 blocks (X: 84–116, Z: 34–66); Return Overworld box spans ±128 blocks (X: 672–928, Z: 272–528).',
+        result: 'Nether Target: (100, 70, 50) · Nether Box ±16 · Return Box ±128',
+        takeaway: 'Placing the Nether frame right on (100, 70, 50) puts it at distance 0 from the search center so nearby portals cannot hijack it.'
+      },
+      {
+        title: 'Example 2: Negative & Fractional Coordinates (-1000, 64, 605)',
+        scenario: 'Resolving non-divisible Overworld coordinates so a base portal rounds accurately into the Nether grid.',
+        inputValues: { 'Direction': 'Overworld → Nether', 'Overworld (X, Y, Z)': '(-1000, 64, 605)' },
+        calculation: 'Exact conversion gives (-1000 ÷ 8, 64, 605 ÷ 8) = (-125, 64, 75.625), rounding to (-125, 64, 76). Nether ±16 box covers X: -141 to -109 and Z: 60 to 92; Return box spans X: -1128 to -872 and Z: 477 to 733.',
+        result: 'Nether Target: (-125, 64, 76) · Exact Z: 75.625',
+        takeaway: 'Keep neighboring Overworld portals separated by at least 256+ blocks unless both have hand-synced 3D Nether pairs.'
+      }
+    ];
+  }
+
+  // 3a-15. Minecraft Crop Growth & Light Level Simulator
+  if (id === 'minecraft-crop-growth-timer') {
+    return [
+      {
+        title: 'Example 1: Default 64 Hydrated Wheat Plot Under Torches (Monoculture)',
+        scenario: 'Growing 1 stack of Wheat on hydrated soil lit 24/7 by torches without alternating crop rows.',
+        inputValues: { 'Crop': 'Wheat (8 stages)', 'Soil & Light': 'Hydrated + Artificial Light (9+)', 'Layout': '64 crops (Monoculture)' },
+        calculation: 'Hydrated 8-stage crops under continuous light average ~50–60 minutes (~2.5–3.0 in-game days). Instant bone meal estimate = ceil(64 × 8 ÷ 3) = 171 bone meal (~3 stacks). Yield averages 64 Wheat + ~108.8 Seeds.',
+        result: '~50–60 mins (~2.5–3.0 days) · ~171 Bone Meal · ~64 Wheat + ~108.8 Seeds',
+        takeaway: 'Random block ticks advance plants unevenly, so treat 50–60 minutes as an estimated field-clearing window.'
+      },
+      {
+        title: 'Example 2: 9×9 (80) Alternating Carrot Field With Speed Bonus',
+        scenario: 'Planting 80 Carrots around one central water source in alternating rows with Wheat/Potatoes under continuous light.',
+        inputValues: { 'Crop': 'Carrots (8 stages)', 'Soil & Light': 'Hydrated + Light 9+', 'Layout': '80 crops · Alternating Rows ON' },
+        calculation: 'Alternating rows remove the 50% adjacency penalty: min = round(50 × 0.72) = 36 min, max = round(60 × 0.75) = 45 min (~1.8–2.3 days). Average harvest = 80 × 3.5 = ~280 Carrots (160–400 range); bone meal = ceil(80 × 8 ÷ 3) = 214.',
+        result: '~36–45 mins (~1.8–2.3 days) · ~280 Carrots Avg · ~214 Bone Meal',
+        takeaway: 'Swapping every second strip to another crop shaves ~15 minutes off maturation without changing your water layout.'
+      }
+    ];
+  }
+
+  // 3a-16. Minecraft Firework Star & Rocket Recipe Crafter
+  if (id === 'minecraft-firework-star-creator') {
+    return [
+      {
+        title: 'Example 1: Default Large Ball Red/Yellow Twinkle Rocket (Flight 2)',
+        scenario: 'Crafting 1 batch (3 rockets) of a Large Ball Red & Yellow Twinkle firework with Flight Duration 2.',
+        inputValues: { 'Shape': 'Large Ball (Fire Charge)', 'Dyes': 'Red + Yellow', 'Effects': 'Twinkle ON · Trail OFF', 'Flight & Stars': '2 GP · 1 Star' },
+        calculation: 'Firework Star uses 1 Gunpowder + 2 Dyes + 1 Fire Charge + 1 Glowstone Dust = 5 of 9 crafting grid slots. Rocket assembly adds 1 Paper + 2 Gunpowder + 1 Star (total 3 Gunpowder). Crossbow max splash damage = 5 + 1×2 = 7.',
+        result: '3 Rockets · 3 Gunpowder, 1 Paper, 1 Fire Charge, 2 Dyes, 1 Glowstone · 7 Max Crossbow Dmg',
+        takeaway: 'Adding 1 Firework Star deals up to 7 splash damage—always set Stars to 0 for safe Elytra boost rockets.'
+      },
+      {
+        title: 'Example 2: 3-Star Creeper Face Twinkle Rocket With Yellow Fade (Flight 3)',
+        scenario: 'Building a showpiece Flight 3 rocket packed with 3 Lime/Green Creeper-shaped Twinkle stars that fade to Yellow.',
+        inputValues: { 'Shape': 'Creeper Face (Mob Head)', 'Primary + Fade': 'Lime, Green → Yellow Fade', 'Effects': 'Twinkle ON', 'Flight & Stars': '3 GP · 3 Stars' },
+        calculation: 'Each star needs 1 Gunpowder + 1 Mob Head + Lime + Green + Glowstone Dust (5/9 slots) plus 1 Yellow Dye in the fade step. 3 Stars + 3 Flight GP = 6 Gunpowder, 3 Mob Heads, 3 Glowstone, 3 of each dye, 1 Paper. Damage = 5 + 3×2 = 11.',
+        result: '3 Rockets · 6 Gunpowder, 3 Mob Heads, 12 Total Dyes/Effects · 11 Max Crossbow Dmg',
+        takeaway: 'Loading 3 identical stars creates staggered overlapping bursts while still leaving 4 slots free if you want max 7-star damage (19).'
+      }
+    ];
+  }
+
+  // 3a-17. Minecraft Armor & Toughness Damage Reduction Calculator
+  if (id === 'minecraft-armor-damage-reduction-calculator') {
+    return [
+      {
+        title: 'Example 1: 10 Incoming Damage vs Full Unenchanted Diamond Armor',
+        scenario: 'Checking how much damage a 10 HP (5-heart) hit deals against default Full Diamond Armor (20 Armor, 8 Toughness, 0 Protection).',
+        inputValues: { 'Armor Points': '20', 'Armor Toughness': '8', 'Incoming Damage': '10 HP (5.0 ♥)', 'Protection Levels': '0' },
+        calculation: 'Effective defense = min(20, max(20/5, 20 − 10 ÷ (2 + 8/4))) = min(20, 20 − 2.5) = 17.5 pts. Armor reduction = 17.5 ÷ 25 = 70.0%. Final damage = 10 × (1 − 0.70) = 3.00 HP (1.50 hearts); ceil(20 ÷ 3) = 7 hits to die.',
+        result: '70.0% Reduction · 3.00 HP (1.50 ♥) Taken · 7 Hits to Die',
+        takeaway: 'Even at 20 Armor Points, a 10-damage strike pierces 2.5 defense points, dropping Diamond’s 80% cap down to 70%.'
+      },
+      {
+        title: 'Example 2: Heavy 24-Damage Strike vs Full Protection IV Netherite',
+        scenario: 'Measuring a massive 24 HP (12-heart) burst against maxed Netherite (20 Armor, 12 Toughness, 16 total Protection levels).',
+        inputValues: { 'Armor Points': '20', 'Armor Toughness': '12', 'Incoming Damage': '24 HP (12.0 ♥)', 'Protection Levels': '16 (EPF 16)' },
+        calculation: 'Effective defense = max(4, 20 − 24 ÷ (2 + 12/4)) = 20 − 4.8 = 15.2 pts → 15.2/25 = 60.8% armor reduction (9.408 HP left). EPF 16 adds 16 × 4% = 64.0% enchantment reduction → 9.408 × 0.36 = 3.39 HP (1.69 hearts).',
+        result: '85.9% Combined Reduction · 3.39 HP (1.69 ♥) Taken · 6 Hits to Die',
+        takeaway: 'Protection IV cuts post-armor damage by 64%, turning lethal 12-heart bursts into manageable 1.7-heart hits.'
+      }
+    ];
+  }
+
+  // 3a-18. Minecraft Village Raid Wave & Totem Drops Calculator
+  if (id === 'minecraft-village-raid-calculator') {
+    return [
+      {
+        title: 'Example 1: Standard Normal Difficulty Raid at Bad Omen I',
+        scenario: 'Triggering a default village raid on Normal difficulty with Bad Omen I.',
+        inputValues: { 'Difficulty': 'Normal (5–7 waves)', 'Bad Omen Level': 'I (Level 1)' },
+        calculation: 'Normal + Bad Omen I spawns 5 Total Waves. Pillagers & Vindicators enter Wave 1+, Ravagers & Witches join in Waves 3–4, and Evokers arrive in Wave 5 (~1–2 Totems approx, ~15–40 Emeralds approx). Hero of the Village I grants ~30% off.',
+        result: '5 Waves · Ravagers Wave 3+ · Evoker Wave 5 · ~30% Hero Discount',
+        takeaway: 'Expect heavy siege pressure from Wave 3 onward and ring the village bell to highlight stragglers.'
+      },
+      {
+        title: 'Example 2: Max-Escalation Hard Raid at Bad Omen V',
+        scenario: 'Farming Totems of Undying and Emeralds in Hard difficulty with Bad Omen V active.',
+        inputValues: { 'Difficulty': 'Hard (7–8 waves)', 'Bad Omen Level': 'V (Level 5)' },
+        calculation: 'Hard + Bad Omen V scales up to 8 Total Waves. Witches and Ravagers spawn from Wave 3+, while Evokers appear across Waves 5–8 (~3–5+ Totems approx, ~35–85+ Emeralds approx, ~2–5+ Saddles). Hero V yields ~55% off.',
+        result: '8 Waves · ~3–5+ Totems (Approx.) · ~35–85+ Emeralds · ~55% Hero Discount',
+        takeaway: 'Hard mode Bad Omen V doubles your late-wave Evoker opportunities while upgrading Hero of the Village to its 55% tier.'
       }
     ];
   }
@@ -3064,8 +3504,8 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
           'Enemy Stats': 'Lv 90 · 20% RES · 20% DEF Reduction · 0% DEF Ignore',
           'Toughness State': 'Not Weakness-Broken (0.9×)'
         },
-        calculation: 'Base DMG = 3,000 × 2.0 = 6,000; DMG Boost = 1.50; DEF mult = (80+80) / ((90+80)×0.80×1.00 + 80+80) = 160 / (136 + 160) = 0.54054; RES mult = 1 − 0.20 = 0.80; Toughness = 0.90. Non-Crit = 6,000 × 1.5 × 0.54054 × 0.8 × 0.9 = 3,502.7. Crit = 3,502.7 × 2.50 = 8,756.8. Average (CRIT_avg = 1 + 0.80×1.50 = 2.20) = 7,705.9.',
-        result: 'Non-Crit: 3,502.7 · Crit: 8,756.8 · Average: 7,705.9',
+        calculation: 'Base DMG = 3,000 × 2.0 = 6,000; DMG Boost = 1.50; DEF mult = (80+20) / ((90+20)×0.80 + 80+20) = 100 / (88 + 100) = 0.531915; RES mult = 1 − 0.20 = 0.80; Toughness = 0.90. Non-Crit = 6,000 × 1.5 × 0.531915 × 0.8 × 0.9 = 3,446.8. Crit = 3,446.8 × 2.50 = 8,617.0. Average (CRIT_avg = 1 + 0.80×1.50 = 2.20) = 7,583.0.',
+        result: 'Non-Crit: 3,446.8 · Crit: 8,617.0 · Average: 7,583.0',
         takeaway: 'Breaking the target\'s Weakness bar lifts Toughness from 0.9 to 1.0 (+11.1% total damage across Non-Crit, Crit, and Average hits).'
       }
     ];
@@ -3076,11 +3516,11 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     return [
       {
         title: 'Example 1: Scoring a 9-Roll 4-Liner +15 Relic (CRIT Rate, CRIT DMG, SPD, ATK%)',
-        scenario: 'A Trailblazer levels a 4-line 5★ relic to +15 and finishes with CRIT Rate 9.72%, CRIT DMG 19.44%, SPD 5.2, and ATK% 4.75%.',
+        scenario: 'A Trailblazer levels a 4-line 5★ relic to +15 and finishes with CRIT Rate 9.72%, CRIT DMG 19.44%, SPD 5.2, and ATK% 4.32%.',
         inputValues: {
           'CRIT Rate (max 3.24%)': '9.72% (3.00 max rolls · wt 1.00×)',
           'CRIT DMG (max 6.48%)': '19.44% (3.00 max rolls · wt 1.00×)',
-          'SPD (max 2.6) & ATK% (max 4.75%)': '5.2 SPD (2.00 rolls · wt 0.80×) · 4.75% ATK% (1.00 roll · wt 0.65×)'
+          'SPD (max 2.6) & ATK% (max 4.32%)': '5.2 SPD (2.00 rolls · wt 0.80×) · 4.32% ATK% (1.00 roll · wt 0.65×)'
         },
         calculation: 'Total max-roll equivalents = 3.00 + 3.00 + 2.00 + 1.00 = 9.00 / 9 rolls (full 4-liner ceiling). Weighted points = (3.00×1.00 + 3.00×1.00 + 2.00×0.80 + 1.00×0.65) × (100 / 9) = 8.25 × 11.111 = 91.7 / 100. CRIT Value = 2 × 9.72 + 19.44 = 38.88 CV.',
         result: 'Relic Score: 91.7 / 100 (SSS) · 9.00 / 9 Max Rolls · 38.9 CV',
@@ -3117,8 +3557,8 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
           'Attacker & Move': 'Lv 50 · Power 80 · Physical Fire · 150 Atk · STAB 1.5×',
           'Defender & Field': '100 Def · 175 Max HP · 2× Effective · Sun (1.5×)'
         },
-        calculation: 'Base = floor(floor(floor(2×50/5 + 2) × 80 × 150 / 100) / 50) + 2 = floor(2640 / 50) + 2 = 54. Modifiers: Spread 1.0 × Weather 1.5 × Crit 1.0 × Roll (0.85..1.00) × STAB 1.5 × Type 2.0 × Burn 1.0 = 4.5× on 1.00 roll. Min roll (0.85): floor(54 × 4.5 × 0.85) = 206 HP (117.7%). Max roll (1.00): 243 HP (138.9%).',
-        result: '206 – 243 Damage (117.7% – 138.9%) · Guaranteed OHKO (16/16 rolls)',
+        calculation: 'Base = floor(floor(floor(2×50/5 + 2) × 80 × 150 / 100) / 50) + 2 = floor(2640 / 50) + 2 = 54. Step-by-step integer rounding: Weather pokeRound(54 × 1.5) = 81; Min roll (0.85): floor(81 × 0.85) = 68 → STAB pokeRound(68 × 1.5) = 102 → Type 204 HP (116.6%); Max roll (1.00): 81 → STAB pokeRound(81 × 1.5) = 121 (half-down) → Type 242 HP (138.3%).',
+        result: '204 – 242 Damage (116.6% – 138.3%) · Guaranteed OHKO (16/16 rolls)',
         takeaway: 'Sun (1.5×) combined with STAB (1.5×) and a 2× weakness guarantees an OHKO on 175 HP with room to spare even on the 0.85 minimum roll.'
       }
     ];
@@ -3382,32 +3822,234 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
-  // 5. Fortnite XP / Battle Pass / Level / XP Required Calculators (per-slug unique ex1, zero eDPI)
+  if (slug === 'blox-fruits-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: Maxed Third Sea Blox Fruit Build (2,800 Stat, 600 Mastery, Pale Scarf + Human V4)',
+        scenario: 'A max-stat Fruit Main tests comparative hit damage on a 3,200 benchmark move with 2,800 Blox Fruit points, 600 Mastery, Pale Scarf (+15% Fruit), Human V4 (+35%), and Full Body Aura toggled.',
+        inputValues: { 'Category': 'Blox Fruit Move', 'Stat Points': '2,800', 'Mastery': '600', 'Accessory / Race': 'Pale Scarf (+15%) / Human V4 (+35%)' },
+        calculation: 'Stat Multiplier = 1 + 2,800 / 1,400 = 3.00×; Mastery Multiplier = 1 + 600 × 0.0015 = 1.90×; Aura Buff = 0% (Aura does not apply to Blox Fruits). Total Multiplier = 3.00 × 1.90 × (1 + 0.15 + 0.35) = 8.55×. Estimated Hit = round(3,200 × 8.55) = 27,360 Dmg.',
+        result: '~27,360 Dmg (~8.55×) | ~1 Hit vs 14,100 HP Player | ~7 Hits vs 175,000 HP Sea Beast',
+        takeaway: 'Armament Aura boosts Melee, Sword, and Gun only; switching to Human V4 adds the +35% race multiplier that lifts total scaling to 8.55×.'
+      },
+      {
+        title: 'Example 2: Mid-Game Sword Build (1,400 Stat, 200 Mastery, Hunter Cape + Aura)',
+        scenario: 'A Second/Third Sea Sword player checks how many hits a 3,200 benchmark Sword skill needs with 1,400 Sword stat, 200 Mastery, Hunter Cape (+10% Sword), Mink Base (0%), and Full Body Aura (+10%).',
+        inputValues: { 'Category': 'Sword Skill', 'Stat Points': '1,400', 'Mastery': '200', 'Accessory / Aura': 'Hunter Cape (+10%) / Full Aura (+10%)' },
+        calculation: 'Stat Multiplier = 1 + 1,400 / 1,400 = 2.00×; Mastery Multiplier = 1 + 200 × 0.0015 = 1.30×; Buffs = 1 + 0.10 + 0.00 + 0.10 = 1.20×. Estimated Hit = round(3,200 × 2.00 × 1.30 × 1.20) = 9,984 Dmg. ceil(14,100 / 9,984) = 2 Hits; ceil(175,000 / 9,984) = 18 Hits.',
+        result: '~9,984 Dmg (~3.12×) | ~2 Hits vs 14,100 HP Player | ~18 Hits vs Sea Beast',
+        takeaway: 'Even at identical 1,400 stat investment, unlocking Full Body Aura and Hunter Cape lifts Sword hits by +20% relative to an unbuffed build.'
+      }
+    ];
+  }
+
+  if (slug === 'roblox-premium-payout-calculator') {
+    return [
+      {
+        title: 'Example 1: Mid-Sized Experience with 25,000 Monthly Premium Visits',
+        scenario: 'A studio tracks 25,000 monthly Roblox Premium visits averaging 24 minutes per session at a 0.22 Robux per Premium hour benchmark.',
+        inputValues: { 'Monthly Premium Visits': '25,000', 'Avg Session Time': '24 minutes', 'Est. Rate': '0.22 R$/hr' },
+        calculation: 'Total Playtime Hours = (25,000 × 24) / 60 = 10,000 hours. Projected Monthly Robux = floor(10,000 × 0.22) = 2,200 R$. DevEx USD = 2,200 × $0.0038 = $8.36/mo (26,400 R$ or $100.32/yr).',
+        result: '2,200 R$/mo ($8.36 DevEx USD) | 26,400 R$/yr ($100.32/yr)',
+        takeaway: 'At 2,200 R$/month, Premium Payouts alone take ~14 months to clear the 30,000 R$ minimum DevEx cashout unless paired with Gamepass sales.'
+      },
+      {
+        title: 'Example 2: High-Retention Experience Crossing the 30,000 R$ DevEx Minimum',
+        scenario: 'An AFK-friendly simulator retains 120,000 monthly Premium visits for an average of 35 minutes per session at 0.25 R$ per Premium hour.',
+        inputValues: { 'Monthly Premium Visits': '120,000', 'Avg Session Time': '35 minutes', 'Est. Rate': '0.25 R$/hr' },
+        calculation: 'Total Playtime Hours = (120,000 × 35) / 60 = 70,000 hours. Projected Monthly Robux = floor(70,000 × 0.25) = 17,500 R$. DevEx USD = 17,500 × $0.0038 = $66.50/mo (210,000 R$ or $798.00/yr).',
+        result: '17,500 R$/mo ($66.50 DevEx USD) | 210,000 R$/yr ($798.00/yr)',
+        takeaway: 'Boosting session length from 24 to 35 minutes increases playtime hours per visit by 45.8% without paying for extra user acquisition.'
+      }
+    ];
+  }
+
+  if (slug === 'roblox-sound-id-tester') {
+    return [
+      {
+        title: 'Example 1: Extracting a Numeric Sound ID from a Full Roblox Library URL',
+        scenario: 'A developer copies https://www.roblox.com/library/1837635620/Default-Track from the Creator Marketplace and needs Roblox Studio properties and a spawn script.',
+        inputValues: { 'Raw Input': 'https://www.roblox.com/library/1837635620/Default-Track' },
+        calculation: 'The URL regex matches /library/([1-9]\\d*), extracting 1837635620. It formats sound.SoundId = "rbxassetid://1837635620", Library URL = https://www.roblox.com/library/1837635620, and a 5-line Instance.new("Sound") Lua script.',
+        result: 'Extracted ID: 1837635620 | Format: rbxassetid://1837635620 + 5-line Lua snippet',
+        takeaway: 'Format validation confirms clean Roblox ID syntax only; verify actual playback and audio privacy permissions inside Roblox Studio.'
+      },
+      {
+        title: 'Example 2: Using a Built-In Preset or rbxassetid:// String in Studio',
+        scenario: 'A builder clicks the Classic Oof Sound preset (or pastes rbxassetid://12222216) to generate a copyable Studio Lua snippet and save it in Session History.',
+        inputValues: { 'Preset / Input': 'Classic Oof Sound (12222216)' },
+        calculation: 'The digits matcher extracts 12222216, logs it into Session History (up to 15 unique recent items), and outputs sound.SoundId = "rbxassetid://12222216" with Volume = 1 and Parent = workspace.',
+        result: 'rbxassetid://12222216 | Logged in Session History for one-click copy',
+        takeaway: 'Roblox CORS and copyright controls block third-party web playback, so copying the Lua snippet directly into Studio is the reliable test method.'
+      }
+    ];
+  }
+
+  if (slug === 'pet-sim-fusion-calculator') {
+    return [
+      {
+        title: 'Example 1: Testing 10 Fusion Attempts at a 10% In-Game UI Rate (Default Setup)',
+        scenario: 'The Fusion Machine UI shows a 10% success rate costing 50,000 Diamonds and 3 pets per attempt, and a player budgets 10 attempts.',
+        inputValues: { 'In-Game Rate': '10%', 'Cost / Attempt': '50,000 Diamonds', 'Pets / Fuse': '3', 'Planned Attempts (N)': '10' },
+        calculation: 'Expected attempts = 1 / 0.10 = 10.0 (500k Diamonds, 30 pets). Chance of >=1 win in 10 tries = 1 - (1 - 0.10)^10 = 65.13% (34.87% chance of 0 wins). Safe targets: 50% = ceil(ln(0.5)/ln(0.9)) = 7 attempts; 90% = 22 attempts (1.1M Diamonds, 66 pets); 99% = 44 attempts (2.2M Diamonds, 132 pets).',
+        result: '65.13% win chance in 10 tries | 90% safe target: 22 attempts (1.1M Diamonds, 66 pets)',
+        takeaway: 'Ten tries at 10% never equals 100% certainty—over a third of players (34.87%) fail all 10 fuses, so pack at least 22 attempts for 90% confidence.'
+      },
+      {
+        title: 'Example 2: Budgeting 12 High-Tier Fusions at a 20% UI Rate',
+        scenario: 'A player fuses 6 stronger pets per try for a 20% displayed chance at 100,000 Diamonds each across 12 planned attempts.',
+        inputValues: { 'In-Game Rate': '20%', 'Cost / Attempt': '100,000 Diamonds', 'Pets / Fuse': '6', 'Planned Attempts (N)': '12' },
+        calculation: 'Expected attempts = 1 / 0.20 = 5.0 (500k Diamonds, 30 pets). Win chance in 12 tries = 1 - 0.80^12 = 93.13% (6.87% fail all). Milestones: 50% = 4 tries; 90% = 11 tries (1.1M Diamonds, 66 pets); 99% = 21 tries (2.1M Diamonds, 126 pets).',
+        result: '93.13% win chance in 12 tries | 90% milestone cleared at 11 attempts (1.1M Diamonds)',
+        takeaway: 'Doubling single-attempt odds from 10% to 20% cuts the 90%-confidence bankroll requirement exactly in half from 22 to 11 attempts.'
+      }
+    ];
+  }
+
+  if (slug === 'ps99-trade-calculator') {
+    return [
+      {
+        title: 'Example 1: Evaluating a Huge Cat Upgrade (Default Plaza Trade)',
+        scenario: 'You offer 2 Regular Huge Happy Rocks (68M value each) plus 1 Chest Mimic Enchant (750M value) and 50M Gems for 1 Regular Huge Cat (1.45B value).',
+        inputValues: { 'Your Offer': '2× Huge Happy Rock (136M) + Chest Mimic (750M) + 50M Gems', 'Their Offer': '1× Huge Cat (1.45B Value, 1.4B RAP)' },
+        calculation: 'Your Total Value = 136M + 750M + 50M = 936M (RAP: 912M). Their Total Value = 1.45B (RAP: 1.40B). Net Value Delta = 1.45B - 936M = +514M Gems. Percentage = (+514M / 936M) × 100 = +54.9% (>= +25% threshold).',
+        result: 'BIG WIN (+54.9% Value | +514M Net Delta)',
+        takeaway: 'Even though Chest Mimic has 10/10 demand, gaining +514M Gems in true liquidity value makes this Huge Cat upgrade a clear Big Win.'
+      },
+      {
+        title: 'Example 2: Checking a Golden Variant Multiplier Trade (Golden Huge Peacock vs Chest Mimic + Gems)',
+        scenario: 'You offer 1 Golden Huge Peacock (190M base value × 4.0 Golden multiplier) and receive 1 Chest Mimic Enchant (750M) plus 100M Gems.',
+        inputValues: { 'Your Offer': '1× Golden Huge Peacock (190M × 4.0)', 'Their Offer': '1× Chest Mimic (750M) + 100M Gems' },
+        calculation: 'Your Total Value = 190M × 4.0 = 760M. Their Total Value = 750M + 100M = 850M. Net Value Delta = +90M Gems. Percentage = (+90M / 760M) × 100 = +11.8% (>= +10% WIN threshold).',
+        result: 'WIN (+11.8% Value | +90M Net Delta)',
+        takeaway: 'Variant multipliers scale fast (Golden 4×, Rainbow 8×, Shiny 10×, Shiny Rainbow 18×)—always toggle the exact variant pill before accepting.'
+      }
+    ];
+  }
+
+  if (slug === 'ps99-exclusive-daycare-calculator') {
+    return [
+      {
+        title: 'Example 1: Default 4-Slot Mixed Huge & Titanic Portfolio (12-Day Lockup)',
+        scenario: 'A player enrolls Huge Happy Rock (Common, Lv 99, Golden), Huge Poseidon Corgi (Mid, Lv 85, Regular), Huge Balloon Dragon (Rare, Lv 99, Shiny), and Titanic Hubert (Lv 99, Regular) for 12 days (+15% bonus).',
+        inputValues: { 'Slots': '4 Enrolled Pets', 'Duration': '12 Days (+15% Bonus)' },
+        calculation: 'Slot 1 = round(1.5M × 1.50 × 1.20 × 1.15) = 3,105,000/day; Slot 2 = round(3.5M × 1.4293 × 1.00 × 1.15) = 5,752,904/day; Slot 3 = round(7.5M × 1.50 × 2.00 × 1.15) = 25,875,000/day; Slot 4 = round(50M × 1.50 × 1.00 × 1.15) = 86,250,000/day. Combined = 120,982,904/day (121.0M/day) × 12 = 1,451,794,848 Gems (1.45B).',
+        result: '121.0M Gems/day | 1.45B Total 12-Day Payout',
+        takeaway: 'Enrolling a Rare Shiny Level 99 Huge yields 25.9M/day—more than 8× higher than a Golden Common Huge in the same 12-day lockup.'
+      },
+      {
+        title: 'Example 2: Single Rainbow + Shiny Rare Huge on Max 30-Day Lockup',
+        scenario: 'Evaluating one Level 99 Rare Huge (7.5M/day base, 1k–10k exist) with both Rainbow (+50%) and Shiny (+100%) variants locked for 30 days (+35% bonus).',
+        inputValues: { 'Tier': 'Huge Rare (7.5M base)', 'Level': '99 (1.50×)', 'Variants': 'Rainbow + Shiny (2.50×)', 'Term': '30 Days (+35%)' },
+        calculation: 'Variant Multiplier = 1 + 0.50 + 1.00 = 2.50×. Daily Rate = round(7,500,000 × 1.50 × 2.50 × 1.35) = 37,968,750/day (38.0M/day). 30-Day Total = 37,968,750 × 30 = 1,139,062,500 Gems (1.14B).',
+        result: '38.0M Gems/day | 1.14B Gems over 30 Days',
+        takeaway: 'Variant bonuses add together (+50% Rainbow and +100% Shiny = 2.50×) before multiplying by Level 99 (1.50×) and the 30-day term (+35%).'
+      }
+    ];
+  }
+
+  if (slug === 'ps99-enchant-builder') {
+    return [
+      {
+        title: 'Example 1: Default 5-Slot Balanced Meta Farming Loadout',
+        scenario: 'Equipping Super Magnet, Chest Mimic, 2× Diamond IX (+60% each), and Treasure Hunter VIII (+50%) across 5 slots.',
+        inputValues: { 'Slots': 'Super Magnet, Chest Mimic, 2× Diamond IX, Treasure Hunter VIII' },
+        calculation: '1st Diamond IX applies 100% (+60%); 2nd Diamond IX hits 60% diminishing efficiency (+36%), totaling +96% (1.96× Diamond Yield). Treasure Hunter VIII (1st copy) adds +50% (1.50× Drop Yield). Super Magnet + Chest Mimic add 18 score points each, yielding 94 / 100 Loadout Efficiency with zero stacking warnings.',
+        result: '1.96× Diamond Yield | 1.50× Drop Yield | 94 / 100 Efficiency Score',
+        takeaway: 'Capping Diamond IX at 2 books captures 96% of two books’ face value while leaving room for unique Super Magnet and Chest Mimic books.'
+      },
+      {
+        title: 'Example 2: Checking Diminishing Returns on 4× Diamond IX Books',
+        scenario: 'Testing how much bonus each successive Diamond IX (+60% base) actually adds if a player equips four copies.',
+        inputValues: { 'Loadout': '4× Diamond IX (60% base each)' },
+        calculation: 'Curve [100%, 60%, 38.3%, 27.5%] gives: 1st = +60.0%, 2nd = +36.0%, 3rd = +22.98%, 4th = +16.5%. Total Bonus = 135.48%, yielding a 2.35× Diamond Multiplier instead of 3.40×.',
+        result: '2.35× Diamond Yield (4th book adds only +16.5% instead of +60%)',
+        takeaway: 'Because the 4th identical book runs at 27.5% efficiency, swapping slot 4 for Fortune IV (+40% fresh first-stack bonus) beats a 4th Diamond IX.'
+      }
+    ];
+  }
+
+  if (slug === 'ps99-egg-hatching-calculator') {
+    return [
+      {
+        title: 'Example 1: Default 10-Hour Overnight Session (Huge Hunter + Lucky Bargain)',
+        scenario: 'A player hatches 3,600 eggs per hour for 10 hours with Huge Hunter (+25%), Lucky Bargain (+15%), Tier VIII Lucky Potion (1.40×), and Shiny Hunter disabled.',
+        inputValues: { 'Eggs / Hour': '3,600', 'Duration': '10 Hours', 'Boosts': 'Huge Hunter + Lucky Bargain + Tier 8 Potion' },
+        calculation: 'Total Eggs = 3,600 × 10 = 36,000. Huge Multiplier = 1.25 × 1.15 × 1.40 = 2.0125×. Effective Huge Odds = round(5,000,000 / 2.0125) = 1 in 2,484,472 (~0.0001% display floor). Expected Huges = 36,000 / 2,484,472 = ~0.01 Pets. Expected Shinies at 1 in 2,000 = 36,000 / 2,000 = ~18 Pets.',
+        result: '1 in 2,484,472 Huge Odds | ~0.01 Expected Huges | ~18 Expected Shinies',
+        takeaway: 'Short 10-hour sessions give only ~1% chance of a Huge on average—treat Huge output as a multi-day marathon while collecting Shiny stat pets.'
+      },
+      {
+        title: 'Example 2: 48-Hour Weekend Marathon at 8,000 Eggs/Hour with Shiny Hunter',
+        scenario: 'Scaling up to 8,000 eggs per hour over 48 hours with Huge Hunter, Lucky Bargain, and Shiny Hunter (+60%) active.',
+        inputValues: { 'Eggs / Hour': '8,000', 'Duration': '48 Hours', 'Boosts': 'Huge Hunter + Lucky Bargain + Shiny Hunter' },
+        calculation: 'Total Eggs = 8,000 × 48 = 384,000 eggs. Huge Odds remain 1 in 2,484,472 -> Expected Huges = 384,000 / 2,484,472 = ~0.15 Pets. Shiny Odds drop from 1 in 2,000 to round(2,000 / 1.60) = 1 in 1,250 -> Expected Shinies = 384,000 / 1,250 = ~307.2 Pets.',
+        result: '384,000 Eggs | ~0.15 Expected Huges | ~307.2 Expected Shinies (1 in 1,250)',
+        takeaway: 'Shiny Hunter shrinks Shiny odds by 37.5% (2,000 down to 1,250), adding ~115 extra Shiny pets across a 48-hour weekend run.'
+      }
+    ];
+  }
+
+  if (slug === 'ps99-rap-tracker') {
+    return [
+      {
+        title: 'Example 1: Comparing Titanic RAP Trends Under the Titanic Pets Tab',
+        scenario: 'A trader checks the Titanic Pets category tab before negotiating a Titanic swap in the Trading Plaza.',
+        inputValues: { 'Selected Tab': 'Titanic Pets', 'Items Checked': 'Titanic Dominus Astra, Titanic Hubert, Titanic Jelly Cat' },
+        calculation: 'The sample index lists Titanic Dominus Astra at 12.2B RAP (10/10 demand, Rising), Titanic Hubert at 9.5B RAP (9.5/10 demand, Stable), and Titanic Jelly Cat at 6.1B RAP (8/10 demand, Dropping), exported cleanly via Copy RAP Manifest.',
+        result: 'Astra: 12.2B (Rising) | Hubert: 9.5B (Stable) | Jelly Cat: 6.1B (Dropping)',
+        takeaway: 'Because sample Plaza RAP lags live auction booths, confirm live terminal sales whenever a Titanic shows a Dropping trend.'
+      },
+      {
+        title: 'Example 2: Benchmarking Farming Enchants vs Entry Huges',
+        scenario: 'A player deciding between buying an endgame Enchant or multiple Huge Happy Rocks switches between the Enchants and Huge Pets tabs.',
+        inputValues: { 'Tabs Compared': 'Enchants vs Huge Pets', 'Reference Items': 'Chest Mimic Enchant, Huge Hunter Enchant, Huge Happy Rock' },
+        calculation: 'Under Enchants, Chest Mimic Enchant sits at 730M RAP (10/10 demand, Rising) versus Huge Hunter Enchant at 44M RAP (7.8/10 demand, Dropping). Under Huge Pets, Huge Happy Rock sits at 66M RAP (7.5/10 demand, Stable), meaning 1 Chest Mimic equals roughly 11 Huge Happy Rocks in sample RAP.',
+        result: 'Chest Mimic: 730M RAP (Rising) ≈ 11× Huge Happy Rock (66M RAP, Stable)',
+        takeaway: 'Tracking demand scores alongside RAP separates liquid staples (Chest Mimic, Super Magnet) from softening books like Huge Hunter.'
+      }
+    ];
+  }
+
+  if (slug === 'ps99-clan-battle-calculator') {
+    return [
+      {
+        title: 'Example 1: Default Top 10 Clan Battle Push (50 Members, 3 Days Left)',
+        scenario: 'A 50-member clan sits at 1,250,000 points aiming for 5,000,000 points (Top 10 tier) with 3 days remaining, while you farm Chest Mimic 6 hrs/day with VIP & Super Drops.',
+        inputValues: { 'Members': '50', 'Current → Target': '1,250,000 → 5,000,000', 'Days Left': '3', 'Method': 'Chest Mimic + Passes (67,500 pts/hr)' },
+        calculation: 'Points Needed = 5,000,000 - 1,250,000 = 3,750,000. Per-Member Quota = ceil(3,750,000 / 50) = 75,000 pts total (25,000 pts/day). At 45,000 × 1.5 = 67,500 pts/hr, quota requires 75,000 / 67,500 = 1.1 hours total. Your 6 hrs/day × 3 days = 1,215,000 pts (24.3% of the 5M goal).',
+        result: '75,000 pts/member (25,000/day, 1.1 hrs total) | Your pace: 1,215,000 pts (✅ Quota Met)',
+        takeaway: 'At 67,500 pts/hr, an hour of Chest Mimic farming covers an entire member quota—one active carrier can cover multiple slacking slots.'
+      },
+      {
+        title: 'Example 2: Pushing #1 Global Leaderboard (40 Members, 4 Days Left, Boss Arena)',
+        scenario: 'A 40-member clan at 3,000,000 points targets 15,000,000 points over 4 days while you grind Boss Arena (30k base × 1.5 Passes = 45,000 pts/hr) for 4 hours/day.',
+        inputValues: { 'Members': '40', 'Current → Target': '3,000,000 → 15,000,000', 'Days Left': '4', 'Method': 'Boss Arena + Passes (45,000 pts/hr)' },
+        calculation: 'Points Needed = 12,000,000. Per-Member Quota = ceil(12,000,000 / 40) = 300,000 pts (75,000 pts/day). Hours Needed = 300,000 / 45,000 = 6.7 hrs total. Your 4 hrs/day × 4 days = 720,000 pts (4.8% of the 15M goal).',
+        result: '300,000 pts/member (75,000/day, 6.7 hrs) | Your pace: 720,000 pts (✅ Quota Met)',
+        takeaway: 'Shrinking an active roster from 50 to 40 raises per-member daily targets by 25%, making full 50-slot participation critical in #1 races.'
+      }
+    ];
+  }
+
+  // 5. Fortnite XP / Battle Pass / Level / XP Required Calculators (matched to exact component math)
   if (slug === 'fortnite-xp-calculator') {
     return [
       {
-        title: 'Example 1: Level 1 to Level 100 Battle Pass Daily Target Pacing',
-        scenario: 'A player starts a new 70-day Fortnite season and wants to reach Level 100 for all Battle Pass cosmetics before season end.',
-        inputValues: { 'Target Level': '100', 'Days Remaining': '70 days', 'XP per Level': '80,000 XP' },
-        calculation: 'Total XP Required = (100 - 1) × 80,000 = 7,920,000 XP. Daily Target = 7,920,000 ÷ 70 = 113,142 XP per day (~1.4 levels daily).',
-        result: 'Daily XP Target: 113,143 XP (Completing 3 Daily Match Quests + 20 mins Creative)',
-        takeaway: 'Achieving the 3 Daily Match Quests awards 60,000 XP instantly, leaving only 53,000 XP from regular battle royale or creative play.'
+        title: 'Example 1: Default Level 45 to Level 100 Grind Routine',
+        scenario: 'A player at Level 45 wants to reach Level 100 by completing 3 Daily Match Quests, 5 remaining Weekly Quests, and 1 hour of Creative daily.',
+        inputValues: { 'Current → Target Level': '45 → 100 (+55 Lvls)', 'Daily Match Quests': '3 / day', 'Weekly Quests Left': '5 quests', 'Creative Time': '1 hr / day' },
+        calculation: 'Total XP = 55 × 80,000 = 4,400,000 XP. Net XP after Weekly Quests (5 × 10,000 = 50,000) = 4,350,000 XP. Daily Income = (3 × 1,000 + 20,000 bonus) + 200,000 Creative = 223,000 XP/day → 4,350,000 ÷ 223,000 = 19.5 days (or 294 BR matches at 15k XP/match).',
+        result: '19.5 Days Needed (4,350,000 Net XP @ 223,000 XP/day · ~294 BR Matches)',
+        takeaway: 'Your first Daily Match Quest unlocks a +20,000 XP daily bonus (23,000 XP total for 3 quests), pairing cleanly with 1–2 hours of Creative XP.'
       },
       {
-        title: 'Example 2: Reaching Level 200 for All Bonus Super Styles',
-        scenario: 'A dedicated player wants the glowing Super Level Styles at Level 200 with 30 days left in the season while currently at Level 95.',
-        inputValues: { 'Current Level': '95', 'Target Level': '200', 'Days Left': '30 days' },
-        calculation: 'Remaining Levels = 105 levels. XP needed = 105 × 80,000 = 8,400,000 XP. Daily pacing = 8,400,000 ÷ 30 = 280,000 XP per day (3.5 levels/day).',
-        result: 'Daily XP Target: 280,000 XP / day',
-        takeaway: 'Utilize LEGO Fortnite sandbox AFK XP and Fortnite Festival jam stages to earn up to 400,000 passive XP per day.'
-      },
-      {
-        title: 'Example 3: Planning the Final 10 Levels of the Season',
-        scenario: 'A player is at Level 90 and wants to reach Level 100 before the season ends.',
-        inputValues: { 'Current Level': '90', 'Target Level': '100', 'XP per Level': '80,000', 'Daily XP Earned': '50,000' },
-        calculation: 'Levels remaining = 100 − 90 = 10. Total XP needed = 10 × 80,000 = 800,000 XP. Days needed = 800,000 ÷ 50,000 = 16 days.',
-        result: '800,000 XP total — about 16 days at 50,000 XP per day',
-        takeaway: 'Work backwards from the season end date: if fewer than 16 days remain, add XP sources (Creative maps, LEGO/Festival passive XP) or the target level will be missed.'
+        title: 'Example 2: Level 95 to Level 200 Bonus Rewards With Capped Creative XP',
+        scenario: 'A player pushes from Level 95 to Level 200 while clearing 10 Weekly Quests, 3 Daily Match Quests, and 2 Creative hours per day.',
+        inputValues: { 'Current → Target Level': '95 → 200 (+105 Lvls)', 'Daily / Weekly Quests': '3 Daily, 10 Weekly', 'Creative Time': '2 hrs / day (400k cap)' },
+        calculation: 'Total XP = 105 × 80,000 = 8,400,000 XP; Net XP = 8,400,000 − (10 × 10,000) = 8,300,000 XP. Daily Income = 23,000 + min(400,000, 2 × 200,000) = 423,000 XP/day → 8,300,000 ÷ 423,000 = 19.6 days (560 BR matches total).',
+        result: '19.6 Days Needed (8,300,000 Net XP @ 423,000 XP/day · ~560 BR Matches)',
+        takeaway: 'Creative income caps at 400,000 XP per day (2 hours in the calculator model), so adding playtime past the cap yields no extra daily XP.'
       }
     ];
   }
@@ -3418,17 +4060,17 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
         title: 'Example 1: Mid-Season Battle Pass Pacing Toward Level 200 Super Styles',
         scenario: 'A player is at Level 95 with 30 days left in a 75-day Fortnite season and checks their daily level pacing for Level 200.',
         inputValues: { 'Current Level': '95', 'Target Level': '200', 'Days Remaining': '30 of 75 days' },
-        calculation: 'Expected Level Today = (45 ÷ 75) × 200 = Level 120 (25 levels behind). Required Daily Pace = (200 − 95) ÷ 30 = 3.5 levels/day (280,000 XP/day).',
-        result: 'Behind Pace by 25 Levels · Need 3.5 Levels / Day (280,000 XP)',
+        calculation: 'Expected Level Today = round(1 + (45 ÷ 75) × (200 − 1)) = round(120.4) = Level 120 (25 levels behind). Required Daily Pace = (200 − 95) ÷ 30 = 3.50 levels/day (280,000 XP/day).',
+        result: 'Behind Pace by 25 Levels · Need 3.50 Levels / Day (280,000 XP)',
         takeaway: 'Stack Weekly Quests alongside daily Creative XP caps whenever your current level trails Expected Level Today.'
       },
       {
         title: 'Example 2: Checking Standard Tier 100 Trajectory on Day 25',
-        scenario: 'A casual player at Level 40 checks whether they are on track for Level 100 on Day 25 of a 75-day season.',
-        inputValues: { 'Current Level': '40', 'Target Level': '100', 'Season Progress': 'Day 25 of 75' },
-        calculation: 'Expected Level Today = (25 ÷ 75) × 100 = 33.3. Remaining Pace = (100 − 40) ÷ 50 = 1.2 levels/day (96,000 XP/day).',
-        result: 'Ahead by 6.7 Levels · Only 1.2 Levels / Day Needed',
-        takeaway: 'Staying above the linear season line early prevents late-season grind pressure.'
+        scenario: 'A casual player at Level 40 checks whether they are on track for Level 100 on Day 25 of a 75-day season (50 days remaining).',
+        inputValues: { 'Current Level': '40', 'Target Level': '100', 'Season Progress': 'Day 25 of 75 (50 left)' },
+        calculation: 'Expected Level Today = round(1 + (25 ÷ 75) × (100 − 1)) = 1 + 33 = Level 34 (6 levels ahead). Remaining Pace = (100 − 40) ÷ 50 = 1.20 levels/day (96,000 XP/day).',
+        result: 'Ahead by 6 Levels · Only 1.20 Levels / Day Needed (96,000 XP)',
+        takeaway: 'Staying above the linear Level-1-to-Target line early prevents late-season grind pressure.'
       }
     ];
   }
@@ -3437,19 +4079,19 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     return [
       {
         title: 'Example 1: Converting 4,425,000 Total Season XP into Exact Level',
-        scenario: 'A player checks their exact Fortnite season level, remainder progress, and Battle Stars earned from 4,425,000 cumulative XP.',
+        scenario: 'A player checks their exact Fortnite season level, bar completion percentage, and XP left to rank up from 4,425,000 cumulative XP.',
         inputValues: { 'Total Season XP': '4,425,000 XP', 'XP Per Level': '80,000 XP' },
-        calculation: 'Current Level = floor(4,425,000 ÷ 80,000) + 1 = 55 + 1 = Level 56. Remainder = 4,425,000 mod 80,000 = 25,000 XP (31.25% to Lv 57); XP to Next = 55,000 XP; Battle Stars = 55 × 5 = 275.',
-        result: 'Level 56 (31.25%) · 55,000 XP to Lv 57 · 275 Battle Stars',
-        takeaway: 'Every 80,000 XP milestone adds +1 season level and +5 Battle Stars uniformly from Level 1 to Level 1000.'
+        calculation: 'Exact Level = floor(4,425,000 ÷ 80,000) + 1 = 55 + 1 = Level 56. Remainder = 4,425,000 mod 80,000 = 25,000 XP (31.3% complete); XP to Next Level = 80,000 − 25,000 = 55,000 XP (+55 Levels Completed).',
+        result: 'Level 56 (31.3%) · 55,000 XP to Lv 57 · +55 Levels Completed',
+        takeaway: 'Because Level 1 begins at 0 XP, every full 80,000 XP interval completed advances your season rank by +1.'
       },
       {
-        title: 'Example 2: Verifying Level 101 & Battle Star Total at 8,000,000 XP',
+        title: 'Example 2: Verifying Level 101 Threshold at 8,000,000 XP',
         scenario: 'Checking cumulative rank progress once a player crosses 8,000,000 season XP.',
         inputValues: { 'Total Season XP': '8,000,000 XP', 'XP Per Level': '80,000 XP' },
-        calculation: 'Level = floor(8,000,000 ÷ 80,000) + 1 = 100 + 1 = Level 101. Remainder = 0 XP. Battle Stars unlocked = 100 × 5 = 500 Stars.',
-        result: 'Level 101 · 80,000 XP to Lv 102 · 500 Battle Stars',
-        takeaway: 'Crossing 7,920,000 XP reaches Level 100 (all main Battle Pass pages), while 8,000,000 XP begins Bonus Rewards.'
+        calculation: 'Exact Level = floor(8,000,000 ÷ 80,000) + 1 = 100 + 1 = Level 101. Remainder = 0 XP (0.0% progress); XP to Lv 102 = 80,000 XP (+100 Levels Completed).',
+        result: 'Level 101 (0.0%) · 80,000 XP to Lv 102 · +100 Levels Completed',
+        takeaway: 'Crossing 7,920,000 XP unlocks Level 100 (99 level-ups), while hitting 8,000,000 XP enters Level 101.'
       }
     ];
   }
@@ -3460,39 +4102,193 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
         title: 'Example 1: Calculating Exact XP & Matches from Level 50 to Level 100',
         scenario: 'A player at Level 50 wants to know how many Battle Royale matches or Creative hours are needed to reach Level 100.',
         inputValues: { 'Start Level': '50', 'End Level': '100', 'XP Per Level': '80,000 XP' },
-        calculation: 'Delta XP = (100 − 50) × 80,000 = 4,000,000 XP. BR Matches (~15k XP/match) = ceil(4,000,000 ÷ 15,000) = 267 matches. Creative Hours = 4,000,000 ÷ 240,000 = 16.67 hours.',
+        calculation: 'Delta XP = (100 − 50) × 80,000 = 4,000,000 XP. BR Matches (~15k XP/match) = ceil(4,000,000 ÷ 15,000) = 267 matches. Creative Hours = (4,000,000 ÷ 240,000).toFixed(1) = 16.7 hours.',
         result: '4,000,000 XP Needed (~267 BR Matches or 16.7 Creative Hours)',
-        takeaway: 'Combining Story and Weekly quests (25k–40k XP each) sharply cuts the raw match count required.'
+        takeaway: 'Combining Weekly Quests (10k XP each) and 23k Daily Quest bonuses sharply cuts raw BR match requirements.'
       },
       {
         title: 'Example 2: Bridging the Final 25 Levels (175 → 200)',
         scenario: 'Estimating the remaining grind between Level 175 and the Level 200 Super Styles cap.',
         inputValues: { 'Start Level': '175', 'End Level': '200' },
-        calculation: 'Delta XP = (200 − 175) × 80,000 = 2,000,000 XP. Equivalent to ceil(2,000,000 ÷ 15,000) = 134 matches or 8.33 Creative hours.',
+        calculation: 'Delta XP = (200 − 175) × 80,000 = 2,000,000 XP. Equivalent to ceil(2,000,000 ÷ 15,000) = 134 matches or (2,000,000 ÷ 240,000).toFixed(1) = 8.3 Creative hours.',
         result: '2,000,000 XP Needed (~134 BR Matches or 8.3 Creative Hours)',
         takeaway: 'Use daily 400k Creative XP resets across 5 days to clear the final 25 levels without burnout.'
       }
     ];
   }
 
-  // 5b. Fortnite eDPI & Pro Sensitivity Calculator (exact slug only)
+  // 5b. Fortnite Cross-Game & Combat/Utility Tools (exact slugs)
+  if (slug === 'fortnite-sensitivity-converter') {
+    return [
+      {
+        title: 'Example 1: Converting Valorant 0.35 @ 800 DPI to Fortnite',
+        scenario: 'A Valorant player running 0.35 sensitivity at 800 DPI ports their exact 360° mousepad distance into Fortnite at 800 DPI.',
+        inputValues: { 'Source Game & Sens': 'Valorant @ 0.35', 'Source / Target DPI': '800 → 800 DPI', 'Target Game': 'Fortnite (Yaw 0.005555)' },
+        calculation: 'Degrees/count = 0.35 × 0.07 = 0.0245°. Physical 360° = (360 ÷ (0.0245 × 800)) × 2.54 = 46.7 cm (18.4 in). Target Fortnite % = 0.0245 ÷ 0.005555 = 4.41% (35.3 eDPI).',
+        result: '4.41% Fortnite Sensitivity (46.7 cm / 360° · 35.3 eDPI)',
+        takeaway: 'Using angular yaw preserves identical physical mousepad travel per 360° turn across shooters.'
+      },
+      {
+        title: 'Example 2: Converting CS2 1.20 @ 800 DPI to Fortnite @ 1600 DPI',
+        scenario: 'A CS2 player upgrades to 1600 DPI while keeping the exact same turn distance in Fortnite.',
+        inputValues: { 'Source Game & Sens': 'CS2 @ 1.20', 'Source / Target DPI': '800 → 1600 DPI', 'Target Game': 'Fortnite' },
+        calculation: 'CS2 degrees/count = 1.20 × 0.022 = 0.0264° (43.3 cm/360°). Halving counts needed at 1600 DPI gives (360 ÷ ((360 ÷ (0.0264 × 800)) × 1600)) ÷ 0.005555 = 2.38% (38.0 eDPI).',
+        result: '2.38% Fortnite Sensitivity @ 1600 DPI (43.3 cm / 360°)',
+        takeaway: 'Doubling mouse DPI from 800 to 1600 automatically halves your target percentage so cm/360 stays locked.'
+      }
+    ];
+  }
+
   if (slug === 'fortnite-edpi-calculator') {
     return [
       {
         title: 'Example 1: Matching Pro Player eDPI with Custom Mouse DPI',
-        scenario: 'A player has an 800 DPI mouse and wants to match professional player Peterbot\'s 48 eDPI setting.',
+        scenario: 'A player has an 800 DPI mouse and wants to match professional player Bugha\'s 48 eDPI setting.',
         inputValues: { 'Mouse Hardware DPI': '800 DPI', 'Target eDPI': '48.0' },
-        calculation: 'In-Game Sensitivity = Target eDPI ÷ Hardware DPI = 48.0 ÷ 800 = 0.060 (6.0% in Fortnite settings).',
+        calculation: 'In-Game Sensitivity % = (Target eDPI ÷ Hardware DPI) × 100 = (48.0 ÷ 800) × 100 = 6.0% X/Y (40.5 cm / 360°).',
         result: 'Fortnite In-Game Sensitivity: 6.0% (X and Y Axis)',
-        takeaway: 'Standardizing your eDPI between 40 and 64 provides the ideal balance between shotgun flick speed and assault rifle tracking accuracy.'
+        takeaway: 'Keeping eDPI inside the 45–75 Pro Meta band balances fast box-fight edits with steady shotgun flick accuracy.'
       },
       {
         title: 'Example 2: Checking Aggressive Box-Fight Sensitivity (Clix Benchmark)',
         scenario: 'A player running 800 DPI with 8.5% in-game X/Y sensitivity compares their effective DPI against FNCS aggressive benchmark settings.',
         inputValues: { 'Mouse Hardware DPI': '800 DPI', 'In-Game Sensitivity': '8.5%' },
-        calculation: 'eDPI = 800 × (8.5 ÷ 100) × 10 = 68.0 eDPI (matches Clix\'s 8.5% @ 800 DPI benchmark).',
-        result: 'Effective DPI: 68.0 eDPI (Upper-Meta Hybrid Aim)',
-        takeaway: 'Higher eDPI values between 60 and 75 accelerate fast 180-degree edit turns while staying within the 45–75 pro meta window.'
+        calculation: 'eDPI = 800 × (8.5 ÷ 100) = 68.0 eDPI; 360° Distance = (360 ÷ (8.5 × 0.005555 × 800)) × 2.54 = 24.2 cm.',
+        result: '68.0 eDPI (Medium Pro Meta · 24.2 cm / 360°)',
+        takeaway: 'Higher eDPI values toward 68–75 accelerate 180-degree edit turns while staying below High Wrist Aim (>75).'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: Legendary Thunder Pump Headshot vs. 200 EHP Build Target',
+        scenario: 'Evaluating a point-blank headshot from the Legendary Thunder Pump Shotgun against a full-shield Build opponent (200 EHP).',
+        inputValues: { 'Weapon': 'Thunder Pump Shotgun (Legendary)', 'Placement': 'Headshot (1.6×)', 'Target EHP': '200 (100 HP + 100 Shield)' },
+        calculation: 'Hit Damage = round(113 × 1.6) = 181 dmg. Hits to Kill = ceil(200 ÷ 181) = 2 hits. TTK = (2 − 1) ÷ 0.8 = 1.25s; Headshot DPS = round(181 × 0.8) = 145 DPS.',
+        result: '181 Damage · 2 Hits to Eliminate · 1.25s TTK (145 DPS)',
+        takeaway: 'Because a 181 headshot leaves a 200-EHP opponent at 19 HP, pairing a Pump headshot with a quick SMG swap beats waiting 1.25s for the second pump shell.'
+      },
+      {
+        title: 'Example 2: Legendary Crown Holder AR Body Shots in Zero Build (250 EHP)',
+        scenario: 'Testing body-shot eliminations with the Legendary Crown Holder AR against a Zero Build player with full 50 Overshield.',
+        inputValues: { 'Weapon': 'Crown Holder AR (Legendary)', 'Placement': 'Body Shot (1.0×)', 'Target EHP': '250 (Zero Build)' },
+        calculation: 'Hit Damage = 43 dmg; DPS = round(43 × 4.0) = 172 DPS. Hits = ceil(250 ÷ 43) = 6 shots (0 reloads in 27-rd mag). TTK = (6 − 1) ÷ 4.0 = 1.25s.',
+        result: '43 Damage · 6 Hits · 1.25s TTK (172 DPS)',
+        takeaway: 'Zero Build\'s +50 Overshield increases elimination shots required cleanly, making magazine size and sustained accuracy critical.'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-fall-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: 4-Tile Ranked Drop With No Low-Gravity Buff',
+        scenario: 'A builder drops off a 4-tile structure wall in Ranked Battle Royale with no Glider Redeploy, Flowberry, or water below.',
+        inputValues: { 'Fall Height': '4 Build Tiles (20.5m)', 'Lobby Mode': 'Ranked BR', 'Immunity Buffs': 'None' },
+        calculation: 'Height = 4 × 5.12 = 20.48m (inside 15m–30m curve). Damage = round(10 + ((20.48 − 15.0) ÷ 15.0) × 90) = round(42.88) = 43 HP Damage (57 HP remaining).',
+        result: '43 Fall Damage Taken (57 HP Left · Non-Lethal)',
+        takeaway: 'Fall damage bypasses Shields and Overshield completely, so taking 43 HP damage at low health can still knock you.'
+      },
+      {
+        title: 'Example 2: 6-Tile Drop in Ranked vs. Unranked Pubs (v40.40)',
+        scenario: 'Comparing the same 6-tile fall between Ranked Battle Royale and Unranked Pubs.',
+        inputValues: { 'Fall Height': '6 Build Tiles (30.7m)', 'Modes Compared': 'Ranked vs. Unranked (v40.40)', 'Immunity Buffs': 'None' },
+        calculation: 'Height = 6 × 5.12 = 30.72m (>30m). Raw Damage = round(100 + (30.72 − 30.0) × 12) = 109 HP → Fatal Elimination in Ranked; capped at 99 Dmg (1 HP left) in Unranked.',
+        result: '109 Dmg (Fatal) in Ranked · 99 Dmg (1 HP Saved) in Unranked',
+        takeaway: 'Keep falls under 15.0m (under 3 wall tiles) for zero damage or carry Flowberry/Shockwave utility when contesting height in Ranked.'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-distance-calculator') {
+    return [
+      {
+        title: 'Example 1: Rotating 850 Meters From Storm Edge to Safe Zone',
+        scenario: 'Comparing on-foot rotation speed versus a boosted Whiplash Sports Car across an 850-meter mid-game map rotation.',
+        inputValues: { 'Rotation Distance': '850 Meters (~166 Build Tiles)', 'Modes Compared': 'Standard Jog, Run+Sprint Avg, Whiplash Boost' },
+        calculation: 'Standard Jog = 850 ÷ 5.48 = 155.1s (2m 35s). Run+Sprint Avg = 850 ÷ 6.47 = 131.4s (2m 11s). Whiplash Boost = 850 ÷ 24.5 = 34.7s.',
+        result: '34.7s (Whiplash Boost) vs. 2m 11s (Sprint-Jog Mix) vs. 2m 35s (Jog)',
+        takeaway: 'A boosted Whiplash Sports Car clears an 850m rotation nearly 4× faster than continuous sprint-jog management.'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-session-timer') {
+    return [
+      {
+        title: 'Example 1: Tracking Storm Phase 2 Transition & Reboot Card Window',
+        scenario: 'Monitoring cumulative storm circle elapsed time and a teammate\'s Reboot Card expiration window during a match.',
+        inputValues: { 'Phase 1 Duration': '110s wait + 85s shrink (1 DPS)', 'Phase 2 Duration': '60s wait + 90s shrink (1 DPS)', 'Reboot Card Timer': '270 seconds (04:30)' },
+        calculation: 'Phase 1 ends at 110 + 85 = 195s (03:15). Phase 2 finishes at 195 + 60 + 90 = 345s (05:45), keeping 1 DPS until Phase 6 (2 DPS). Reboot Card expires in 270s (04:30).',
+        result: 'Phase 2 Shrink Ends at 05:45 • Reboot Card Window = 04:30 (270s)',
+        takeaway: 'Early storm phases (1–5) deal only 1 DPS, giving squads time to recover a 270-second Reboot Card safely before Phase 6 jumps to 2 DPS.'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-vbucks-usd-calculator') {
+    return [
+      {
+        title: 'Example 1: Pricing a 2,400 V-Bucks Bundle vs. Custom 1,500 V-Bucks Skin',
+        scenario: 'Comparing an exact 2,400 V-Bucks pack against the equivalent dollar cost of a 1,500 V-Bucks Epic outfit.',
+        inputValues: { 'Pack Match': '2,400 V-Bucks', 'Custom Skin Cost': '1,500 V-Bucks' },
+        calculation: '2,400 V-Bucks matches the official $22.99 bundle (3.0 Battle Passes @ 800 ea). For 1,500 V-Bucks: Standard 800-pack rate = (1,500 ÷ 800) × $8.99 = $16.86 USD vs. Bulk 12,500 rate = (1,500 ÷ 12,500) × $89.99 = $10.80 USD.',
+        result: '2,400 Pack = $22.99 USD • 1,500 Skin = $16.86 Std / $10.80 Bulk',
+        takeaway: 'Purchasing the 12,500 V-Bucks pack drops per-V-Buck cost from $0.01124 to $0.00720 (36% savings per skin).'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-weapon-dps-calculator') {
+    return [
+      {
+        title: 'Example 1: Default Assault Rifle vs. Rapid SMG Across Burst & Sustained DPS',
+        scenario: 'Comparing the default Example Assault Rifle (35 dmg, 5.5 RPS, 30 mag, 2.0s reload) against the Example Rapid SMG (19 dmg, 10.0 RPS, 30 mag, 1.9s reload).',
+        inputValues: { 'Weapon A (AR)': '35 Dmg · 5.5 RPS · 30 Mag · 2.0s', 'Weapon B (SMG)': '19 Dmg · 10.0 RPS · 30 Mag · 1.9s' },
+        calculation: 'AR DPS = 35 × 5.5 = 192.5 (Sustained = 1,050 ÷ (29÷5.5 + 2.0) = 144.4 DPS; 200 HP TTK = 5 ÷ 5.5 = 0.91s). SMG DPS = 19 × 10.0 = 190.0 (Sustained = 570 ÷ (2.9 + 1.9) = 118.8 DPS; 200 HP TTK = 10 ÷ 10.0 = 1.00s).',
+        result: 'AR Wins: 192.5 vs 190.0 DPS • 144.4 vs 118.8 Sustained • 0.91s vs 1.00s (200 HP)',
+        takeaway: 'A slightly faster-emptying SMG loses sustained DPS once a full magazine reload is factored in.'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-storm-survival-timer') {
+    return [
+      {
+        title: 'Example 1: 100 HP + 1 Medkit Inside a Late 5-DPS Storm Circle',
+        scenario: 'Checking how long 100 HP plus 1 Medkit lasts inside a 5 DPS late storm circle and how far you can sprint.',
+        inputValues: { 'Current Health / Shield': '100 HP / 50 Shield', 'Heals': '1 Medkit (10s cast)', 'Storm DPS': '5 DPS' },
+        calculation: 'Storm ignores Shield (No-Heal = 100 ÷ 5 = 20.0s). A 10s Medkit takes 50 storm damage; triggering at 55 HP finishes at 5 HP and restores +95 HP → 195 Total White HP = 195 ÷ 5 = 39.0s (213.7m run / 288.2m sprint).',
+        result: '39.0s Survival With 1 Medkit (vs. 20.0s No-Heal) • 288.2m Sprint Range',
+        takeaway: 'Start your Medkit early enough so white HP stays strictly above (10 × Storm DPS) throughout the 10-second channel.'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-build-materials-calculator') {
+    return [
+      {
+        title: 'Example 1: Budgeting a 10-Level 1×1 Tower (Balanced Split @ 150 Mats/Min)',
+        scenario: 'Planning piece counts, stack caps, and farming time for 10 levels of 1×1 Towers (4 walls + 1 ramp + 1 floor per level).',
+        inputValues: { 'Preset Structure': '10 × 1×1 Tower Levels (60 pieces)', 'Split Strategy': 'Balanced', 'Harvesting Rate': '150 mats/min' },
+        calculation: 'Total Materials = 60 pieces × 10 mats = 600 mats (1.20 of a 500-stack: 1 full + 100 rem). Balanced Split = 200 Wood / 200 Brick / 200 Metal (40% cap each). Farm Time = 600 ÷ 150 = 4.0 min.',
+        result: '600 Total Mats (200 Wood / 200 Brick / 200 Metal) • 4.0 Min Farm Time',
+        takeaway: 'Splitting 600 materials evenly across Wood, Brick, and Metal keeps every type well inside the 500-per-material Competitive cap.'
+      }
+    ];
+  }
+
+  if (slug === 'fortnite-first-shot-bloom-calculator') {
+    return [
+      {
+        title: 'Example 1: 35-Meter AR Engagement (Standing Hip-Fire vs FSA Reset)',
+        scenario: 'Comparing bullet spread cone and hit probability on an enemy player (0.40m torso radius) at 35 meters with an Assault Rifle under rapid hip-fire (1.5° cone) versus First Shot Accuracy (0.0° cone after 0.30s pause).',
+        inputValues: { 'Engagement Distance': '35 meters', 'Target Hitbox': 'Player Body (0.40m radius)', 'Stance Spread': 'Standing Hip-Fire (1.5° angle)' },
+        calculation: 'Spread Radius = 35 × tan(1.5°) = 0.916m (1.83m cone diameter). Because spread radius exceeds target radius (0.40m), Hit Probability = (0.40 ÷ 0.916)² × 100% = 19.1%. Pausing 0.30s collapses cone to 0.0°, yielding 100.0% pinpoint accuracy.',
+        result: '1.83m Spread Diameter · 19.1% Hip-Fire Hit Chance (100% with FSA)',
+        takeaway: 'At 35 meters, hip-firing wastes over 80% of bullets into surrounding air; crouching and pausing 0.30s guarantees a 100% hit rate.'
       }
     ];
   }
@@ -4211,6 +5007,19 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
+  if (slug === 'pokemon-go-raid-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: 3-Trainer Tier 5 Legendary Raid (Best Friends + Mega Boost)',
+        scenario: 'Simulating Time-To-Win against a Tier 5 Legendary Raid Boss (15,000 HP, 300-second timer) with 3 trainers averaging 32 base DPS each, Best Friend damage bonus (+10%), and an active off-type Mega boost (+10% for teammates).',
+        inputValues: { 'Raid Tier': 'Tier 5 (15,000 HP • 300s timer)', 'Party Size': '3 Trainers', 'Trainer DPS': '32 base DPS', 'Buffs': 'Best Friend (1.10×) + Mega (1.10×)' },
+        calculation: 'Base Single DPS = 32 × 1.10 = 35.2 DPS. Total Team DPS = 35.2 × (1 + 2 × 1.10) = 35.2 × 3.2 = 112.64 DPS. Time-To-Win = round(15,000 ÷ 112.64) = 133 seconds. Victory margin: 167 seconds remaining on clock.',
+        result: '133s Time-To-Win (167s Left • Victory) · Min 2 Trainers Required',
+        takeaway: 'Combining Best Friend (+10%) and Mega buffs allows a 3-trainer lobby to clear a 5-star Legendary in under half the allowed time.'
+      }
+    ];
+  }
+
   if (slug === 'pokemon-go-catch-cp-calculator') {
     return [
       {
@@ -4237,16 +5046,120 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
     ];
   }
 
-  // 7. Palworld Breeding / Reverse Breeding / Path Finder / Condensation (per-slug unique ex1)
+  if (slug === 'pokemon-go-buddy-distance-calculator') {
+    return [
+      {
+        title: 'Example 1: Walking a 5km Pseudo-Legendary with Poffin Excited Mode',
+        scenario: 'Walking a pseudo-legendary buddy (Beldum, 5 km base tier) to earn 50 candies with a Poffin fed (Excited mode ON, halves distance to 2.5 km/candy) at Level 31+ (75% XL drop rate).',
+        inputValues: { 'Base Distance': '5 km tier', 'Candies Needed': '50 candies', 'Poffin Mode': 'Active (2.5 km/cycle)', 'Buddy Level': 'Level 31+ (75% XL rate)' },
+        calculation: 'Total Distance = 50 × 2.5 km = 125 km. At a 10 km/day walking pace, target requires ceil(125 ÷ 10) = 13 days. Completing 50 walk cycles at 75% Candy XL drop rate yields approximately 50 × 0.75 = 37 Candy XL.',
+        result: '125 km Total Walking Distance (13 Days @ 10 km/day) · ~37 Candy XL Generated',
+        takeaway: 'Feeding a Poffin halves walking distance while maintaining the 75% Candy XL drop rate on buddies powered past Level 31.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-mega-energy-calculator') {
+    return [
+      {
+        title: 'Example 1: Charizard Initial Mega Unlock and Cooldown Reduction',
+        scenario: 'Budgeting initial Mega Evolution and daily cooldown progression for Charizard (200 base Mega Energy) to reach Mega Level 3.',
+        inputValues: { 'Initial Unlock Cost': '200 Mega Energy', 'Target Tier': 'Mega Level 3 (30 Mega Evolutions)', 'Buddy Walking': '3 km family cycle' },
+        calculation: 'Initial unlock requires 200 Mega Energy (earned via 1 Mega Raid ~200 energy). Once unlocked, walking Charizard awards 5 Mega Energy per km (15 energy per 3 km cycle). Reaching Mega Level 3 takes 30 evolutions; free evolution cooldown shrinks from 7 days (Base) to 5 days (Level 2) and down to 3 days (Level 3).',
+        result: '200 Initial Mega Energy · 15 Energy per 3 km Walk · 3-Day Free Cooldown at Max Level',
+        takeaway: 'You only need to raid once for initial energy; subsequent mega evolutions can be sustained entirely by walking any family member for 5 energy per km.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-catch-rate-calculator') {
+    return [
+      {
+        title: 'Example 1: Tier 5 Raid Boss Catch Odds (Golden Razz + Excellent Curveball)',
+        scenario: 'Calculating single-throw and 10-ball catch probability for a Level 20 Legendary Raid Boss (2% Base Catch Rate, CPM = 0.5974) with Premier Ball, Golden Razz Berry, Curveball, Excellent Throw, and dual Platinum Medals.',
+        inputValues: { 'BCR': '2% (0.02)', 'Level': '20 (CPM 0.5974)', 'Ball': 'Premier (1.0×)', 'Berry': 'Golden Razz (2.5×)', 'Throw': 'Excellent (1.85×)', 'Curve': 'Yes (1.7×)', 'Medal': 'Platinum (1.4×)' },
+        calculation: 'Total Multiplier = 1.0 × 2.5 × 1.85 × 1.7 × 1.4 = 11.0075. Base term = 1 - (1 - 0.02 ÷ (2 × 0.5974))^11.0075 = 1 - (0.98326)^11.0075 = 16.85% per throw. Cumulative 10-ball probability = 1 - (1 - 0.1685)^10 = 1 - (0.8315)^10 = 84.1%.',
+        result: '16.9% Catch Rate per Premier Ball · 84.1% Catch Probability over 10 Throws',
+        takeaway: 'Stacking Golden Razz, Excellent ring closure, and Platinum medals elevates a 2% base capture rate into an 84% secure capture over 10 Premier Balls.'
+      }
+    ];
+  }
+
+  if (slug === 'pokemon-go-trade-stardust-calculator') {
+    return [
+      {
+        title: 'Example 1: Unregistered Shiny Legendary Trade (Good Friends vs Best Friends)',
+        scenario: 'Comparing Stardust costs to trade an unowned Shiny Legendary Pokémon (e.g. Shiny Rayquaza new to recipient\'s Pokédex) at Good Friends versus Best Friends.',
+        inputValues: { 'Trade Category': 'Shiny / Legendary (New Pokédex Entry)', 'Comparison': 'Good Friends (1 Day) vs Best Friends (90 Days)' },
+        calculation: 'At Good Friends, an unregistered Shiny Legendary trade costs 1,000,000 Stardust. Reaching Best Friends applies a 96% discount, lowering the cost to 40,000 Stardust, saving 960,000 Stardust.',
+        result: '1,000,000 Stardust (Good Friends) → 40,000 Stardust (Best Friends) · 96% Discount',
+        takeaway: 'Waiting 90 days to achieve Best Friends saves 960,000 Stardust on unregistered Shiny or Legendary special trades.'
+      }
+    ];
+  }
+
+  if (slug === 'helldivers-2-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: Autocannon vs Automaton Hulk Eye Visor Breakpoint',
+        scenario: 'Calculating shots-to-kill and Time-to-Kill for the AC-8 Autocannon against an Automaton Hulk (1,500 base HP) targeting its glowing red eye visor weak spot (2.0× weak spot multiplier).',
+        inputValues: { 'Weapon': 'AC-8 Autocannon (420 damage, 220 RPM)', 'Target Enemy': 'Automaton Hulk (1,500 HP)', 'Hit Zone': 'Eye Visor (2.0× multiplier)' },
+        calculation: 'Weakspot Damage per Hit = 420 × 2.0 = 840 damage. Shots to Kill = ceil(1,500 ÷ 840) = 2 shots. Time to Kill = (2 - 1) ÷ (220 ÷ 60) = 1 ÷ 3.667 = 0.27 seconds.',
+        result: '2 Shots to Kill (840 Dmg/Shot) · 0.27s Precision Weak Spot TTK',
+        takeaway: 'Landing two direct Autocannon shells into a Hulk\'s eye visor neutralizes it in a fraction of a second, whereas hitting body armor requires dozens of rounds.'
+      }
+    ];
+  }
+
+  if (slug === 'helldivers-2-armor-calculator') {
+    return [
+      {
+        title: 'Example 1: Automaton Rocket Impact (Light Armor vs Heavy Fortified Armor)',
+        scenario: 'Simulating direct damage taken from an Automaton Rocket (200 raw explosive damage) comparing Light Armor (50 rating) versus Heavy Armor (150 rating) paired with the Fortified passive (+50% explosive mitigation).',
+        inputValues: { 'Incoming Attack': 'Automaton Rocket (200 explosive damage)', 'Candidate A': 'Light Armor (50 rating)', 'Candidate B': 'Heavy Fortified Armor (150 rating + 50% explosive resist)' },
+        calculation: 'Candidate A: Damage Factor = 100 ÷ (50 + 50) = 1.0; Damage Taken = 200 × 1.0 = 200 HP (instant death for 100 HP Helldiver). Candidate B: Damage Factor = 100 ÷ (150 + 50) = 0.50; Explosive mitigation = 0.50 × (1 - 0.50) = 0.25; Damage Taken = 200 × 0.25 = 50 HP.',
+        result: 'Light: 200 HP Taken (Fatal) · Heavy Fortified: 50 HP Taken (Survives at 50% Health)',
+        takeaway: 'Heavy armor with Fortified reduces 200-damage rocket hits down to 50 damage, allowing Helldivers to easily survive direct missile impacts.'
+      }
+    ];
+  }
+
+  if (slug === 'helldivers-2-stratagem-cooldown-calculator') {
+    return [
+      {
+        title: 'Example 1: Zero-Downtime Heavy Combo (Eagle 500KG + Orbital Precision Strike)',
+        scenario: 'Calculating rotational uptime and cycle times for an offensive combo of Eagle 500KG Bomb (2 charges with Expanded Weapons Bay, 150s rearm) and Orbital Precision Strike (base 100s, reduced to 90s with -10% Zero-G Breech Loading ship upgrade).',
+        inputValues: { 'Stratagem A': 'Eagle 500KG Bomb (2 uses, 150s rearm)', 'Stratagem B': 'Orbital Precision Strike (90s cooldown, 2s call-in)' },
+        calculation: 'Over a 10-minute (600s) engagement window, Orbital Precision Strike cycles 600 ÷ 90 = 6.67 times. Eagle 500KG executes 2 strikes per 150s rearm cycle (600 ÷ 150 = 4 full cycles = 8 bombs). Combined, the loadout delivers 14 high-explosive heavy strikes with an average of 1.4 offensive strikes ready at any given second.',
+        result: '14 Total Heavy Strikes per 10 Minutes · Zero Cooldown Gap Greater than 45 Seconds',
+        takeaway: 'Staggering Eagle rearm cycles with fast 90-second Orbital cooldowns eliminates downtime against continuous heavy armor spawns.'
+      }
+    ];
+  }
+
+  if (slug === 'helldivers-2-xp-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 20 to Level 50 Push (Diff 7 Blitz Operations with 4-Man Squad)',
+        scenario: 'Calculating missions and combat hours needed to advance from Level 20 to Level 50 (171,500 cumulative XP cap, 117,500 XP delta) running Difficulty 7 Suicide Mission Blitz operations with a full 4-player squad (+25% squad bonus).',
+        inputValues: { 'Current → Target Level': 'Level 20 (54,000 XP) → Level 50 (171,500 XP)', 'XP Delta': '117,500 XP', 'Mission Pace': '12-min Blitz on Diff 7 (~1,050 XP/mission with 4-player squad)' },
+        calculation: 'Missions Needed = ceil(117,500 ÷ 1,050) = 112 missions. Total In-Mission Time = 112 missions × 12 minutes = 1,344 minutes = 22.4 hours of combat operations.',
+        result: '112 Blitz Missions Required · 22.4 Total Combat Hours to Level 50',
+        takeaway: 'Speedrunning 12-minute Blitz missions with a coordinated 4-player squad cuts the leveling time to Level 50 down to approximately 22 hours.'
+      }
+    ];
+  }
+
+  // 7. Palworld Batch 1 (10 tools: Breeding, Reverse Breeding, Path Finder, IV, Damage, Capture, Work Speed, Base Team, Crafting, Material)
   if (slug === 'palworld-breeding-calculator') {
     return [
       {
-        title: 'Example 1: Breeding Anubis Early Game via Cross-Species Pairing',
-        scenario: 'A Level 19 player pairs Relaxaurus and Sparkit to obtain Anubis (Breeding Power 570) without fighting the Level 47 Alpha boss.',
-        inputValues: { 'Parent 1': 'Relaxaurus (Power 280)', 'Parent 2': 'Sparkit (Power 860)' },
-        calculation: 'Offspring Power = floor((280 + 860 + 1) / 2) = floor(1141 / 2) = 570. The Pal closest to CombiRank 570 is Anubis.',
-        result: 'Target Offspring: Anubis (Tier 4 Handiwork & Tier 3 Mining)',
-        takeaway: 'Cross-species breeding unlocks late-game Tier 4 base workers dozens of levels early.'
+        title: 'Example 1: Standard CombiRank Breeding (Elizabee + Paladius → Anubis)',
+        scenario: 'Averaging two parents\' Breeding Power ranks to hatch Anubis (Power 480) via the CombiRank formula.',
+        inputValues: { 'Parent A': 'Elizabee (Power 850)', 'Parent B': 'Paladius (Power 80)' },
+        calculation: 'Offspring Power = floor((850 + 80 + 1) / 2) = floor(931 / 2) = 465. Closest formula-eligible Pal to 465 is Anubis (Power 480).',
+        result: 'Egg Outcome: Anubis (Ground • Handiwork Lv.4, Mining Lv.3, Transporting Lv.2)',
+        takeaway: 'Cross-species CombiRank averaging lets you breed top base workers without matching the child\'s species directly.'
       },
       {
         title: 'Example 2: Fixed Special Combo Override (Suzaku + Relaxaurus)',
@@ -4262,12 +5175,12 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'palworld-reverse-breeding-calculator') {
     return [
       {
-        title: 'Example 1: Finding All Parent Combos That Hatch Anubis (Power 570)',
-        scenario: 'Searching backwards from desired target Anubis (CombiRank 570) to find accessible early-game parents.',
-        inputValues: { 'Target Pal': 'Anubis (CombiRank 570)', 'Target Sum Range': 'Power_A + Power_B ≈ 1,140' },
-        calculation: 'Pairs whose average rounds to 570 include Relaxaurus (280) + Sparkit (860) → 570 and Penking (520) + Bushi (640) → 580 (closest available rank = Anubis).',
-        result: 'Top Accessible Pairs: Relaxaurus + Sparkit or Penking + Bushi',
-        takeaway: 'Reverse lookup lets you choose parents you already captured in low-level Sealed Realms.'
+        title: 'Example 1: Reverse Lookup for Anubis (Breeding Power 480)',
+        scenario: 'Finding all parent combinations that hatch Anubis without fighting the Alpha boss directly.',
+        inputValues: { 'Target Pal': 'Anubis (Power 480)', 'Filter Mode': 'All Valid Combos (24 Pairs)' },
+        calculation: 'Evaluator scans all parent pairs for special recipes or floor((Power_A + Power_B + 1) / 2) mapping closest to 480: Elizabee (850) + Paladius (80) → 465, Elizabee (850) + Frostallion (60) → 455, and Anubis (480) + Anubis (480) → 480.',
+        result: '24 Valid Parent Pairs Returned (including Elizabee + Paladius)',
+        takeaway: 'Toggle "Filter: Show Special Pairs" on targets like Faleris (Vanwyrm + Anubis) when you want to see only unique fixed recipes.'
       }
     ];
   }
@@ -4275,12 +5188,126 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'palworld-breeding-path-finder') {
     return [
       {
-        title: 'Example 1: Multi-Step Passive Chain for a 4-Trait Combat Jetragon',
-        scenario: 'Planning a 2+2 breeding chain to combine Legend (+20% Atk/Def), Musclehead (+30% Atk), Ferocious (+20% Atk), and Swift (+30% Speed).',
-        inputValues: { 'Parent A': 'Legend + Musclehead (2 passives)', 'Parent B': 'Ferocious + Swift (2 passives)' },
-        calculation: 'A 2+2 passive pairing has a ~10.4% probability per egg of inheriting all 4 target traits without random filler mutations.',
-        result: 'Expected Cakes Needed: ~10 to 14 Cakes on average',
-        takeaway: 'Keep parent passive pools completely clean of unwanted red or neutral traits to avoid diluting the 4-slot inheritance roll.'
+        title: 'Example 1: 2-Step Breeding Chain from Penking (1,250) to Anubis (480)',
+        scenario: 'Bridging a high-power starter/mid-game Pal across two Breeding Farm generations to hatch Anubis.',
+        inputValues: { 'Starting Pal': 'Penking (Power 1,250)', 'Target Goal Pal': 'Anubis (Power 480)' },
+        calculation: 'Step 1: Penking (1,250) + Relaxaurus (650) → floor(1,901 / 2) = 950 → Elizabee (850). Step 2: Elizabee (850) + Paladius (80) → floor(931 / 2) = 465 → Anubis (480).',
+        result: '2-Step Route: Penking + Relaxaurus → Elizabee → + Paladius → Anubis',
+        takeaway: 'You can also start from Lamball (3,050) + Suzaku (300) → Rayhound and pair Rayhound + Mossanda → Grizzbolt via a Step 2 special combo.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-iv-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 50 Anubis with Musclehead & Ferocious (50/50/50 Balanced IVs)',
+        scenario: 'Isolating hidden HP, Attack, and Defense IV scores after removing +50% Attack passive buffs.',
+        inputValues: {
+          'Pal & Level': 'Anubis Lv. 50 (Base 120 / 130 / 100)',
+          'In-Game Stats': 'HP 4,200 • ATK 991 • DEF 481',
+          'Passives / Souls / Stars': 'Musclehead (+30%) + Ferocious (+20%) • 0 Souls • 0★'
+        },
+        calculation: 'Unboosted ATK = 991 ÷ 1.50 = 660.67 → ATK IV% = ((660.67 − 100) ÷ (130 × 0.075 × 50) − 1) × 100 = +15.0% → 50 IV; HP = +15.0% → 50 IV; DEF = +14.9% → 50 IV.',
+        result: '50.0% Total Perfection (150 / 300 IV: HP 50 • ATK 50 • DEF 50)',
+        takeaway: 'Checking IVs at higher levels reduces integer rounding error, and valid Palworld IVs always fall between 0 and 100 (0%–30%).'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-damage-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 50 Signature Skill vs. Weak Element (Estimate Only)',
+        scenario: 'Estimating a STAB super-effective ultimate hit against an 800 DEF boss.',
+        inputValues: {
+          'Attacker': 'Lv. 50 (2.00x) • 1,200 ATK',
+          'Skill & Target': '140 Power • 800 Target DEF',
+          'Modifiers': 'Super Effective (2.0x) • STAB (+20%)'
+        },
+        calculation: 'Base Hit = ((1,200 × 140 × 2.00) ÷ 800) × 0.4 = 168; combined multiplier = 2.0 × 1.2 = 2.40x (or 4.80x on Critical Hit).',
+        result: 'Estimated Non-Crit: ~403 DMG • Critical Hit: ~806 DMG',
+        takeaway: 'Always treat single-hit output as a baseline estimate because multi-tick projectiles, world difficulty multipliers, and level gaps shift real numbers.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-capture-calculator') {
+    return [
+      {
+        title: 'Example 1: Ultra Sphere on a Frozen Lv. 35 Pal at 10% HP',
+        scenario: 'Checking single-throw capture odds and 95%-confidence sphere count before engaging.',
+        inputValues: {
+          'Sphere & Effigy': 'Ultra Sphere (Power 33) • Effigy Rank 10 (+5.0)',
+          'Target Status': 'Lv. 35 • 350 / 3,500 HP (10%) • Frozen (1.30x)'
+        },
+        calculation: 'Effective Power = 33 + 5.0 = 38.0; HP Factor = 1 + 0.90 × 1.2 = 2.08; Modified Power = 38.0 × 1.30 × 2.08 = 102.75 vs. Lv. 35 difficulty 52.25 → logistic rate 85.3%.',
+        result: '85.3% Single-Throw Catch Rate (~2 Ultra Spheres for 95%)',
+        takeaway: 'Dropping HP near 10% and applying Freeze, Shock, or Sleep (1.35x) cuts expensive sphere waste dramatically.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-work-speed-calculator') {
+    return [
+      {
+        title: 'Example 1: Maxed Lv. 4 Handiwork Anubis (+235% Passives, Rank 20 Souls)',
+        scenario: 'Testing the strongest 4-passive crafting build and full Statue of Power upgrades on a 500-unit job.',
+        inputValues: {
+          'Suitability': 'Lv. 4 (240 Base)',
+          'Passives (+235%)': 'Demon\'s Hand + Remarkable Craftsmanship + Artisan + Serious',
+          'Souls & Task': 'Rank 20 (+60%) • 500 Work Units'
+        },
+        calculation: 'Work Speed = round(240 × (1 + 2.35) × (1 + 0.60)) = round(240 × 3.35 × 1.60) = 1,286 WS → 12.86 units/sec; time = 500 ÷ 12.86 = 39s.',
+        result: '1,286 Effective Work Speed (12.9 units/sec) • 39s Completion',
+        takeaway: 'Because Passives (3.35x) and Statue Souls (1.60x) multiply in separate buckets, pushing Souls to Rank 20 adds a full 5.36x combined boost.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-base-team-calculator') {
+    return [
+      {
+        title: 'Example 1: Auditing the Default 15-Pal Automation Roster (Cap 20)',
+        scenario: 'Checking peak skill levels and blind spots across all 12 work suitabilities.',
+        inputValues: {
+          'Assigned Roster': '3× Anubis, 3× Astegon, 2× Jormuntide, 2× Jormuntide Ignis, 2× Lyleen, Grizzbolt, Frostallion, Helzephyr',
+          'Capacity': '15 / 20 Slots Used'
+        },
+        calculation: 'Aggregator finds Lv. 4 coverage in Kindling (2), Watering (2), Planting (2), Handiwork (9), Mining (6), and Cooling (1), Lv. 3 in Electricity/Medicine/Transporting, and 0 in Farming.',
+        result: '11 of 12 Suitabilities Covered • Farming Missing (Lv 0)',
+        takeaway: 'Leaving 5 open slots lets you drop in Mozzarina (Farming 1) plus extra transporters without tearing down your mining core.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-crafting-calculator') {
+    return [
+      {
+        title: 'Example 1: Batch Crafting 50× Legendary Spheres with 3 Anubis Helpers',
+        scenario: 'Sizing production time and raw resource demand for an endgame sphere run.',
+        inputValues: {
+          'Blueprint & Qty': 'Legendary Sphere (150 units, Yield 1) × 50',
+          'Workforce': '3 Workers @ Handiwork Lv. 4 (240 Base = 2.4 units/sec each)'
+        },
+        calculation: 'Total Work Units = 50 × 150 = 7,500; Team Speed = 2.4 × 3 = 7.2 units/sec; Time = round(7,500 ÷ 7.2) = 1,042s (17m 22s).',
+        result: '17m 22s • 250 Paldium, 150 Pal Metal Ingot, 150 Hardwood, 1,000 Stone',
+        takeaway: 'Splitting 1,200-unit armor pieces or 2,000-unit Cakes across 3 Lv. 4 helpers scales team throughput linearly.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-material-calculator') {
+    return [
+      {
+        title: 'Example 1: Deconstructing Spheres, Ingots, Batch Cement & Plasteel',
+        scenario: 'Turning a mixed late-game build list into one unified mining run.',
+        inputValues: {
+          'Craft Queue': '10× Legendary Sphere, 100× Pal Metal Ingot, 100× Cement (Yield 10), 50× Plasteel'
+        },
+        calculation: 'Ore = (100 × 4) + (50 × 5) = 650; Paldium = (10 × 5) + (100 × 2) = 250; Stone = (10 × 20) + (Ceil(100 ÷ 10) × 20) = 400.',
+        result: '650 Ore • 250 Paldium • 400 Stone • 100 Crude Oil • 100 Pure Quartz',
+        takeaway: 'Remember that Cement crafts in batches of 10, so 100 Cement only requires 10 crafts worth of Bone and Pal Fluids.'
       }
     ];
   }
@@ -4288,12 +5315,77 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'palworld-condensation-calculator') {
     return [
       {
-        title: 'Example 1: Condensing an Artisan Frostallion from 0-Star to 4-Star',
-        scenario: 'Calculating total duplicate sacrifice Pals required across all four Pal Essence Condenser tiers.',
-        inputValues: { '1-Star': '4 duplicates', '2-Star': '16 duplicates', '3-Star': '32 duplicates', '4-Star': '64 duplicates' },
-        calculation: 'Total Sacrifices = 4 + 16 + 32 + 64 = 116 identical Pals (plus 1 base Pal = 117 total).',
-        result: '116 Duplicate Pals Required for Full 4-Star Max',
-        takeaway: 'Reaching 4-star condensation adds +1 to every Partner Skill rank and raises Work Suitabilities (e.g., Level 4 → Level 5).'
+        title: 'Example 1: Condensing Anubis from 0★ to 4★ with 24 Owned Duplicates',
+        scenario: 'A breeder wants to max out an Anubis at 4 stars while already holding 24 spare duplicates in the Palbox.',
+        inputValues: { 'Target Pal': 'Anubis', 'Current → Target Rank': '0★ → 4★', 'Owned Duplicates': '24 Pals', 'Breeding Speed': '10 Cakes / hr' },
+        calculation: 'Total 0★ → 4★ sacrifices = 4 + 8 + 12 + 24 = 48 Pals. Deficit = max(0, 48 − 24) = 24 Pals (24 Eggs / 24 Cakes). Hours = 24 ÷ 10 = 2.4 hours.',
+        result: '24 Additional Pals & 24 Cakes Needed (2.4 Breeding Hours)',
+        takeaway: 'Reaching 4★ adds +20% HP/ATK/DEF, upgrades Partner Skill to Lv. 5, and gives +1 Work Suitability to ALL skills (Handiwork 4 → 5).'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-tech-point-calculator') {
+    return [
+      {
+        title: 'Example 1: Level 80 Sphere & Breeding Tech Loadout Budget',
+        scenario: 'A Level 80 player checks regular and Ancient Tech balances with 55 Fast Travel Statues, 6 cleared Syndicate Towers, and 10 Ancient Technical Manuals.',
+        inputValues: { 'Player Level': '80', 'Fast Travel Statues': '55 (+55 pts)', 'Towers & Manuals': '6 Towers, 10 Manuals', 'Selected Unlocks': '5 Spheres (17 pts), Incubator/Condenser/Breeding (4 pts)' },
+        calculation: 'Regular Earned = (80 − 1) × 6 + 55 = 529 pts; Spent = 2 + 3 + 3 + 4 + 5 = 17 pts → 512 remaining. Ancient Earned = (6 × 5) + 10 = 40 pts; Spent = 1 + 1 + 2 = 4 pts → 36 remaining.',
+        result: '512 Regular Pts Remaining • 36 Ancient Pts Remaining',
+        takeaway: 'Reserve Ancient Tech Points for Egg Incubator, Pal Essence Condenser, and Breeding Farm before spending on luxury gear.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-passive-skills-stacker') {
+    return [
+      {
+        title: 'Example 1: Stacking a 4-Slot Meta Combat & Speed Build',
+        scenario: 'Evaluating combined multipliers when stacking Legend, Musclehead, Ferocious, and Swift on an endgame fighter.',
+        inputValues: { 'Slot 1': 'Legend (+20% ATK/DEF, +15% Spd)', 'Slot 2': 'Musclehead (+30% ATK, −50% Work)', 'Slot 3': 'Ferocious (+20% ATK)', 'Slot 4': 'Swift (+30% Move Spd)' },
+        calculation: 'Attack = 20% + 30% + 20% = +70% (1.70×). Defense = +20% (1.20×). Move Speed = 15% + 30% = +45% (1.45×). Work Speed = −50% (0.50×).',
+        result: '1.70× Attack (+70%) • 1.20× Defense • 1.45× Speed • 0.50× Work Speed',
+        takeaway: 'Combat passives stack additively—avoid putting Musclehead (−50% Work Speed) on Pals assigned to base crafting duties.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-sanity-food-calculator') {
+    return [
+      {
+        title: 'Example 1: Checking a Sustainable 14-Hour Salad + Hot Spring Shift',
+        scenario: 'Auditing daily SAN balance for a Normal-intensity camp worker eating 3 Salads per day with an active Hot Spring.',
+        inputValues: { 'Work Mode': 'Normal (~2.2 SAN/hr)', 'Hours Worked': '14 hrs / day', 'Food Ration': 'Salad (+11 approx.) × 3/day', 'Hot Spring': 'Enabled (+14/day)' },
+        calculation: 'Approx. Drain = round1(14 × 2.2 × 1.0) = 30.8 SAN/day. Approx. Gain = (3 × 11) + 14 = 47.0 SAN/day. Balance = 47.0 − 30.8 = +16.2 SAN/day.',
+        result: '+16.2 Approx. SAN / Day (Sustainable — No SAN Collapse)',
+        takeaway: 'Switching to Hard Work or exceeding 16 hours triggers steeper drain (and 1.15× night-overtime load), requiring Pizza or Hot Springs.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-pal-soul-statue-calculator') {
+    return [
+      {
+        title: 'Example 1: Upgrading Attack From Rank 0 to Rank 20 (+60%)',
+        scenario: 'A player wants to max Attack to Rank 20 and already holds 10 Small and 2 Medium Pal Souls.',
+        inputValues: { 'Target Stat': 'Attack', 'Rank Span': 'Rank 0 → 20 (+60%)', 'Owned Inventory': '10 Small, 2 Medium, 0 Large, 0 Giant' },
+        calculation: 'Required = 10 Small (Ranks 1–4) + 6 Medium (5–7) + 6 Large (8–10) + 30 Giant (11–20) = 52 Souls. Shortfall = 0 Small, 4 Medium, 6 Large, 30 Giant (40 short).',
+        result: '52 Souls Needed Total (Shortfall: 4 Medium, 6 Large, 30 Giant)',
+        takeaway: 'Maxing all four stats (HP, Attack, Defense, Work Speed) to Rank 20 requires 4 × 52 = 208 Souls per Pal.'
+      }
+    ];
+  }
+
+  if (slug === 'palworld-ranch-drop-calculator') {
+    return [
+      {
+        title: 'Example 1: 4-Hour Mozzarina Milk Production for Cake Prep',
+        scenario: 'Estimating rough Milk output across a 4-hour play session with 2 Mozzarina assigned to one Ranch.',
+        inputValues: { 'Ranch Pal': 'Mozzarina (Milk: 10–25/hr approx.)', 'Assigned Pals': '2 Pals', 'Duration': '4 hours' },
+        calculation: 'Hourly Range = (10 × 2) to (25 × 2) = 20–50 Milk/hr. Session Total = (20 × 4) to (50 × 4) = 80–200 Milk (rough estimate range).',
+        result: '20–50 Milk / hr • 80–200 Milk Over 4 Hours (Estimate Range)',
+        takeaway: 'A Ranch holds up to 4 Pals; assign multi-suitability species directly so they stay grazing instead of wandering to other chores.'
       }
     ];
   }
@@ -8322,6 +9414,326 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
  * Returns an in-depth 200-300 word technical mechanics guide for the tool.
  */
 export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
+  if (tool.id === 'minecraft-sphere-generator') {
+    return {
+      title: 'How Discrete 3D Voxel Spheres & Hollow Shell Slicing Work',
+      summary: 'Generating survival-ready 3D spheres layer-by-layer using discrete Euclidean distance checks and 6-neighbor hollowing.',
+      paragraphs: [
+        'Building smooth spheres in Minecraft without a slice guide almost always produces boxy domes or misaligned walls. This generator outputs layer-by-layer 2D grids across every Y-level so you can construct globes, Death Stars, underwater biospheres, and floating balloons one vertical slice at a time. Adjust Diameter (odd sizes anchor on a single center block; even sizes anchor around a 2×2 center), toggle Hollow Shell vs. Solid fill, and step through Current Layer to inspect block counts and coordinates.',
+        'Under the hood, each voxel checks whether its distance from the center stays inside radius plus a 0.05 tolerance (dx² + dy² + dz² ≤ (R + 0.05)²). When Hollow mode is enabled, any solid block surrounded on all six faces (north, south, east, west, up, down) is hidden, keeping only the airtight outer shell you actually place in survival.'
+      ],
+      keyPoints: [
+        'Odd vs. Even Centering: Odd diameters give a 1-block center anchor; even diameters center symmetrically on 2×2 blocks.',
+        'True 6-Neighbor Hollowing: Removes interior voxels surrounded on all six faces so no diagonal holes appear between Y-layers.',
+        'Instant Survival Budgeting: Reports exact per-layer block counts, total blocks, and stacks of 64 before you mine.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-dome-generator') {
+    return {
+      title: 'How Semi-Ellipsoid Dome Profiles & Custom Height Ratios Work',
+      summary: 'Slicing hemispherical, flat, and tall parabolic Minecraft domes from ground ring to apex.',
+      paragraphs: [
+        'Curved domes make striking underwater bases, villager greenhouses, and observatory roofs, yet guessing where to step inward on each layer leaves jagged pyramids. This planner lets you set Base Diameter and Dome Height independently—automatically defaulting Height to half Diameter (rounded up) for a true hemisphere, or stretching and flattening it for tall spires and shallow saucer roofs—then scrub the Layer slider from ground ring to apex in Hollow or Solid mode while tracking exact block and stack counts.',
+        'For each vertical level y, the engine normalizes height as ny = (y + 0.5) / Height and scales the horizontal slice radius by sqrt(1 − ny²), checking dx²/r² + dz²/r² ≤ 1.05. Hollow mode keeps every exposed outer wall block plus the top cap so water or weather never leaks inside your build.'
+      ],
+      keyPoints: [
+        'Independent Base & Height: Build classic hemispheres (Height ≈ Base ÷ 2), low saucer domes, or steep wizard roofs.',
+        'Airtight Upper Shell: Preserves top-cap and diagonal shell neighbors so underwater domes remain dry when drained.',
+        'Layer-by-Layer Progression: Build upward from Layer 1 ground ring to the pinnacle with exact stack totals.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-coordinate-converter') {
+    return {
+      title: 'Converting XYZ World Positions to Chunks, Region (.mca) Files & Nether Grids',
+      summary: 'Exact floor-division math mapping Minecraft F3 coordinates into 16×16 chunks, 0–15 offsets, and 512×512 Anvil regions.',
+      paragraphs: [
+        'When pruning unused world chunks in MCA Selector, locating slime-farm chunk borders, or pairing Nether portals, raw F3 coordinates are not enough—you need exact chunk indices and Anvil `.mca` region filenames. Enter your X, Y, and Z values from the F3 debug screen (plus optional Point B destination coordinates) to see Chunk X/Z, relative in-chunk offset (0–15), Region filename (`r.X.Z.mca`), Nether portal equivalent, and estimated travel distances.',
+        'Minecraft divides the world horizontally into 16×16 block chunks and groups 32×32 chunks (512×512 blocks) into each `.mca` region file using mathematical floor division: Chunk = floor(coord / 16) and Region = floor(coord / 512). Floor division ensures negative coordinates like X = -1 map cleanly to Chunk -1 (offset 15) inside region `r.-1.-1.mca` rather than wrapping into Chunk 0.'
+      ],
+      keyPoints: [
+        'Floor Division for Negatives: Block -1 sits in Chunk -1 at in-chunk offset 15, never Chunk 0.',
+        '512×512 Region Mapping: Identifies the exact `r.X.Z.mca` save file in your `region/` directory before world trimming.',
+        '8:1 Portal Preview Included: Pairs Chunk/Region math with floor(X/8), floor(Z/8) Nether coordinates.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-distance-calculator') {
+    return {
+      title: '3D Euclidean vs. Manhattan Distance & Nether Highway Speed Scaling',
+      summary: 'Measuring Overworld routes, vertical elevation deltas, and travel times across 12 Minecraft transport modes.',
+      paragraphs: [
+        'Before digging a Nether ice tunnel or packing firework rockets for an ocean crossing, knowing both straight-line distance and real travel time saves wasted resources. Enter Point A (X1, Y1, Z1) and Point B (X2, Y2, Z2)—or tap presets like Spawn to Stronghold—to compare 2D horizontal distance, true 3D Euclidean distance, Manhattan tunnel blocks, and Nether shortcut distances.',
+        'Horizontal distance ignores Y-height using sqrt(dX² + dZ²), while 3D Euclidean distance adds vertical elevation via sqrt(dX² + dY² + dZ²) for render distance and beacon checks. Manhattan distance sums |dX| + |dY| + |dZ| to match orthogonal X/Z dig paths. Dividing distance by verified block-per-second speeds (Blue Ice boat 72.73 b/s, Elytra rockets 33.5 b/s, Sprint-Jump 7.13 b/s) yields instant travel durations, and an 8:1 Nether path cuts horizontal travel eightfold.'
+      ],
+      keyPoints: [
+        '3 Distance Metrics: Horizontal 2D for maps, Euclidean 3D for sightlines, and Manhattan for block-digging budgets.',
+        '12 Speed Benchmarks: Compares Walking, Sprint-Jump, Blue Ice Boats (72.73 b/s), and Elytra Rockets (33.5 b/s).',
+        '8:1 Nether Multiplier: Computes floor(X/8), floor(Z/8) endpoints to reveal Nether highway time savings.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-enchantment-calculator') {
+    return {
+      title: 'Balancing Anvil Prior Work Penalties (2^N − 1) With Binary Tree Pairing',
+      summary: 'Minimizing XP levels and avoiding the 40-level Survival anvil cap using weighted pairwise book merging.',
+      paragraphs: [
+        'Adding six enchanted books one by one onto a sword or chestplate almost always triggers Minecraft’s dreaded "Too Expensive!" cutoff long before the final enchantment. Select your gear piece (Sword, Pickaxe, Armor, Bow, Trident, or Elytra) and toggle target enchantments here to generate a step-by-step anvil merge order that displays each operation’s exact level cost and Prior Work Penalty (PWP).',
+        'Every anvil edit increments an item’s work count N, adding a PWP surcharge of 2^N − 1 levels (0, 1, 3, 7, 15, 31) on all future uses; Survival blocks any single step reaching 40+ levels. By sorting heavier books first and combining books into balanced binary pairs (PWP 0+0 → 1, then 1+1 → 3) before applying the final master book onto your untouched base tool, you minimize cumulative penalties and keep total step costs low.'
+      ],
+      keyPoints: [
+        'Exponential Penalty Control: Balanced book pairs keep Prior Work Penalty depth low instead of doubling every enchant linearly.',
+        'Strict 39-Level Survival Cap: Flags whenever a combined step hits ≥ 40 levels ("Too Expensive!").',
+        'Conflict Enforcement: Automatically prevents mutually exclusive pairs such as Sharpness/Smite, Fortune/Silk Touch, and Mending/Infinity.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-anvil-cost-calculator') {
+    return {
+      title: 'Simulating Individual Anvil Repairs, Prior Work Penalties & Slot Costs',
+      summary: 'Predicting exact single-operation XP costs across Left/Right PWP uses, 25% raw material units, transfers, and renames.',
+      paragraphs: [
+        'Before placing a cherished tool or high-level enchanted book into a survival anvil, checking one step ahead prevents accidentally bricking your gear at 40+ levels. Set Left Slot previous anvil uses (0–6), Right Slot previous uses (0–6), raw material repair units (0–4 Diamonds/Ingots where each unit restores 25% durability), enchantment transfer cost, and whether you are renaming the item (+1 level).',
+        'The calculator adds Left PWP (2^N1 − 1) + Right PWP (2^N2 − 1) + 1 level per repair unit + transfer cost + 1 level for renaming, and warns immediately if Total Cost reaches 40 levels ("Too Expensive!"). The resulting item’s work counter advances to max(Left Uses, Right Uses) + 1, showing your remaining headroom for future repairs.'
+      ],
+      keyPoints: [
+        'Exact PWP Ladder: 0, 1, 3, 7, 15, 31, and 63 levels across 0 to 6 prior anvil edits.',
+        '25% Material Repair Rule: Each Diamond, Iron, or Netherite unit adds 25% durability and +1 XP level.',
+        'Left-Slot Rule: Placing the higher-PWP item in the left slot determines resulting work count without hidden extra tax.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-stack-calculator') {
+    return {
+      title: 'Double Chest, Shulker Box, Stack-Limit & Hopper Throughput Math',
+      summary: 'Converting large block totals into 64/16/1 stacks, Shulker Boxes, Double Chests, and exact hopper unloading timers.',
+      paragraphs: [
+        'Large survival farms and mega-projects deal in tens of thousands of blocks rather than single inventory slots. Type any Total Item Count, Shulker Box count, or Double Chest count—and pick Stack Size 64 (stone, ores), 16 (Ender Pearls, Eggs, Signs), or 1 (potions, armor, tools)—to convert quantities across containers and see how long a standard hopper takes to empty the batch.',
+        'A Single Chest and a Shulker Box each hold 27 inventory slots (1,728 items at stack 64; 432 at stack 16), while a Double Chest holds 54 slots (3,456 items at stack 64). Division and modulo split totals into exact full containers plus loose remainder items, and dividing item count by the vanilla hopper speed of 2.5 items per second (1 item every 8 game ticks) gives total unload duration.'
+      ],
+      keyPoints: [
+        '3 Stack Tiers: Instantly switches container capacities across 64-stack, 16-stack, and unstackable (1) items.',
+        'Exact Slot Remainders: Splits totals into full Double Chests, Shulker Boxes, Stacks, and loose items.',
+        'Vanilla Hopper Timing: Uses the exact 8-game-tick rate (0.4s per item = 2.5 items/second).'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-beacon-calculator') {
+    return {
+      title: 'Beacon Pyramid Geometry, Ingot Counts & Multi-Beam Shared Savings',
+      summary: 'Planning Tier 1–4 Single, Quad (4-beam), and Six (6-beam) beacon pyramids with exact block, ingot, and range stats.',
+      paragraphs: [
+        'Mining blocks for a full beacon pyramid without calculating the exact mineral count leaves you either mid-build short on ingots or over-crafting costly storage blocks. Select Pyramid Tier (1 to 4), Beacon Array Type (Single 1-beam, Quad 4-beam, or Six 6-beam), and Base Mineral Block (Iron, Gold, Emerald, Diamond, or Netherite) to view layer-by-layer footprints, ingot stacks, buff duration, and activation radius.',
+        'A Single beacon adds concentric square layers of 3×3 (9), 5×5 (25), 7×7 (49), and 9×9 (81) for 164 total blocks (1,476 ingots). Expanding the footprint by one block in each direction turns a Tier 4 pyramid into a 10×10 Quad array (244 blocks total) or 10×11 Six-beam array (also 244 blocks for full coverage of all top layers), unlocking every beacon status effect simultaneously while cutting blocks per beam by over 60%.'
+      ],
+      keyPoints: [
+        'Shared Array Efficiency: Quad (244 blocks) powers 4 beams using only 80 blocks more than a Single Tier 4 (164 blocks).',
+        'Range & Duration Scaling: Radius grows 20 / 30 / 40 / 50 blocks horizontally & downward; effect lasts 11s / 13s / 15s / 17s.',
+        'Mixable Mineral Rules: Iron, Gold, Emerald, Diamond, and Netherite blocks can be freely mixed inside any pyramid.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-damage-calculator') {
+    return {
+      title: 'How Minecraft Weapon Scaling, Armor Toughness & Protection EPF Interact',
+      summary: 'Breaking down Java vs. Bedrock Sharpness, Strength, Criticals, Toughness pierce reduction, and EPF caps.',
+      paragraphs: [
+        'Knowing whether a Sharpness V Diamond Axe or Netherite Sword actually two-shots an armored target requires chaining multiple Minecraft combat formulas in order. Pick Game Edition (Java or Bedrock), Weapon Type and Material Tier, Sharpness (0–5), Strength (0–II), and Critical Hit toggle on the attacker side, then configure target Armor Points (0–20), Armor Toughness (0–12), Protection EPF (0–20), and Resistance level.',
+        'Damage adds Sharpness (+(0.5×lvl + 0.5) in Java; +1.25×lvl in Bedrock) and Strength (+3/+6 flat in Java; +130%/+260% multiplicative in Bedrock), then multiplies by 1.5× on Critical Hits. Next, Armor reduces damage using clamp(Armor − D ÷ (2 + Toughness/4), Armor/5, 20) ÷ 25—meaning high raw damage penetrates low-toughness armor—before Protection EPF (4% per point, capped at 80% / 20 EPF) and Resistance (20% per level) reduce what remains.'
+      ],
+      keyPoints: [
+        'Java vs. Bedrock Parity: Models Java flat Strength/Sharpness scaling separately from Bedrock multiplicative Strength & stronger Sharpness.',
+        'Armor Toughness Protection: Shows how Diamond (+8) and Netherite (+12) resist defense penetration from heavy crits.',
+        '80% EPF Cap: Models Protection enchantment damage reduction accurately up to 20 EPF before Resistance applies.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-redstone-tick-calculator') {
+    return {
+      title: 'Game Ticks (20 Hz), Redstone Ticks (10 Hz), Repeater Chains & Hopper Clocks',
+      summary: 'Converting between Redstone Ticks, Game Ticks, seconds, optimal repeater setups, and Etho hopper clock counts.',
+      paragraphs: [
+        'Redstone contraptions often fail because pistons, comparators, repeaters, and hoppers measure timing in different units—some quote 20 Hz game ticks, while repeaters use 1–4 redstone ticks. Enter any Redstone Ticks (RT), Game Ticks (GT), or Real-World Seconds value (or pick presets like Observer Pulse or 5-Minute Despawn Timer) to convert across units and inspect repeater counts, hopper throughput, and Etho hopper clock item totals.',
+        'Minecraft runs its main logic loop at 20 Game Ticks per second (1 GT = 50 ms), whereas redstone components update every two game ticks (1 RT = 2 GT = 0.10 s = 100 ms). The tool decomposes any delay into the minimum number of 4-tick repeaters plus a single 1–3 tick remainder, counts hopper transfers at 1 item per 8 GT (0.4 s), and sizes two-hopper clocks at 0.8 s per round-trip item.'
+      ],
+      keyPoints: [
+        'Exact Tick Ratio: 1 Redstone Tick = 2 Game Ticks = 0.10 seconds = 100 milliseconds (at 20 TPS).',
+        'Minimal Repeater Layout: Packs delays into 4-tick repeaters first to minimize space and redstone cost.',
+        'Etho Clock Sizing: Computes round(seconds ÷ 0.8) items so long minute-scale delays avoid giant repeater loops.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-furnace-fuel-calculator') {
+    return {
+      title: 'Furnace Fuel Burn Ticks, Smelter Speeds & Residual Waste Explained',
+      summary: 'Comparing fuel units across all 14 vanilla fuel items for Standard Furnaces, Blast Furnaces, and Smokers.',
+      paragraphs: [
+        'Super-smelters and bulk stone or ore batches quickly waste stacks of coal or lava buckets when fuel burn cycles do not line up with your queue size. Set Items to Smelt (or tap presets like 1 Stack, 80, 100, or 1 Shulker), choose Regular Furnace, Blast Furnace, or Smoker, and compare all 14 fuel types from Lava Buckets (100 items) down to Bamboo (0.25 items).',
+        'Every item smelts in 200 game ticks (10 seconds) inside a Regular Furnace, or 100 ticks (5 seconds) inside a Blast Furnace or Smoker. Because faster machines burn fuel twice as quickly, total fuel efficiency stays identical across all three blocks. Dividing batch size by items-per-fuel and rounding up yields exact fuel units, exposing leftover burn capacity so you can feed hoppers extra cobblestone or smelt Coal Blocks cleanly.'
+      ],
+      keyPoints: [
+        'Identical Fuel Economy: Blast Furnaces and Smokers smelt in 5s instead of 10s without consuming extra coal per item.',
+        'Waste-Free Sizing: Spots residual burn capacity on Lava Buckets (100) and Coal Blocks (80) before fuel ticks expire.',
+        '14 Fuel Benchmarks: Compares Lava, Coal Blocks, Dried Kelp Blocks, Blaze Rods, Coal, Charcoal, Scaffolding, and Bamboo.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-oval-generator') {
+    return {
+      title: 'Designing Elliptical Footprints, Arena Perimeters & Thick Walls in Minecraft',
+      summary: 'Plotting balanced voxel ovals with independent X-width and Z-length axes for colosseums, airships, and bases.',
+      paragraphs: [
+        'Circular bases look cramped on rectangular islands, while elongated ovals anchor Roman colosseums, airship hulls, race tracks, and palace courtyards without stretching awkward diagonal corners. Drag Width (X-Axis) and Length (Z-Axis) between 5 and 65 blocks, toggle Hollow perimeter walls or Filled platform slabs, zoom the blueprint canvas, inspect relative X/Z coordinates on hover, and copy the full coordinate list for survival placement.',
+        'For every block on the grid, the generator measures horizontal offsets dx and dz from the ellipse center and checks whether dx²/Rx² + dz²/Rz² stays within the 1.05 outer boundary. Filled mode counts every enclosed floor block, while Hollow mode carves out the interior ellipse shrunk by your wall thickness—returning exact block totals and 64-item stacks before you quarry stone.'
+      ],
+      keyPoints: [
+        'Independent X & Z Ratios: Craft narrow airship hulls, 31×19 courtyards, or full 45×65 stadium arenas.',
+        'Hollow Walls vs Solid Slabs: Computes both outer perimeter ring costs and full interior floor counts.',
+        'Hover & Copy Coordinates: Inspect relative X/Z offsets directly on the blueprint grid to avoid off-by-one symmetry errors.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-villager-trade-calculator') {
+    return {
+      title: 'Post-1.20.2 Zombie Villager Curing Math & Trade Floor Mechanics',
+      summary: 'Calculating single-cure emerald discounts, hard 1-emerald minimums, and librarian/fletcher trade savings.',
+      paragraphs: [
+        'Building a survival villager trading hall after Minecraft 1.20.2 requires adjusting your emerald budget because multi-cure stacking was officially patched. Adjust the Base Villager Emerald Price slider and toggle Zombie Cured status to preview exact discounted prices, total emeralds saved per trade, and workstation restock caps on high-cost books like Mending or Efficiency V.',
+        'Converting and curing a Zombie Villager grants 20 points of Major Positive gossip toward that player, subtracting 20 Emeralds from single-slot trades down to a hard floor of 1 Emerald: max(1, BasePrice − 20). Any trade costing 21 Emeralds or less becomes a 1-Emerald bargain after one cure, whereas pricier trades (such as 32-Emerald books) settle at 12 Emeralds and can only drop further through Hero of the Village bonuses.'
+      ],
+      keyPoints: [
+        '1.20.2+ Single-Cure Rule: Curing now applies at most −20 Emeralds once per villager instead of stacking five times.',
+        '1-Emerald Hard Floor: Trades priced at 21 Emeralds or under hit the minimum 1-Emerald cap in a single cure.',
+        '12 Trades Per Restock: Villagers refresh locked trades up to twice per Minecraft day at their linked workstation.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-elytra-rocket-calculator') {
+    return {
+      title: 'Elytra Cruising Speed, Rocket Duration Tiers & Durability Consumption',
+      summary: 'Budgeting firework rockets, gunpowder efficiency, and Unbreaking III durability across long Overworld or End flights.',
+      paragraphs: [
+        'Running out of firework rockets mid-flight over the End void—or burning through an Elytra before reaching a distant Woodland Mansion—turns a fast trip into an emergency walk. Set your Trip Distance in blocks and pick Rocket Flight Duration (1, 2, or 3) to estimate required rockets, total flight time, and wing durability loss before launching.',
+        'Assuming an average sustained cruising speed of 33.5 blocks per second at an optimal 40-degree glide angle, the calculator divides distance by tier boost distance (55 blocks for Duration 1, 85 for Duration 2, and 120 for Duration 3) and rounds up to whole rockets. Total seconds in the air divided by 4 approximates Elytra durability lost when equipped with Unbreaking III, helping balance hotbar convenience against gunpowder savings.'
+      ],
+      keyPoints: [
+        'Tier Boost Scaling: Uses 55 / 85 / 120 blocks per firework rocket for Flight Durations 1, 2, and 3.',
+        'Gunpowder Efficiency: Duration 1 yields the most distance per gunpowder, while Duration 3 cuts mid-air clicking.',
+        'Durability Tracking: Standard flight drains ~1 durability per second, cut roughly fourfold by Unbreaking III.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-pyramid-beacon-planner') {
+    return {
+      title: 'Beacon Pyramid Layers (3×3 to 9×9), Ingot Stacks & Material Mixing',
+      summary: 'Budgeting blocks, smelted ingots, stacks of 64, and Netherite scrap for 1- to 4-layer beacons.',
+      paragraphs: [
+        'Gathering mineral blocks for a beacon pyramid is deceptive because each step adds a progressively wider base layer underneath. Choose Target Pyramid Layers (1 to 4) and select Iron, Gold, Emerald, Diamond, or Netherite to inspect cumulative blocks, exact ingots, stacks of 64, unlocked status tiers, and an interactive 9×9 top-down layout.',
+        'A pyramid grows from odd concentric squares: Layer 1 (3×3 = 9), Layer 2 (5×5 = 25, cumulative 34), Layer 3 (7×7 = 49, cumulative 83), and Layer 4 (9×9 = 81, cumulative 164). Multiplying blocks by 9 gives raw ingots (1,476 for Tier 4, or 23 stacks + 4), and for Netherite each ingot multiplies further by 4 Ancient Debris scrap and 4 Gold Ingots. All five block types activate identical buffs and can be mixed freely.'
+      ],
+      keyPoints: [
+        'Exact Pyramid Sums: Tier 1 = 9 blocks, Tier 2 = 34, Tier 3 = 83, Tier 4 = 164 blocks (1,476 ingots).',
+        'Unlocking Haste II: Requires a solid 4-layer base plus a second mineral ingot fed into the beacon UI.',
+        'Material Parity: Iron and Emerald give the exact same beacon effects and range as solid Diamond or Netherite.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-3d-portal-linker') {
+    return {
+      title: '3D Nether Portal Linking, Search Radii & Preventing Portal Bleeding',
+      summary: 'Syncing Overworld and Nether (X, Y, Z) coordinates with exact ±16 / ±128 search boxes to eliminate stray exits.',
+      paragraphs: [
+        'Building two Overworld bases within a couple hundred blocks often causes players to walk through one Nether portal and exit inside someone else’s cave. Choose Overworld-to-Nether or Nether-to-Overworld and enter your F3 debug X, Y, and Z values (positive or negative) to calculate exact rounded target coordinates plus both destination and return search boxes.',
+        'Minecraft scales only horizontal X and Z coordinates by 8:1 (dividing by 8 entering the Nether, multiplying by 8 returning) while keeping Y unchanged. However, when multiple portals sit inside the game’s horizontal scan window—±16 blocks in the Nether or ±128 blocks in the Overworld—it connects to whichever frame has the shortest 3D Euclidean distance, meaning matching both rounded X/Z and Y prevents vertical portal bleeding.'
+      ],
+      keyPoints: [
+        '8:1 Horizontal Scaling: Divides Overworld X and Z by 8 for Nether hubs while keeping Y elevation 1:1.',
+        'Asymmetric Search Boxes: Checks ±16 blocks inside the Nether and ±128 blocks inside the Overworld.',
+        '3D Y-Level Tiebreaker: Syncing Y separates underground base portals from Nether roof highways around Y=120–128.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-crop-growth-timer') {
+    return {
+      title: 'Random Tick Crop Growth, Alternating Row Speedups & Bone Meal Math',
+      summary: 'Estimating Wheat, Carrot, Potato, and Beetroot maturation windows, bone meal usage, and average yields.',
+      paragraphs: [
+        'Players often wait beside unlit or dry wheat fields wondering why half the plot stays green while neighboring stalks finish early. Choose Wheat, Carrots, Potatoes, or Beetroot, toggle Hydrated vs Dry farmland, Artificial Light (9+) vs Sunlight Only, and Alternating Rows, then enter your planted crop count and available bone meal to estimate harvest timelines and yields.',
+        'Crops advance only when selected by Poisson-distributed random ticks: 8-stage Wheat, Carrots, and Potatoes take roughly 50–60 minutes on hydrated farmland under continuous light (doubling on dry soil, halting overnight under sunlight, and speeding up ~25% when rows alternate to avoid the 50% same-crop adjacency penalty). Bone meal advances 2–5 stages per click (average 3), so insta-growing requires ceil(crops × stages ÷ 3) bone meal.'
+      ],
+      keyPoints: [
+        'Honest Random-Tick Ranges: Growth varies per stalk via Poisson random ticks, shown as realistic minute windows.',
+        'Alternating Row Boost: Planting different crops in neighboring strips removes the 50% same-crop growth penalty.',
+        'Light & Hydration Rules: Requires Light 9+ to grow (≤7 uproots) and water within 4 blocks (covering a 9×9 plot).'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-firework-star-creator') {
+    return {
+      title: 'Firework Star Modifiers, Crafting Grid Limits & Crossbow Rocket Damage',
+      summary: 'Designing 1–8 dye patterns, burst shapes, fade colors, and 0–7 star rocket recipes with live animation and /give export.',
+      paragraphs: [
+        'Putting too many dyes and effects onto a Firework Star quickly overflows the 3×3 crafting table—or worse, loading stars into Elytra rockets causes lethal mid-air self-damage. Pick 1–8 Primary Dyes, optional Burst Shape (Small/Large Ball, Star, Burst, Creeper Face), Twinkle, Trail, optional Fade Dyes, Rocket Gunpowder (1–3), and Stars per Rocket (0–7) to preview the explosion and export Java `/give` commands.',
+        'Every Firework Star consumes 1 Gunpowder plus dyes and modifiers inside the 9-slot crafting grid, while Fade colors apply in a separate second craft before assembling 3 rockets with 1 Paper, 1–3 Gunpowder, and 0–7 Stars. Crossbow damage scales as up to 5 + (Stars × 2), making 7-star rockets deal up to 19 damage while 0-star rockets stay 100% safe for Elytra flight.'
+      ],
+      keyPoints: [
+        '9-Slot Grid Guard: Tracks exact crafting slots used by Gunpowder, Primary Dyes, Shape item, Glowstone, and Diamond.',
+        'Safe Elytra vs Combat Rockets: 0-star rockets deal zero self-damage; 1–7 stars scale up to 7–19 crossbow explosion damage.',
+        'Java /give & PNG Export: Generates 1.20.5+/1.21 data-component and legacy 1.14–1.20.4 NBT commands plus PNG previews.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-armor-damage-reduction-calculator') {
+    return {
+      title: 'Java 1.9+ Armor Penetration, Toughness Protection & EPF Stacking',
+      summary: 'Calculating true hearts lost against small hits and lethal bursts across Leather, Iron, Diamond, and Netherite sets.',
+      paragraphs: [
+        'A common survival surprise is seeing Full Iron armor fail to block anywhere near its expected 60% against a Creeper blast or Charged Axe crit. Enter Armor Points (0–30), Armor Toughness (0–30), Incoming Damage in HP, and total Protection Levels (0–16) or tap full-set presets to compare reduction percentages, hearts lost, and hits to die from 20 HP.',
+        'In Java Edition 1.9+, strong attacks strip effective defense points using Damage ÷ (2 + Toughness ÷ 4), floored at Armor ÷ 5 and capped at 20, before dividing by 25. Toughness raises that divisor from 2 (Iron) to 4 (Diamond) and 5 (Netherite), shielding heavy hits from piercing your armor. Afterward, Protection EPF subtracts an extra 4% per level (up to 64% at full Protection IV).'
+      ],
+      keyPoints: [
+        'Dynamic Armor Piercing: Shows why zero-toughness Iron loses defense against 10+ HP bursts.',
+        'Toughness Advantage: Compares Iron (0), Diamond (8), and Netherite (12) side by side on the same hit.',
+        'Multiplicative EPF Stacking: Applies Protection (4% per level) after base armor reduction rather than adding flatly.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-village-raid-calculator') {
+    return {
+      title: 'Village Raid Wave Scaling, Illager Spawn Timing & Totem Expectations',
+      summary: 'Breaking down Easy, Normal, and Hard raid waves across Bad Omen I–V with illager entry waves and loot estimates.',
+      paragraphs: [
+        'Triggering a raid unprepared at Bad Omen V on Hard mode catches players off guard when Ravagers charge alongside Evokers summoning Vexes. Choose Game Difficulty (Easy, Normal, or Hard) and Bad Omen Level (I–V) to inspect total wave count, wave-by-wave enemy rosters, approximate emerald and Totem ranges, and Hero of the Village discount tiers.',
+        'Standard Java raid length scales with both difficulty and Bad Omen level—spanning 3–5 waves on Easy, 5–7 on Normal, and 7–8 on Hard—with Hero of the Village cutting villager prices by roughly 30% at Level I up to 55% at Level V. Pillagers and Vindicators lead early waves, Witches and Ravagers escalate Waves 3–4, and Evokers enter from Wave 5 onward, dropping 1 Totem of Undying per Evoker regardless of Looting.'
+      ],
+      keyPoints: [
+        'Wave Count Matrix: Easy (3–5), Normal (5–7), and Hard (7–8) wave breakdowns from Bad Omen I to V.',
+        'Evoker & Ravager Entry: Pinpoints Wave 3+ Ravager siege waves and Wave 5+ Evoker Totem waves.',
+        'Honest Loot Ranges: Labels emerald, saddle, and Totem drops as approximate ranges rather than fixed guarantees.'
+      ]
+    };
+  }
+
   if (tool.id === 'minecraft-slime-chunk-finder') {
     return {
       title: 'How Minecraft Java Edition Slime Chunks Work',
@@ -8707,6 +10119,166 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         'Dual Pool Modes: Split a direct Group Funds balance or aggregate Gamepasses, Dev Products, Commissions, and Premium Payouts.',
         '0% Additional Payout Fee: Group payouts avoid double taxation and preserve DevEx eligibility ($0.0038/R$).',
         '14-Day Eligibility & Studio Reserve: New group members wait 14 days for payouts; reserving 10%–20% covers ads and upkeep.'
+      ]
+    };
+  }
+
+  if (tool.id === 'blox-fruits-damage-calculator') {
+    return {
+      title: 'How Blox Fruits Stat, Mastery, Accessory & Race V4 Damage Scaling Works',
+      summary: 'Comparative 3,200-base move multiplier across Stat Points (0–2,800), Mastery (1–600), accessories, Race V3/V4, and Haki Aura rules.',
+      paragraphs: [
+        'Combat damage in Blox Fruits scales across four distinct layers: your invested attribute points, weapon or fruit mastery, category-specific accessories, and Race Awakening tiers. Players use this calculator before investing stat resets or switching PvP accessories to preview how close a single benchmark move (3,200 base damage) comes to breaking a max-level 14,100 HP opponent (2,800 Defense) or burning down a 175,000 HP Sea Beast.',
+        'In plain terms, the calculator computes a stat multiplier (1 + Stat Points divided by 1,400, reaching 3.00× at 2,800 points) and multiplies it by your mastery bonus (1 + Mastery multiplied by 0.0015, or 1.90× at 600 Mastery). It then stacks your percentage bonuses additively from an eligible accessory (such as Pale Scarf +15% Fruit/Sword), Race V3/V4 skills (up to +35% for Human V4), and Full Body Armament Aura (+10% for Melee, Sword, and Gun only, never Blox Fruits). Because individual moves have hidden ratios, treat all outputs as comparative build estimates.'
+      ],
+      keyPoints: [
+        'Stat & Mastery Scaling: Stat multiplier = 1 + StatPoints ÷ 1,400 (3.00× at 2,800); Mastery 600 grants +90% (1.90×).',
+        'Armament Aura Restriction: Full Body Aura adds +10% to Melee, Sword, and Gun attacks only—never Blox Fruit abilities.',
+        'Benchmark Targets: Compares estimated hit damage against a 14,100 HP max-Defense player and a 175,000 HP Sea Beast.'
+      ]
+    };
+  }
+
+  if (tool.id === 'roblox-premium-payout-calculator') {
+    return {
+      title: 'How Roblox Engagement-Based Premium Payouts (EBP) & DevEx Math Work',
+      summary: 'Converting monthly Premium visits, average minutes per session, and hourly Robux yield benchmarks into monthly and annual DevEx USD.',
+      paragraphs: [
+        'Engagement-Based Premium Payouts (EBP) reward Roblox creators purely for the time Roblox Premium subscribers spend inside an experience, even if those players never buy a Gamepass or Developer Product. Game owners and studio producers use this tool to forecast passive monthly Robux income from Creator Dashboard playtime traffic before allocating ad spend or team revenue shares.',
+        'You enter three figures: monthly visits from Premium subscribers, average session duration in minutes, and an estimated Robux yield per Premium hour (commonly benchmarked around 0.18 to 0.25 R$ per hour depending on platform-wide engagement share). The formula multiplies visits by average minutes and divides by 60 to find total Premium hours, then multiplies by your hourly rate and rounds down with Math.floor to return monthly Robux. Finally, multiplying by $0.0038 estimates monthly and 12-month DevEx USD cashouts alongside the 30,000 Robux eligibility threshold.'
+      ],
+      keyPoints: [
+        'Playtime-to-Robux Formula: floor(((Monthly Premium Visits × Avg Minutes) ÷ 60) × Est. R$/Hour).',
+        '100% Passive Monetization: Earns Earned Robux from Premium subscriber time without requiring pass or product purchases.',
+        'DevEx Cashout Projection: Converts monthly and annual EBP Robux at $0.0038 per Robux toward the 30,000 R$ DevEx minimum.'
+      ]
+    };
+  }
+
+  if (tool.id === 'roblox-sound-id-tester') {
+    return {
+      title: 'How Roblox Sound ID Extraction, Studio Formatting & Browser Audio Limits Work',
+      summary: 'Validating numeric IDs, rbxassetid:// URIs, and Roblox library links into copy-ready Roblox Studio Sound properties and Lua scripts.',
+      paragraphs: [
+        'Roblox creators frequently copy raw marketplace links, rbxassetid strings, or bare catalog numbers from community sound lists and need clean syntax before pasting audio into Roblox Studio. This utility serves developers, builders, and scripters who want to validate ID formatting, extract the pure numeric asset ID, and generate a ready-to-run Sound script snippet.',
+        'Paste a raw positive integer, an rbxassetid:// reference, or a full Roblox library, catalog, store, or asset?id= URL into the input box, or pick from eight built-in presets like Classic Oof (12222216) and Victory Chime (286522874). Regex pattern matching strips surrounding URL paths and outputs three copyable formats: rbxassetid://ID, the library web link, and a five-line Instance.new("Sound") Lua snippet. Because Roblox copyright and CORS rules block third-party browser audio streaming, it checks format validity only rather than playing audio or confirming asset permissions.'
+      ],
+      keyPoints: [
+        'Supported Inputs: Parses raw digits, rbxassetid:// strings, and roblox.com library, catalog, store, marketplace, or asset?id= URLs.',
+        'Three Studio Outputs: Copies rbxassetid://ID, the Roblox Library URL, and a ready-to-paste Instance.new("Sound") Lua snippet.',
+        'Honest Playback Scope: Checks format validity only; Roblox CORS and asset privacy settings block direct browser playback.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pet-sim-fusion-calculator') {
+    return {
+      title: 'How Pet Simulator Fusion Binomial Odds & Confidence Budgeting Work',
+      summary: 'Turning the in-game Fusion Machine percentage into expected attempts, cumulative win curves, and 50%/90%/99% safe bankroll reserves.',
+      paragraphs: [
+        'When Pet Simulator 99 or Pet Simulator X players drop three to twelve pets into the Fusion Machine, the in-game screen displays an exact success percentage calculated from pet power and server boosts. Rather than guessing whether ten tries guarantees an upgrade, this probability planner turns that on-screen percentage into honest bankroll and pet-reserve targets before you start burning currency.',
+        'Enter the percentage shown in your game UI (0.01% to 100%), the cost per attempt in Diamonds, Coins, or Tech Coins, the pets consumed each fuse (3 to 12), and your planned attempt count N. Using independent binomial probability, average attempts to hit once equal 1 divided by p, while winning at least once in N attempts equals 1 - (1 - p)^N. The confidence cards solve ceil(ln(1 - confidence) / ln(1 - p)) to report exact 50%, 90%, and 99% safe attempt budgets, backed by a live RNG sandbox.'
+      ],
+      keyPoints: [
+        'UI-Driven Odds: Reads your exact displayed in-game chance (0.01%–100%) without guessing hidden machine tables.',
+        'Cumulative vs Linear Math: Ten tries at 10% equals 1 - 0.90^10 = 65.13% success—not 100%—with 34.87% failure risk.',
+        'Bankroll Confidence Tiers: Solves ceil(ln(1 - confidence) ÷ ln(1 - p)) for 50%, 90% (recommended), and 99% safety budgets.'
+      ]
+    };
+  }
+
+  if (tool.id === 'ps99-trade-calculator') {
+    return {
+      title: 'How Pet Simulator 99 WFL Trade Valuation, Variants & RAP Checks Work',
+      summary: 'Side-by-side Gem and item value comparison across Regular–Shiny Rainbow variants (1× to 18×) with ±10% and ±25% WFL thresholds.',
+      paragraphs: [
+        'High-tier trades in Pet Simulator 99 Trading Plazas often mix Huge pets, Golden or Rainbow variants, Titanic pets, exclusive enchants, and pure Diamonds. Players use this side-by-side WFL (Win/Fair/Lose) evaluator mid-negotiation to compare real market liquidity value against booth Recent Average Price (RAP) and export a clean Discord proof card before hitting Ready.',
+        'Add pets, books, or keys to Your Offer and Their Offer, pick any variant (Regular 1×, Golden 4×, Rainbow 8×, Shiny 10×, or Shiny Rainbow 18×), and type extra Gems on either side. The calculator sums each side, subtracts Your Total from Their Total for Net Delta, and divides by Your Total Value to get a percentage difference. Gains of +10% or higher trigger WIN (+25% for BIG WIN), within plus or minus 10% shows FAIR, and -10% or lower warns LOSE, while also flagging manipulated kiosk RAP items.'
+      ],
+      keyPoints: [
+        'WFL Thresholds: >= +25% BIG WIN, >= +10% WIN, -10% to +10% FAIR, <= -10% LOSE, <= -25% BIG LOSE.',
+        'Variant Multipliers: Scales base values by Regular 1×, Golden 4×, Rainbow 8×, Shiny 10×, and Shiny Rainbow 18×.',
+        'RAP Scam Protection: Compares Sample Market Value against RAP, tracks 1–10 demand ratings, and warns on manipulated booths.'
+      ]
+    };
+  }
+
+  if (tool.id === 'ps99-exclusive-daycare-calculator') {
+    return {
+      title: 'How Pet Simulator 99 Exclusive Daycare Exist-Tier, Variant & Term Multipliers Work',
+      summary: 'Modeling daily and full-term Diamond yields across Common Huge to Gargantuan tiers, Levels 1–99, variants, and 4/12/30-day lockups.',
+      paragraphs: [
+        'Exclusive Daycare in Pet Simulator 99 locks away Huge, Titanic, and Gargantuan pets for fixed multi-day commitments in exchange for steady daily Diamond income. Before sacrificing active damage pets from your farming team, players use this planner to compare whether enrolling a common Huge, an ultra-rare Huge, or a Titanic over 4, 12, or 30 days beats keeping them equipped.',
+        'Configure up to 10 daycare slots by picking each pet’s global exist-count tier (from Common Huges >50k exist at 1.5M/day base up to Titanics at 50M/day and Gargantuans at 150M/day), entering its Level (1–99), toggling Golden (+20%), Rainbow (+50%), and Shiny (+100%) variants, and choosing a lockup term (4 days standard, 12 days +15%, or 30 days +35%). In plain math, each slot computes Base Daily × Level Multiplier (up to 1.50× at Level 99) × Variant Multiplier × Term Bonus, then sums daily and full-term payouts.'
+      ],
+      keyPoints: [
+        'Exist-Count Tiers: Common Huge (1.5M/day), Mid (3.5M), Rare (7.5M), Ultra Rare (15M), Titanic (50M), Gargantuan (150M).',
+        'Level & Additive Variants: Level 99 scales yield by 1.50×; Golden (+20%), Rainbow (+50%), and Shiny (+100%) stack additively.',
+        'Lockup Term Bonuses: 4-day lockup pays 1.00× base, 12-day adds +15% (1.15×), and 30-day adds +35% (1.35×).'
+      ]
+    };
+  }
+
+  if (tool.id === 'ps99-enchant-builder') {
+    return {
+      title: 'How Pet Simulator 99 Enchant Stacking Diminishing Returns Work',
+      summary: 'Applying the 100% / 60% / 38.3% / 27.5% / 18% diminishing curve across 9 slots and flagging non-stackable unique books.',
+      paragraphs: [
+        'Once you unlock 5 to 9 enchant book slots in Pet Simulator 99, blindly stacking four copies of your strongest Diamond or Treasure Hunter book wastes valuable slots. Endgame farmers use this loadout builder to balance Gem, Item Drop, Crit, Speed, and unique utility books before buying expensive exclusives in the Trading Plaza.',
+        'Pick your active books across up to 9 slots and review your Diamond Multiplier, Item Drop Multiplier, Crit Bonus, and Loadout Efficiency Score. The calculator applies the community diminishing returns curve to stacked identical books: your 1st book operates at 100% power, your 2nd drops to 60%, your 3rd yields 38.3%, your 4th gives 27.5%, and your 5th gives 18% (sixth and beyond drop to 5%). It also catches wasted duplicate copies of unique non-stackable enchants like Super Magnet, Chest Mimic, and Boss Lucky Block.'
+      ],
+      keyPoints: [
+        'Diminishing Returns Curve: Duplicate copies scale at 100%, 60%, 38.3%, 27.5%, 18%, and 5% for 6th+ copies.',
+        'Unique Conflict Radar: Flags wasted duplicate slots for non-stackable books (Super Magnet, Chest Mimic, Boss Lucky Block).',
+        'Complementary Synergy: Pairing 2 Diamond IX books (1.96×) with Treasure Hunter, Super Magnet, and Chest Mimic hits 94/100 score.'
+      ]
+    };
+  }
+
+  if (tool.id === 'ps99-egg-hatching-calculator') {
+    return {
+      title: 'How Pet Simulator 99 Egg Hatching Odds & Shiny Multipliers Are Estimated',
+      summary: 'Benchmarking expected Active Huges and Shiny pets from Eggs/Hour, session length, Huge Hunter, Lucky Bargain, and Shiny Hunter.',
+      paragraphs: [
+        'AFK overnight hatching in Pet Simulator 99 burns billions of coins while chasing Active Huge or Shiny pets, yet developers keep exact base hatch odds hidden. Players use this estimator before starting a 10-hour or week-long hatch marathon to benchmark expected Huge and Shiny counts under different gamepass and potion setups.',
+        'Enter how many eggs your setup opens per hour, slide your hatching duration from 1 to 168 hours, and toggle Huge Hunter (+25% multiplier in this estimator), Lucky Bargain (+15%), and Shiny Hunter (+60%). Starting from an estimated ~1 in 5,000,000 base Huge rate and ~1 in 2,000 Shiny rate, the calculator multiplies active bonuses together (including a Tier VIII Lucky Potion factor of 1.40×) to divide down the odds denominator, then divides Total Eggs Opened (Eggs/Hour × Hours) by that denominator to project expected Huges and Shinies as realistic planning estimates.'
+      ],
+      keyPoints: [
+        'Estimated Base Rates: Uses ~1 in 5,000,000 base Huge odds and ~1 in 2,000 base Shiny odds since exact server rates are undisclosed.',
+        'Multiplicative Boost Stack: Combines Huge Hunter (1.25×), Lucky Bargain (1.15×), and Tier 8 Potion (1.40×) into effective Huge odds.',
+        'Shiny Hunter Impact: +60% Shiny Hunter multiplier lowers Shiny denominator from 1 in 2,000 to 1 in 1,250 across AFK sessions.'
+      ]
+    };
+  }
+
+  if (tool.id === 'ps99-rap-tracker') {
+    return {
+      title: 'How Pet Simulator 99 Sample RAP Benchmarks, Demand & Booth Trends Work',
+      summary: 'Inspecting category-filtered sample RAP values, 1–10 demand ratings, and Rising/Stable/Dropping tags before trading in Plazas.',
+      paragraphs: [
+        'Prices across Pet Simulator 99 Trading Plazas shift quickly around updates, clan battles, and booth manipulation spikes. Traders check this benchmark index before listing a Titanic, flipping entry Huges like Huge Happy Rock, or picking up meta farm books like Chest Mimic so they can compare ballpark booth Recent Average Price (RAP) and liquidity demand at a glance.',
+        'Switch between four category tabs—Titanic Pets, Huge Pets, Enchants, and Items & Potions—to view up to 10 sample Plaza entries per category alongside each item’s benchmark Gem RAP, demand score out of 10, and directional trend tag (Rising, Stable, or Dropping), plus a one-click Copy RAP Manifest button for Discord trade logs. Because these figures are sample community baselines rather than a live Roblox API feed, always double-check the in-game Trading Terminal and inspect low-demand items for artificial booth pump spikes before accepting.'
+      ],
+      keyPoints: [
+        'Four Market Categories: Browse Titanic Pets, Huge Pets, Enchants, and Items & Potions with one-click Discord manifest export.',
+        'Liquidity Over Raw RAP: Pairs each sample Gem RAP with a 1–10 demand score and Rising/Stable/Dropping momentum tag.',
+        'Honest Sample Scope: Community benchmark prices update slower than live Plaza kiosks—always verify the in-game Trading Terminal.'
+      ]
+    };
+  }
+
+  if (tool.id === 'ps99-clan-battle-calculator') {
+    return {
+      title: 'How Pet Simulator 99 Clan Battle Member Quotas & Grind Pace Work',
+      summary: 'Converting clan point deficits, roster size (1–50), and days left into daily member quotas and farming hours per method.',
+      paragraphs: [
+        'Securing Top 1, Top 10, Top 50, or Top 100 Clan Battle rewards in Pet Simulator 99 requires steady daily participation from every roster slot rather than last-hour panic grinding. Clan leaders and officers use this planner mid-event to translate a leaderboard point gap into clear per-member quotas and realistic hours per player.',
+        'Select a target rank preset (or custom goal points), enter your active member count (1–50), current clan points, and days remaining, then set your personal daily grind hours, farming method (Chest Mimic ~45k pts/hr, Boss Arena ~30k pts/hr, or Last Zone ~18k pts/hr), and whether VIP & Super Drops (+50%) are active. The math subtracts Current Points from Target Points, divides by active members for Total Quota, divides by remaining days for Daily Target, and divides Member Quota by your hourly point benchmark to check whether your pace meets quota.'
+      ],
+      keyPoints: [
+        'Member Quota Formula: Per-Member Quota = ceil((Target Points - Current Points) ÷ Active Members), divided by Days Left for daily pacing.',
+        'Hourly Method Benchmarks: Chest Mimic (~45k/hr), Boss Arena (~30k/hr), and Last Zone (~18k/hr), each boosted 1.5× by VIP & Super Drops.',
+        'Roster Efficiency Check: Evaluates personal total points and goal share (%) so leaders spot inactive slots before rewards lock.'
       ]
     };
   }
@@ -10810,10 +12382,10 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
       summary: 'Exact breakdown of Base DMG, DMG Boost, DEF reduction vs DEF ignore, Enemy RES, Toughness (1.0 / 0.9), and CRIT weighting.',
       paragraphs: [
         'Direct damage in Honkai: Star Rail multiplies six independent buckets: DMG = Base DMG × DMG Boost × DEF multiplier × RES multiplier × Toughness multiplier × CRIT. Base DMG scales directly from ATK × (Skill % / 100), while DMG Boost combines all matching elemental and universal % bonuses into (1 + DMG Boost % / 100).',
-        'Enemy mitigation uses DEF multiplier = (Attacker Level + 80) / ((Enemy Level + 80) × (1 − DEF Reduction) × (1 − DEF Ignore) + Attacker Level + 80), RES multiplier = 1 − Enemy RES %, and Toughness multiplier = 1.0 if weakness-broken or 0.9 if unbroken. Non-crit hits apply 1.0× CRIT, crit hits apply (1 + CRIT DMG %), and average hits weight the crit gain by CRIT Rate.'
+        'Enemy mitigation uses DEF multiplier = (Attacker Level + 20) / ((Enemy Level + 20) × (1 − min(1, DEF Reduction + DEF Ignore)) + Attacker Level + 20), RES multiplier = 1 − Enemy RES %, and Toughness multiplier = 1.0 if weakness-broken or 0.9 if unbroken. Non-crit hits apply 1.0× CRIT, crit hits apply (1 + CRIT DMG %), and average hits weight the crit gain by CRIT Rate.'
       ],
       keyPoints: [
-        'DEF Formula: (Attacker Lv + 80) / ((Enemy Lv + 80) × (1 − DEF Reduction) × (1 − DEF Ignore) + Attacker Lv + 80).',
+        'DEF Formula: (Attacker Lv + 20) / ((Enemy Lv + 20) × (1 − min(1, DEF Reduction + DEF Ignore)) + Attacker Lv + 20).',
         'Toughness Gate: Unbroken targets take 0.9× damage; weakness-broken targets take full 1.0× damage.',
         'Three Output Modes: Non-Crit (1.0×), Crit (1 + CRIT DMG%), and Average (1 + CRIT Rate% × CRIT DMG%).'
       ]
@@ -10826,11 +12398,11 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
       summary: 'How +15 relics accumulate up to 9 total rolls (4 base + 5 upgrades) and how substat values map to exact max-roll benchmarks.',
       paragraphs: [
         'At +0, a 5★ Honkai: Star Rail relic drops with either 3 or 4 initial substats. Upgrading from +0 to +15 grants 5 enhancement rolls (+3, +6, +9, +12, +15). Because a 3-line relic spends its +3 milestone unlocking the 4th substat line, it reaches 8 total rolls at +15, whereas a natural 4-line relic receives all 5 enhancements on top of its 4 base lines for the 9-roll maximum (with any single line capped at 6 total rolls).',
-        'Each entered substat is divided by its 5★ max-roll benchmark: CRIT Rate 3.24%, CRIT DMG 6.48%, ATK% / HP% / Effect Hit Rate / Effect RES 4.75%, DEF% 5.93%, Break Effect 6.48%, and flat SPD 2.6. Weighting CRIT Rate and CRIT DMG highest (1.00×) followed by SPD (0.80×), ATK%/Break Effect (0.65×), Effect Hit Rate (0.55×), and defensive percentage stats (0.45×) converts raw roll efficiency into a 0–100 relic score.'
+        'Each entered substat is divided by its 5★ max-roll benchmark: CRIT Rate 3.24%, CRIT DMG 6.48%, ATK% / HP% / Effect Hit Rate / Effect RES 4.32%, DEF% 5.40%, Break Effect 6.48%, and flat SPD 2.6. Weighting CRIT Rate and CRIT DMG highest (1.00×) followed by SPD (0.80×), ATK%/Break Effect (0.65×), Effect Hit Rate (0.55×), and defensive percentage stats (0.45×) converts raw roll efficiency into a 0–100 relic score.'
       ],
       keyPoints: [
         '9-Roll +15 Cap: 4 natural base substat rolls + 5 upgrade rolls (+3/+6/+9/+12/+15) = 9 rolls max (8 rolls on 3-line drops).',
-        'Exact Max Rolls: CRIT Rate 3.24%, CRIT DMG 6.48%, ATK%/HP%/EHR/Effect RES 4.75%, DEF% 5.93%, Break Effect 6.48%, SPD 2.6.',
+        'Exact Max Rolls: CRIT Rate 3.24%, CRIT DMG 6.48%, ATK%/HP%/EHR/Effect RES 4.32%, DEF% 5.40%, Break Effect 6.48%, SPD 2.6.',
         'CRIT Priority Weighting: CRIT Rate and CRIT DMG carry the highest 1.00× score weight alongside CRIT Value (2 × CR + CD).'
       ]
     };
@@ -10841,7 +12413,7 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
       title: 'Generation 5–9 Pokémon Capture Mechanics, Shake Value b & Ball Bonuses',
       summary: 'How modified catch rate a, four shake checks, Heavy Ball weight modifiers, Gen 9 low-level boosts, and critical capture multipliers govern capture odds.',
       paragraphs: [
-        'In Pokémon Generations 5 through 9, every capture attempt computes a modified catch value a = (((3 × MaxHP − 2 × CurrentHP) × CatchRate × BallBonus) / (3 × MaxHP)) × StatusBonus. Sleep and Freeze provide a 2.5× status multiplier, whereas Paralysis, Poison, and Burn provide 1.5×. Heavy Balls alter base CatchRate directly by target weight (−20 at ≤99.8 kg, +0 for 99.9–204.7 kg, +20 for 204.8–307.1 kg, +30 at ≥307.2 kg, minimum 1) while keeping BallBonus at 1×. When enabled for targets at Level 13 or below, the Gen 9 low-level bonus further multiplies a by (36 − 2 × Level) / 10.',
+        'In Pokémon Generations 5 through 9, every capture attempt computes a modified catch value a = (((3 × MaxHP − 2 × CurrentHP) × CatchRate × BallBonus) / (3 × MaxHP)) × StatusBonus. Sleep and Freeze provide a 2.5× status multiplier, whereas Paralysis, Poison, and Burn provide 1.5×. Heavy Balls alter base CatchRate directly by target weight (−20 at <100 kg, +0 for 100.0–199.9 kg, +20 for 200.0–299.9 kg, +30 at ≥300.0 kg, minimum 1) while keeping BallBonus at 1×. When enabled for targets at Level 13 or below, the Gen 9 low-level bonus further multiplies a by (36 − 2 × Level) / 10.',
         'If a ≥ 255 or a Master Ball is thrown, capture is guaranteed immediately at 100%. Otherwise the game calculates shake probability b = 65536 / (255 / a)^(3/16) across four independent shake checks, producing an approximate catch probability per throw of p = (a / 255)^0.75. Multi-throw chance within X balls follows 1 − (1 − p)^X, expected throws equal 1 / p, and Pokédex completion raises critical capture frequency via floor(min(255, a) × multiplier / 6) / 256.'
       ],
       keyPoints: [
@@ -10857,12 +12429,12 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
       title: 'Generation 5–9 Base Damage, Smogon Modifier Chain & 16-Roll Variance',
       summary: 'How integer base damage interacts with Spread, Weather, Critical Hits, 16 random rolls (0.85–1.00), STAB, Type Effectiveness, and Burn.',
       paragraphs: [
-        'Base damage is computed strictly with integer flooring as floor(floor(floor(2 × Level / 5 + 2) × Power × Atk / Def) / 50) + 2, using the attacking and defending stats matching the Physical or Special move category. Modifiers then apply in Smogon order: Spread (0.75×), Weather (Sun boosts Fire 1.5× and halves Water 0.5×; Rain boosts Water 1.5× and halves Fire 0.5×), Critical Hit (1.5×), 16 discrete random rolls from 0.85 to 1.00 in 0.01 increments, STAB (1.0×, 1.5×, or 2.0× for Adaptability/Tera same-type), Type Effectiveness (0× to 4×), and Physical Burn (0.5× unless Guts or Facade negates it).',
-        'Each of the 16 damage rolls is floored at the final step—clamping to at least 1 damage whenever type effectiveness is greater than 0, or strictly 0 when the defender is immune (0×). Comparing every roll against Defender Max HP determines exact OHKO probability (rolls/16) and guaranteed vs possible hits-to-KO.'
+        'Base damage is computed strictly with integer flooring as floor(floor(floor(2 × Level / 5 + 2) × Power × Atk / Def) / 50) + 2, using the attacking and defending stats matching the Physical or Special move category. Modifiers then apply sequentially in Gen 5–9 / Smogon integer-rounding order: Spread (0.75×), Weather (Sun boosts Fire 1.5× and halves Water 0.5×; Rain boosts Water 1.5× and halves Fire 0.5×), Critical Hit (1.5×), 16 discrete random rolls from 0.85 to 1.00 in 0.01 increments (floored), STAB (1.0×, 1.5×, or 2.0× for Adaptability/Tera same-type via pokeRound), Type Effectiveness (0× to 4× floored), and Physical Burn (0.5× via pokeRound unless Guts or Facade negates it).',
+        'Each intermediate modifier preserves mainline half-down rounding (pokeRound) or integer flooring—clamping to at least 1 damage whenever type effectiveness is greater than 0, or strictly 0 when the defender is immune (0×). Comparing every roll against Defender Max HP determines exact OHKO probability (rolls/16) and guaranteed vs possible hits-to-KO.'
       ],
       keyPoints: [
         'Exact Base Damage: floor(floor(floor(2×Level/5 + 2) × Power × Atk / Def) / 50) + 2.',
-        '8-Step Modifier Order: Spread → Weather → Critical → 16 Random Rolls (0.85–1.00) → STAB → Type → Burn → Final Floor.',
+        '8-Step Modifier Order: Spread → Weather → Critical → 16 Random Rolls (0.85–1.00, floor) → STAB (pokeRound) → Type (floor) → Burn (pokeRound).',
         'KO Range Inspection: Every 0.01 roll step is visible individually alongside % Max HP and exact OHKO roll count.'
       ]
     };
@@ -10992,6 +12564,806 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
         'Exact Formula: Hatch Time (s) = settingHours × 3,600 ÷ sizeDivisor (12 | 2 | 1) ÷ (1 + speedBonusPercent ÷ 100).',
         'Rarity-to-Size Mapping: Rarity 1–4 → Regular (÷12), 5–7 → Large (÷2), 8–20 → Huge (÷1); element does not affect base time.',
         'World Presets: Casual 0.5 h, Normal 1 h, Hard/Hardcore 2 h, Classic Dedicated Server 72 h, or 0 for instant hatching.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-breeding-calculator') {
+    return {
+      title: 'How Palworld CombiRank Averaging & Special Combos Predict Egg Offspring',
+      summary: 'Explains forward Parent A + B egg prediction using special-combo overrides, hidden Breeding Power averaging, and work suitability previews.',
+      paragraphs: [
+        'Every Breeding Farm pairing in Palworld runs through a deterministic two-step lookup before an egg ever finishes baking. Use this calculator before assigning two Pals and spending Cake so you know the exact hatched species, PalDex number, element typing, base Attack/Defense, and base work suitabilities upfront. Search or select any Parent A and Parent B (order never matters; only opposite genders in-game) or click one of the meta presets to inspect known combinations.',
+        'Under the hood, the tool first checks Palworld\'s hardcoded special-combo table—pairs such as Suzaku + Relaxaurus (Astegon) or Vanwyrm + Anubis (Faleris) override numeric math completely. For all standard pairs, it averages both parents\' hidden Breeding Power via Floor((Power_A + Power_B + 1) / 2), excludes non-formula legendaries, and picks the formula-eligible Pal with the closest rank (breaking exact ties by priority).'
+      ],
+      keyPoints: [
+        'Special Recipe Priority: Unique combos (e.g., Mossanda + Rayhound → Grizzbolt) always execute before numeric CombiRank averaging.',
+        'CombiRank Formula: Floor((Power_A + Power_B + 1) / 2) matched to the nearest formula-eligible Pal rank.',
+        'Order Independence: Swapping Parent A and Parent B yields the identical offspring and base suitability preview.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-reverse-breeding-calculator') {
+    return {
+      title: 'Reverse Breeding Lookup: Solving Parent Pairs for Any Target Pal',
+      summary: 'How reverse CombiRank scanning and the special-recipe filter enumerate all valid parent pairs for a goal Pal.',
+      paragraphs: [
+        'When you already have a goal species in mind—whether an early Anubis for base crafting or an elemental variant like Frostallion Noct—checking every forward parent pair by hand is tedious. This reverse lookup lets you pick any Target Pal by name or PalDex search and immediately see all valid parent combinations currently in your Breeding Power table, plus quick breeding power numbers for both parents.',
+        'The solver tests every pair of Pals against both the special-recipe list and the standard Floor((Power_A + Power_B + 1) / 2) CombiRank rule, keeping every pair whose resolved child matches your selected target. Toggling "Filter: Show Special Pairs" narrows results strictly to hardcoded unique recipes, while standard mode includes same-species breeding, cross-species CombiRank bridges, and any non-variant pairs that unlock rare variants.'
+      ],
+      keyPoints: [
+        'Exhaustive Pair Scan: Checks special recipes plus all CombiRank permutations whose nearest child matches your target species.',
+        'Special Pair Filter: Isolates fixed unique recipes from standard numeric averages in one click.',
+        'True Legendaries: Jetragon, Frostallion, Paladius, and Necromus only appear via same-species pairs because they are excluded from formula births.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-breeding-path-finder') {
+    return {
+      title: 'Multi-Generation Palworld Breeding Routes & 2-Step Chain Search',
+      summary: 'How 1-step and 2-step species routing bridges high-rank starter Pals to endgame workers and mounts.',
+      paragraphs: [
+        'If your best passive traits live on a captured Lamball, Penking, or early Chikipi, direct 1-step breeding rarely lands anywhere near endgame Pals like Anubis or Grizzbolt because the Breeding Power gap is too wide. This Path Finder solves that bottleneck by mapping valid 1-step and 2-step species routes between your Starting Pal (holding your desired passives) and your Target Goal Pal.',
+        'Starting from your origin species, the finder checks every possible first mate via the CombiRank and special-combo resolver: if a 1-step mate hits the goal directly, it lists that direct combo first; otherwise it generates an Intermediate Pal and searches for a second mate whose offspring reaches your Target Goal Pal, deduplicating mirrored parent pairs automatically so you can follow a clean two-generation Breeding Farm plan.'
+      ],
+      keyPoints: [
+        'Direct & 2-Step Search: Finds 1-step combos first, then expands through intermediate species up to 12 deduplicated routes.',
+        'Full Resolver Support: Both Step 1 and Step 2 honor CombiRank averaging and special recipes (e.g., ending with Rayhound + Mossanda → Grizzbolt).',
+        'Trait Preservation Tip: Keep Step 1 and Step 2 mates free of unwanted passives to carry your starter\'s traits cleanly.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-iv-calculator') {
+    return {
+      title: 'Palworld 0–100 IV (0%–30% Bonus) Reverse Stat Scaling & Buckets',
+      summary: 'Reconstructing hidden HP, Attack, and Defense IVs across levels 1–80 after isolating passives, 20-rank Statue Souls, and Condensation.',
+      paragraphs: [
+        'Individual Values (IVs) scale from 0 to 100 on the Ability Glasses (adding +0% to +30% extra HP, Attack, and Defense), making a 100/100/100 Pal drastically stronger at endgame than a 0/0/0 roll of the exact same species. Use this calculator whenever you catch an Alpha boss or hatch an egg before crafting Ability Glasses—or when you want to verify how close a Pal sits to 30% per stat across levels 1–80.',
+        'To isolate raw IVs, enter your Pal\'s species, level, displayed summary stats, Condensation stars (0–4, +5% per star), active Passive traits, and per-stat Statue of Power Soul ranks (0–20, +3% per rank up to +60%). In code, Passives and Souls sum into one multiplier bucket per stat while Condensation multiplies separately; dividing both out leaves the unboosted stat, which reverses into raw +0% to +30% IV percentages and 0–100 Ability Glasses scores.'
+      ],
+      keyPoints: [
+        'Exact Stat Inversion: Reverses HP (500 + 5L + Base×0.5×L×(1+IV%)), ATK (100 + Base×0.075×L×(1+IV%)), and DEF (50 + Base×0.075×L×(1+IV%)).',
+        'Bucket Separation: Passives and per-stat 0–20 Soul ranks sum inside one bucket, multiplied separately from 0–4★ Condensation.',
+        'Range Validation: Flags any score outside 0–100 (0%–30%) so you spot mismatched level, stars, passives, or souls immediately.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-damage-calculator') {
+    return {
+      title: 'Palworld Active Skill Damage Estimation & Multiplier Stacking',
+      summary: 'Explains how attacker level scaling, Attack vs. Defense ratio, elemental advantage, STAB, and Critical Hits shape estimated skill hits.',
+      paragraphs: [
+        'Before challenging Tower Bosses or late-game Alpha spawns, knowing whether an elemental ultimate actually outperforms a neutral high-power skill saves time and revives. This damage estimator lets you dial in Attacker Level (1–80), total Attack stat, Active Skill Power (30–160), and Defender Defense, alongside elemental effectiveness (2.0x Super Effective, 1.0x Neutral, 0.5x Resisted), Same-Type Attack Bonus (STAB +20%), and Critical Hit (2.0x).',
+        'Clearly labeled as an estimate model rather than a datamined combat log, it computes a level scaling factor (1 + Level × 0.02), multiplies Attacker ATK × Skill Power × Level Factor divided by Defender Defense (floored at 50) × 0.4, and then applies elemental, 1.2x STAB, and 2.0x Critical multipliers. Comparing Estimated Non-Critical and Critical Hit outputs shows whether swapping to a 2x counter element beats raw neutral power.'
+      ],
+      keyPoints: [
+        'Level & Stat Ratio: Scales base hit with (1 + 0.02 × Level) and Attacker ATK ÷ max(50, Target DEF) × Skill Power × 0.4.',
+        'Stacked Multipliers: Combines elemental affinity (2.0x / 1.0x / 0.5x), STAB (1.2x), and optional Critical Hit (2.0x).',
+        'Honest Estimate Scope: Real in-game ticks vary with world damage settings, multi-hit skills, partner buffs, and level gaps.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-capture-calculator') {
+    return {
+      title: 'Palworld 10-Sphere Capture Power vs. Target Level & Status Odds',
+      summary: 'How Sphere Capture Power, 0–15 Lifmunk Effigy ranks, remaining HP, and status ailments combine into throw probability.',
+      paragraphs: [
+        'Wasting Legendary, Ultimate, or Sovereign Spheres on full-HP targets burns rare Pal Metal and Pure Quartz quickly. Use this capture calculator before throwing to test whether weakening a Pal to 10% HP, inflicting Frozen or Sleep, or stepping up one Pal Sphere tier turns a risky throw into a reliable catch across Target Levels 1–80.',
+        'In the model, your selected sphere\'s Capture Power (7 for Pal Sphere up to 64 for Sovereign Sphere) adds +0.5 Capture Power per Lifmunk Effigy rank (up to +7.5 at Rank 15). That Effective Capture Power is multiplied by an HP factor ranging from 1.0x at full health up to 2.2x near zero HP and a status bonus (1.15x Burn/Poison, 1.30x Shocked/Frozen, 1.35x Sleep), then weighed against Target Level difficulty via a logistic curve to report single-throw odds and the exact spheres needed for 95% cumulative success.'
+      ],
+      keyPoints: [
+        '10 Sphere Tiers & Effigies: Adds Lifmunk Effigy Rank (0–15 × 0.5 = up to +7.5) directly to Sphere Power (7 to 64).',
+        'HP & Status Scaling: Low remaining HP adds up to 2.2x power alongside 1.15x–1.35x status ailment multipliers.',
+        '95% Throw Budget: Solves Ceil(ln(0.05) / ln(1 − singleThrowRate)) so you pack enough Spheres and recipe materials.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-work-speed-calculator') {
+    return {
+      title: 'Palworld Base Work Speed Table (Lv. 1–10), +235% Passives & Souls',
+      summary: 'How base suitability levels (50–2,000), the +235% 4-passive stack, and 20 Statue Soul ranks determine true units/sec crafting speed.',
+      paragraphs: [
+        'Many players assume all Lv. 4 or Lv. 5 crafters work at the same pace, yet passive optimization and Statue of Power upgrades create a massive gap in real-time crafting speed. Use this Work Speed calculator to compare Suitability Levels (Lv. 1 through cap Lv. 10), toggle up to four work passives, test up to 20 Soul ranks, and benchmark completion times against 20, 150, or 1,000 Work Unit jobs.',
+        'Rather than an arbitrary exponential multiplier, base speed follows Palworld\'s suitability progression table (50 / 80 / 140 / 240 / 400 for Lv. 1–5, up to 2,000 at Lv. 10). Your selected passives—peaking at +235% with Demon\'s Hand (+90%), Remarkable Craftsmanship (+75%), Artisan (+50%), and Serious (+20%)—sum into one bucket (3.35x), which multiplies separately by your Statue Soul bucket (+3% per rank up to +60% = 1.60x). Dividing Final Work Speed by 100 yields units per second.'
+      ],
+      keyPoints: [
+        'Real Suitability Table: Uses base speed steps 50, 80, 140, 240, 400, 600, 850, 1,150, 1,500, and 2,000 across Lv. 1–10.',
+        'Two-Bucket Multiplication: Best 4-passive stack (+235% = 3.35x) multiplies separately by Rank 20 Souls (+60% = 1.60x) for 5.36x total.',
+        'Task Duration Output: Converts Effective Work Speed ÷ 100 into exact units/sec and seconds to finish queued recipes.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-base-team-calculator') {
+    return {
+      title: 'Designing a Balanced 15–30 Pal Base Roster Across All 12 Suitabilities',
+      summary: 'How team suitability aggregation reveals peak skill coverage, duplicate depth, and missing production roles in your base.',
+      paragraphs: [
+        'An automated Palworld base stalls whenever a single missing skill—like Farming, Cooling, or Electricity—breaks your food, ore, or crafting loop. This Base Team Calculator lets you assemble a roster up to your server capacity (15, 20, 25, or 30 Pals), inspect the default S-tier starter setup, remove redundant workers, and drop in specialists like Anubis, Astegon, Jormuntide Ignis, or Mozzarina.',
+        'As you edit your roster, the coverage dashboard scans every assigned Pal\'s work suitability map across all 12 categories (Kindling, Watering, Planting, Electricity, Handiwork, Gathering, Lumbering, Mining, Medicine, Cooling, Transporting, and Farming), tracking both how many workers contribute to each task and the highest natural level present (up to Lv. 4–8 naturally, or Lv. 10 upgraded). Color-coded badges highlight Tier 4 anchors in green and any Missing (Lv 0) gaps in red so you can fix bottlenecks before deploying Pals.'
+      ],
+      keyPoints: [
+        '12-Skill Coverage Matrix: Audits worker count and peak level across every base production category simultaneously.',
+        'Flexible Base Cap: Switch between standard 15/20 Pal caps and expanded 25/30 Pal dedicated server limits.',
+        'Nocturnal & Bottleneck Planning: Spot Missing (Lv 0) skills instantly and swap Dark nocturnal miners or Ranch workers in one click.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-crafting-calculator') {
+    return {
+      title: 'Palworld Batch Production Queues, Helper Scaling & Yield Rounding',
+      summary: 'How batch yields, Handiwork helper counts (1–10), and base suitability levels calculate exact queue duration and raw materials.',
+      paragraphs: [
+        'Late-game raids and high-level exploration consume dozens of Legendary Spheres, Rocket Ammo batches, and Breeding Cakes at once. Before queuing hundreds of crafts, use this calculator to pick a blueprint preset, slide your Target Output Quantity (1–500), and set both your crafter\'s Handiwork level (Lv. 1–10) and number of helping Pals (1–10 workers) assigned to the assembly line.',
+        'For multi-yield recipes like Cement or Assault Rifle Ammo (which output 10 items per 80-Work-Unit craft), the tool rounds required crafts up via Ceil(Quantity ÷ BatchYield) and multiplies Work Units and raw ingredients by batch count. Worker output pulls from Palworld\'s base suitability speed table (50/80/140/240/400 up to 2,000), converts each Pal into units per second (Base Speed ÷ 100), multiplies by helper count, and divides total Work Units by combined team speed.'
+      ],
+      keyPoints: [
+        'Batch Yield Aware: Computes Ceil(Quantity ÷ Yield) crafts so x10 Cement and Ammo batches show accurate costs and work units.',
+        'Linear Helper Scaling: Multiplies single-worker speed (Base Speed ÷ 100) by 1–10 assigned workers for exact completion time.',
+        'Full Ingredient Totals: Lists every raw component needed for the queued quantity alongside total team units/sec.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-material-calculator') {
+    return {
+      title: 'Palworld Resource Decomposition: From Crafted Gear to Raw Mining Lists',
+      summary: 'Summing overlapping Ore, Coal, Paldium, Stone, Crude Oil, and Pure Quartz across multi-item Palworld crafting plans.',
+      paragraphs: [
+        'Advanced Palworld schematics hide massive upstream mining requirements—craft ten Legendary Spheres alongside a stack of Pal Metal Ingots and Plasteel, and your Ore and Paldium reserves vanish mid-session. Enter target quantities for any mix of Legendary Spheres, Ultra Spheres, Pal Metal Ingots, Refined Ingots, Standard Ingots, Cement, Carbon Fiber, Polymer, Circuit Boards, and Plasteel to generate one consolidated mining shopping list.',
+        'Each item quantity divides by its recipe batch yield (rounded up with Ceil for 10-per-craft Cement batches) and multiplies by its per-craft raw input ratios: 4 Ore + 2 Paldium + 1 Pure Quartz per Pal Metal Ingot, 2 Ore + 2 Coal per Refined Ingot, and 2 Crude Oil + 5 Ore per Plasteel. Overlapping materials aggregate automatically into grand totals for Ore, Stone, and Paldium.'
+      ],
+      keyPoints: [
+        '10 Endgame Recipes: Breaks down Spheres, three Ingot tiers, Cement, Carbon Fiber, Polymer, Circuit Boards, and Plasteel.',
+        'Batch Yield Precision: Accounts for Cement\'s 10-per-craft yield before summing Stone, Bone, and Pal Fluids.',
+        'Combined Shopping List: Merges shared raw inputs (like Ore across Ingots and Plasteel) into single expedition totals.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-condensation-calculator') {
+    return {
+      title: 'Pal Essence Condenser Cost Tiers, Breeding Deficits & Star Rank Bonuses',
+      summary: 'Calculates remaining duplicate Pals, Breeding Eggs, Cakes, and hatching hours across Palworld\'s 48-Pal condensation ladder.',
+      paragraphs: [
+        'Maxing out a combat mount or base worker in the Pal Essence Condenser requires planning dozens of identical sacrifices in advance. Rather than over-breeding or stalling short of your next star tier, pick your target Pal species, choose your Current and Target Star Ranks from 0 to 4 stars, enter how many duplicate Pals you already own, and set your farm\'s Cake-per-hour output rate.',
+        'Using Palworld\'s updated 48-Pal condensation schedule, the calculator sums only the ranks between your current tier and goal: 4 Pals for 1★, 8 for 2★, 12 for 3★, and 24 for 4★. It subtracts your owned duplicates to find your remaining egg and Cake deficit, divides Cakes by your hourly breeding rate for total hatching time, and shows the +5% to +20% HP/Attack/Defense gains plus Work Suitability upgrades up to +1 on all skills at 4★.'
+      ],
+      keyPoints: [
+        '48-Pal Schedule: Tracks 4 (1★), 8 (2★), 12 (3★), and 24 (4★) duplicate sacrifices across every condensation tier.',
+        'Breeding Deficit Budgeting: Converts remaining duplicates directly into Cakes needed and estimated farm hours.',
+        '4-Star Suitability Boost: Highlights +20% base stats, Partner Skill Lv. 5, and +1 Work Suitability across all skills.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-tech-point-calculator') {
+    return {
+      title: 'Technology & Ancient Tech Point Budgeting Up to Level 80',
+      summary: 'Balances earned regular Technology Points and Ancient Tech Points against interactive blueprint unlock costs.',
+      paragraphs: [
+        'Unlocking late-game Pal Spheres, weapons, and essential breeding structures requires balancing both regular Technology Points and rarer Ancient Technology Points up to Level 80. Enter your current player level, Fast Travel Statues unlocked, Syndicate Towers cleared, and Ancient Technical Manuals used, then toggle blueprints across both tech trees to verify whether your planned unlocks stay within budget.',
+        'The planner computes regular Technology Points by awarding 6 points per level-up above Level 1—reaching 474 points from leveling at Lv. 80—plus 1 point per unlocked Fast Travel Statue. Ancient Technology Points sum 5 points for every cleared Syndicate Tower (up to 45 across 9 towers) plus 1 point per consumed Ancient Technical Manual. Checking or unchecking blueprints immediately deducts their point cost so you can spot shortfalls early.'
+      ],
+      keyPoints: [
+        'Level 80 Progression: Awards 6 regular Tech Points per level above Level 1 plus +1 per Fast Travel Statue.',
+        'Ancient Tech Tracking: Sums 5 points per cleared Syndicate Tower (max 9 towers = 45) plus Ancient Technical Manuals.',
+        'Interactive Blueprint Ledger: Instantly flags positive balances or point deficits across Spheres, Weapons, and Ancient stations.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-passive-skills-stacker') {
+    return {
+      title: 'Additive 4-Slot Passive Stacking & Anti-Synergy Conflict Detection',
+      summary: 'Combines up to 4 unique Palworld passive traits across Combat, Work, Speed, and Utility categories.',
+      paragraphs: [
+        'Breeding the ideal combat striker or base crafter means choosing four complementary passive traits without accidentally pairing contradictory bonuses. Select up to four unique traits from the stacker\'s 15-passive preset pool covering Combat, Work, Speed, and Utility categories—or load quick presets like Meta Combat or Base Crafter—to preview your combined multipliers and detect conflicting pairings.',
+        'Because Palworld passive skills stack additively within each stat rather than compounding exponentially, the tool sums every selected trait\'s Attack, Defense, Work Speed, Move Speed, and Hunger Rate deltas before converting each total into a final multiplier. It automatically flags severe anti-synergies—such as pairing Musclehead\'s −50% Work Speed penalty with Artisan workers or Work Slave\'s −30% Attack penalty with combat traits—while highlighting strong combat or crafting synergies.'
+      ],
+      keyPoints: [
+        'Additive Trait Sums: Adds percentage modifiers linearly across up to 4 unique slots into clean final multipliers.',
+        'Anti-Synergy Guardrails: Warns when Musclehead penalizes base workers or Work Slave undercuts Attack builds.',
+        'Nocturnal & Hunger Tracking: Flags 24/7 Nocturnal uptime and cumulative hunger-rate reductions for long shifts.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-sanity-food-calculator') {
+    return {
+      title: 'Base Worker SAN Drain, Night Overtime & Food Recovery Planning',
+      summary: 'Estimates daily Sanity balance using transparent approximate work-mode drain rates, Hot Springs, and base dishes.',
+      paragraphs: [
+        'Base Pals pushed through long shifts on basic berries quickly lose Sanity (SAN), triggering slacking, injuries, or depression that halt camp production. Choose a Monitoring Stand work mode (Relaxed, Normal, or Hard Work), set daily working hours from 1 to 24, pick a food ration with meals eaten per day, and toggle whether a Hot Spring is built to audit camp sustainability.',
+        'Instead of claiming hidden internal server formulas, this planner uses labeled approximate planning rates: Relaxed (~1.0 SAN/hr), Normal (~2.2 SAN/hr), and Hard Work (~4.2 SAN/hr), plus a 1.15× night-overtime drain multiplier whenever daily shifts exceed 16 hours. Subtracting daily drain from total approximate recovery—meals multiplied by food SAN value plus ~14 SAN/day for a Hot Spring—reveals your net daily balance and days until zero SAN.'
+      ],
+      keyPoints: [
+        'Honest Approximate Rates: Models Relaxed (1.0), Normal (2.2), and Hard Work (4.2) hourly drain with 1.15× overtime past 16h.',
+        'Ration & Hot Spring Recovery: Compares Baked Berries through Salad, Pizza, and Cake plus +14/day Hot Spring recovery.',
+        'Collapse Horizon: Calculates approximate days until 0 SAN whenever net daily recovery stays negative.'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-pal-soul-statue-calculator') {
+    return {
+      title: 'Statue of Power 20-Rank Pal Soul Schedule & Inventory Shortfall Planner',
+      summary: 'Tracks Small, Medium, Large, and Giant Pal Soul requirements across Ranks 0–20 (+60% max stat bonus).',
+      paragraphs: [
+        'Enhancing your favorite combat or base Pal at the Statue of Power demands dozens of tiered Pal Souls across four separate stat tracks. Select the stat you want to upgrade—Max HP, Attack, Defense, or Work Speed—pick your Current Rank and Target Rank from 0 to 20, and enter your Small, Medium, Large, and Giant Pal Soul inventory to calculate exact upgrade deficits.',
+        'Every rank from 1 to 20 grants a flat +3% bonus up to +60% per stat, costing 1–4 Small Souls (Ranks 1–4 = 10), 1–3 Medium Souls (Ranks 5–7 = 6), 1–3 Large Souls (Ranks 8–10 = 6), and paired Giant Souls from 1 to 5 across Ranks 11–20 (30 total). The tool sums only tiers strictly between your current and target ranks, subtracts owned souls per tier, and totals all 208 souls needed to max all four stats.'
+      ],
+      keyPoints: [
+        'Full 20-Rank Ladder: Covers +3% per rank up to +60% across Max HP, Attack, Defense, and Work Speed.',
+        '4-Tier Soul Breakdown: Separates Small (10), Medium (6), Large (6), and Giant (30) Soul requirements per stat.',
+        'Inventory Gap Check: Compares your owned Soul stockpile against remaining ranks and total 4-stat maxing (208 Souls).'
+      ]
+    };
+  }
+
+  if (tool.id === 'palworld-ranch-drop-calculator') {
+    return {
+      title: 'Ranch Grazing Yield Ranges Across 29 Item-Producing Pals',
+      summary: 'Projects conservative low-to-high Ranch outputs across 1–4 Pals per Ranch and 0–168 session hours.',
+      paragraphs: [
+        'Keeping Breeding Cakes, Sphere assembly lines, and armor stations supplied starts with sizing your Ranch grazing roster accurately. Pick one of 29 Ranch Pals—from Mozzarina for Milk, Chikipi for Eggs, and Beegarde for Honey to Sibelyx for High Quality Cloth or Vixy for mixed Spheres—enter 1 to 4 assigned Pals per Ranch, and set your session duration from 0 to 168 hours.',
+        'Because actual Ranch drop intervals fluctuate with Pal pathing, hunger breaks, and Partner Skill star rank, the planner uses transparent approximate hourly Low–High yield bands rather than pretending every dig lands on an exact fixed timer. It multiplies the selected Pal\'s minimum and maximum per-hour output by your assigned Pal count for an hourly rate range, then multiplies by session hours so you can gauge Cake and material prep conservatively.'
+      ],
+      keyPoints: [
+        '29 Ranch Pals Supported: Covers Milk, Eggs, Honey, Wool, High Quality Cloth, Gold Coins, Flame Organs, Pal Fluids, and Spheres.',
+        'Low–High Range Realism: Accounts for animation, pathing, and star-rank variance via hourly range bounds.',
+        '4-Pal Ranch Cap: Enforces 1–4 Pals per Ranch across up to 168 hours of camp uptime.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-xp-calculator') {
+    return {
+      title: 'Fortnite 80,000 XP Curve, Quest Bonuses & Creative Daily Cap Planner',
+      summary: 'Combines remaining level XP, Daily Match Quest bonuses, Weekly Quests, and capped Creative playtime into days-to-goal estimates.',
+      paragraphs: [
+        'Finishing a Fortnite Battle Pass on schedule—whether stopping at Tier 100 or pushing to Level 200 Super Styles—requires knowing how long your daily routine will take. Set your Current Level and Target Level (or click a milestone preset), then enter Daily Match Quests completed (0–3), remaining Weekly Quests, and daily Creative hours to map out your remaining grind.',
+        'Each Fortnite level spans 80,000 XP, so total required XP multiplies remaining levels by 80,000 before subtracting 10,000 XP per remaining Weekly Quest to compute net XP needed. Daily income combines Daily Match Quests (1,000 XP each plus a 20,000 XP first-daily bonus when at least one is done) with Creative playtime at 200,000 XP per hour up to a 400,000 XP daily cap. Dividing net XP by daily income estimates days remaining alongside raw Battle Royale match equivalents at ~15,000 XP per match.'
+      ],
+      keyPoints: [
+        'Flat 80k XP Progression: Multiplies (Target − Current) levels by 80,000 XP across Tiers 1–1,000.',
+        'Quest & Creative Income: Models 23k/day for 3 Daily Quests, 10k per Weekly Quest, and Creative capped at 400k XP/day.',
+        'Days & Match Estimates: Projects net days required alongside raw ~15,000 XP Battle Royale match counts.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-battle-pass-calculator') {
+    return {
+      title: 'Linear Battle Pass Schedule Benchmark & Daily Level Pace Tracker',
+      summary: 'Compares your current level against a Level-1-to-Target seasonal timeline to calculate exact daily level and XP targets.',
+      paragraphs: [
+        'Seasonal Fortnite passes punish late-season cramming once weekly quests and daily Creative caps start running out of calendar days. Select your reward target—Level 100 Base Pass, Level 150 Super Styles, or Level 200 Full Max—and enter your Current Level, Days Remaining, and Total Season Days to check immediately whether you sit ahead of schedule or behind pace.',
+        'The pacing engine computes your required daily level rate by dividing remaining levels (Target − Current) by Days Remaining, and converts that pace into daily XP by multiplying by 80,000 XP per level. To benchmark whether you are on track today, it starts at Level 1 on Day 0 and scales linearly across elapsed days via 1 + (Days Passed ÷ Total Season Days) × (Target − 1), rounded to the nearest level and compared directly against your current level.'
+      ],
+      keyPoints: [
+        'Expected Level Benchmark: Evaluates round(1 + (Days Passed ÷ Total Days) × (Target − 1)) for an exact today target.',
+        'Ahead/Behind Status Banner: Displays exact level surplus or deficit so you can adjust before season end.',
+        'Daily XP Conversion: Translates required levels per day into daily XP targets at 80,000 XP per level.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-level-calculator') {
+    return {
+      title: 'Total Season XP to Exact Fortnite Level & Remainder Converter',
+      summary: 'Translates raw cumulative seasonal XP into exact rank, level completion percentage, and XP left to level up.',
+      paragraphs: [
+        'When tracking cumulative season XP from quests, LEGO Fortnite sessions, or third-party stats trackers, converting millions of raw XP points into your exact Battle Pass level helps clarify how close you sit to the next tier. Enter your Total Season XP manually or click a milestone preset (Level 50, 100, 150, or 200) to convert raw experience into exact rank metrics.',
+        'Because every Fortnite season starts at Level 1 with 0 XP and advances cleanly every 80,000 XP up to Level 1,000, the converter divides Total XP by 80,000, takes the whole-number floor for completed intervals, and adds 1 for your Exact Season Level. Using modulo division (Total XP mod 80,000), it calculates your in-level progress percentage and subtracts that remainder from 80,000 to show exact XP left until the next rank-up.'
+      ],
+      keyPoints: [
+        'Zero-Based Level 1 Offset: Uses floor(Total XP ÷ 80,000) + 1 so 0 XP = Level 1 and 7,920,000 XP = Level 100.',
+        'In-Level Remainder Readout: Reports exact XP earned and remaining inside your current 80,000 XP bar.',
+        'One-Click Milestones: Jump immediately to Level 50, 100, 150, or 200 XP totals to verify tier boundaries.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-xp-required-calculator') {
+    return {
+      title: 'Level-Span XP Gap & Activity Workload Breakdown',
+      summary: 'Calculates exact XP separating any two Fortnite levels alongside Battle Royale matches, Creative hours, and quest counts.',
+      paragraphs: [
+        'Before unlocking a specific Battle Pass skin page or Super Style milestone, it helps to measure the exact workload separating two levels. Use the Starting Level and Target Level sliders—or pick presets such as Level 1 → 100, 100 → 150, 100 → 200, or 1 → 200—to see both the raw XP gap and realistic activity counts required to bridge it.',
+        'The calculator subtracts your Starting Level from your Target Level and multiplies that level span by Fortnite\'s fixed 80,000 XP per level requirement. It then translates Total XP Required into four benchmark breakdowns: Battle Royale matches rounded up at ~15,000 XP per match, Creative playtime hours at 240,000 XP per hour, full 23,000 XP Daily Match Quest days (3 quests plus 20,000 XP bonus), and 10,000 XP Weekly Quest equivalents.'
+      ],
+      keyPoints: [
+        'Exact Level-Span Delta: Computes (End Level − Start Level) × 80,000 XP across Levels 1–300.',
+        'Four Activity Conversions: Compares BR matches (~15k), Creative hours (240k/hr), Daily Quest days (23k), and Weekly Quests (10k).',
+        'Preset Goal Spans: Switch instantly between Base Pass (1 → 100), Super Styles (100 → 150/200), or Full Season (1 → 200).'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-sensitivity-converter') {
+    return {
+      title: 'Cross-Game Yaw Mapping & True 360° Mousepad Distance Preservation',
+      summary: 'Converts mouse sensitivity between Fortnite, Valorant, CS2/Apex, Overwatch 2/CoD, R6 Siege, and Roblox at matching cm/360.',
+      paragraphs: [
+        'Porting your mouse aim from Valorant, Counter-Strike 2, Apex Legends, Overwatch 2, Rainbow Six Siege, or Roblox into Fortnite requires preserving physical turn distance rather than copying raw slider numbers. Select your Source Game, enter your current sensitivity and Source Mouse DPI, then pick Fortnite or any supported Target Game alongside your Target Mouse DPI so your crosshair sweep feels identical across every game.',
+        'Using each engine\'s angular yaw—0.07° for Valorant, 0.022° for CS2/Apex/Roblox, 0.0066° for Overwatch 2/CoD, 0.02133° for R6, and 0.005555° per percent for Fortnite—the converter computes exact inches and centimeters required for a full 360° turn via 360 ÷ (Source Sens × Source Yaw × Source DPI) × 2.54. It then divides 360° by Target DPI and Target Yaw so muscle memory stays 1:1 even when changing DPI.'
+      ],
+      keyPoints: [
+        'Six FPS Engines Supported: Converts between Fortnite, Valorant, CS2/Apex, Overwatch 2/CoD, R6 Siege, and Roblox.',
+        'Independent DPI Scaling: Adjust Source and Target DPI separately without altering your 360° mousepad sweep.',
+        'cm/360 & eDPI Readout: Shows exact centimeters per turn, inches/360, and target eDPI alongside formatted Fortnite %.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-edpi-calculator') {
+    return {
+      title: 'Effective DPI (eDPI), 360° Turn Distance & Pro Meta Aim Benchmarks',
+      summary: 'Evaluates your true Fortnite eDPI and physical cm/360 against Low Arm, Medium Pro Meta, and High Wrist aim tiers.',
+      paragraphs: [
+        'Comparing Fortnite mouse sensitivity across friends or FNCS professionals fails when players use different hardware mouse DPIs. Enter your Mouse DPI using quick presets (400, 800, 1200, or 1600) or the slider alongside your In-Game X/Y Sensitivity percentage to measure your true effective sensitivity (eDPI), 360° turn distance, and competitive aim category to balance fast box-fight edits with steady shotgun flick accuracy.',
+        'The calculator computes Fortnite eDPI directly via DPI × (Sens% ÷ 100) and converts your settings into physical mousepad travel via 360 ÷ (Sens% × 0.005555 × DPI) × 2.54 centimeters. Results classify your setup into Low Arm Aim (under 45 eDPI), Medium Pro Meta (45–75 eDPI), or High Wrist Aim (over 75 eDPI) alongside verified FNCS pro benchmarks including Bugha, Clix, Mongraal, MrSavage, TaySon, and Mero.'
+      ],
+      keyPoints: [
+        'True eDPI Calculation: Combines Mouse DPI × (Sens% ÷ 100) into a hardware-agnostic comparison number.',
+        'Three Competitive Aim Tiers: Flags Low Arm (<45), Medium Pro Meta (45–75), and High Wrist (>75) sensitivity bands.',
+        'Verified Pro Roster: Benchmarks your numbers beside Bugha, Clix, Mongraal, MrSavage, TaySon, and Mero.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-damage-calculator') {
+    return {
+      title: 'Weapon Hit Damage, Headshot Crit, Zero Build EHP & Reload-Aware TTK',
+      summary: 'Evaluates per-shot damage, hits to eliminate, active DPS, and Time to Kill across Build (200 EHP) and Zero Build (250 EHP).',
+      paragraphs: [
+        'Knowing whether a shotgun two-taps or a rifle outguns an opponent in Build mode versus Zero Build helps decide close-range push timing and loadout choices. Pick a weapon and rarity from the pool, toggle Body Shot, Headshot, or Custom Shotgun Pellet Spread, set Enemy Shield (0, 50, or 100), and switch Zero Build Mode (+50 Overshield) on or off.',
+        'Target effective health totals 100 + Shield (+ 50 in Zero Build, up to 250 EHP). Active hit damage equals base damage, rounded Damage × Headshot Multiplier, or rounded Damage × Pellet%, which determines both active DPS (Hit Damage × Fire Rate) and Hits to Kill = Ceil(EHP ÷ Hit Damage). Time to Kill evaluates ((Hits − 1) ÷ Fire Rate) because shot one lands at t = 0, adding full reload time whenever eliminations exceed magazine capacity.'
+      ],
+      keyPoints: [
+        'Build vs. Zero Build EHP: Supports custom 0/50/100 Shield plus optional +50 Recharging Overshield (250 max EHP).',
+        'Custom Pellet Spread: Adjusts shotgun hit percentages to test partial-pellet close-range trades.',
+        'Reload-Aware TTK: Adds magazine reload penalties automatically whenever eliminations exceed clip capacity.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-fall-damage-calculator') {
+    return {
+      title: '5.12m Tile Height Conversion, Ranked Lethality & v40.40 Unranked 1 HP Cap',
+      summary: 'Calculates exact fall damage by wall tile height across Ranked Battle Royale, Unranked Pubs, and immunity items.',
+      paragraphs: [
+        'Falling off high-ground build towers or skybases can decide an endgame instantly depending on lobby ruleset and active mobility items. Set your fall height from 1 to 10 building wall tiles, switch between Ranked Battle Royale and Unranked Pubs (v40.40 non-lethal rule), and toggle Glider Redeploy, Low Gravity / Flowberry buffs, or Water Landing to preview exact impact survival.',
+        'Each wall tile converts to meters at 5.12 meters per tile. Unless negated by an active immunity toggle (0 damage), falls below 15.0 meters deal 0 damage, heights from 15.0 to 30.0 meters scale linearly from 10 to 100 HP via 10 + ((Meters − 15) ÷ 15) × 90, and falls above 30.0 meters add 12 damage per extra meter. Fall damage bypasses Shields completely, killing Ranked players at ≥100 damage while Unranked caps at 99 damage (leaving 1 HP).'
+      ],
+      keyPoints: [
+        'Tile-to-Meter Scaling: Converts building height at 5.12m per wall tile across 1–10 tiles.',
+        'Ranked vs. Unranked Rules: Models ≥30m fatal drops in Ranked alongside the v40.40 99-damage (1 HP survival) Unranked cap.',
+        'Health-Only Bypass: Warns that fall damage ignores Shields and Overshield unless negated by Glider, Low Gravity, or Water.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-distance-calculator') {
+    return {
+      title: 'Kinematic Rotation Speeds Across 9 Fortnite Foot, Air & Vehicle Modes',
+      summary: 'Converts map distance in meters and build tiles into travel times across sprinting, sliding, gliders, and vehicles.',
+      paragraphs: [
+        'Planning early POI-to-POI rotations or late moving-zone escapes requires knowing how long different vehicles and movement tools take to cover open terrain. Use the distance presets (250m, 750m, 1,200m, or 2,500m) or drag the Rotation Distance slider from 50 to 3,000 meters to compare exact travel times across all nine tracked Fortnite movement modes.',
+        'The distance readout converts meters into approximate Build Tiles by dividing by 5.12 meters per tile, then divides your rotation distance by each mode\'s speed in meters per second: Standard Jog (5.48 m/s), Run + Sprint average (6.47 m/s), Tactical Sprint (7.39 m/s), Downhill Slide (11.5 m/s), Zipline (12.0 m/s), SUV (16.0 m/s), Dirt Bike (18.0 m/s), Launch Pad Glider (18.5 m/s), and boosted Whiplash Sports Car (24.5 m/s), alongside seconds-per-kilometer pace.'
+      ],
+      keyPoints: [
+        'Nine Movement Speeds: Compares Jog, Tactical Sprint, Run-Sprint Avg, Slide, Zipline, SUV, Dirt Bike, Glider, and Whiplash.',
+        'Distance & Tile Readout: Translates 50m–3,000m spans directly into approximate 5.12m Build Tiles.',
+        'Seconds-per-Kilometer Pace: Displays formatted MM:SS rotation durations alongside s/km efficiency metrics.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-session-timer') {
+    return {
+      title: 'Live 12-Phase Storm Progression Clock & 270s Reboot Card Countdown',
+      summary: 'Synchronizes tournament match time against cumulative storm wait/shrink phases alongside a 270-second Reboot Card timer.',
+      paragraphs: [
+        'Coordinating tournament scrim rotations, surge thresholds, and risky squad rescues keeps your team synchronized under late-circle pressure. Switch between the Live Match & Storm Surge Timer tab—starting the clock as the Battle Bus launches—and the Reboot Card Expiration tab to run a live 270-second teammate pickup countdown alongside pause and reset controls.',
+        'The match tracker walks sequentially through 12 cumulative storm phase tables (Wait + Shrink durations, storm tick DPS from 1 HP/sec in Phases 1–5 up to 10 HP/sec in Phases 9–12, and circle radius shrinking from 950m to 0m). At every second, it displays whether the zone is currently Waiting or Shrinking, counts down seconds left in that state, locks safely at Phase 12 without looping, and runs an independent 270-second Reboot Card expiry timer.'
+      ],
+      keyPoints: [
+        '12-Phase Storm Timeline: Walks through cumulative wait and shrink windows from 950m (1 DPS) down to 0m (10 DPS).',
+        'No Phase-1 Loop Bug: Locks cleanly at Phase 12 once final circle time elapses.',
+        'Dedicated 270s Reboot Clock: Tracks the 4m 30s teammate card window independently of the match stopwatch.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-vbucks-usd-calculator') {
+    return {
+      title: 'Official V-Bucks Bundle Pricing vs. Custom Item Shop Cost Conversion',
+      summary: 'Converts V-Bucks amounts into exact official pack prices, per-V-Buck standard vs. bulk rates, and Battle Pass counts.',
+      paragraphs: [
+        'Checking the real dollar price behind Item Shop outfits, emotes, or multiple Battle Passes keeps cosmetic spending transparent across V-Bucks tiers. Select one of Epic\'s four official V-Bucks pack buttons—800 ($8.99), 2,400 ($22.99), 4,500 ($36.99), or 12,500 ($89.99)—or enter any custom V-Bucks price to calculate both exact USD pack pricing and per-V-Buck value before committing your wallet to bundle upgrades.',
+        'When an input matches an official bundle size, the converter displays that exact retail pack price directly; for custom Item Shop totals, it prices V-Bucks using the standard 800-pack rate ((V-Bucks ÷ 800) × $8.99, or $0.01124/V-Buck) alongside the bulk 12,500-pack benchmark ((V-Bucks ÷ 12,500) × $89.99, or $0.00720/V-Buck, saving 36%). It also reports 800-V-Bucks Battle Pass equivalents and an approximate Euro estimate (USD × 0.92).'
+      ],
+      keyPoints: [
+        'Current Official Pack Tiers: Matches 800 ($8.99), 2,400 ($22.99), 4,500 ($36.99), and 12,500 ($89.99) USD prices directly.',
+        'Standard vs. Bulk Savings: Compares $0.01124/V-Buck standard pricing against $0.00720/V-Buck bulk savings (36% lower).',
+        'Battle Pass & Euro Readout: Translates V-Bucks into 800-V-Buck Battle Passes and approximate Euro equivalents.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-weapon-dps-calculator') {
+    return {
+      title: 'Side-by-Side Burst DPS, Reload-Adjusted Sustained DPS & Multi-HP TTK',
+      summary: 'Compares two weapons simultaneously across raw DPS, headshot DPS, sustained magazine cycles, and 100–250 HP TTK.',
+      paragraphs: [
+        'Settling debates between two Assault Rifles, SMGs, or Shotguns takes more than staring at single-shot damage numbers alone. Load one of four weapon presets or enter custom Damage, Fire Rate (shots/sec), Magazine Size, Reload Time, and Headshot Multiplier for Weapon A and Weapon B side by side to compare burst output, sustained magazine efficiency, and elimination speed.',
+        'For each weapon, the engine evaluates raw burst DPS (Damage × Fire Rate), Headshot DPS (Damage × Headshot Multiplier × Fire Rate), Magazine Empty Time ((Mag − 1) ÷ Fire Rate), and Sustained DPS With Reload (Total Mag Damage ÷ (Empty Time + Reload Time)). It then builds a Body and Headshot Shots-to-Kill and Time-to-Kill table across 100, 150, 200 (Build), and 250 HP (Zero Build) while highlighting the statistical winner per row.'
+      ],
+      keyPoints: [
+        'Weapon A vs. Weapon B Diff: Highlights the mathematical winner across DPS, Headshot DPS, Sustained DPS, and TTK.',
+        'Sustained Reload Factoring: Captures clip empty duration plus reload downtime rather than burst damage alone.',
+        '4 Target EHP Benchmarks: Reports both Body and Headshot Shots/TTK across 100, 150, 200, and 250 HP.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-storm-survival-timer') {
+    return {
+      title: 'White-HP Storm Tick Survival, 10s Medkit Cast Validation & Run Distance',
+      summary: 'Models Shield-bypassing Storm DPS against white-HP heals (Bandages, Medkits, Slurp) and converts survival seconds into meters.',
+      paragraphs: [
+        'Deciding whether to sprint for safe zone or pop heals inside the Storm depends on white Health, active tick DPS, and Medkit cast timing. Enter your current HP and Shield, input Bandages, Medkits, Mini Shields, Big Shields, and custom Slurp HP, choose the current Storm DPS (1, 2, 5, 8, or 10 HP/s), and optionally run the timestamp-locked countdown timer.',
+        'Because Storm damage ignores Shields entirely, survival time divides white HP plus optimal white-HP heals by Storm DPS. Each Bandage adds +15 white HP up to 100, while Medkits simulate whether your white HP can outlast a full 10-second cast (10 × Storm DPS) to heal back to 100 HP—failing automatically at 10 DPS or ≤80 HP in 8-tick storms. Total survival seconds then multiply by 5.48 m/s run and 7.39 m/s sprint speeds.'
+      ],
+      keyPoints: [
+        'White-HP Only Storm Rule: Separates white Health heals (extended survival) from Shields (tracked for exiting storm).',
+        '10s Medkit Survivability Check: Verifies whether your trigger HP survives (10 × Storm DPS) damage during the cast.',
+        'Drift-Free Live Timer: Uses wall-clock Date.now() timestamps plus 5.48 m/s run and 7.39 m/s sprint reach metrics.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-build-materials-calculator') {
+    return {
+      title: 'Piece-to-Material Budgeting, 500-Stack Caps & Split Strategy Planning',
+      summary: 'Converts 1×1 Towers, Boxes, Ramp Rushes, or custom piece counts into Wood/Brick/Metal allocations and harvesting times.',
+      paragraphs: [
+        'Running out of builds mid-tarp in endgame or arriving late to zone from over-farming costs matches in Competitive and Build Battle Royale. Switch between Structure Presets (1×1 Tower, Box, or Ramp Rush) or Custom Piece Counts for Walls, Floors, Ramps, and Roofs, set your Harvesting Rate (mats/min), and pick a Balanced, Wood-First, or Metal-First split strategy.',
+        'Because every build piece costs exactly 10 materials, the planner multiplies total pieces by 10 to find Total Materials and compares them against the 500-per-material stack cap and 1,500-material total carry limit (Wood 150 HP, Brick 400 HP, Metal 600 HP). Balanced divides build pieces evenly across all three materials in 10-mat increments, priority splits fill Wood or Metal first while flagging any overflow above 1,500, and farm time divides Total Materials by your mats/min harvesting rate.'
+      ],
+      keyPoints: [
+        '10-Mat Piece Math & Presets: Budgets 1×1 Towers (60 mats), Boxes (50 mats), Ramp Rushes (30 mats), or custom walls/floors/ramps/roofs.',
+        '1,500 Total Carry Cap Check: Measures 500-stack usage and flags any overflow beyond 500 Wood + 500 Brick + 500 Metal.',
+        'Three Split & Farm Estimates: Allocates Wood (150 HP), Brick (400 HP), and Metal (600 HP) alongside mats/min farm time.'
+      ]
+    };
+  }
+
+  if (tool.id === 'fortnite-first-shot-bloom-calculator') {
+    return {
+      title: 'First Shot Accuracy Reset Delays, Bloom Cones & Hit Probabilities',
+      summary: 'Calculates weapon bloom spread angles, cone diameters, and hit chances across distances, stances, and target hitboxes.',
+      paragraphs: [
+        'Mastering gunplay in Fortnite requires knowing when to tap-fire with pinpoint First Shot Accuracy and when rapid-fire bloom will send bullets veering off target. Input your weapon category—such as an Assault Rifle or Pistol—alongside your current movement stance, including standing, crouching, walking, or sprinting. Then adjust your engagement distance in meters and select the target hitbox size, ranging from a player\'s head or torso to a vehicle.',
+        'The calculator projects bullet spread cone geometry by multiplying base weapon bloom by movement and stance multipliers to derive total angular deviation. Using spread radius equal to distance multiplied by the tangent of half the spread cone, it determines crosshair circle diameter at the enemy\'s position. Comparing this spread circle against the target\'s hitbox calculates your exact hit probability, while computing the 0.25 to 0.35-second delay required for the reticle to collapse for guaranteed First Shot Accuracy.'
+      ],
+      keyPoints: [
+        'Stance & Movement Multipliers: Evaluates crouching (25–35% tighter cone), standing hip-fire, walking, jumping, and ADS states.',
+        'Geometric Spread Circle Math: Computes spread radius (distance × tan(angle)) and cone diameter across head, torso, or vehicle hitboxes.',
+        'FSA Collapse Timer: Quantifies the exact 0.25s–0.35s stationary pause needed to achieve 100% laser-accurate hitscan shots.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-cp-calculator') {
+    return {
+      title: 'Combat Power (CP) Formulation, Base Stats & Appraisal Verification',
+      summary: 'Computes exact Combat Power, HP, and appraisal ratings from Level 1.0 to 51.0 using official Niantic CPM curves.',
+      paragraphs: [
+        'Combat Power serves as Pokémon GO\'s primary metric for evaluating battle potential across Gym battles, Team GO Rocket encounters, and raid lobbies. Select any Pokémon species from the comprehensive Pokédex and configure its Pokémon Level from 1.0 up to 50.0—or 51.0 with Best Buddy boost. Next, adjust the Attack, Defense, and Stamina Individual Value appraisal sliders from 0 to 15 to reveal your Pokémon\'s precise Combat Power, actual HP pool, and star rating.',
+        'The calculation applies Niantic\'s official Combat Power formula: Combat Power equals total Attack multiplied by the square root of total Defense, multiplied by the square root of total Stamina, multiplied by the level\'s CP Multiplier squared, divided by ten and rounded down. Because Attack contributes linearly while Defense and Stamina enter under square roots, Attack IV influences Combat Power twice as heavily, helping trainers forecast power-up gains and verify perfect four-star hundos before spending valuable resources.'
+      ],
+      keyPoints: [
+        'Official Niantic CPM Curve: Applies exact half-level multipliers from Level 1.0 (0.094) up to Level 51.0 (0.8457).',
+        'HP & Star Appraisal: Calculates in-game HP pool and classifies appraisal tiers from 0★ up to 4★ (100% Hundo).',
+        'Weighted Stat Formula: Attack enters linearly while Defense and Stamina are square-rooted, doubling Attack\'s CP impact.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-iv-calculator') {
+    return {
+      title: 'Individual Value Appraisal, Star Ratings & 100% Hundo Evaluator',
+      summary: 'Maps the in-game three-bar appraisal gauge to exact IV sums, percentages, star ratings, and competitive viability.',
+      paragraphs: [
+        'Evaluating Individual Values in Pokémon GO is essential before investing scarce Stardust and Candy into wild catches or raid bosses. Open your in-game appraisal screen and inspect the three colored stat bars representing Attack, Defense, and Stamina. Adjust the three interactive sliders to mirror the three-segment visual gauge, which ranges from zero to fifteen points per stat bar for a maximum possible sum of forty-five points.',
+        'The evaluator calculates your Pokémon\'s exact IV percentage by dividing the sum of all three IVs by forty-five and multiplying by one hundred. It classifies the specimen into official appraisal star tiers, spanning zero stars for low totals up to four-star perfect hundos at forty-five points. Trainers can instantly determine whether an encounter qualifies as an elite raid attacker, a Great League PvP contender with low attack priority, or transfer candy fodder.'
+      ],
+      keyPoints: [
+        '45-Point Appraisal Scale: Translates visual 3-segment bars (0–5, 6–10, 11–15) into exact numerical IV totals out of 45.',
+        'Star Tier Classification: Categorizes Pokémon into 0★ (<23), 1★ (23–29), 2★ (30–36), 3★ (37–44), and 4★ (45 Hundo).',
+        'PvP & Raid Triage: Distinguishes high-stat raid counters from specialized low-attack high-bulk Great and Ultra League candidates.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-evolution-cp-calculator') {
+    return {
+      title: 'Evolution CP Forecasting, Preserved IVs & PvP League Eligibility',
+      summary: 'Predicts exact post-evolution Combat Power and PvP league eligibility before spending evolution candy.',
+      paragraphs: [
+        'Evolving Pokémon in Pokémon GO requires significant Candy investments, making it vital to forecast resulting Combat Power before committing resources. Select your base Pokémon from two-stage and three-stage evolutionary families, such as Charmander to Charizard or Magikarp to Gyarados. Set your current Pokémon Level and input the appraisal Individual Values for Attack, Defense, and Stamina to predict intermediate and final evolution CP values alongside PvP league eligibility warnings.',
+        'Because evolution preserves a Pokémon\'s Level, CP Multiplier, and Individual Values with zero variance, the calculator substitutes the evolved species\' higher base attack, defense, and stamina stats into Niantic\'s official Combat Power formula. The resulting CP prediction lets trainers check whether their evolved Pokémon will remain eligible beneath the 1,500 Great League or 2,500 Ultra League CP caps, preventing accidental over-leveling before spending scarce evolution items and species candies.'
+      ],
+      keyPoints: [
+        'Strict IV & Level Preservation: Accurately carries exact half-level and appraisal IVs into the evolved form\'s base stats.',
+        '2-Stage & 3-Stage Families: Previews intermediate Stage 1 (e.g. Charmeleon) and final Stage 2 (e.g. Charizard) CP outcomes simultaneously.',
+        'GBL League Cap Safeguards: Flags whether the evolved Pokémon stays within the 1,500 Great League or 2,500 Ultra League limit.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-level-calculator') {
+    return {
+      title: 'Level Identification from Stardust Costs, Arc Steps & CPM Growth',
+      summary: 'Determines exact half-levels from power-up Stardust costs and calculates required taps and materials to reach milestones.',
+      paragraphs: [
+        'Determining a Pokémon\'s exact half-level in Pokémon GO is challenging because the game hides numerical levels behind an arc position. Select your Pokémon\'s variant—Regular, Lucky, Shadow, or Purified—and inspect the current Stardust requirement shown on its power-up button. Match this value against the known power-up cost tiers, then specify your target milestone such as Level 30 raid readiness, Level 40 master cap, or Level 50 max power.',
+        'The calculator maps the power-up Stardust cost to its corresponding two-level bracket and determines how many half-level taps are necessary to reach your target milestone. It tracks Niantic\'s CP Multiplier growth, showing how combat stats increase rapidly up to Level 30 before entering steep diminishing returns. Trainers can view the cumulative Stardust, Regular Candy, and Candy XL expenses required to push their favorite battle partner to maximum competitive potential.'
+      ],
+      keyPoints: [
+        'Stardust Cost Bracket Lookup: Maps button Stardust requirements to narrow 4-half-level spans without screen overlay tools.',
+        'Half-Level Tap Math: Calculates exact power-up button taps (0.5 levels per tap) to reach Level 30, 40, or 50.',
+        'Diminishing Returns Tracking: Illustrates why Level 30 is the optimal raid budget stopping point before CPM gains halve.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-stardust-calculator') {
+    return {
+      title: 'Multi-Pokémon Stardust Budgeting, Variant Multipliers & Farming Quotas',
+      summary: 'Plans aggregate Stardust and second-move costs across entire battle teams with Lucky, Shadow, and Purified rates.',
+      paragraphs: [
+        'Managing Stardust efficiently in Pokémon GO is crucial for building balanced raid rosters and GO Battle League teams. Add multiple Pokémon to your planning queue by specifying starting and target levels between 1.0 and 50.0, selecting their variant status as Normal, Lucky, Shadow, or Purified, and toggling optional second charged attack unlock costs ranging from ten thousand up to one hundred thousand Stardust.',
+        'The budget planner aggregates total power-up costs by summing step expenses across all queued entries, applying a fifty percent discount for Lucky trades, a twenty percent surcharge for Shadow Pokémon, and a ten percent reduction for Purified monsters. It then calculates the exact number of wild catches required to fund your entire project, comparing baseline one-hundred Stardust catches against weather-boosted encounters and thirty-minute Star Piece farming sessions to streamline resource planning.'
+      ],
+      keyPoints: [
+        'Multi-Pokémon Queue: Budgets multiple raid team counters and 3-monster PvP rosters in a single combined ledger.',
+        'Variant Rate Modifiers: Accurately computes Lucky (50% off), Shadow (+20% cost), and Purified (10% off) Stardust multipliers.',
+        'Star Piece Farming Targets: Translates total Stardust requirements into raw wild catch counts with and without Star Piece active.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-candy-calculator') {
+    return {
+      title: 'Regular to XL Candy Conversion, 296 XL Target & Buddy Distance',
+      summary: 'Computes 100:1 XL Candy conversions, transfer event yields, and buddy walking distances with Poffin halved cycles.',
+      paragraphs: [
+        'Accumulating enough Regular Candy and Candy XL to max high-tier Pokémon requires strategic planning across catching, transferring, and buddy walking. Enter your current inventory of Regular and XL Candy, input extra specimens sitting in storage awaiting transfer, and toggle whether a two-times transfer Candy event is active. Finally, select your buddy walking distance category—one, three, five, or twenty kilometers—and choose whether a Poffin is active.',
+        'The calculator converts surplus Regular Candy into Candy XL using the official one-hundred to one exchange ratio and calculates remaining deficits toward the two-hundred ninety-six XL threshold needed for Level 50. Factoring in the seventy-five percent drop rate for Pokémon at Level 31 and above, it computes the exact walking distance in kilometers required with or without an active Poffin excited mood to finish maxing your chosen species.'
+      ],
+      keyPoints: [
+        '100:1 Conversion Modeling: Calculates how many XL Candies your stockpile of Regular Candies yields while tracking leftovers.',
+        'Storage Transfer Bonus: Evaluates extra candy yields from transferring boxed specimens during 2x Spotlight Hour transfer events.',
+        'Poffin Buddy Walk Projections: Computes total kilometers to reach 296 XL Candy based on walking distance tiers and 75% drop rates.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-power-up-cost-calculator') {
+    return {
+      title: 'Power-Up Ledger Matrix, Half-Level Tiers & Variant Cost Curves',
+      summary: 'Provides a complete step-by-step breakdown of Stardust, Candy, and XL Candy from Level 1 to 50 across all variants.',
+      paragraphs: [
+        'Planning multi-level power-ups in Pokémon GO requires visibility into the escalating Stardust and Candy requirements across every tier. Select your Pokémon\'s classification as Normal, Lucky, Shadow, or Purified, then choose your starting level and target level using interactive sliders or convenient presets such as Level 20 raid catches to Level 40, or Level 25 weather-boosted catches to Level 50.',
+        'The tool generates a complete step-by-step cost matrix displaying the exact Stardust, Regular Candy, and Candy XL required for every single half-level power-up tap. By summing tier costs—which scale from two hundred Stardust at Level 1 up to fifteen thousand Stardust and twenty XL Candies at Level 49.5—it reveals the cumulative investment needed, highlights where diminishing returns begin past Level 30, and quantifies savings from Lucky trades or Purified discounts.'
+      ],
+      keyPoints: [
+        'Granular Half-Level Matrix: Displays individual step costs across all 98 power-up increments from Level 1.0 to 50.0.',
+        'Variant Pricing Comparison: Breaks down regular costs alongside Lucky (50% dust savings) and Shadow (+20% costs).',
+        'Milestone Quick Presets: Instantly budgets Level 20 to 40 (225k dust, 248 candy) and Level 40 to 50 (250k dust, 296 XL candy).'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-raid-damage-calculator') {
+    return {
+      title: 'Raid Boss Damage Simulation, TTW Metrics & Party Size Scaling',
+      summary: 'Simulates raid lobby DPS, Time-To-Win against Tier 1 to 5 and Mega Bosses, weather bonuses, and minimum party requirements.',
+      paragraphs: [
+        'Defeating high-tier Raid Bosses in Pokémon GO before the battle timer expires demands accurate DPS calculations and team coordination. Select the raid tier—such as Tier 3 solo challenges, Tier 5 Legendary encounters, or Mega Raids—and specify your lobby party size alongside average trainer counter DPS. Then configure active battle multipliers including Weather Boost, Best Friend combat bonuses, and active Mega Evolution aura boosts.',
+        'The simulator calculates aggregate team damage per second by applying active weather, friendship, and Mega multipliers across all participating trainers. Dividing the boss\'s static HP pool by combined team DPS yields the exact Time-To-Win in seconds. Comparing this against the raid\'s three-hundred or one-hundred eighty-second timer determines victory margins, tells trainers whether a raid is safely duoable or soloable, and specifies the minimum trainer count required to succeed.'
+      ],
+      keyPoints: [
+        'Multi-Tier Boss HP Pools: Simulates Tier 1 (600 HP), Tier 3 (3,600 HP), Tier 5 (15,000 HP), and Mega (22,500 HP) timers.',
+        'Layered Damage Multipliers: Combines Weather Boost (1.20×), Best Friends (1.10×), and active Mega party boosts (1.10× to 1.30×).',
+        'Time-To-Win & Minimum Trainers: Computes exact seconds to win and calculates the lowest trainer count needed for victory.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-pvp-calculator') {
+    return {
+      title: 'PvP Stat Product Optimization, 0-Attack Mechanics & League Rank',
+      summary: 'Finds Rank 1 PvP IV spreads, bulkpoints, and stat products for Great League (1500 CP) and Ultra League (2500 CP).',
+      paragraphs: [
+        'Competitive success in the Pokémon GO Battle League hinges on maximizing total stat product under CP league caps. Choose your battle format—Great League with its 1,500 CP cap or Ultra League with its 2,500 CP cap—and select any competitive species from the database. Then input your Pokémon\'s appraisal IVs for Attack, Defense, and Stamina to evaluate its stat distribution against the theoretical Rank 1 build.',
+        'Because Attack is weighted twice as heavily as Defense or Stamina in Niantic\'s Combat Power formula, a low Attack IV allows a Pokémon to be powered up several additional half-levels without exceeding the league limit. The calculator multiplies effective Attack, Defense, and HP to compute overall stat product, ranking your specimen among all 4,096 possible IV combinations and displaying its exact percentage of maximum possible bulk for competitive battles.'
+      ],
+      keyPoints: [
+        'Stat Product Formulation: Multiplies effective Attack × Defense × HP to measure total combat bulk under 1,500 and 2,500 CP caps.',
+        '0-Attack IV Advantage: Explains why 0/15/15 enables higher levels and superior bulk compared to traditional 15/15/15 hundos.',
+        'Rank #1 Benchmark Comparison: Compares your IV spread against all 4,096 combinations and calculates percentage of max stat product.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-catch-cp-calculator') {
+    return {
+      title: 'Raid Hundo CP Radar, IV Floors & Catch Probability Metrics',
+      summary: 'Verifies 100% IV catch CP ranges across Level 15, 20, 25, and 35 encounters while computing single-throw capture odds.',
+      paragraphs: [
+        'Encountering a high-tier Pokémon after a grueling raid or research breakthrough demands immediate knowledge of its Individual Value ceiling before throwing your first Premier Ball. Choose any species from the Pokédex and select your encounter type—including standard Level 20 raids, Level 25 weather-boosted battles, Level 15 research rewards, or wild encounters up to Level 35. The tool instantly displays minimum and maximum CP bounds for each bracket alongside single-throw catch odds.',
+        'Because raid and research encounters enforce a strict 10/10/10 IV floor, only 216 stat combinations exist. The calculator applies Niantic\'s official Combat Power equation to pinpoint the exact 15/15/15 hundo CP milestone. Pairing this with the modified catch rate formula—which incorporates your ball selection, Golden Razz berries, curveball arcs, target ring size, and type medals—lets trainers verify perfect specimens immediately and maximize capture probabilities before their ball supply runs out.'
+      ],
+      keyPoints: [
+        'Encounter Bracket Ceilings: Shows exact min/max CP for Level 15 research, Level 20 normal raids, and Level 25 weather boosts.',
+        '10/10/10 IV Floor Accounting: Restricts raid/research permutations to 216 combinations to instantly spot 100% IV catches.',
+        'Ball-by-Ball Catch Simulation: Models single-throw and multi-throw capture odds with Golden Razz and Excellent curveballs.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-buddy-distance-calculator') {
+    return {
+      title: 'Buddy Walking Candy Logistics, Poffin Modifiers & XL Drop Rates',
+      summary: 'Calculates walking distance schedules across 1km, 3km, 5km, and 20km tiers with Poffin halved cycles and Level 31+ XL odds.',
+      paragraphs: [
+        'Walking a buddy Pokémon is one of the most reliable methods in Pokémon GO for gathering scarce species candies and candy XL for master league and raid rosters. Select your companion\'s base distance classification—one kilometer for common species, three kilometers for starters, five kilometers for rare pseudo-legendaries, or twenty kilometers for legendaries and mythicals. Input your total candy target, toggle whether a Poffin is active, and configure your daily walking pace in kilometers.',
+        'The calculator halves walking milestones when excited mode is active, dropping legendary cycles from twenty down to ten kilometers. It estimates total calendar days required while observing the approximate forty-kilometer daily rolling candy cap. By factoring in your buddy\'s level, it models the seventy-five percent drop rate for Candy XL on companions powered past Level 31, providing a complete logistical schedule to evolve, power up, or best-buddy your favorite walking partners.'
+      ],
+      keyPoints: [
+        'Four Distance Tiers: Budgets 1km (commons), 3km (starters), 5km (pseudo-legendaries), and 20km (legendaries/mythicals).',
+        'Poffin Excited Halving: Reduces walk intervals by 50% (e.g. 20km to 10km) and estimates daily completion timelines.',
+        'Level 31+ Candy XL Modeling: Incorporates the 75% Candy XL drop rate per finished walking cycle for high-level buddies.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-mega-energy-calculator') {
+    return {
+      title: 'Mega Evolution Energy Costs, Rest Timers & Walking Generation',
+      summary: 'Budgets initial Mega Energy requirements, walking generation (5 energy/km), and 3-day cooldown milestones at Mega Level 3.',
+      paragraphs: [
+        'Unlocking Mega Evolutions and reaching Mega Level 3 provides indispensable bonuses for Pokémon GO trainers, including bonus catch candy, increased Candy XL odds, and massive raid damage buffs. Select your species tier—from one-hundred energy for Beedrill up to four-hundred energy for Primal Groudon and Kyogre. Enter your current energy stockpile and select your goal, whether performing an initial mega evolution or advancing an active specimen toward the thirty-evolution master threshold.',
+        'The tool maps initial energy requirements against raid rewards and walking yields, noting that walking any member of a previously unlocked evolutionary family generates five Mega Energy per kilometer. It calculates the cooldown reduction across mega tiers, demonstrating how the seven-day rest period collapses to five days at Level 2 and three days at Level 3. Trainers can plan zero-energy daily evolutions and optimize active type-matching boosts during major community events.'
+      ],
+      keyPoints: [
+        'Tiered Initial Costs: Covers 100 energy (Beedrill/Pidgeot), 200 (standard starters), 300 (Latios/Salamence), and 400 (Primal).',
+        'Walking Energy Multiplier: Yields 5 Mega Energy per kilometer walked with any species member once registered in the Pokédex.',
+        'Mega Level 3 Milestones: Details perks of 30 evolutions including 3-day free rest timers and +2 bonus catch candies.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-catch-rate-calculator') {
+    return {
+      title: 'Niantic Modified Catch Formula, Ball Tiers & Medal Scaling',
+      summary: 'Simulates exact single-throw and multi-ball capture probabilities using BCR, CPM curves, throw rings, and Platinum medals.',
+      paragraphs: [
+        'Securing legendary raid bosses and rare wild spawns in Pokémon GO requires maximizing every variable in Niantic\'s underlying capture mechanics. Enter the target Pokémon\'s Base Catch Rate—such as two percent for legendaries or twenty percent for common starters—and specify its level. Select your ball type between Poké, Great, Ultra, or Premier balls, apply Razz or Golden Razz berries, set throw precision from Nice to Excellent, and toggle your elemental medal achievements.',
+        'The calculator implements the official modified capture formula: catch probability equals one minus one minus the base rate divided by twice the level\'s CP Multiplier, raised to the combined multiplier of your ball, berry, throw ring, curveball, and medal bonuses. It displays single-throw capture percentages alongside cumulative probabilities across five, ten, and twenty throws, illustrating how stacking an Excellent curveball with Golden Razz and Platinum medals transforms slim odds into near-guaranteed captures.'
+      ],
+      keyPoints: [
+        'Exact Niantic Equation: Calculates 1 - (1 - BCR / 2×CPM)^Multipliers with precise half-level CPM scaling up to Level 50.',
+        'Stacked Throw Multipliers: Models Ultra Ball (2.0×), Golden Razz (2.5×), Curveball (1.7×), Excellent ring (1.85×), and Medals (1.4×).',
+        'Multi-Throw Cumulative Odds: Projects overall capture probability over 5, 10, or 20 Premier Balls during raid encounters.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-level-50-max-cp-calculator') {
+    return {
+      title: 'Level 50 CP Ceilings, 296 XL Investments & Level 51 Best Buddy',
+      summary: 'Compares Level 40 and Level 50 100% IV Combat Power against the +1 level Best Buddy boost across all Pokédex species.',
+      paragraphs: [
+        'Reaching the absolute Combat Power ceiling in Pokémon GO requires pushing Pokémon beyond the traditional Level 40 barrier to Level 50 and Level 51. Select any species from the verified Pokédex database to view its maximum possible Combat Power at perfect fifteen-fifteen-fifteen Individual Values. The tool compares standard Level 40 stats against Level 50 master cap limits and the exclusive Level 51 Best Buddy ribbon boost.',
+        'Calculations apply Niantic\'s official level CP Multipliers—0.7903 for Level 40, 0.8403 for Level 50, and 0.8453 for Level 51. The formula multiplies total attack by the square roots of defense and stamina, scales by the squared CP Multiplier, and divides by ten. Trainers can inspect exact HP pools and stat increases, evaluate whether the two-hundred ninety-six Candy XL investment is worthwhile for Master League, and see which lead species gain decisive mirror-match advantages.'
+      ],
+      keyPoints: [
+        'Three-Tier CPM Benchmarks: Compares Level 40 (0.7903), Level 50 (0.8403), and Level 51 Best Buddy (0.8453) ceilings.',
+        'Master League Optimization: Evaluates stat products and CMP tie priority gains for 100% Hundo species at max investment.',
+        '296 Candy XL Cost Check: Highlights the resource commitment required to push legendaries from Level 40 to the Level 50 cap.'
+      ]
+    };
+  }
+
+  if (tool.id === 'pokemon-go-trade-stardust-calculator') {
+    return {
+      title: 'Friendship Stardust Discounts, Special Trades & Lucky Re-rolls',
+      summary: 'Calculates trade costs across Good, Great, Ultra, and Best Friends for Shinies, Legendaries, and unowned Dex entries.',
+      paragraphs: [
+        'Trading Pokémon with friends in Pokémon GO is essential for completing Pokédex entries, acquiring Lucky Pokémon, and optimizing PvP IV spreads, but Stardust costs can be prohibitive. Choose your trade category—including regular owned catches, new Pokédex registrations, or shiny and legendary monsters—and pick your current friendship tier spanning Good, Great, Ultra, or Best Friends.',
+        'The calculator queries Niantic\'s trade cost matrix, demonstrating how advancing friendship dramatically reduces expenses. Unregistered shiny or legendary trades cost one million Stardust at Good Friends, but drop to eight hundred thousand at Great, eighty thousand at Ultra, and a manageable forty thousand at Best Friends—a ninety-six percent savings. Trainers can calculate the days required to reach higher friendship tiers, plan special trade schedules, and budget resources for guaranteed Lucky trades with optimal 12/12/12 stat floors.'
+      ],
+      keyPoints: [
+        'Official 4×4 Trade Matrix: Covers Regular Owned (20–100 dust) up to Unregistered Shiny/Legendary (40k–1M dust).',
+        'Friendship Milestone Savings: Demonstrates the 96% Stardust discount unlocked by advancing from Good Friends to Best Friends.',
+        'Special Trade Planning: Tracks daily 1-special-trade limitations and highlights 12/12/12 IV floors on Lucky Friend trades.'
+      ]
+    };
+  }
+
+  if (tool.id === 'helldivers-2-damage-calculator') {
+    return {
+      title: 'Ballistic Damage Breakpoints, Weak Spot Multipliers & Weapon TTK',
+      summary: 'Calculates shots-to-kill, Time-to-Kill, and armor penetration across primaries, support weapons, and Automaton/Terminid weak spots.',
+      paragraphs: [
+        'Surviving high-difficulty galactic war campaigns in Helldivers 2 requires precise knowledge of weapon damage breakpoints and enemy armor anatomy. Select your primary, secondary, or support weapon—such as the LAS-16 Sickle, JAR-5 Dominator, R-36 Eruptor, or AC-8 Autocannon—alongside your target adversary, including Automaton Devastators, Hulks, Terminid Chargers, and Bile Titans. Adjust mission difficulty to review engagement scenarios across body armor and designated weak spots.',
+        'The breakpoint engine calculates exact shots to kill by dividing effective enemy health by weapon base damage modified by weak spot multipliers—such as a Hulk\'s two-times red eye visor or a Devastator\'s unarmored skull. It converts round requirements into Time to Kill using cyclic fire rates while accounting for continuous beam burn durations. Helldivers can identify one-tap headshot thresholds, determine whether support stratagems are mandatory for heavy armor, and optimize primary loadouts for bug swarms or bot gunlines.'
+      ],
+      keyPoints: [
+        'Precision Weak Spot Multipliers: Models critical 1.5×–2.0× damage multipliers on Hulk visors, Devastator heads, and Charger flesh.',
+        'RPM to TTK Conversion: Derives true Time to Kill via (STK - 1) ÷ (RPM / 60) for ballistic firearms and continuous laser beams.',
+        'Heavy Armor Penetration Checks: Flags whether weapons bounce or penetrate against medium and heavy enemy armor ratings.'
+      ]
+    };
+  }
+
+  if (tool.id === 'helldivers-2-armor-calculator') {
+    return {
+      title: 'Armor Rating Mitigation Curves, Passive Perks & Rocket Thresholds',
+      summary: 'Evaluates Light, Medium, and Heavy body armors across all 10 passives, speed/stamina curves, and incoming enemy attack survivability.',
+      paragraphs: [
+        'Selecting the optimal body armor in Helldivers 2 is a crucial tactical decision balancing raw ballistic protection against sprint speed and stamina regeneration. Choose between Light, Medium, and Heavy armor classifications, select from verified armor sets like B-01 Tactical or CE-07 Demolition Specialist, and pair them with official passive traits including Fortified, Extra Padding, Med-Kit, or Democracy Protects. Then select incoming enemy attacks to test durability.',
+        'The calculator evaluates effective armor ratings and applies damage mitigation curves where damage factor equals one hundred divided by effective armor plus fifty. It benchmarks incoming damage—such as two-hundred-damage Automaton rockets or eighty-damage Hunter claw strikes—against your one-hundred health pool. Players can compare speed and stamina recovery penalties side-by-side, verify how Extra Padding elevates medium frames to heavy durability, and confirm how Fortified\'s fifty percent explosive resistance prevents sudden cross-map one-shots.'
+      ],
+      keyPoints: [
+        'Non-Linear Mitigation Formula: Applies 100 ÷ (EffectiveArmor + 50) scaling from Light (50) up to Heavy Extra Padding (200).',
+        '10 Official Passives Modeled: Evaluates Fortified (50% explosive resist), Extra Padding (+50 armor), and Democracy Protects (50% survive).',
+        'Lethal One-Shot Benchmarks: Simulates Automaton rockets (200 HP) and Hunter melee strikes to determine survival thresholds.'
+      ]
+    };
+  }
+
+  if (tool.id === 'helldivers-2-stratagem-cooldown-calculator') {
+    return {
+      title: 'Stratagem Rotation Timelines, Eagle Rearm & Zero-Downtime Combos',
+      summary: 'Plots 0–10 minute availability timelines across 4 stratagems, tracking 150s Eagle rearm cycles and ship module reductions.',
+      paragraphs: [
+        'Coordinating stratagem deployments is the core pillar of high-difficulty combat operations in Helldivers 2. Select any combination of four stratagems across Orbital artillery, Eagle airstrikes, Support weapons, and defensive Sentries. Configure active ship module upgrades—such as Pit Crew rearm acceleration or Zero-G Breech Loading—and toggle planetary environmental hazards including complex stratagem plotting and atmospheric interference to evaluate your operational readiness timeline.',
+        'The calculator plots a continuous zero-to-ten minute availability timeline, calculating exact recharge windows, call-in latencies, and Eagle rearm cycles. By tracking when stratagem charges are active, on cooldown, or undergoing two-minute thirty-second Eagle maintenance, it detects firepower gaps and computes average ready abilities per second. Helldivers can build seamless zero-downtime rotations, pairing short-cooldown Orbital Precision Strikes with multi-use Eagle Airstrikes to guarantee heavy fire support against continuous bug breaches and bot drops.'
+      ],
+      keyPoints: [
+        'Continuous 10-Minute Timeline: Maps ready, active, cooldown, and 150s Eagle rearm states across 4 simultaneous loadout slots.',
+        'Ship Module & Hazard Modifiers: Incorporates -10% orbital cooldowns, -20% Eagle rearm bonuses, and +25% atmospheric interference.',
+        'Downtime Gap Detection: Measures longest dry spells and calculates average offensive stratagems ready per combat minute.'
+      ]
+    };
+  }
+
+  if (tool.id === 'helldivers-2-xp-calculator') {
+    return {
+      title: 'Level 1–150 Progression Curves, Mission Hour Estimates & Warbond Medals',
+      summary: 'Calculates XP milestones to Level 50 and 150, hours required via Blitz speedruns, and converts Medals into unlocked Warbond pages.',
+      paragraphs: [
+        'Advancing your Helldiver rank from cadet recruit up to the Level 150 Super Private cap requires strategic mission selection and efficient medal management. Set your current level and target goal—such as reaching Level 20 to unlock all stratagems or Level 50 for elite titles. Configure your mission difficulty from Trivial up to Super Helldive, pick your operation type like twelve-minute Blitz runs or full operations, and include squad completion bonuses.',
+        'The calculator totals cumulative experience requirements across progression tiers and divides remaining XP by your expected mission yield to determine total drops needed. It converts mission counts into realistic real-world combat hours based on average clear times. Additionally, the medal converter translates your requisitioned medals into unlocked Warbond pages across Steeled Veterans, Cutting Edge, and Democratic Detonation, providing an exact roadmap to complete premium battle passes without wasted playtime.'
+      ],
+      keyPoints: [
+        'Full 1–150 Level Curve: Accurately maps 171,500 XP to Level 50 and 921,500 XP to the Level 150 Super Private cap.',
+        'Blitz Speedrun Modeling: Projects combat hours based on 10–12 minute Difficulty 7–10 Blitz missions with 4-player squad bonuses.',
+        'Warbond Medal Converter: Translates medal balances into percentage progress across standard and 3-page premium warbonds.'
       ]
     };
   }
@@ -13642,6 +16014,26 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
   const existing = (tool.faqs || []).map(f => ({ question: f.question, answer: f.answer }));
   const slug = tool.slug;
   if (
+    slug === 'minecraft-sphere-generator' ||
+    slug === 'minecraft-dome-generator' ||
+    slug === 'minecraft-coordinate-converter' ||
+    slug === 'minecraft-distance-calculator' ||
+    slug === 'minecraft-enchantment-calculator' ||
+    slug === 'minecraft-anvil-cost-calculator' ||
+    slug === 'minecraft-stack-calculator' ||
+    slug === 'minecraft-beacon-calculator' ||
+    slug === 'minecraft-damage-calculator' ||
+    slug === 'minecraft-redstone-tick-calculator' ||
+    slug === 'minecraft-furnace-fuel-calculator' ||
+    slug === 'minecraft-oval-generator' ||
+    slug === 'minecraft-villager-trade-calculator' ||
+    slug === 'minecraft-elytra-rocket-calculator' ||
+    slug === 'minecraft-pyramid-beacon-planner' ||
+    slug === 'minecraft-3d-portal-linker' ||
+    slug === 'minecraft-crop-growth-timer' ||
+    slug === 'minecraft-firework-star-creator' ||
+    slug === 'minecraft-armor-damage-reduction-calculator' ||
+    slug === 'minecraft-village-raid-calculator' ||
     slug === 'minecraft-slime-chunk-finder' ||
     slug === 'minecraft-banner-designer' ||
     slug === 'minecraft-stronghold-finder' ||
@@ -13684,6 +16076,16 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'ps99-mastery-calculator' ||
     slug === 'ps99-golden-rainbow-calculator' ||
     slug === 'blox-fruits-title-tracker' ||
+    slug === 'blox-fruits-damage-calculator' ||
+    slug === 'roblox-premium-payout-calculator' ||
+    slug === 'roblox-sound-id-tester' ||
+    slug === 'pet-sim-fusion-calculator' ||
+    slug === 'ps99-trade-calculator' ||
+    slug === 'ps99-exclusive-daycare-calculator' ||
+    slug === 'ps99-enchant-builder' ||
+    slug === 'ps99-egg-hatching-calculator' ||
+    slug === 'ps99-rap-tracker' ||
+    slug === 'ps99-clan-battle-calculator' ||
     slug === 'gta-online-nightclub-profit-calculator' ||
     slug === 'gta-online-acid-lab-profit-calculator' ||
     slug === 'gta-online-cayo-perico-payout-calculator' ||
@@ -13703,6 +16105,55 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'genshin-wish-simulator' ||
     slug === 'palworld-passive-inheritance-calculator' ||
     slug === 'palworld-egg-incubation-calculator' ||
+    slug === 'palworld-breeding-calculator' ||
+    slug === 'palworld-reverse-breeding-calculator' ||
+    slug === 'palworld-breeding-path-finder' ||
+    slug === 'palworld-iv-calculator' ||
+    slug === 'palworld-damage-calculator' ||
+    slug === 'palworld-capture-calculator' ||
+    slug === 'palworld-work-speed-calculator' ||
+    slug === 'palworld-base-team-calculator' ||
+    slug === 'palworld-crafting-calculator' ||
+    slug === 'palworld-material-calculator' ||
+    slug === 'palworld-condensation-calculator' ||
+    slug === 'palworld-tech-point-calculator' ||
+    slug === 'palworld-passive-skills-stacker' ||
+    slug === 'palworld-sanity-food-calculator' ||
+    slug === 'palworld-pal-soul-statue-calculator' ||
+    slug === 'palworld-ranch-drop-calculator' ||
+    slug === 'fortnite-xp-calculator' ||
+    slug === 'fortnite-battle-pass-calculator' ||
+    slug === 'fortnite-level-calculator' ||
+    slug === 'fortnite-xp-required-calculator' ||
+    slug === 'fortnite-sensitivity-converter' ||
+    slug === 'fortnite-edpi-calculator' ||
+    slug === 'fortnite-damage-calculator' ||
+    slug === 'fortnite-fall-damage-calculator' ||
+    slug === 'fortnite-distance-calculator' ||
+    slug === 'fortnite-session-timer' ||
+    slug === 'fortnite-vbucks-usd-calculator' ||
+    slug === 'fortnite-weapon-dps-calculator' ||
+    slug === 'fortnite-build-materials-calculator' ||
+    slug === 'fortnite-first-shot-bloom-calculator' ||
+    slug === 'pokemon-go-cp-calculator' ||
+    slug === 'pokemon-go-iv-calculator' ||
+    slug === 'pokemon-go-evolution-cp-calculator' ||
+    slug === 'pokemon-go-level-calculator' ||
+    slug === 'pokemon-go-stardust-calculator' ||
+    slug === 'pokemon-go-candy-calculator' ||
+    slug === 'pokemon-go-power-up-cost-calculator' ||
+    slug === 'pokemon-go-raid-damage-calculator' ||
+    slug === 'pokemon-go-pvp-calculator' ||
+    slug === 'pokemon-go-catch-cp-calculator' ||
+    slug === 'pokemon-go-buddy-distance-calculator' ||
+    slug === 'pokemon-go-mega-energy-calculator' ||
+    slug === 'pokemon-go-catch-rate-calculator' ||
+    slug === 'pokemon-go-level-50-max-cp-calculator' ||
+    slug === 'pokemon-go-trade-stardust-calculator' ||
+    slug === 'helldivers-2-damage-calculator' ||
+    slug === 'helldivers-2-armor-calculator' ||
+    slug === 'helldivers-2-stratagem-cooldown-calculator' ||
+    slug === 'helldivers-2-xp-calculator' ||
     slug === 'roblox-limited-resale-split-calculator' ||
     slug === 'grow-a-garden-pet-age-weight-calculator' ||
     slug === 'monopoly-go-dice-goal-calculator' ||

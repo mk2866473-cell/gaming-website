@@ -206,7 +206,7 @@ export default function LethalCompanyHubPage({ onNavigate }: LethalCompanyHubPag
               <TrendingUp className="w-4 h-4" /> 4-Day Quota Cycle Strategy
             </h3>
             <p>
-              Scrap value at the Company Building scales exponentially based on the deadline countdown: <strong>Day 1 (30%)</strong>, <strong>Day 2 (57%)</strong>, <strong>Day 3 (77%)</strong>, and <strong>Deadline Day 0 (100%)</strong>. Selling early incurs a severe cash penalty. Always hoard scrap on the ship until 0 Days Left.
+              Scrap value at the Company Building scales exponentially based on the deadline countdown: <strong>Day 1 (30%)</strong>, <strong>Day 2 (53%)</strong>, <strong>Day 3 (77%)</strong>, and <strong>Deadline Day 0 (100%)</strong>. Selling early incurs a severe cash penalty. Always hoard scrap on the ship until 0 Days Left.
             </p>
           </div>
 

@@ -94,6 +94,12 @@ export function getWeatherMultiplier(weather: DamageWeather, moveType: PokemonTy
   return 1.0;
 }
 
+function pokeRound(value: number): number {
+  const safe = Number(value.toFixed(9));
+  const floorVal = Math.floor(safe);
+  return safe - floorVal > 0.5 ? Math.ceil(safe) : floorVal;
+}
+
 export function calculatePokemonDamage(input: DamageCalculatorInput): DamageCalculatorResult {
   const level = clampDamageInt(input.level, 1, 100);
   const power = Math.max(1, Math.round(Number.isFinite(input.power) ? input.power : 1));
@@ -107,8 +113,8 @@ export function calculatePokemonDamage(input: DamageCalculatorInput): DamageCalc
   const numerator = Math.floor((levelFactor * power * attackerStat) / defenderStat);
   const baseDamage = Math.floor(numerator / 50) + 2;
 
-  // Smogon modifier order:
-  // 1. Spread -> 2. Weather -> 3. Critical -> 4. Random -> 5. STAB -> 6. Type -> 7. Burn -> 8. Final floor
+  // Gen 5–9 Smogon step-by-step modifier order with pokeRound / floor at each step:
+  // 1. Spread -> 2. Weather -> 3. Critical -> 4. Random (floor) -> 5. STAB (pokeRound) -> 6. Type (floor) -> 7. Burn (pokeRound)
   const spreadMultiplier = input.isSpread ? 0.75 : 1.0;
   const weatherMultiplier = getWeatherMultiplier(input.weather, input.moveType);
   const critMultiplier = input.isCrit ? 1.5 : 1.0;
@@ -117,23 +123,24 @@ export function calculatePokemonDamage(input: DamageCalculatorInput): DamageCalc
   const burnMultiplier =
     input.category === 'physical' && input.isBurned && !input.hasGutsOrFacade ? 0.5 : 1.0;
 
+  let preRollDamage = baseDamage;
+  if (spreadMultiplier !== 1) preRollDamage = pokeRound(preRollDamage * spreadMultiplier);
+  if (weatherMultiplier !== 1) preRollDamage = pokeRound(preRollDamage * weatherMultiplier);
+  if (critMultiplier !== 1) preRollDamage = pokeRound(preRollDamage * critMultiplier);
+
   const rolls: DamageRollResult[] = [];
   for (let i = 0; i < 16; i += 1) {
-    const rollFactor = (85 + i) / 100;
-    const raw =
-      baseDamage *
-      spreadMultiplier *
-      weatherMultiplier *
-      critMultiplier *
-      rollFactor *
-      stabMultiplier *
-      effectivenessMultiplier *
-      burnMultiplier;
+    const rollPercent = 85 + i;
+    const rollFactor = rollPercent / 100;
+    let dmg = Math.floor((preRollDamage * rollPercent) / 100);
+    if (stabMultiplier !== 1) dmg = pokeRound(dmg * stabMultiplier);
+    dmg = Math.floor(Number((dmg * effectivenessMultiplier).toFixed(9)));
+    if (burnMultiplier !== 1) dmg = pokeRound(dmg * burnMultiplier);
 
     const damage =
       effectivenessMultiplier === 0
         ? 0
-        : Math.max(1, Math.floor(Number(raw.toFixed(9))));
+        : Math.max(1, dmg);
 
     rolls.push({
       rollFactor,

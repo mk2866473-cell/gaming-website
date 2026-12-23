@@ -419,8 +419,8 @@ export const EXTRA_TOOLS: ToolItem[] = [
     gameId: 'fps',
     categoryId: 'converters',
     icon: 'Crosshair',
-    shortDescription: 'Convert mouse sensitivity 1:1 between Valorant, CS2, Apex, Overwatch 2, Fortnite, and R6 Siege.',
-    description: 'Mathematical 1:1 cross-game sensitivity converter. Preserves muscle memory and exact cm/360 turn distance across all major competitive first-person shooter titles.',
+    shortDescription: 'Quick cross-game hub converter to match 1:1 mouse sensitivity between Valorant, CS2, Apex, Overwatch 2, Fortnite, and R6 Siege.',
+    description: 'Mathematical 1:1 cross-game sensitivity converter with selectable source game. Companion to our standalone cm/360 calculator and per-game converters, preserving exact cm/360 turn distance across major FPS titles.',
     badge: 'Pro Verified',
     rating: 4.99,
     reviewsCount: 620,
@@ -432,25 +432,25 @@ export const EXTRA_TOOLS: ToolItem[] = [
     h1: 'Universal Mouse Sensitivity & 1:1 Aim Converter',
     canonicalPath: '/tools/universal-mouse-sensitivity-converter',
     howToGuide: {
-      overview: 'Select your source game and target game, then enter your sensitivity to get the mathematically identical value.',
+      overview: 'Select your source game, enter your current sensitivity and DPI, and read exact 1:1 cm/360 equivalents across major FPS titles (use our Mouse DPI to cm/360 Calculator for single-game distance checks).',
       steps: [
-        { title: 'Source Game', description: 'Choose your current game (e.g., Valorant or CS2).' },
-        { title: 'Current Sensitivity', description: 'Enter your in-game sensitivity value.' },
-        { title: 'Target Game', description: 'Choose the game you are switching to.' }
+        { title: 'Select Source Game', description: 'Pick your starting game (Valorant, CS2/Apex, Overwatch 2/CoD, Fortnite %, or R6 Siege).' },
+        { title: 'Current Sensitivity & DPI', description: 'Enter your in-game sensitivity (step 0.01) and mouse hardware DPI.' },
+        { title: 'Read Cross-Game Targets', description: 'Compare converted sensitivity values and cm/360 turn distance simultaneously.' }
       ]
     },
     formulaExplained: {
       title: 'Yaw Multiplier Conversion',
-      details: 'Yaw values: Valorant = 0.07°, Source/CS2/Apex = 0.022°, Overwatch = 0.0066°. Conversion factor CS2 to Valorant is 1 / 3.181818. Worked Examples: 1. CS2 to Valorant: CS2 Sens 2.0. Valorant Sens = 2.0 / 3.1818 = 0.628. 2. Valorant to Overwatch: Val Sens 0.5. Overwatch Sens = (0.5 * 0.07) / 0.0066 = 5.303.',
+      details: 'Yaw per count: Valorant = 0.07°, CS2/Apex = 0.022°, Overwatch 2/CoD = 0.0066°, Fortnite = 1/180° (0.005556° per 1%), R6 Siege = 0.02133°. Worked Examples: 1. Valorant 0.35 → CS2 = 0.35 × (0.07 / 0.022) = 1.114. 2. Valorant 0.35 → Fortnite = 0.35 × (0.07 × 180) = 4.41%.',
       mathSnippet: 'TargetSens = (SourceSens * SourceYaw) / TargetYaw'
     },
     faqs: [
       { question: 'What is the conversion between Valorant and CS2?', answer: 'Divide CS2 sensitivity by 3.1818 to get Valorant sensitivity (or multiply Valorant sensitivity by 3.1818).' },
-      { question: 'Does FOV affect sensitivity conversion?', answer: 'This tool uses cm/360 matching, which is independent of FOV. However, your *perceived* sensitivity may change if FOV differs between games.' },
-      { question: 'What is "cm/360"?', answer: 'It is the physical distance (in centimeters) your mouse must travel on the mousepad to complete a full 360-degree rotation in-game.' }
+      { question: 'How does this differ from the Mouse DPI to cm/360 Calculator?', answer: 'This hub tool focuses on multi-game 1:1 sensitivity translation from a selected source game, whereas the cm/360 Calculator focuses on physical mousepad sweep checks.' },
+      { question: 'Does FOV affect sensitivity conversion?', answer: 'This tool uses cm/360 matching, which is independent of FOV. However, your perceived sensitivity may change if FOV differs between games.' }
     ],
     proTips: ['Maintaining consistent cm/360 across all tactical and arena shooters builds permanent flick muscle memory.'],
-    relatedToolIds: ['fps-valorant-edpi-benchmark', 'crosshair-generator', 'headshot-percentage-calculator']
+    relatedToolIds: ['fps-valorant-edpi-benchmark', 'dpi-cm-360-calculator', 'crosshair-generator']
   },
   {
     id: 'fps-valorant-edpi-benchmark',
@@ -459,35 +459,35 @@ export const EXTRA_TOOLS: ToolItem[] = [
     gameId: 'fps',
     categoryId: 'converters',
     icon: 'Target',
-    shortDescription: 'Calculate eDPI (DPI × In-Game Sensitivity) and compare against VCT professional tier ranges.',
-    description: 'Calculates exact effective DPI (eDPI) and benchmarks your sensitivity against the top 100 VCT pros. The average professional VCT eDPI is 240–280.',
+    shortDescription: 'FPS Hub quick eDPI calculator (DPI × Sensitivity) with descriptive community sensitivity tiers.',
+    description: 'FPS Hub quick companion to our dedicated Valorant eDPI & cm/360 Calculator (/tools/valorant-edpi-calculator). Computes exact effective DPI (DPI × sensitivity) and 360° sweep distance alongside descriptive community eDPI reference bands.',
     rating: 4.96,
     reviewsCount: 380,
     userCount: '22.1K',
     tags: ['valorant', 'edpi', 'sensitivity', 'dpi', 'pro settings', 'vct'],
-    seoTitle: 'Valorant eDPI Calculator – Compare with VCT Pro Players',
-    metaDescription: 'Calculate your Valorant eDPI and see where you rank compared to professional VCT tournament players.',
+    seoTitle: 'Valorant eDPI Calculator – Quick FPS Hub Benchmark',
+    metaDescription: 'Calculate your Valorant eDPI and physical cm/360 sweep distance, or open our full Valorant eDPI & cm/360 Calculator for tracked ProSettings ranges.',
     h1: 'Valorant eDPI & Pro Sensitivity Benchmark',
     canonicalPath: '/tools/fps-valorant-edpi-benchmark',
     howToGuide: {
-      overview: 'Enter your mouse hardware DPI and in-game sensitivity to calculate eDPI and turn distance.',
+      overview: 'Enter your mouse hardware DPI and in-game sensitivity to calculate eDPI and turn distance (or use the dedicated Valorant eDPI & cm/360 Calculator for tracked ProSettings percentiles).',
       steps: [
-        { title: 'Mouse DPI', description: 'Enter mouse sensor DPI (e.g. 400, 800, 1600).' },
-        { title: 'In-game Sens', description: 'Enter Valorant sensitivity (e.g. 0.35).' }
+        { title: 'Mouse DPI', description: 'Enter mouse sensor DPI (e.g. 400, 800, 1600, 3200).' },
+        { title: 'In-game Sens', description: 'Enter Valorant sensitivity (step 0.01, e.g. 0.32).' }
       ]
     },
     formulaExplained: {
       title: 'eDPI Mathematical Formula',
-      details: 'eDPI standardizes mouse speed regardless of hardware DPI. Worked Examples: 1. Low DPI: 400 DPI * 0.6 Sens = 240 eDPI. 2. High DPI: 1600 DPI * 0.15 Sens = 240 eDPI. Both have identical in-game speed.',
+      details: 'eDPI standardizes mouse speed regardless of hardware DPI. Worked Examples: 1. Low DPI: 400 DPI * 0.60 Sens = 240 eDPI. 2. High DPI: 1600 DPI * 0.15 Sens = 240 eDPI. Both produce identical 54.4 cm/360 turn speed.',
       mathSnippet: 'eDPI = MouseDPI * InGameSensitivity'
     },
     faqs: [
-      { question: 'What is a normal eDPI for Valorant?', answer: 'The median pro eDPI is ~260. A standard low-to-medium range is 200–320 eDPI (approx. 40–65 cm/360).' },
-      { question: 'Does a higher DPI mean better accuracy?', answer: 'Higher DPI (e.g. 1600) reduces input latency slightly and provides smoother movement, but only if you lower your in-game sensitivity to match your preferred eDPI.' },
-      { question: 'What eDPI does TenZ use?', answer: 'TenZ frequently changes settings, but often fluctuates between 280 and 320 eDPI (800 DPI * 0.35 to 0.4 Sens).' }
+      { question: 'How does this compare to the Valorant eDPI & cm/360 Calculator?', answer: 'Both compute identical eDPI and 0.07° yaw cm/360 math. This FPS Hub version is a quick compact benchmark, while the dedicated Valorant tool adds tracked ProSettings percentile comparisons and multi-DPI equivalents.' },
+      { question: 'What is a common community eDPI range for Valorant?', answer: 'Many tactical shooter players use around 200–350 eDPI (approx. 37–65 cm/360), though comfort varies widely by mousepad size and aiming style.' },
+      { question: 'Does a higher DPI mean better accuracy?', answer: 'Higher DPI (e.g. 1600) can reduce sensor latency slightly and provide finer sub-pixel steps if you lower your in-game sensitivity to keep the same eDPI.' }
     ],
-    proTips: ['Running 1600 DPI with lower in-game sensitivity reduces sensor input latency compared to 400 DPI.'],
-    relatedToolIds: ['universal-mouse-sensitivity-converter', 'headshot-percentage-calculator']
+    proTips: ['Running 1600 DPI with lower in-game sensitivity lowers sensor latency while keeping identical eDPI and cm/360.'],
+    relatedToolIds: ['valorant-edpi-calculator', 'universal-mouse-sensitivity-converter', 'headshot-percentage-calculator']
   },
   {
     id: 'crosshair-generator',

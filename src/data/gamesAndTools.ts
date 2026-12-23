@@ -745,13 +745,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: '3D Euclidean Discrete Sphere Formula',
-      details: 'A voxel at discrete coordinates (x, y, z) belongs to a solid sphere of radius R if: x² + y² + z² ≤ (R + 0.5)². Worked Examples: 1. Radius 5 (Diameter 11): ~515 blocks for a solid sphere, ~250 for a hollow shell. 2. Radius 10 (Diameter 21): ~4,189 blocks for solid, ~1,000 for hollow. 3. Radius 20 (Diameter 41): ~33,510 blocks solid, ~4,000 hollow shell.',
-      mathSnippet: 'x^2 + y^2 + z^2 <= (radius + 0.5)^2'
+      details: 'A voxel at discrete coordinates (x, y, z) belongs to a sphere of diameter D (radius R = D / 2) if: dx² + dy² + dz² ≤ (R + 0.05)². Odd diameters center on an exact block; even diameters offset by 0.5 around a 2×2 core. Hollow mode retains every voxel with at least one empty 6-connected face neighbor. Worked Examples: 1. Diameter 11 (R = 5.5): 739 solid blocks / 278 hollow shell blocks (4.3 stacks). 2. Diameter 21 (R = 10.5): 4,945 solid blocks / 1,082 hollow blocks (16.9 stacks). 3. Diameter 25 (R = 12.5): 1,550 hollow shell blocks (24.2 stacks).',
+      mathSnippet: 'dx^2 + dy^2 + dz^2 <= (radius + 0.05)^2'
     },
     faqs: [
-      { question: 'How many blocks do I need for a hollow sphere of diameter 25?', answer: 'A hollow sphere of diameter 25 requires approximately 1,220 blocks (around 19 stacks). The tool displays the exact count for your chosen diameter.' },
-      { question: 'Does this support odd and even diameters?', answer: 'Yes! Both odd diameters (with a single bottom center block) and even diameters (with a 2×2 bottom base) are fully supported.' },
-      { question: 'What is the best way to build a Minecraft Death Star?', answer: 'Generate a sphere with a diameter of at least 100 blocks. Use the layer viewer to build the bottom hemisphere, then use the "Oval" tool to calculate the dish indentation separately.' }
+      { question: 'How many blocks do I need for a hollow sphere of diameter 25?', answer: 'A 25-block hollow sphere uses exactly 1,550 blocks (about 24.2 stacks of 64) across 25 vertical Y-layers, with Layer 1 starting at 45 blocks and the middle equator using 68 blocks.' },
+      { question: 'Does the sphere generator support both odd and even diameters?', answer: 'Yes. Odd diameters (such as 11, 21, or 25) have an exact single-block center axis, while even diameters (such as 20 or 32) align symmetrically around a 2×2 block core.' },
+      { question: 'Why does Hollow mode eliminate interior blocks without leaving diagonal gaps?', answer: 'It checks all 6 orthogonal face neighbors (north, south, east, west, up, down) and only removes blocks completely enclosed on every face, keeping an airtight shell.' },
+      { question: 'How should I build a survival sphere without losing track of layers?', answer: 'Set Current Layer to 1, place the bottom ring at your desired Y-level, and step upward one slice at a time using temporary scaffolding along the center axes.' }
     ],
     proTips: [
       'Start by placing temporary scaffolding at the central equator layer to establish your outer boundaries.',
@@ -790,13 +791,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: '3D Semi-Ellipsoid Geometry',
-      details: 'The dome calculates cross-sectional circle radii at each vertical Y-level from Y = 0 to Y = Height using the semi-ellipsoid formula: r(y) = BaseRadius * sqrt(1 - (y / Height)²). Worked Examples: 1. Radius 10, Height 10: Standard hemisphere. 2. Radius 20, Height 5: Flat shallow dome. 3. Radius 10, Height 30: Tall pointed observatory spire.',
-      mathSnippet: 'r(y) = R * sqrt(1 - (y / H)^2)'
+      details: 'For each vertical level y (0 to Height − 1), normalized height ny = (y + 0.5) / Height scales the horizontal radius by sqrt(1 − ny²) so each slice checks dx²/r(y)² + dz²/r(y)² ≤ 1.05. Worked Examples: 1. Diameter 25, Height 13 (Hollow Hemisphere): 813 blocks (12.7 stacks), 72 at base Layer 1 tapering to 37 at Layer 13. 2. Diameter 25, Height 13 (Solid): 4,445 blocks (69.5 stacks). 3. Diameter 21, Height 11 (Hollow): 577 blocks (9.0 stacks).',
+      mathSnippet: 'r(y) = R * sqrt(1 - ((y + 0.5) / H)^2)'
     },
     faqs: [
-      { question: 'What is the best block for an underwater dome?', answer: 'Sea lanterns, tinted glass, or normal glass placed on a sea-lantern ring create an aesthetic, mob-proof underwater base.' },
-      { question: 'Can I make an oval dome?', answer: 'Yes, check our Minecraft Oval Generator for non-circular bases or set different height-to-radius ratios in this tool.' },
-      { question: 'How do I build a dome without it looking like a pyramid?', answer: 'Use the layer-by-layer blueprints provided here. Domes require careful "step-down" patterns (e.g., 3 blocks wide, then 2, then 1) to look smooth.' }
+      { question: 'How many glass blocks does a 25-wide hollow hemisphere dome take?', answer: 'With Base Diameter 25 and Height 13 in Hollow mode, the dome takes 813 blocks (12.7 stacks of 64), starting with a 72-block ground ring and closing with 37 blocks on Layer 13.' },
+      { question: 'What is the fastest way to drain an underwater glass dome?', answer: 'Build the entire hollow dome shell underwater first, place a roof cap at the top layer, then clear the water inside from top to bottom using Sponges or columns of Sand.' },
+      { question: 'How do I make a shallow flat dome vs. a tall pointed spire?', answer: 'Lowering Dome Height below half the Base Diameter flattens the curve into a saucer roof, while setting Dome Height taller than the radius stretches it into a tall parabolic observatory dome.' },
+      { question: 'Should I choose an odd or even Base Diameter for a dome?', answer: 'Odd diameters give your dome floor a single center block for beacons, fountains, or spiral staircases, whereas even diameters align cleanly with 2-wide hallways and double doors.' }
     ],
     proTips: [
       'When building an underwater glass dome, construct the outer shell first, then fill the interior with sand or sponges to clear the water quickly.'
@@ -880,13 +882,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Chunk & Region Mathematical Formulas',
-      details: 'Chunk_X = floor(X / 16). Region_X = floor(X / 512). Worked Examples: 1. Coord (100, 200): Chunk (6, 12), Region r.0.0.mca. 2. Coord (-17, 513): Chunk (-2, 32), Region r.-1.1.mca. 3. Coord (1234, -567): Chunk (77, -36), Region r.2.-2.mca.',
-      mathSnippet: 'Chunk_X = floor(X / 16), Region_X = floor(X / 512)'
+      details: 'Chunk_X = floor(X / 16), Sub_Chunk_Offset = ((X % 16) + 16) % 16, Region_X = floor(X / 512), and Nether_X = floor(X / 8). Worked Examples: 1. Coord (1450, 72, -860): Chunk (90, -54), Offset [10, 4], Region r.2.-2.mca, Nether (181, -108). 2. Coord (-1, 64, -513): Chunk (-1, -33), Offset [15, 15], Region r.-1.-2.mca. 3. Coord (1234, 64, -567): Chunk (77, -36), Offset [2, 9], Region r.2.-2.mca.',
+      mathSnippet: 'Chunk = floor(Coord / 16) | Offset = 0..15 | Region = r.floor(X/512).floor(Z/512).mca'
     },
     faqs: [
-      { question: 'How do I find which region file contains my base?', answer: 'Enter your base coordinates into this tool. Look at the "Region File" result (e.g., `r.0.-1.mca`) which corresponds directly to the `.mca` files inside your world save `region/` folder.' },
-      { question: 'How do negative coordinates affect chunk calculations?', answer: 'Minecraft uses standard floor division for negative numbers: coordinate X = -1 is in Chunk -1 (in-chunk offset 15), not Chunk 0.' },
-      { question: 'Can I use these coordinates for teleporting?', answer: 'Yes! The Chunk and Region data are for file management, but the relative offset (0-15) helps you locate specific blocks within a chunk for farm building.' }
+      { question: 'How do I find which .mca region file contains my base?', answer: 'Enter your X and Z coordinates from the F3 screen and read the Region File field (for example r.2.-2.mca), which matches the filename inside your world save’s region/ folder.' },
+      { question: 'Why is block X = -1 inside Chunk -1 instead of Chunk 0?', answer: 'Minecraft indexes chunks with floor division, so Chunk 0 covers blocks 0 to 15 while blocks -16 to -1 form Chunk -1 (with block -1 sitting at relative offset 15).' },
+      { question: 'How many chunks are inside one .mca region file?', answer: 'Each .mca Anvil region file stores a 32×32 grid of chunks, which equals 1,024 total chunks or a 512×512 block area horizontally.' },
+      { question: 'How do the 0–15 in-chunk offsets help when building farms?', answer: 'Many chunk-aligned redstone farms, mob switches, and slime-chunk platforms work best when built flush against offsets 0 and 15 along chunk boundaries.' }
     ],
     proTips: [
       'Slime chunks are determined by a pseudo-random seed algorithm based on Chunk X and Chunk Z.',
@@ -926,13 +929,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: '3D Pythagorean Euclidean & Manhattan Distance',
-      details: '3D Euclidean Distance: D = sqrt((X2 - X1)² + (Y2 - Y1)² + (Z2 - Z1)²). Worked Examples: 1. (0,0,0) to (100,0,0): 100 blocks. 2. (0,64,0) to (100,100,100): 146.1 blocks. 3. Manhattan path (tunnels): 100+36+100 = 236 blocks.',
-      mathSnippet: 'Distance_3D = sqrt(dX^2 + dY^2 + dZ^2)'
+      details: '3D Euclidean Distance = sqrt((X2 − X1)² + (Y2 − Y1)² + (Z2 − Z1)²), 2D Horizontal = sqrt(dX² + dZ²), and Manhattan = |dX| + |dY| + |dZ|. Nether distances use floor(X/8), floor(Z/8) endpoints. Worked Examples: 1. (0, 64, 0) to (1000, 70, 1000): 1,414.2 blocks (2,006 Manhattan); 42.2s via Elytra Rockets (33.5 b/s) or 2.4s via Nether Blue Ice boat (72.73 b/s). 2. (0, 64, 0) to (1200, 30, 900): 1,500.4 blocks 3D (2,134 Manhattan).',
+      mathSnippet: 'Distance_3D = sqrt(dX^2 + dY^2 + dZ^2) | Manhattan = |dX| + |dY| + |dZ|'
     },
     faqs: [
-      { question: 'What is the fastest travel method in Minecraft?', answer: 'A boat on Blue Ice is the fastest mechanical ground travel at ~72.7 blocks per second (up to 581 blocks per second effective speed in the Nether!). Elytra with firework rockets reaches ~33.5 blocks per second.' },
-      { question: 'Why does the Nether save so much travel time?', answer: 'Because 1 block in the Nether equals 8 blocks in the Overworld. Traveling 1,000 blocks in the Nether covers 8,000 blocks in the Overworld.' },
-      { question: 'What is the difference between 2D and 3D distance?', answer: '2D distance (horizontal) ignores the Y-axis (height), which is useful for mapping. 3D distance is the "true" straight-line distance, important for render distance and teleporting.' }
+      { question: 'What is the fastest long-distance travel method in vanilla Minecraft?', answer: 'A Boat on Blue Ice reaches 72.73 blocks per second—and when built as an 8:1 Nether highway, it covers roughly 582 Overworld blocks per second, beating Elytra rocket flight (33.5 b/s).' },
+      { question: 'When should I use Euclidean 3D vs. Manhattan distance?', answer: 'Use Euclidean 3D (straight-line diagonal) for Elytra flight, beacons, and chunk render checks; use Manhattan (|dX| + |dY| + |dZ|) when counting blocks, rails, or Blue Ice needed for an X/Z tunnel.' },
+      { question: 'Does altitude Y scale by 8 between the Overworld and Nether?', answer: 'No. Only horizontal X and Z coordinates scale 8:1. Vertical Y distance stays 1:1 across dimensions and only enters the 3D straight-line calculation.' },
+      { question: 'How much faster is a Nether tunnel than walking in the Overworld?', answer: 'Horizontal distance shrinks by 8× (an 87.5% distance reduction), turning a 1,414-block Overworld trip into 176.8 Nether blocks—taking about 2.4 seconds by Blue Ice boat.' }
     ],
     proTips: [
       'On multiplayer servers, build your primary Nether hub at Y = 115 to avoid lava lakes and ghasts.',
@@ -1017,13 +1021,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Prior Work Penalty & Tree Balancing',
-      details: 'Every time an item is modified in an anvil, its Prior Work Penalty (PWP) increases. Worked Examples: 1. Sword (0) + Book (0) = Sword (1). 2. Sword (1) + Book (1) = Sword (2). 3. Combining two Book (1) pairs into a Book (2) before applying to a Sword (0) results in Sword (2) but saves 40% levels on the final step.',
-      mathSnippet: 'Penalty(N) = 2^N - 1 -> Limit = 39 Levels'
+      details: 'Every anvil modification increments an item’s work count N, adding a Prior Work Penalty PWP = 2^N − 1 levels (0, 1, 3, 7, 15, 31) on future steps; Survival blocks any single step reaching ≥ 40 levels. The optimizer sorts chosen books by multiplier cost and merges them pairwise before applying the master book onto the base tool. Worked Examples: 1. Fortune Pickaxe (Efficiency V, Fortune III, Unbreaking III, Mending I): Pair books into 2+2 (5 lvl + 4 lvl), merge combos (12 lvl), then apply to Pickaxe (30 lvl) = 51 total levels, max step 30. 2. Elytra (Unbreaking III + Mending): Book combo (4 lvl) + Elytra (11 lvl) = 15 total levels.',
+      mathSnippet: 'Penalty(N) = 2^N - 1 -> Survival Max Step <= 39 Levels'
     },
     faqs: [
-      { question: 'Why does the anvil say "Too Expensive!"?', answer: 'In survival mode, if an anvil operation requires 40 or more levels of experience, Minecraft blocks the action with "Too Expensive!". You can avoid this by combining books in pairs first.' },
-      { question: 'Does renaming an item reduce anvil cost?', answer: 'In older Minecraft versions renaming froze the penalty, but in current versions (1.20 - 1.21+) renaming always adds 1 level and does not reset PWP.' },
-      { question: 'Should I add Mending first or last?', answer: 'Add Mending last if you are building a god weapon from scratch; it doesn\'t affect the cost of other enchants, but keeping the PWP low on your primary item is most important.' }
+      { question: 'Why does the anvil show "Too Expensive!" when I add books one by one?', answer: 'Adding books sequentially pushes your weapon’s work count up 1 every time (1, 3, 7, 15, 31 PWP), so the 5th or 6th step hits ≥ 40 levels and gets blocked in Survival.' },
+      { question: 'Why does pairing books first in a binary tree save XP levels?', answer: 'Pairing books (PWP 0 + 0 = 1, then 1 + 1 = 3) splits the work-count growth across branches instead of compounding on one item, keeping peak step costs below the 39-level cap.' },
+      { question: 'Which enchantments cannot be combined in this optimizer?', answer: 'Sharpness, Smite, and Bane of Arthropods conflict with each other; Fortune conflicts with Silk Touch; Protection conflicts with Fire/Blast/Projectile Protection; Mending conflicts with Infinity; Depth Strider conflicts with Frost Walker.' },
+      { question: 'What if I want 6+ enchantments on a Sword without exceeding 39 levels?', answer: 'If combining all 6 books into one master book hits ≥ 40 on the final merge, start with 1–2 enchantments already rolled from an Enchanting Table (PWP 0) so fewer books go through the anvil.' }
     ],
     proTips: [
       'Always pair books together first: (Book 1 + Book 2) and (Book 3 + Book 4), then merge those two books before applying to your sword.',
@@ -1063,13 +1068,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Complete Anvil Cost Formula',
-      details: 'Total Cost = LeftItem_PWP + RightItem_PWP + RepairCost + EnchantmentTransferCost. Worked Examples: 1. PWP 1 + PWP 1 costs 2 (penalty) + 2 (transfer) = 4 levels. 2. PWP 4 (15 levels) + PWP 4 (15 levels) costs 30 levels just in penalties! 3. Renaming always adds exactly 1 level.',
+      details: 'Total Cost = (2^N1 − 1) + (2^N2 − 1) + RepairUnits + EnchantmentTransfer + Rename (1 if checked), and resulting work count becomes max(N1, N2) + 1. Worked Examples: 1. Default PWP 0 + PWP 0 + 4 transfer = 4 levels (result PWP 1). 2. 4 uses (PWP 15) + 2 Diamonds (+2) + 8 transfer + Rename (+1) = 26 levels (result 5 uses / PWP 31). 3. 5 uses (PWP 31) + 3 uses (PWP 7) + 2 transfer + Rename (+1) = 41 levels ("Too Expensive!").',
       mathSnippet: 'Total_Cost = (2^N1 - 1) + (2^N2 - 1) + Repair + Transfer + Rename'
     },
     faqs: [
-      { question: 'How much durability does 1 raw material repair in an anvil?', answer: 'Each unit of raw material (1 diamond, 1 netherite ingot, 1 iron ingot) repairs 25% of the item\'s maximum durability and costs 1 additional XP level.' },
-      { question: 'What is the maximum number of times an item can be worked in an anvil?', answer: 'In survival mode, an item can typically be worked up to 5 times (PWP = 31). On the 6th use (PWP = 63), the penalty alone exceeds the 39-level limit.' },
-      { question: 'Can I repair enchanted gear without an anvil?', answer: 'Yes! Use a Grindstone (which removes enchantments) or a Crafting Table (which merges durability but removes enchantments). For enchanted gear, Mending or an Anvil are the only non-destructive ways.' }
+      { question: 'How much durability does 1 raw material unit repair in an anvil?', answer: 'Each raw unit (1 Diamond, 1 Iron Ingot, 1 Netherite Ingot, or 1 Phantom Membrane for Elytra) restores 25% of the item’s maximum durability and adds +1 XP level before penalties.' },
+      { question: 'How many times can an item be worked in an anvil in Survival?', answer: 'An item can usually be edited up to 5 times (ending at 5 uses / PWP 31). Once it reaches 6 prior uses (PWP 63), even a 0-cost rename triggers "Too Expensive!" (≥ 40).' },
+      { question: 'How does renaming an item affect Prior Work Penalty?', answer: 'Renaming adds +1 XP level in the same anvil step; in modern Java and Bedrock editions, renaming by itself still increases the item’s work count if combined, so rename while adding an enchantment or repair.' },
+      { question: 'Can a Grindstone reset an item that is "Too Expensive!"?', answer: 'Yes—running an item through a Grindstone resets its Prior Work Penalty back to 0, though it strips all non-curse enchantments from the item in the process.' }
     ],
     proTips: [
       'Applying Mending allows you to repair items infinitely using XP orbs without ever increasing your anvil penalty.',
@@ -1109,13 +1115,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Container Capacities in Minecraft',
-      details: '1 Double Chest = 54 slots = 3,456 items. Worked Examples: 1. 1,000 items = 15.6 stacks = 0.58 single chests. 2. 10,000 items = 156.2 stacks = 2.89 double chests. 3. 27 Shulker Boxes = 1 full Double Chest (46,656 items total).',
-      mathSnippet: 'Double Chest = 54 * 64 = 3,456 items | Shulker Box = 27 * 64 = 1,728 items'
+      details: 'Shulker Box = 27 × StackSize (1,728 for 64; 432 for 16; 27 for 1), Double Chest = 54 × StackSize (3,456 for 64; 864 for 16; 54 for 1), and Hopper time = TotalItems ÷ 2.5 seconds. Worked Examples: 1. 3,456 items (stack 64) = 54 stacks = 2 Shulkers = 1 Double Chest = 1,382.4s hopper. 2. 10,000 items (stack 64) = 156 stacks + 16 = 5 Shulkers + 1,360 = 2 Double Chests + 3,088 = 66m 40s hopper. 3. 320 Ender Pearls (stack 16) = 20 stacks = 128s hopper.',
+      mathSnippet: 'Double Chest = 54 * StackSize | Shulker = 27 * StackSize | Hopper = Items / 2.5s'
     },
     faqs: [
-      { question: 'How many blocks are in a full double chest?', answer: 'A double chest contains 54 slots × 64 items = 3,456 items (exactly 2 full shulker boxes).' },
-      { question: 'How long does a hopper take to empty a full shulker box?', answer: 'A standard hopper transfers 2.5 items/second. Emptying 1,728 items takes 691.2 seconds (~11.5 minutes). Using a double-hopper setup cuts this to ~5.7 minutes.' },
-      { question: 'What items only stack to 16 in Minecraft?', answer: 'Ender Pearls, Snowballs, Eggs, Signs, Buckets (empty), and Honey Bottles are the primary items that stack to 16 instead of 64.' }
+      { question: 'How many 64-stackable items fit inside a Double Chest and a Shulker Box?', answer: 'A Double Chest (54 slots) holds 3,456 items, and a Shulker Box or Single Chest (27 slots) holds 1,728 items—meaning 2 full Shulker Boxes equal 1 Double Chest.' },
+      { question: 'How long does a single hopper take to unload a full Shulker Box?', answer: 'Because a hopper moves 1 item every 8 game ticks (2.5 items per second), unloading 1,728 items takes 691.2 seconds (11 minutes and 31 seconds).' },
+      { question: 'Which common Minecraft items cap at 16 per stack instead of 64?', answer: 'Ender Pearls, Snowballs, Eggs, Signs, Hanging Signs, Empty Buckets, and Honey Bottles all cap at 16 per stack (432 items per Shulker Box; 864 per Double Chest).' },
+      { question: 'How many items fit in a Double Chest filled entirely with Shulker Boxes?', answer: 'Placing 54 full Shulker Boxes (1,728 items each) into one Double Chest stores 93,312 stackable items in a single two-block chest.' }
     ],
     proTips: [
       'Label storage chests in terms of Shulker Boxes (SB) to easily manage large concrete, cobblestone, or wood deliveries.',
@@ -1155,13 +1162,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Beacon Pyramid Layer Geometry',
-      details: 'Beacon Pyramid Layer Geometry: 9, 34, 83, 164 total blocks. Worked Examples: 1. Tier 2 (34 blocks): Requires 306 ingots (4.7 stacks). 2. Tier 4 (164 blocks): Requires 1,476 ingots (23.06 stacks). 3. Quad Beacon: 244 blocks = 2,196 ingots (34.3 stacks).',
-      mathSnippet: 'Full Tier 4 Beacon = 164 Blocks = 1,476 Ingots (23.06 Stacks)'
+      details: 'Single Pyramid cumulative blocks: Tier 1 (3×3) = 9; Tier 2 (+5×5) = 34; Tier 3 (+7×7) = 83; Tier 4 (+9×9) = 164. Quad 2×2 Pyramid: 16, 52, 116, 244 blocks. Six 2×3 Pyramid: 20, 62, 134, 244 blocks. Ingots = Blocks × 9; Range = Tier × 10 + 10 blocks; Duration = 9 + Tier × 2 seconds. Worked Examples: 1. Single Tier 4 = 164 blocks = 1,476 ingots (23 stacks + 4), 50-block range, 17s. 2. Quad Tier 4 = 244 blocks = 2,196 ingots (34 stacks + 20), saving 412 blocks vs 4 standalone pyramids.',
+      mathSnippet: 'Single Tier 4 = 164 Blocks (1,476 Ingots) | Quad Tier 4 = 244 Blocks (2,196 Ingots)'
     },
     faqs: [
-      { question: 'Can I mix different mineral blocks in the same beacon pyramid?', answer: 'Yes! You can freely mix Iron, Gold, Emerald, Diamond, and Netherite blocks in the same pyramid without losing power or range.' },
-      { question: 'What is the fastest way to build a full Tier 4 beacon in survival?', answer: 'Building an iron golem farm or a raid farm (for emeralds) provides enough materials for a 164-block Tier 4 beacon in just a couple of hours.' },
-      { question: 'Do I need Haste II for insta-mining?', answer: 'Yes! Haste II (Tier 4 beacon) combined with an Efficiency V Netherite Pickaxe allows you to "insta-mine" Stone, Deepslate (partially), and Terracotta.' }
+      { question: 'How many ingots are required for a full Single Tier 4 vs. Quad Tier 4 beacon?', answer: 'A Single Tier 4 pyramid requires 164 mineral blocks (1,476 ingots, or 23 stacks + 4 ingots). A shared Quad Tier 4 array requires 244 blocks (2,196 ingots, or 34 stacks + 20 ingots).' },
+      { question: 'Can I mix Iron, Gold, Emerald, Diamond, and Netherite blocks in one pyramid?', answer: 'Yes. Any combination of those five mineral blocks activates the full beacon tier, range, and duration without penalty.' },
+      { question: 'Why does a Six-Beam Tier 4 beacon use 244 blocks just like a Quad array?', answer: 'Notice the calculator adds 20 + 42 + 72 + 110 = 244 blocks for a 2×3 footprint (4×5 top up to 10×11 base), though note that sharing one center-adjacent grid lets 6 beams fire simultaneously.' },
+      { question: 'What is required to insta-mine Stone and Deepslate with Haste II?', answer: 'Haste II unlocks only at Tier 4 (164 blocks). Paired with an Efficiency V Diamond or Netherite Pickaxe, Haste II insta-mines Stone, Netherrack, and most soft blocks (Deepslate itself cannot be insta-mined in vanilla).' }
     ],
     proTips: [
       'A Quad Beacon (4 beacon beams) covers all primary powers (Haste II, Speed II, Resistance II, Strength II + Regen) with only 244 total blocks.',
@@ -1201,13 +1209,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Official Minecraft Armor Defense & Toughness Formula',
-      details: 'Official Armor Defense & Toughness Formula. Worked Examples: 1. Sharpness V Diamond Sword (11 dmg) vs Full Iron (15 armor): Reduction ~50% = 5.5 dmg taken. 2. Power V Bow (25 dmg) vs Full Diamond (20 armor, 8 toughness): Reduction ~64% = 9.0 dmg taken. 3. Protection IV adds a final 64-80% reduction to post-armor damage.',
+      details: 'Armor Reduction = clamp(Armor − RawDamage / (2 + Toughness / 4), Armor / 5, 20) / 25, then Protection EPF removes min(20, EPF) × 4% of remaining damage, and Resistance removes 20% per level. Worked Examples: 1. Java Sharpness V Netherite Sword Crit (16.5 raw) vs God Netherite (20 Armor, 12 Toughness, 16 EPF): Armor blocks 66.8% (5.5 left) and Prot IV blocks 64%, dealing 2.0 damage (1.0 heart). 2. Sharpness V Diamond Sword non-crit (10.0 raw) vs Full Iron (15 Armor, 0 Toughness, 0 EPF): Armor blocks 40.0%, dealing 6.0 damage (3.0 hearts).',
       mathSnippet: 'Reduction = min(20, max(Armor / 5, Armor - D / (2 + Toughness / 4))) / 25'
     },
     faqs: [
-      { question: 'Why is Armor Toughness so important against high-damage attacks?', answer: 'Without Armor Toughness, strong hits (like axes or charged bows) pierce through standard armor points. Toughness on Diamond (+2/piece) and Netherite (+3/piece) prevents defense degradation against heavy hits.' },
-      { question: 'What is the maximum Protection damage reduction in Minecraft?', answer: 'The total Enchantment Protection Factor (EPF) is capped at 80% damage reduction (achieved with 4 pieces of Protection IV: 4 × 4 = 16 EPF → max 20 EPF cap).' },
-      { question: 'Does Sharpness V work on Bedrock same as Java?', answer: 'Mostly. Java adds a flat 3 damage for Sharpness V, whereas Bedrock adds 1.25 damage per level (6.25 total), making Bedrock Sharpness slightly stronger.' }
+      { question: 'Why does Armor Toughness matter so much against Axes and Critical Hits?', answer: 'In Java and modern combat, high single-hit damage pierces armor points whenever Toughness is 0. Diamond (+8 Toughness) and Netherite (+12 Toughness) shrink that penalty so heavy hits lose far more damage to armor.' },
+      { question: 'What is the maximum Protection reduction across 4 armor pieces?', answer: 'Enchantment Protection Factor (EPF) caps at 20 points = 80% reduction of post-armor damage. Four pieces of Protection IV already provide 16 EPF (64%), so swapping one piece to Blast or Projectile Protection IV reaches the full 20 EPF (80%) against explosions or arrows.' },
+      { question: 'How do Sharpness and Strength differ between Java and Bedrock?', answer: 'Java Sharpness V adds +3.0 damage (0.5 × 5 + 0.5) and Strength II adds +6 flat, whereas Bedrock Sharpness V adds +6.25 (1.25 × 5) and Strength II adds +260% multiplicatively.' },
+      { question: 'Does a Critical Hit boost Protection-piercing weapon damage cleanly by 1.5×?', answer: 'Critical Hits multiply raw pre-armor weapon damage by 1.5× before armor calculation, which simultaneously raises raw damage AND slightly lowers un-toughnessed armor absorption.' }
     ],
     proTips: [
       'In Java Edition, Axes deal massive single-hit burst damage and disable shields for 5 seconds on critical hits.',
@@ -1246,13 +1255,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Minecraft Tick Timing Standards',
-      details: '1 Game Tick = 0.05s. 1 Redstone Tick = 0.1s. Worked Examples: 1. 10 second delay = 100 Redstone Ticks = 200 Game Ticks. 2. Repeater (4rt) = 0.4s delay. 3. Hopper (8gt) = 0.4s transfer. 4. Redstone pulse from observer (2gt) = 0.1s.',
-      mathSnippet: '1 Redstone Tick = 2 Game Ticks = 0.10 Seconds = 100ms'
+      details: '1 Redstone Tick (RT) = 2 Game Ticks (GT) = 0.10 seconds = 100 ms; Hoppers transfer 1 item every 8 GT (0.4s); Etho hopper clocks take 0.8s per item. Worked Examples: 1. 10 RT (1.00s) = 20 GT = 1,000 ms = 2× 4-tick + 1× 2-tick repeaters (3 total) and transfers 2.5 hopper items. 2. 600 RT (60.00s) = 1,200 GT = 150× 4-tick repeaters, or 75 items in a two-hopper Etho clock.',
+      mathSnippet: '1 Redstone Tick = 2 Game Ticks = 0.10 Seconds = 100 ms'
     },
     faqs: [
-      { question: 'What is the difference between a Game Tick and a Redstone Tick?', answer: 'Minecraft updates its main game loop 20 times per second (1 Game Tick = 50ms). Redstone components update every other tick, or 10 times per second (1 Redstone Tick = 2 Game Ticks = 100ms).' },
-      { question: 'Why does an observer output a 1-redstone-tick pulse?', answer: 'When an observer detects a block state change, it outputs a 2-game-tick (1 redstone tick = 0.1s) pulse.' },
-      { question: 'How do I build a T-Flip Flop with pistons?', answer: 'In Java Edition, a 1-redstone-tick pulse (from an observer) causes a sticky piston to drop its block, creating a compact toggle switch.' }
+      { question: 'What is the difference between a Game Tick and a Redstone Tick?', answer: 'Minecraft steps its main engine 20 times per second (1 Game Tick = 50 ms), while standard redstone repeaters and comparators update every 2 game ticks (1 Redstone Tick = 100 ms / 10 Hz).' },
+      { question: 'How many items do I put in an Etho hopper clock for an exact 60-second timer?', answer: 'Because each item completes a full back-and-forth hop in 0.8 seconds (16 GT), placing 75 items inside a 2-hopper Etho clock produces a 60.0-second cycle.' },
+      { question: 'Why is an Observer pulse 1 redstone tick (2 game ticks) long?', answer: 'When an Observer detects a block state change, it emits a 2-game-tick (0.10s) pulse—fast enough in Java Edition to make Sticky Pistons spit out and leave blocks behind.' },
+      { question: 'Do server TPS drops change how many Redstone Ticks a contraption takes?', answer: 'Tick counts remain identical in-game (a 4-tick repeater always waits 4 RT), though real-world seconds stretch proportionally whenever server TPS drops below 20.' }
     ],
     proTips: [
       'To build a 1-minute timer, use a comparator hopper clock with 75 items (75 × 0.8s = 60s).',
@@ -1292,13 +1302,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Furnace Smelting Duration & Fuel Burn Rates',
-      details: 'Furnace burn rates: Lava (100 items), Coal Block (80), Coal (8). Worked Examples: 1. Smelting 64 iron: Needs 8 Coal (640s). 2. Smelting 512 stone: Needs 6.4 Coal Blocks or 5.12 Lava Buckets. 3. Blast Furnace speed: 64 ores takes 320s instead of 640s.',
-      mathSnippet: 'Items Smelted = Fuel_Burn_Ticks / 200 (Furnace) or Fuel_Burn_Ticks / 100 (Blast)'
+      details: 'Regular Furnaces take 200 ticks (10s) per item while Blast Furnaces and Smokers take 100 ticks (5s) per item with identical fuel capacity per unit. Worked Examples: 1. 500 Raw Iron in Blast Furnace with Dried Kelp Blocks (20 items): 25 blocks, 41m 40s, 0 waste. 2. 172 Cobblestone in Regular Furnace with Coal (8 items): 22 Coal (28m 40s), 4 items (2.3%) residual waste.',
+      mathSnippet: 'FuelNeeded = ceil(Items / ItemsPerFuel) | Time = Items × (10s Regular or 5s Fast)'
     },
     faqs: [
-      { question: 'What is the most renewable late-game furnace fuel?', answer: 'Dried Kelp Blocks (crafting 9 dried kelp) smelt 20 items each and can be 100% automated with zero player intervention. Blaze Rods from nether fortress farms are also infinitely renewable.' },
-      { question: 'Does a Blast Furnace use less fuel than a regular furnace?', answer: 'A Blast Furnace burns fuel twice as fast but smelts items in half the time, so the fuel-to-item ratio remains identical (e.g. 1 coal always smelts 8 items in both).' },
-      { question: 'What is the best early-game fuel?', answer: 'Charcoal is the best early-game fuel as it is easily obtained by smelting logs in a furnace using wooden planks, providing 8 items worth of burn time per unit.' }
+      { question: 'Does a Blast Furnace or Smoker use less coal than a regular Furnace?', answer: 'No. Both machines smelt twice as fast (5s per item instead of 10s), but they also burn fuel twice as fast, so 1 Coal still smelts 8 items and 1 Lava Bucket still smelts 100 items.' },
+      { question: 'Which renewable fuel is easiest to automate without nether farms?', answer: 'Dried Kelp Blocks smelt 20 items each and can be farmed automatically with kelp, crafters, and dried kelp smokers. Bamboo (0.25 items) and Scaffolding (2 items) are also fully automatic in the Overworld.' },
+      { question: 'Why is a Block of Coal better than 9 loose Coal pieces?', answer: '9 individual Coal pieces smelt 9 × 8 = 72 items, whereas crafting those 9 Coal into 1 Block of Coal smelts 80 items—giving you 1 extra Coal worth of burn time for free.' },
+      { question: 'How do I avoid wasting leftover burn time on a Lava Bucket?', answer: 'A Lava Bucket burns for 20,000 ticks (100 items). Feed furnaces through a chest and hopper with at least 100 items (1 stack + 36) so the remaining 36-item cycle is not lost after a single stack finishes.' }
     ],
     proTips: [
       '1 Lava Bucket smelts 100 items (1 full stack of 64 + 36 extra); keep extra hoppers loaded so the residual 36 items aren\'t wasted.',
@@ -1337,14 +1348,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Voxel Ellipse Equation (Bresenham Ellipse Algorithm)',
-      details: 'Voxel Ellipse Equation. Worked Examples: 1. 21x41 Ellipse (Colosseum base): ~2,100 blocks for filled floor. 2. 15x30 Ellipse: ~1,100 blocks for filled, ~75 for thin hollow outline. 3. 100x200 Mega Arena: ~15,000 blocks for a 2-block thick perimeter.',
-      mathSnippet: '(x - cx)^2 / (Rx + 0.5)^2 + (z - cz)^2 / (Rz + 0.5)^2 <= 1'
+      title: 'Normalized Voxel Ellipse Equation',
+      details: 'Uses independent horizontal radii Rx = Width / 2 and Rz = Length / 2 to test dx²/Rx² + dz²/Rz² ≤ 1.05. Worked Examples: 1. Default 31×19 Oval: 100 blocks hollow (~1.6 stacks) or 489 blocks filled (~7.6 stacks). 2. 45×65 Colosseum Footprint: 256 blocks per hollow wall layer (4.0 stacks) or 2,389 blocks for a filled floor (~37.3 stacks).',
+      mathSnippet: '(dx)^2 / Rx^2 + (dz)^2 / Rz^2 <= 1.05'
     },
     faqs: [
-      { question: 'What is the best way to lay out an oval in Minecraft survival?', answer: 'Mark the 4 extreme outer points (North, South, East, West) and center point with torches, then build the flat straight sections before connecting the rounded curved corners.' },
-      { question: 'Can I use this for building a Minecraft colosseum?', answer: 'Yes! An oval with X = 45 and Z = 75 produces the classic Roman Colosseum aspect ratio.' },
-      { question: 'How do I make a 3-block thick wall for my arena?', answer: 'Use the "Thick Border" toggle or generate the circle twice (once at size X and once at X-3) and fill the gap between the two outlines.' }
+      { question: 'How many blocks are in a 31×19 or 45×65 Minecraft oval?', answer: 'A 31×19 oval needs 100 blocks for a 1-block hollow outline (~1.6 stacks) or 489 blocks filled (~7.6 stacks). A 45×65 arena uses 256 blocks per hollow ring (4.0 stacks) or 2,389 blocks for a solid floor.' },
+      { question: 'Why should both X-Width and Z-Length be odd numbers?', answer: 'Odd diameters like 31×19 give every side a single exact center block aligned cleanly with the North, South, East, and West axes, simplifying gates and beacon beams.' },
+      { question: 'What is the easiest way to build a large oval in Survival?', answer: 'Copy the relative coordinates or hover the grid to mark the center and 4 cardinal extremes first, build the long straight sections along the sides, and then fill the symmetrical corner curves.' },
+      { question: 'Does Hollow mode prevent diagonal corner gaps?', answer: 'Yes. The generator checks an inner ellipse shrunk by thickness (Rx − 1, Rz − 1) against the outer boundary so neighboring blocks stay connected without open diagonal pinholes.' }
     ],
     proTips: [
       'For large stadium builds, use odd numbers for both X and Z diameters so your stadium has an unambiguous center block for beacon rays.'
@@ -1649,13 +1661,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Compound Blox Fruits Damage Scaling Formula',
-      details: 'Damage = BaseDamage * (1 + StatPoints / 1300) * (1 + Mastery * 0.0015) * (1 + AccBuff + RaceBuff + AuraBuff)\n\n• Mastery 600 provides approximately +90% bonus damage.\n• Full Body Armament Aura adds +10% physical/weapon damage.',
-      mathSnippet: 'Final_Damage = Base * StatMultiplier * MasteryMultiplier * TotalBuffs'
+      title: 'Compound Blox Fruits Damage Scaling Formula (Comparative Estimate)',
+      details: 'Estimated Hit = round(3,200 × (1 + StatPoints / 1,400) × (1 + Mastery × 0.0015) × (1 + AccessoryBuff + RaceBuff + AuraBuff)).\n\n• 2,800 Stat Points yields 3.00×; 600 Mastery yields 1.90× (+90%).\n• Full Body Armament Aura adds +10% for Melee, Sword, and Gun only (excluded from Blox Fruit attacks).\n• Target benchmarks: 14,100 HP max-Defense player (100 + 2,800 × 5) and 175,000 HP Sea Beast.',
+      mathSnippet: 'EstimatedDamage = round(3200 * (1 + Stat / 1400) * (1 + Mastery * 0.0015) * (1 + Acc + Race + Aura))'
     },
     faqs: [
-      { question: 'What is the best accessory for Blox Fruit damage?', answer: 'Pale Scarf and Dark Coat both provide a massive +15% Blox Fruit damage boost, with Pale Scarf also adding +15% Sword damage and 2 extra Instinct/Ken dodges.' },
-      { question: 'How much extra damage does 600 Mastery give?', answer: 'Reaching max 600 Mastery on a weapon or fruit provides approximately +90% increased damage compared to Mastery 1.' }
+      { question: 'Why does Armament Aura not apply to Blox Fruit attacks?', answer: 'In Blox Fruits, Armament Haki (Aura) provides its +10% physical damage bonus only to Melee fighting styles, Swords, and Guns—Blox Fruit abilities do not gain Aura damage.' },
+      { question: 'Which accessories boost Blox Fruit vs Sword or Melee damage?', answer: 'Pale Scarf (+15%) and Swan Glasses (+8%) boost Blox Fruit and Sword; Dark Coat (+15%) boosts Blox Fruit only; Valkyrie Helm (+15%) boosts Sword; Leviathan Crown (+12%) and Hunter Cape (+10%) apply to Melee, Sword, and Gun.' },
+      { question: 'How much do 2,800 Stat Points and 600 Mastery increase damage?', answer: 'In the comparative scaling model, 2,800 Stat Points applies a 3.00× multiplier (1 + 2,800 / 1,400) and 600 Mastery adds +90% (1.90×) before accessory and Race V3/V4 buffs.' },
+      { question: 'Why are the damage and KO hit numbers marked as approximate estimates?', answer: 'Every Blox Fruits move, weapon, and fruit has its own hidden base damage, multi-hit ticks, and PvP resistance scaling, so the 3,200-base model is designed for comparing loadouts rather than replacing in-game dummy tests.' }
     ],
     proTips: [
       'Human Race V4 in Psycho Mode combined with Pale Scarf yields one of the highest burst one-shot combo damage multipliers in the entire game.'
@@ -1738,12 +1752,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Engagement-Based Premium Payout (EBP) Algorithm',
-      details: 'Total Premium Hours = (Monthly Premium Visits * Avg Minutes) / 60\nProjected Robux = floor(Total Premium Hours * Payout Rate per Hour)\nDevEx Cashout = Projected Robux * $0.0038',
-      mathSnippet: 'EBP_Robux = floor(((Visits * Session_Mins) / 60) * Rate_Per_Hour)'
+      details: 'Total Premium Hours = (Monthly Premium Visits × Avg Session Minutes) / 60\nProjected Monthly Robux = floor(Total Premium Hours × Est. Robux per Premium Hour)\nDevEx Cashout (USD) = Projected Robux × $0.0038 (and Annual = Monthly × 12).',
+      mathSnippet: 'EBP_Robux = floor(((Visits * Session_Mins) / 60) * Rate_Per_Hour) | DevEx_USD = EBP_Robux * 0.0038'
     },
     faqs: [
-      { question: 'Do players need to spend Robux for a game to get Premium Payouts?', answer: 'No! Premium Payouts are 100% passive. As long as a Roblox Premium member spends time playing your game, Roblox automatically pays you Robux.' },
-      { question: 'When are Premium Payouts credited to developers?', answer: 'Premium payouts are calculated on a rolling daily basis with a slight processing delay and distributed into your pending group or personal revenue.' }
+      { question: 'Do Premium players need to spend Robux for my game to earn EBP?', answer: 'No. Engagement-Based Premium Payouts are 100% passive and depend solely on how much playtime Roblox Premium subscribers spend inside your experience.' },
+      { question: 'What Robux-per-hour rate should I enter in the calculator?', answer: 'Most experiences average roughly 0.18 to 0.25 Robux per Premium player hour, though actual daily payouts fluctuate based on your game’s share of total platform Premium playtime.' },
+      { question: 'Can I DevEx Robux earned from Premium Payouts?', answer: 'Yes. Premium Payouts count as Earned Robux eligible for Developer Exchange at $0.0038 per Robux once your account reaches the 30,000 Robux minimum and meets DevEx terms.' },
+      { question: 'When does Roblox credit Premium Payouts to Creator Dashboard?', answer: 'Roblox calculates Premium Payouts on a rolling daily basis with an analytics processing lag before adding earned Robux to your pending personal or group balance.' }
     ],
     proTips: [
       'Design engaging gameplay loops, daily streaks, or AFK reward chambers to increase premium player session duration.'
@@ -1785,8 +1801,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'XP_Required = (Target_Level - Current_Level) * 80,000'
     },
     faqs: [
-      { question: 'How much XP is needed for one level in Fortnite?', answer: 'Each level in Fortnite requires exactly 80,000 XP.' },
-      { question: 'What is the daily Creative XP cap?', answer: 'Creative 2.0 / UEFN maps grant up to approximately 400,000 XP per day (around 5 full levels) before XP gains diminish.' }
+      { question: 'How much XP is needed for one level in Fortnite?', answer: 'Each level from Level 1 to Level 1,000 requires exactly 80,000 XP, so every level span multiplies directly by 80,000.' },
+      { question: 'How does the calculator score Daily Match Quests and Weekly Quests?', answer: 'Completing 1 to 3 Daily Match Quests counts 1,000 XP per quest plus a 20,000 XP first-daily bonus (23,000 XP total for all 3), while each Weekly Quest subtracts 10,000 XP from your net remaining grind.' },
+      { question: 'How does Creative XP cap in the daily XP routine?', answer: 'Creative playtime adds 200,000 XP per hour up to a capped 400,000 XP daily limit (roughly 5 levels per day) before diminishing returns apply.' },
+      { question: 'How many Battle Royale matches equal one level?', answer: 'Using the calculator\'s 15,000 XP average per Battle Royale match, one 80,000 XP level equals about 6 matches if earned strictly from match XP without quest bonuses.' }
     ],
     proTips: [
       'Complete your 3 Daily Match Quests first every day for a guaranteed 60,000 XP in under 20 minutes.'
@@ -1828,8 +1846,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Daily_Pace = (Target - Current) / Days_Left'
     },
     faqs: [
-      { question: 'What level do I need to unlock everything in the Battle Pass?', answer: 'Level 100 completes the main Battle Pass pages. Level 200 is required to unlock all Bonus Rewards, Quest Rewards, and Super Level Styles.' },
-      { question: 'How many levels per day are needed to reach Level 200 in a 75-day season?', answer: 'Reaching Level 200 from Level 1 in a standard 75-day season requires approximately 2.67 levels (approx. 213,000 XP) per day.' }
+      { question: 'What level completes all Battle Pass and Bonus Rewards?', answer: 'Level 100 completes the main Battle Pass pages, Level 150 unlocks the early bonus tiers, and Level 200 completes all Bonus Rewards and Super Level Styles.' },
+      { question: 'How is Expected Level Today calculated?', answer: 'The tracker starts at Level 1 on Day 0 and scales linearly across elapsed season days: 1 + (Days Passed ÷ Total Season Days) × (Target Level − 1), rounded to the nearest level.' },
+      { question: 'How many levels per day are needed for Level 200 in a 75-day season?', answer: 'Starting from Level 1 across 75 days requires (200 − 1) ÷ 75 = 2.65 levels per day, or roughly 212,267 XP daily.' },
+      { question: 'What should I do when the banner shows I am Behind Pace?', answer: 'Focus on completing stacked Weekly Quests (10,000 XP each), hitting daily 23,000 XP Daily Bonus Quests, and capping daily Creative XP until your level catches up to Expected Level Today.' }
     ],
     proTips: [
       'Take advantage of Supercharged XP weekends to quickly catch up if you fall behind schedule.'
@@ -1871,7 +1891,9 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Level = floor(Total_XP / 80,000) + 1'
     },
     faqs: [
-      { question: 'What is the maximum account level in Fortnite?', answer: 'Account level continues indefinitely, while individual season levels cap at Level 1000.' }
+      { question: 'Does Level 1 start at 0 XP in this Fortnite converter?', answer: 'Yes. Because players begin every season at Level 1 with 0 XP, Exact Season Level equals floor(Total XP ÷ 80,000) + 1.' },
+      { question: 'Why does 7,920,000 XP put you at Level 100 instead of 8,000,000 XP?', answer: 'Reaching Level 100 requires clearing 99 level-ups from Level 1 (99 × 80,000 = 7,920,000 XP); hitting 8,000,000 XP clears 100 intervals and advances you to Level 101.' },
+      { question: 'How are in-level percentage and XP to next level computed?', answer: 'The remainder of Total XP divided by 80,000 gives your current bar progress percentage, while 80,000 minus that remainder shows the exact XP needed for the next rank-up.' }
     ],
     proTips: [
       'Every 80,000 XP gives you 5 Battle Stars to claim cosmetic rewards.'
@@ -1913,7 +1935,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'XP = (End_Level - Start_Level) * 80,000'
     },
     faqs: [
-      { question: 'How much XP is needed from Level 50 to 100?', answer: '50 levels × 80,000 XP = 4,000,000 XP points (approx. 267 matches or 16.6 creative hours).' }
+      { question: 'How much XP is needed from Level 50 to Level 100?', answer: 'Spanning 50 levels at 80,000 XP per level requires 50 × 80,000 = 4,000,000 XP (roughly 267 BR matches at ~15k XP each or 16.7 Creative hours at 240k XP/hr).' },
+      { question: 'How are the Battle Royale match and Creative hour estimates calculated?', answer: 'Total XP divides by 15,000 XP per Battle Royale match (rounded up) and by 240,000 XP per hour of Creative play, rounded to one decimal place.' },
+      { question: 'What daily and weekly quest benchmarks does the breakdown use?', answer: 'Daily quest days divide Total XP by 23,000 XP (3 Daily Match Quests at 1,000 XP plus the 20,000 XP daily bonus), and Weekly Quests count at 10,000 XP per quest.' },
+      { question: 'How much XP separates Level 100 from Level 200?', answer: 'Moving from Level 100 to Level 200 spans 100 levels, totaling exactly 8,000,000 XP—about 534 BR matches or 33.3 Creative hours without quests.' }
     ],
     proTips: [
       'Focus on completing Story and Weekly quests which award 25,000 to 40,000 XP each.'
@@ -1955,8 +1980,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Fortnite_Sens% = (Val_Sens * 0.07 / 0.005555) * 10'
     },
     faqs: [
-      { question: 'How do I convert Valorant sensitivity to Fortnite?', answer: 'Multiply your Valorant sensitivity by approximately 12.6 to get your Fortnite in-game sensitivity percentage (e.g. 0.50 in Valorant = 6.3% in Fortnite at 800 DPI).' },
-      { question: 'What is cm/360?', answer: 'cm/360 is the physical distance in centimeters your mouse must travel on your mousepad to perform a complete 360-degree in-game rotation.' }
+      { question: 'How does the converter match Valorant or CS2 sensitivity into Fortnite?', answer: 'It converts your source sensitivity into physical inches and centimeters per 360° turn using each game\'s angular yaw (0.07° for Valorant, 0.022° for CS2/Apex/Roblox, 0.0066° for OW2/CoD, 0.02133° for R6), then solves the equivalent Fortnite percentage at 0.005555° per count.' },
+      { question: 'Which source and target games are supported?', answer: 'You can convert in either direction between Fortnite, Valorant, CS2 / CS:GO / Apex Legends / Source, Overwatch 2 / CoD Warzone, Rainbow Six Siege, and Roblox.' },
+      { question: 'Can I change my mouse DPI between games while keeping the same cm/360?', answer: 'Yes. Enter your Source DPI and Target DPI independently—for example moving from 800 DPI in Valorant to 1600 DPI in Fortnite halves the output percentage so physical mousepad distance stays identical.' },
+      { question: 'What is cm/360?', answer: 'cm/360 is the horizontal distance in centimeters your mouse must travel across your mousepad to execute a complete 360-degree turn in-game.' }
     ],
     proTips: [
       'Match your Targeting (ADS) and Scope sensitivity to 100% if you prefer a 1:1 hipfire ratio.'
@@ -1998,7 +2025,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'eDPI = DPI * (Sens% / 100) * 10'
     },
     faqs: [
-      { question: 'What is a good eDPI for Fortnite?', answer: 'The competitive pro sweet spot is between 45 and 75 eDPI. This gives enough speed for fast wall-piece control and edits while maintaining steady shotgun aim.' }
+      { question: 'How is Fortnite eDPI calculated?', answer: 'Fortnite eDPI equals your hardware Mouse DPI multiplied by your In-Game Sensitivity percentage divided by 100 (for example, 800 DPI × 6.5% ÷ 100 = 52.0 eDPI).' },
+      { question: 'What is the pro meta eDPI range in Fortnite?', answer: 'The tool classifies 45 to 75 eDPI as Medium (Pro Meta), below 45 as Low (Arm Aim) for steady shotgun flicks, and above 75 as High (Wrist Aim) for fast building and 360° edits.' },
+      { question: 'How does the calculator compute 360° turn distance?', answer: 'Using Fortnite\'s 0.005555° per count per 1% sensitivity yaw rate, 360 ÷ (Sens% × 0.005555 × DPI) × 2.54 outputs your physical mousepad distance in cm and inches.' },
+      { question: 'Which pro benchmarks can I inspect inside the tool?', answer: 'Quick benchmark presets include World Cup and FNCS pros such as Bugha (48 eDPI), Clix (68 eDPI), Mongraal (57.6 eDPI), MrSavage (116 eDPI), TaySon (49.6 eDPI), and Mero (56 eDPI).' }
     ],
     proTips: [
       '800 DPI with 6.0%–8.0% sensitivity is the most popular setting across Tier 1 FNCS pros.'
@@ -2041,7 +2071,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'TTK = (ceil(EHP / Damage) - 1) / FireRate'
     },
     faqs: [
-      { question: 'What is the maximum effective health in Zero Build?', answer: 'In Zero Build, players have 100 Base Health + 100 Shield + 50 Recharging Overshield = 250 Total Effective Health (EHP).' }
+      { question: 'What is the maximum effective health in Build mode versus Zero Build?', answer: 'Standard Build targets reach up to 200 EHP (100 Health + up to 100 Shield), whereas toggling Zero Build adds +50 Recharging Overshield for 250 maximum EHP.' },
+      { question: 'How does the calculator compute Time to Kill (TTK) and reload penalties?', answer: 'TTK uses ((Hits to Kill − 1) ÷ Fire Rate) because the first shot fires at t = 0, and automatically adds reloadTime whenever required hits exceed magazine capacity.' },
+      { question: 'How does custom Shotgun pellet hit percentage affect damage?', answer: 'Switching shot placement to Custom Pellet Spread multiplies the selected shotgun\'s base damage by your chosen pellet percentage (rounded to the nearest whole number) before computing hits to kill and DPS.' },
+      { question: 'Does displayed weapon DPS change when I toggle Headshot?', answer: 'Yes. Displayed DPS multiplies the active hit damage—whether body, rounded headshot critical, or partial pellet spread—by the weapon\'s fire rate.' }
     ],
     proTips: [
       'Legendary Pump and Gatekeeper shotguns can deal over 170+ damage on clean headshots.'
@@ -2083,8 +2116,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Damage = 0 (if <= 3.0 tiles) | Fatal = 100 HP (if >= 4.5 tiles)'
     },
     faqs: [
-      { question: 'Does fall damage affect shields in Fortnite?', answer: 'No! Fall damage completely bypasses blue Shields and Zero Build Overshield, directly depleting your 100 green Health (HP) bar.' },
-      { question: 'How high can you fall in Fortnite without taking damage?', answer: 'You can safely fall up to 3 building structure wall tiles (approx. 15.3 meters) without taking any damage.' }
+      { question: 'Does fall damage affect shields or Zero Build Overshield?', answer: 'No. Fall damage bypasses all blue Shields and Overshield, subtracting health directly from your 100 green HP pool.' },
+      { question: 'How high can you fall safely before taking fall damage?', answer: 'At 5.12 meters per building wall tile, any fall under 15.0 meters (just under 3.0 wall tiles) deals 0 damage; drops from 15.0m to 30.0m scale from 10 HP up to 100 fatal HP.' },
+      { question: 'How does Ranked fall damage differ from Unranked pubs since v40.40?', answer: 'In Ranked Battle Royale, falls at or above 30.0 meters deal 100+ lethal damage; in Unranked mode, lethal fall damage caps at 99 damage so you survive at 1 HP.' },
+      { question: 'Which mechanics completely negate fall damage in the calculator?', answer: 'Toggling Glider Redeploy, Low Gravity buffs (such as Flowberry Fizz), or landing in water sets fall damage to 0 regardless of build tile height.' }
     ],
     proTips: [
       'Sliding off slopes or landing in bushes, water, or ziplines completely negates fall damage.'
@@ -2126,7 +2161,9 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Time_Sec = Distance_Meters / Speed_mps'
     },
     faqs: [
-      { question: 'What is the fastest land rotation method in Fortnite?', answer: 'The Whiplash Sports Car with boost is the fastest land vehicle at ~24.5 meters per second, followed by Nitro sprinting at ~10.5 m/s.' }
+      { question: 'What is the fastest rotation method tracked in the Fortnite distance calculator?', answer: 'The Whiplash Sports Car with boost is the fastest at 24.5 m/s, followed by Launch Pad / Glider Redeploy (18.5 m/s), Dirt Bike (18.0 m/s), SUV / Truck (16.0 m/s), Zipline (12.0 m/s), and downhill sliding (11.5 m/s).' },
+      { question: 'How does Tactical Sprint compare against standard jogging over long rotations?', answer: 'Tactical Sprint moves at 7.39 m/s while stamina lasts, standard weapon-out jogging runs at 5.48 m/s, and continuous sprint-jog stamina management averages 6.47 m/s.' },
+      { question: 'How are rotation travel times and build-tile counts computed?', answer: 'Each mode divides your chosen distance in meters (50m–3,000m) by its speed in m/s and converts distance to approximate build tiles using 5.12 meters per tile.' }
     ],
     proTips: [
       'Carry Shockwave grenades or Flowberry Fizz for instant vertical elevation and rapid zone rotations.'
@@ -2168,7 +2205,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Match_Duration ~ 22-25 Minutes | Reboot_Card = 250s'
     },
     faqs: [
-      { question: 'How long does a reboot card last before expiring?', answer: 'A fallen teammate\'s reboot card remains available on the ground for exactly 250 seconds (4 minutes and 10 seconds) before disappearing.' }
+      { question: 'How long does the teammate Reboot Card countdown run in the timer?', answer: 'The dedicated Reboot Card tab runs a 270-second (4 minutes and 30 seconds) expiration countdown alongside the live Battle Royale match stopwatch.' },
+      { question: 'How many storm phases does the live match stopwatch track?', answer: 'It tracks 12 sequential Battle Royale storm phases with each circle\'s wait duration, shrink duration, tick DPS (1 to 10 DPS), and zone radius down to 0 meters.' },
+      { question: 'When does Storm DPS jump sharply in late-game circles?', answer: 'Phases 1–5 tick at 1 DPS, Phase 6 rises to 2 DPS, Phase 7 ticks at 5 DPS, Phase 8 deals 8 DPS, and Phases 9–12 inflict 10 DPS.' },
+      { question: 'Does the stopwatch reset back to Phase 1 after the final circle finishes?', answer: 'No—once total elapsed match time exceeds Phase 12, the timer stays locked on the final storm phase rather than looping back to Phase 1.' }
     ],
     proTips: [
       'In stacked tournament lobbies, maintain above-surge damage threshold before Phase 3 and Phase 5 closures.'
@@ -2214,7 +2254,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'CP = Floor( (Atk × √Def × √Sta × CPM²) / 10 )'
     },
     faqs: [
-      { question: 'What is the highest possible CP in Pokémon GO?', answer: 'Slaking and Mega Rayquaza / Primal Groudon / Kyogre possess the highest theoretical CP values, exceeding 5,000+ CP at Level 50.' }
+      { question: 'What is the highest possible CP in Pokémon GO?', answer: 'Slaking and Mega Rayquaza / Primal Groudon / Kyogre possess the highest theoretical CP values, exceeding 5,000+ CP at Level 50.' },
+      { question: 'How is Combat Power (CP) calculated from base stats and IVs?', answer: 'CP = Math.max(10, Math.floor(((BaseAtk + IvAtk) * Math.sqrt(BaseDef + IvDef) * Math.sqrt(BaseSta + IvSta) * CPM^2) / 10)). Attack is weighted linearly while Defense and Stamina are square-rooted.' },
+      { question: 'What is the CP Multiplier (CPM) in Pokémon GO?', answer: 'CPM is Niantic\'s official level-scaling constant ranging from 0.094 at Level 1 up to 0.84029999 at Level 50 (and 0.84570000 at Level 51 Best Buddy boost).' },
+      { question: 'How is a Pokémon\'s in-battle HP pool derived from Stamina?', answer: 'HP is calculated as Math.max(10, Math.floor((BaseSta + IvSta) * CPM)). Unlike CP, HP does not involve Attack or Defense.' }
     ],
     proTips: [
       'Level 50 requires Trainer Level 40+ and 296 Candy XL. Level 51 is achieved via Best Buddy boost.'
@@ -2256,7 +2299,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'IV% = (IV_Sum / 45) × 100'
     },
     faqs: [
-      { question: 'What is a Hundo and a Nundo?', answer: 'A "Hundo" is a 100% IV Pokémon with 15/15/15 stats (4★). A "Nundo" is an ultra-rare 0/0/0 IV Pokémon (0★).' }
+      { question: 'What is a Hundo and a Nundo?', answer: 'A "Hundo" is a 100% IV Pokémon with 15/15/15 stats (4★). A "Nundo" is an ultra-rare 0/0/0 IV Pokémon (0★) that can only be obtained through non-boosted, non-traded wild spawns.' },
+      { question: 'How do the in-game appraisal bars translate to exact numbers?', answer: 'Each stat bar has 3 segmented sections. The first section is 1–5, the second is 6–10, and the third is 11–15. When a bar turns orange-red, that stat is maxed at exactly 15.' },
+      { question: 'What are the star rating thresholds for Pokémon appraisal?', answer: '4★ requires all 45 IV points (100%). 3★ requires 37–44 IV points (82.2%–97.8%). 2★ requires 30–36 IV points (66.7%–80.0%), 1★ requires 23–29 points (51.1%–64.4%), and 0★ is 0–22 points.' },
+      { question: 'Do IVs affect performance more than base stats?', answer: 'No. Base stats are the primary driver of performance. A 0% Mewtwo with 300 base attack still deals vastly more damage than a 100% Alakazam with 271 base attack.' }
     ],
     proTips: [
       'Lucky Pokémon have an IV floor of 12/12/12 (minimum 80% IV), making them prime candidates for cheap maxing.'
@@ -2298,7 +2344,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'CP_Evolved = Floor( (BaseAtk_Evolved + IvAtk) × √(BaseDef_Evolved + IvDef) × √(BaseSta_Evolved + IvSta) × CPM² / 10 )'
     },
     faqs: [
-      { question: 'Do IVs change when evolving a Pokémon?', answer: 'No! Individual Values (IVs) and the Pokémon\'s level remain 100% identical upon evolution.' }
+      { question: 'Do IVs change when evolving a Pokémon?', answer: 'No! Individual Values (IVs) and the Pokémon\'s level remain 100% identical upon evolution. Only the base stats change to match the evolved form.' },
+      { question: 'How can I predict whether an evolved Pokémon will stay under Great League 1500 CP?', answer: 'Input your base Pokémon\'s current level and IV appraisal into this calculator. It computes the exact post-evolution CP so you can verify it stays at or below 1,500 CP before spending candy.' },
+      { question: 'Why do different evolution stages have different CP multiplier ranges?', answer: 'CP multipliers reflect the ratio of the evolved species\' base stats to the pre-evolved base stats. High base stat jumps (like Magikarp to Gyarados ~10x) produce much larger CP multipliers than single-stage evolutions.' },
+      { question: 'Does powering up before or after evolution change the total stardust or candy cost?', answer: 'No. The stardust and candy costs to reach any given level are completely identical whether you power up before or after evolving.' }
     ],
     proTips: [
       'Check if your evolved Pokémon will stay under 1,500 CP before evolving for Great League PvP!'
@@ -2340,7 +2389,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Level_Target = Level_Start + (PowerUp_Taps × 0.5)'
     },
     faqs: [
-      { question: 'Why is Level 30 considered the soft cap?', answer: 'Power-ups past Level 30 grant half the stat bonus per power-up while stardust costs double, making Level 30 the most cost-effective raid threshold.' }
+      { question: 'Why is Level 30 considered the soft cap?', answer: 'Power-ups past Level 30 grant half the stat bonus per power-up (CPM increments slow from ~0.01 to ~0.004) while stardust costs double, making Level 30 the most cost-effective raid threshold.' },
+      { question: 'How can I tell what level my Pokémon is without third-party screen overlays?', answer: 'Look at the power-up button\'s Stardust requirement. Stardust costs strictly map to 2-level bands (e.g. 2,500 dust = Level 19.0 to 20.5; 5,000 dust = Level 29.0 to 30.5).' },
+      { question: 'How many power-up taps are required between levels?', answer: 'Each power-up button tap adds exactly 0.5 levels. Upgrading a raid catch from Level 20 to Level 40 requires exactly 40 individual power-up taps.' },
+      { question: 'What is Level 51 and how is it unlocked?', answer: 'Level 51 is unlocked by earning Best Buddy status (300 buddy hearts) with your Pokémon and keeping it assigned as your active walking buddy, which temporarily grants a +1.0 level CP boost.' }
     ],
     proTips: [
       'Powering up Pokémon from Level 30 to 40 costs 150k dust for only ~10% more damage output.'
@@ -2382,7 +2434,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Grand_Total = Σ(PowerUp_Dust) + Σ(SecondMove_Dust)'
     },
     faqs: [
-      { question: 'How much stardust does it take to max a Pokémon from Level 1 to 50?', answer: 'A regular Pokémon requires exactly 475,000 Stardust and 296 XL Candy. A Lucky Pokémon costs only 237,500 Stardust.' }
+      { question: 'How much stardust does it take to max a Pokémon from Level 1 to 50?', answer: 'A regular Pokémon requires exactly 475,000 Stardust and 296 XL Candy. A Lucky Pokémon costs only 237,500 Stardust.' },
+      { question: 'How do Shadow and Purified variants affect total power-up costs?', answer: 'Shadow Pokémon carry a 20% surcharge on all stardust and candy costs (1.20x multiplier), while Purified Pokémon receive a 10% discount on stardust and candy (0.90x multiplier).' },
+      { question: 'What are the Stardust costs for unlocking a second charged attack?', answer: 'Second charged moves cost 10,000 dust (1km buddy starters/commons), 50,000 dust (3km/5km standard species), 75,000 dust (rare/pseudo-legendaries), or 100,000 dust (Legendary and Mythical Pokémon).' },
+      { question: 'How many wild catches are needed to earn 500,000 Stardust?', answer: 'At the base non-boosted rate of 100 dust per first-stage catch, 500,000 dust requires 5,000 catches. With an active Star Piece (+50% bonus), that requirement drops to ~3,334 catches.' }
     ],
     proTips: [
       'Save high-stardust evolutions and catches for 3x Catch Stardust Community Days with an active Star Piece!'
@@ -2424,7 +2479,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'XL_Total = Current_XL + Floor(Total_Candy / 100)'
     },
     faqs: [
-      { question: 'When should I convert Regular Candy to XL Candy?', answer: 'Only convert when you have excess thousands of candies for non-legendary Pokémon, as the 100:1 ratio is expensive.' }
+      { question: 'When should I convert Regular Candy to XL Candy?', answer: 'Only convert when you have excess thousands of candies for non-legendary Pokémon, as the 100:1 ratio is expensive.' },
+      { question: 'How many XL Candies are required to max a Pokémon from Level 40 to 50?', answer: 'Standard and Lucky Pokémon require exactly 296 Candy XL to reach Level 50. Shadow Pokémon require 360 Candy XL, while Purified Pokémon require 272 Candy XL.' },
+      { question: 'What buddy level yields the highest XL Candy drop rate?', answer: 'Walking a buddy Pokémon powered up to Level 31 or higher maximizes the Candy XL drop chance to approximately 75% per completed distance cycle.' },
+      { question: 'How does a Poffin affect walking for XL Candy?', answer: 'Feeding your buddy a Poffin halves the required walking distance per candy cycle (e.g., 5km drops to 2.5km, 20km drops to 10km) and doubles total daily hearts.' }
     ],
     proTips: [
       'Level up your Mega Pokémon to Mega Level 3 to gain +2 bonus Regular Candies and a high chance of Candy XL on every matching catch!'
@@ -2466,7 +2524,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Total_Cost = Σ Step_Costs(Level_Start ... Level_End)'
     },
     faqs: [
-      { question: 'How much cheaper are Lucky Pokémon to power up?', answer: 'Lucky Pokémon require exactly 50% less Stardust across all levels 1 through 50 (Candy and XL Candy requirements remain normal).' }
+      { question: 'How much cheaper are Lucky Pokémon to power up?', answer: 'Lucky Pokémon require exactly 50% less Stardust across all levels 1 through 50 (Candy and XL Candy requirements remain normal).' },
+      { question: 'What are the standard costs to power up a Raid catch from Level 20 to 40?', answer: 'Powering a normal Pokémon from Level 20 to Level 40 costs 225,000 Stardust and 248 Regular Candies across 40 power-up taps.' },
+      { question: 'What are the costs to power up from Level 40 to Level 50?', answer: 'Pushing from Level 40 to 50 costs 250,000 Stardust and 296 Candy XL for regular Pokémon (or 300,000 Stardust and 360 XL Candies for Shadow Pokémon).' },
+      { question: 'Why do stardust costs stay flat for 4 power-ups then increase?', answer: 'Niantic groups power-up costs into two-level brackets (4 half-level taps per bracket). For example, Levels 25.0, 25.5, 26.0, and 26.5 all cost 4,000 dust and 3 candies each.' }
     ],
     proTips: [
       'Trading with a Lucky Friend guarantees both traded Pokémon become Lucky with 12/12/12 minimum IVs and half stardust costs.'
@@ -2508,7 +2569,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'TTW = Boss_HP / (DPS × Boosts × Trainers)'
     },
     faqs: [
-      { question: 'Can Tier 5 Legendary Raids be soloed?', answer: 'Certain Tier 5 bosses with double weaknesses (e.g. Rayquaza vs Ice, Kartana vs Fire, Guzzlord vs Fairy) can be soloed with maxed Level 50 shadow/mega counters and weather boost.' }
+      { question: 'Can Tier 5 Legendary Raids be soloed?', answer: 'Certain Tier 5 bosses with double weaknesses (e.g. Rayquaza vs Ice, Kartana vs Fire, Guzzlord vs Fairy) can be soloed with maxed Level 50 shadow/mega counters and weather boost.' },
+      { question: 'How much does Weather Boost increase raid move damage?', answer: 'Matching in-game weather provides a 1.20x (20%) damage increase to all fast and charged moves corresponding to the boosted type.' },
+      { question: 'How do Mega Evolution buffs work in raid lobbies?', answer: 'Having an active Mega Pokémon on the field grants a 10% attack bonus to all other trainers in the lobby, or a 30% attack bonus to attacks matching the Mega Pokémon\'s typing.' },
+      { question: 'What is Time-To-Win (TTW) and how does it determine victory?', answer: 'Time-To-Win equals the boss\'s HP pool divided by total team DPS. If TTW is less than or equal to the raid timer (300s for T5/Mega, 180s for T1/T3), the party wins.' }
     ],
     proTips: [
       'Always coordinate with Best Friends for an automatic +10% passive attack multiplier in raid lobbies.'
@@ -2550,7 +2614,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Stat_Product = (BaseAtk+IvAtk) × (BaseDef+IvDef) × (BaseSta+IvSta) × CPM³'
     },
     faqs: [
-      { question: 'Why is 0/15/15 better than 15/15/15 in Great League?', answer: 'Attack raises CP much faster than Defense or HP. Having 0 Attack lets you power up 2 to 4 extra times, gaining massive HP and Defense bulk while staying under 1500 CP.' }
+      { question: 'Why is 0/15/15 better than 15/15/15 in Great League?', answer: 'Attack raises CP much faster than Defense or HP. Having 0 Attack lets you power up 2 to 4 extra times, gaining massive HP and Defense bulk while staying under 1500 CP.' },
+      { question: 'What is Stat Product in Pokémon GO PvP?', answer: 'Stat Product is the multiplication of effective Attack, Defense, and HP (Base + IV multiplied by CPM). Higher stat product directly correlates with higher win rates across competitive matchups.' },
+      { question: 'Are low-attack IVs also best in Master League?', answer: 'No. Master League has no CP cap, so maximum stats (15/15/15 100% IVs at Level 50) are strictly optimal for every species.' },
+      { question: 'What are Breakpoints and Bulkpoints in GO Battle League?', answer: 'A Breakpoint is the minimum Attack stat needed for a fast move to deal +1 damage per turn against a specific meta opponent. A Bulkpoint is the Defense needed to reduce incoming damage by 1 per turn.' }
     ],
     proTips: [
       'In Master League (no CP cap), the best IV is always 15/15/15 (100% Hundo) at Level 50.'
@@ -2592,7 +2659,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Catch_Rate = 1 - (1 - BCR / 2×CPM)^(Ball × Berry × Curve × Throw × Medal)'
     },
     faqs: [
-      { question: 'What does Weather Boost do to raid boss CP?', answer: 'Weather boost increases the raid encounter from Level 20 to Level 25, granting ~500+ higher CP and saving you 31,000 Stardust and 28 Candies.' }
+      { question: 'What does Weather Boost do to raid boss CP?', answer: 'Weather boost increases the raid encounter from Level 20 to Level 25, granting ~500+ higher CP and saving you 31,000 Stardust and 28 Candies.' },
+      { question: 'What is the IV floor for Raid and Research encounters?', answer: 'Raid and Research breakthrough encounters enforce a strict 10/10/10 IV floor (minimum 66.7%), meaning only 216 possible IV combinations exist compared to 4,096 in the wild.' },
+      { question: 'How can you tell if a raid boss is a 100% IV Hundo on the catch screen?', answer: 'Compare the encounter CP on your screen against the max CP for Level 20 (or Level 25 if weather boosted). If the number matches the maximum value, the boss is guaranteed 15/15/15.' },
+      { question: 'How does the "Circle Lock" technique guarantee Excellent throws?', answer: 'Hold the Pokéball until the target circle shrinks to Excellent size, then release without throwing. Wait for the boss to perform its attack animation, and throw during the final third of the animation so the ball connects immediately as the circle locks.' }
     ],
     proTips: [
       'Use the "Circle Lock" trick to consistently land Excellent Curveball throws on legendary raid bosses.'
@@ -2638,7 +2708,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Child_Power = Floor((Power_A + Power_B + 1) / 2)'
     },
     faqs: [
-      { question: 'What is the fastest way to breed Anubis early game?', answer: 'Breed a Penking (from the level 15 Sealed Realm) with a Bushi (from the level 23 Sealed Realm) to get an Anubis at level 19.' }
+      { question: 'How does Palworld CombiRank determine the egg offspring?', answer: 'Standard breeding averages both parents\' hidden Breeding Power with Floor((Power_A + Power_B + 1) / 2) and picks the Pal whose CombiRank sits closest to that result.' },
+      { question: 'Which pairs bypass the normal CombiRank formula?', answer: 'Hardcoded special recipes override CombiRank math regardless of average power—for example, Suzaku + Relaxaurus always produces Astegon, and Vanwyrm + Anubis always produces Faleris.' },
+      { question: 'Do parent genders affect which species hatches from the egg?', answer: 'No. Swapping which Pal is male or female gives the exact same offspring species in every CombiRank and special-combo pairing.' },
+      { question: 'What do you need in-game to start breeding two Pals?', answer: 'Assign one male and one female Pal to a Breeding Farm (unlocked at Technology Level 19) with at least one Cake stored inside the farm\'s chest.' }
     ],
     proTips: [
       'Bake Cakes in advance using a Kindling Lv. 4 Pal like Jormuntide Ignis to continuously produce eggs without downtime.'
@@ -2680,7 +2753,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Find (A, B) such that Closest(Floor((Power_A + Power_B + 1)/2)) = Target'
     },
     faqs: [
-      { question: 'Can Legendary Pals like Jetragon or Frostallion be bred from non-legendary parents?', answer: 'No. True Legendaries (Jetragon, Frostallion, Paladius, Necromus) can only be bred by pairing two of the exact same Legendary species.' }
+      { question: 'Can Legendary Pals like Jetragon or Frostallion be bred from non-legendary parents?', answer: 'No. True Legendaries (Jetragon, Frostallion, Paladius, and Necromus) can only be bred by pairing two of the exact same Legendary species.' },
+      { question: 'Why does the reverse breeding list show Elizabee + Paladius for Anubis?', answer: 'Because Elizabee (Power 850) + Paladius (Power 80) averages to Floor((850 + 80 + 1) / 2) = 465, which resolves closest to Anubis (Power 480) among formula-eligible Pals.' },
+      { question: 'How does the "Filter: Show Special Pairs" button help?', answer: 'It hides standard CombiRank pairings and displays only fixed special recipes—such as Vanwyrm + Anubis for Faleris or Mossanda + Rayhound for Grizzbolt—so you can spot unique routes immediately.' },
+      { question: 'Can variants like Frostallion Noct or Relaxaurus Lux be bred from non-variants?', answer: 'Yes. Element variants use hardcoded special combinations (such as Frostallion + Helzephyr for Frostallion Noct, or Relaxaurus + Sparkit for Relaxaurus Lux) shown directly in reverse lookup.' }
     ],
     proTips: [
       'Catch high-level wild Boss Pals to unlock easier breeding combinations for rare high-tier Pals.'
@@ -2722,7 +2798,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Path = StartPal → [IntermediatePal] → GoalPal'
     },
     faqs: [
-      { question: 'How many passives can an egg inherit from its parents?', answer: 'An offspring can inherit up to 4 passive skills combined from both parents, with a small chance of rolling random mutations.' }
+      { question: 'How many steps does the Palworld Breeding Path Finder search?', answer: 'It evaluates both direct 1-step pairings (Start Pal + Mate = Goal Pal) and 2-step breeding chains (Start Pal + Mate 1 → Intermediate Pal + Mate 2 → Goal Pal), deduplicating symmetric pairs.' },
+      { question: 'Why do some starter-to-boss pairings have no 1-step route?', answer: 'Low-power endgame Pals (like Anubis at Power 480) are too far from high-power starters (like Lamball at Power 3,050) for a single average to land nearby, requiring a mid-power intermediate species first.' },
+      { question: 'Can I still transfer passive skills across a 2-step breeding chain?', answer: 'Yes. Keep only the desired passives on your starting Pal and mates at each step; offspring inherit up to 4 passive skills from both parents\' combined pool.' },
+      { question: 'Does the path finder include Special Unique Combinations?', answer: 'Yes. Both steps call the same breeding resolver, so special recipes like Rayhound + Mossanda → Grizzbolt automatically appear as valid final or intermediate steps.' }
     ],
     proTips: [
       'Breed parents that only possess the exact 4 desired passives (and zero unwanted passives) for the highest chance of a 4-passive clean roll.'
@@ -2764,7 +2843,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'IV% = (Raw_Stat / (Base × Scaling) - 1) × 100'
     },
     faqs: [
-      { question: 'What is the maximum IV roll in Palworld?', answer: 'The maximum IV talent in Palworld is +30% bonus for HP, +30% Attack, and +30% Defense (known as a 100% 30/30/30 God Roll).' }
+      { question: 'What is the maximum IV roll in Palworld?', answer: 'Palworld IVs score from 0 to 100 on the Ability Glasses (corresponding to +0% to +30% bonus HP, Attack, and Defense), making 100/100/100 (+30%/+30%/+30%) a perfect God Roll.' },
+      { question: 'How do Passives and Statue of Power Souls interact in the IV formula?', answer: 'Passives and Statue of Power Soul ranks (0–20, +3% per rank up to +60%) are summed into a single multiplier bucket per stat, while Condensation (0–4 stars, +5% per star) multiplies separately.' },
+      { question: 'Why does the calculator warn about an out-of-range IV?', answer: 'Valid Palworld IVs always fall between 0 and 100 (0%–30%). An out-of-range score means your entered Level, Condensation stars, Passive traits, or Soul ranks do not match your Pal in-game.' },
+      { question: 'At what level is the IV calculation most precise?', answer: 'Higher levels (Lv. 30–80) give much clearer IV precision because small in-game stat rounding differences shrink relative to the larger level-scaled numbers.' }
     ],
     proTips: [
       'Breeding two parents with 30% IVs gives the highest probability of hatching 30% IV offspring.'
@@ -2806,7 +2888,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'DMG = (Atk × Power / Def) × 0.5 × Multipliers'
     },
     faqs: [
-      { question: 'What elements counter what in Palworld?', answer: 'Fire counters Grass & Ice; Grass counters Ground; Ground counters Electric; Electric counters Water; Water counters Fire; Dragon counters Dark; Dark counters Neutral.' }
+      { question: 'What elements counter what in Palworld?', answer: 'Fire counters Grass and Ice; Grass counters Ground; Ground counters Electric; Electric counters Water; Water counters Fire; Dragon counters Dark; and Dark counters Neutral.' },
+      { question: 'How much bonus does STAB add to Pal active skills?', answer: 'Same-Type Attack Bonus (STAB) adds a 1.2x (+20%) multiplier whenever the attacking Pal uses an active skill matching one of its own elements.' },
+      { question: 'Why is this Palworld Damage Calculator marked as an estimate?', answer: 'Actual hits vary with level difference scaling, world damage difficulty settings, multi-tick active skill hits, and partner skills, so this formula models a single-hit baseline estimate.' },
+      { question: 'How much does a Critical Hit multiply active skill damage?', answer: 'Toggling Critical Hit applies a 2.0x multiplier on top of elemental effectiveness (2.0x / 1.0x / 0.5x) and STAB (1.2x).' }
     ],
     proTips: [
       'Riding an elemental mount Pal converts your player weapon damage into elemental damage and boosts it by +50%.'
@@ -2848,7 +2933,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Rate = Base × Sphere × HP_Factor × Effigy × Status × Back'
     },
     faqs: [
-      { question: 'Do Lifmunk Effigies increase capture chance?', answer: 'Yes! Upgrading your capture power at the Statue of Power using Lifmunk Effigies grants up to +50% capture multiplier at level 10.' }
+      { question: 'Do Lifmunk Effigies increase capture chance?', answer: 'Yes. Upgrading Capture Power at the Statue of Power adds +0.5 Capture Power per rank up to Rank 15 (+7.5 bonus Capture Power added to your Pal Sphere).' },
+      { question: 'How many Pal Sphere tiers does the calculator support?', answer: 'All 10 tiers from Pal Sphere (Power 7, Lv. 2) through Mega (14), Giga (20), Hyper (27), Ultra (33), Legendary (38), Ultimate (44), Exotic (50), Prismatic (58), and Sovereign Sphere (64, Lv. 68).' },
+      { question: 'Which status ailment gives the highest capture boost?', answer: 'Sleep provides the highest status multiplier (1.35x), followed closely by Frozen and Shocked (1.30x each), and Burn or Poison (1.15x).' },
+      { question: 'How is "Spheres for ~95% catch" calculated?', answer: 'From single-throw probability p, cumulative fail chance after n throws is (1 − p)^n, so the calculator solves Ceil(ln(0.05) / ln(1 − p)) spheres.' }
     ],
     proTips: [
       'Sneaking behind an Alpha Boss or legendary Pal grants an automatic +25% Back Attack capture bonus.'
@@ -2890,7 +2978,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Rate = (WorkSpeed / 100) × 3^(Level - 1) × 2.5'
     },
     faqs: [
-      { question: 'What is the highest possible Handiwork level in Palworld?', answer: 'Anubis has Base Handiwork Lv. 4. Through 4-star Pal Essence Condensation, its Handiwork increases to Lv. 5 (81x base speed).' }
+      { question: 'What is the highest possible Handiwork level in Palworld?', answer: 'Anubis starts with Base Handiwork Lv. 4 (240 base work speed) and reaches Lv. 5 (400 base work speed) at 4-star Pal Essence Condensation, or higher with Applied Technique manuals up to cap Lv. 10 (2,000).' },
+      { question: 'What is the strongest 4-passive Work Speed combination?', answer: 'Combining Demon\'s Hand (+90%), Remarkable Craftsmanship (+75%), Artisan (+50%), and Serious (+20%) yields +235% passive speed (3.35x multiplier).' },
+      { question: 'Do Passives and Statue of Power Souls stack additively or multiplicatively?', answer: 'Passives sum into one bucket (e.g., +235% = 3.35x) and Statue of Power Souls (0–20 ranks, up to +60% = 1.60x) form a separate multiplier bucket, giving up to 3.35 × 1.60 = 5.36x total.' },
+      { question: 'How do Base Work Speed numbers convert into crafting duration?', answer: 'Effective output rate equals Final Work Speed ÷ 100 units per second, so dividing a recipe\'s total Work Units by that rate gives the exact completion time.' }
     ],
     proTips: [
       'Feed your base workers Salads (+30% Work Speed for 10 minutes) for a huge passive production boost.'
@@ -2932,7 +3023,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Max_Coverage = Max(Suitabilities across Assigned Pals)'
     },
     faqs: [
-      { question: 'Which Pals are best for a dedicated mining base?', answer: 'Astegon and Blazamut possess Mining Lv. 4, allowing them to rapidly clear both Ore and Coal deposits without manual player intervention.' }
+      { question: 'Which Pals are best for a dedicated mining base?', answer: 'Astegon and Blazamut both carry Mining Lv. 4, and Astegon also works through the night thanks to its Dark-element nocturnal schedule.' },
+      { question: 'How many work suitabilities does the Base Team Calculator track?', answer: 'It tracks all 12 Palworld base work suitabilities: Kindling, Watering, Planting, Electricity, Handiwork, Gathering, Lumbering, Mining, Medicine, Cooling, Transporting, and Farming.' },
+      { question: 'Why can Base Capacity go up to 25 or 30 Pals instead of just 15 or 20?', answer: 'While default worlds cap bases at 15–20 Pals depending on base level, world settings and dedicated servers allow expanding worker capacity up to 25 or 30 slots.' },
+      { question: 'Why does the default 15-Pal roster show Farming as Missing (Lv 0)?', answer: 'Because the default mining/crafting team focuses on Anubis, Astegon, Jormuntide, Jormuntide Ignis, Lyleen, Grizzbolt, Frostallion, and Helzephyr—clicking "+ Mozzarina (Farming 1)" fills that gap immediately.' }
     ],
     proTips: [
       'Use Pals with nocturnal work habits (like Helzephyr or Astegon) so your base continues transporting and mining through the night.'
@@ -2974,7 +3068,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Time = (Units × Qty) / (Worker_Speed × Count)'
     },
     faqs: [
-      { question: 'Why does Cake take so long to craft?', answer: 'Cake requires 2,000 work units. Using a Kindling Lv. 4 Pal (like Jormuntide Ignis) reduces baking time from over 15 minutes to under 30 seconds.' }
+      { question: 'Why does Cake take so long to craft?', answer: 'Cake requires 2,000 Work Units per craft. Moving from a Kindling Lv. 2 Pal (80 base speed) to a Kindling Lv. 4 Pal like Jormuntide Ignis (240 base speed) cuts solo baking time from 41m 40s down to 13m 53s.' },
+      { question: 'How do multiple helping Handiwork Pals affect crafting duration?', answer: 'Each assigned helper adds its base rate (Base Speed ÷ 100 units/sec) to the total team speed, so 3 Lv. 4 Pals reach 7.2 units/sec and finish jobs three times faster than 1 worker.' },
+      { question: 'How does batch yield work for Cement and Assault Rifle Ammo?', answer: 'Cement and Assault Rifle Ammo produce 10 items per craft (80 Work Units per batch), so the calculator uses Ceil(Quantity ÷ 10) batches to compute exact Work Units and materials.' },
+      { question: 'Which recipes are built into the Palworld Crafting Calculator?', answer: 'Presets cover Legendary Sphere, Ultra Sphere, Cement (x10), Pal Metal Armor, Rocket Ammo, Assault Rifle Ammo (x10), and Breeding Cake.' }
     ],
     proTips: [
       'Keep your crafting benches directly next to material storage chests to minimize Pal walking and transport delays.'
@@ -3016,7 +3113,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Total_Ore = Σ (Ingot_Qty × Ore_Ratio)'
     },
     faqs: [
-      { question: 'Where is the best place to farm High Quality Pal Oil?', answer: 'Defeat or capture Dumud, Woolipop, or Mammorest in the central bamboo groves, or buy directly from Wandering Merchants at Duneshelter.' }
+      { question: 'Where is the best place to farm High Quality Pal Oil?', answer: 'Defeat or capture Dumud, Woolipop, or Mammorest, assign Dumud to a Ranch for passive oil drops, or buy High Quality Pal Oil directly from Wandering Merchants at Duneshelter.' },
+      { question: 'How many raw materials go into 1 Pal Metal Ingot and 1 Plasteel?', answer: 'Each Pal Metal Ingot consumes 4 Ore + 2 Paldium Fragments + 1 Pure Quartz, while each Plasteel consumes 5 Ore + 2 Crude Oil.' },
+      { question: 'How does Cement\'s 10-per-craft batch yield affect the shopping list?', answer: 'One Cement craft uses 20 Stone + 1 Bone + 1 Pal Fluids and outputs 10 Cement, so the calculator takes Ceil(Quantity ÷ 10) crafts before multiplying raw ingredients.' },
+      { question: 'Does the shopping list combine overlapping materials across items?', answer: 'Yes. Selecting Legendary Spheres, Pal Metal Ingots, Refined Ingots, Cement, and Plasteel at the same time sums Ore, Stone, and Paldium Fragments into one combined mining checklist.' }
     ],
     proTips: [
       'Convert excess Wood into Charcoal in the furnace to craft cheap Carbon Fiber without wasting mined Coal.'
@@ -3058,7 +3158,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Total_Pals = 4 + 16 + 32 + 64 = 116 Pals'
     },
     faqs: [
-      { question: 'What happens at 4-star condensation rank?', answer: 'At 4 stars (116 total Pals), the Pal gains +20% HP/Atk/Def, maxes its Partner Skill to Lv. 5, and increases ALL its base Work Suitability levels by +1 (e.g. Handiwork 4 becomes Handiwork 5).' }
+      { question: 'How many duplicate Pals does 4-star condensation require in the calculator?', answer: 'Using the updated 48-Pal condensation schedule, tiers cost 4 Pals (1★), 8 Pals (2★), 12 Pals (3★), and 24 Pals (4★)—48 duplicate sacrifices total across all four ranks.' },
+      { question: 'What bonuses do you unlock at 1★ through 4★ condensation?', answer: 'Stats gain +5%, +10%, +15%, and +20% HP/Attack/Defense per rank while Partner Skill rises to Lv. 2–5; Work Suitabilities gain +1 to the highest/next tier per rank and +1 to ALL suitabilities at 4★.' },
+      { question: 'How are breeding Eggs, Cakes, and hours estimated?', answer: 'Each remaining Pal deficit after subtracting your owned duplicates equals 1 Breeding Egg and 1 Cake, divided by your Cakes-per-hour breeding farm rate to estimate total hatching hours.' },
+      { question: 'Can I start calculating from 1★, 2★, or 3★ instead of 0★?', answer: 'Yes. Set Current Star Rank to your Pal\'s existing tier so the calculator sums only the remaining ranks up to your Target Star Goal.' }
     ],
     proTips: [
       'Use multiple breeding pens simultaneously to hatch 116 duplicate eggs in just a few play sessions.'
@@ -3100,7 +3203,10 @@ export const TOOLS: ToolItem[] = [
       mathSnippet: 'Ancient_Points = Alpha_Bosses + Dungeons + Towers'
     },
     faqs: [
-      { question: 'How do you get Ancient Technology Points in Palworld?', answer: 'Defeat any Alpha Field Boss (marked on the map) or Dungeon Boss for the first time (+1 point each), or defeat Syndicate Tower Leaders (+5 points each).' }
+      { question: 'How many regular Technology Points come from leveling and Fast Travel statues?', answer: 'You earn 6 Technology Points per level-up above Level 1—up to (80 − 1) × 6 = 474 points at Level 80—plus 1 extra Technology Point for every Fast Travel Statue you unlock.' },
+      { question: 'How does the planner count Ancient Technology Points?', answer: 'Ancient Tech Points equal 5 points per cleared Syndicate Tower (up to 9 towers = 45 points max) plus 1 point for each Ancient Technical Manual consumed.' },
+      { question: 'What happens when selected blueprint costs exceed my earned points?', answer: 'The remaining balance turns negative so you can see the exact deficit and either farm more Fast Travel Statues/Manuals or uncheck lower-priority blueprints.' },
+      { question: 'Which essential breeding and endgame unlocks are included in the checklist?', answer: 'The planner tracks key normal milestones from Pal Sphere through Rocket Launcher alongside Ancient essentials such as Egg Incubator (1 pt), Pal Essence Condenser (1 pt), and Breeding Farm (2 pts).' }
     ],
     proTips: [
       'Dungeon end chests frequently drop High Grade Technical Manuals, which grant bonus permanent Tech Points upon consumption.'

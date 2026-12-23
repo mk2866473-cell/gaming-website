@@ -18,7 +18,7 @@ const DEFAULT_SUBSTATS: HsrRelicSubstatInput[] = [
   { statId: 'crit_rate', value: 9.72 },
   { statId: 'crit_dmg', value: 19.44 },
   { statId: 'spd', value: 5.2 },
-  { statId: 'atk_pct', value: 4.75 }
+  { statId: 'atk_pct', value: 4.32 }
 ];
 
 export default function HsrRelicScorer() {

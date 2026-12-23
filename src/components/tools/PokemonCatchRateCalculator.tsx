@@ -544,7 +544,7 @@ export default function PokemonCatchRateCalculator() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <label htmlFor="timer-ball-turns" className="font-semibold text-[var(--text)]">
-                      Turns Passed (min 1)
+                      Turns Passed (0 = Turn 1)
                     </label>
                     <span className="font-mono font-bold text-[var(--accent)] tabular-nums">
                       {result.ballBonus.toFixed(1)}× (cap 4.0× at 10+ turns)
@@ -553,14 +553,14 @@ export default function PokemonCatchRateCalculator() {
                   <input
                     id="timer-ball-turns"
                     type="number"
-                    min={1}
+                    min={0}
                     max={100}
                     step={1}
                     value={input.turnsPassed}
                     onChange={(e) =>
                       setInput((prev) => ({
                         ...prev,
-                        turnsPassed: clampInt(Number(e.target.value) || 1, 1, 100)
+                        turnsPassed: clampInt(Number(e.target.value) || 0, 0, 100)
                       }))
                     }
                     className="field w-28 px-3 py-1.5 text-sm font-mono font-bold tabular-nums text-[var(--text)]"
@@ -683,7 +683,7 @@ export default function PokemonCatchRateCalculator() {
                     className="field w-32 px-3 py-1.5 text-sm font-mono font-bold tabular-nums text-[var(--text)]"
                   />
                   <p className="text-[11px] text-[var(--muted)]">
-                    ≤ 99.8 kg: −20 · 99.9–204.7 kg: +0 · 204.8–307.1 kg: +20 · ≥ 307.2 kg: +30 (clamped min 1).
+                    &lt; 100 kg: −20 · 100.0–199.9 kg: +0 · 200.0–299.9 kg: +20 · ≥ 300.0 kg: +30 (clamped min 1).
                   </p>
                 </div>
               )}

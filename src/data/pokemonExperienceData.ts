@@ -66,6 +66,7 @@ export const EXP_GROWTH_GROUPS: ExpGrowthGroupInfo[] = [
 
 export function getTotalExpForLevel(group: ExpGrowthGroup, rawLevel: number): number {
   const n = Math.min(100, Math.max(1, Math.floor(rawLevel)));
+  if (n <= 1) return 0;
   const n2 = n * n;
   const n3 = n2 * n;
 
@@ -75,7 +76,6 @@ export function getTotalExpForLevel(group: ExpGrowthGroup, rawLevel: number): nu
     case 'medium-fast':
       return n3;
     case 'medium-slow':
-      if (n <= 1) return 0;
       return Math.floor((6 * n3) / 5 - 15 * n2 + 100 * n - 140);
     case 'slow':
       return Math.floor((5 * n3) / 4);

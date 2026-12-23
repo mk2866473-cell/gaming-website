@@ -30,7 +30,16 @@ export interface CustomMutation {
 }
 
 export const CROP_PRESETS: CropPreset[] = [
-  { id: 'carrot', name: 'Carrot', baseValue: 20, baseWeight: 0.275 }
+  { id: 'carrot', name: 'Carrot', baseValue: 20, baseWeight: 0.275 },
+  { id: 'strawberry', name: 'Strawberry', baseValue: 15, baseWeight: 0.3 },
+  { id: 'blueberry', name: 'Blueberry', baseValue: 20, baseWeight: 0.2 },
+  { id: 'tomato', name: 'Tomato', baseValue: 30, baseWeight: 0.5 },
+  { id: 'corn', name: 'Corn', baseValue: 40, baseWeight: 2.0 },
+  { id: 'apple', name: 'Apple', baseValue: 275, baseWeight: 3.0 },
+  { id: 'watermelon', name: 'Watermelon', baseValue: 3000, baseWeight: 7.0 },
+  { id: 'pumpkin', name: 'Pumpkin', baseValue: 3400, baseWeight: 8.0 },
+  { id: 'bamboo', name: 'Bamboo', baseValue: 4000, baseWeight: 4.0 },
+  { id: 'dragon-fruit', name: 'Dragon Fruit', baseValue: 4750, baseWeight: 12.0 }
 ];
 
 export const VARIANTS: Variant[] = [
@@ -248,11 +257,11 @@ export const EGGS: EggData[] = [
     priceSheckles: 8000000,
     hatchTimeText: '5 h 6 m 40 s',
     pets: [
-      { name: 'Grey Mouse', chancePercent: 36.0 },
-      { name: 'Brown Mouse', chancePercent: 27.0 },
-      { name: 'Squirrel', chancePercent: 27.0 },
-      { name: 'Red Giant Ant', chancePercent: 8.5 },
-      { name: 'Red Fox', chancePercent: 1.5 }
+      { name: 'Grey Mouse', chancePercent: 35.71 },
+      { name: 'Brown Mouse', chancePercent: 26.79 },
+      { name: 'Squirrel', chancePercent: 26.79 },
+      { name: 'Red Giant Ant', chancePercent: 8.93 },
+      { name: 'Red Fox', chancePercent: 1.79 }
     ]
   },
   {
@@ -261,9 +270,9 @@ export const EGGS: EggData[] = [
     priceSheckles: 50000000,
     hatchTimeText: '8 hours',
     pets: [
-      { name: 'Caterpillar', chancePercent: 40.0 },
-      { name: 'Snail', chancePercent: 30.0 },
-      { name: 'Giant Ant', chancePercent: 25.0 },
+      { name: 'Snail', chancePercent: 40.0 },
+      { name: 'Giant Ant', chancePercent: 30.0 },
+      { name: 'Caterpillar', chancePercent: 25.0 },
       { name: 'Praying Mantis', chancePercent: 4.0 },
       { name: 'Dragonfly', chancePercent: 1.0 }
     ]
@@ -271,7 +280,7 @@ export const EGGS: EggData[] = [
   {
     id: 'jungle',
     name: 'Jungle Egg',
-    priceSheckles: null,
+    priceSheckles: 60000000,
     hatchTimeText: '8 hours',
     pets: [
       { name: 'Tree Frog', chancePercent: 40.0 },

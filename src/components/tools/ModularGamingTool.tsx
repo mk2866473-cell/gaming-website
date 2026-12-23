@@ -50,7 +50,16 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
   });
 
   const [mode, setMode] = useState<string>('default');
+  const [sourceGame, setSourceGame] = useState<'valorant' | 'cs2' | 'overwatch2' | 'fortnite' | 'r6'>('valorant');
   const [toggleOption, setToggleOption] = useState<boolean>(true);
+
+  const SENS_YAW_MAP: Record<'valorant' | 'cs2' | 'overwatch2' | 'fortnite' | 'r6', { label: string; yaw: number; defaultSens: number; maxSens: number }> = {
+    valorant: { label: 'Valorant', yaw: 0.07, defaultSens: 0.35, maxSens: 10 },
+    cs2: { label: 'CS2 / CS:GO / Apex', yaw: 0.022, defaultSens: 1.1, maxSens: 20 },
+    overwatch2: { label: 'Overwatch 2 / CoD', yaw: 0.0066, defaultSens: 3.7, maxSens: 100 },
+    fortnite: { label: 'Fortnite (%)', yaw: 1 / 180, defaultSens: 4.4, maxSens: 100 },
+    r6: { label: 'Rainbow Six Siege', yaw: 0.02133, defaultSens: 1.15, maxSens: 50 },
+  };
 
   // Compute live mathematical results based on tool type
   const calculationResult = useMemo(() => {
@@ -140,45 +149,57 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
 
     // 4. Universal Mouse Sensitivity
     if (tool.id === 'universal-mouse-sensitivity-converter') {
-      const sourceSens = val1;
-      const dpi = val2;
-      // Convert between Valorant and CS2/Apex
-      const toCS2 = sourceSens * 3.181818;
-      const toOverwatch = sourceSens * 10.606;
-      const toFortnite = sourceSens * (0.07 / 0.005555);
-      const cm360 = (360 / (sourceSens * 0.07 * dpi)) * 2.54;
+      const sourceSens = Math.max(0.001, val1);
+      const dpi = Math.max(50, val2);
+      const srcMeta = SENS_YAW_MAP[sourceGame];
+      const degPerCount = sourceSens * srcMeta.yaw;
+
+      const toValorant = degPerCount / 0.07;
+      const toCS2 = degPerCount / 0.022;
+      const toOverwatch = degPerCount / 0.0066;
+      const toFortnite = degPerCount * 180; // Fortnite 1% = 1/180° = 0.0055555556°
+      const toR6 = degPerCount / 0.02133;
+      const cm360 = (360 / (degPerCount * dpi)) * 2.54;
+      const edpi = Math.round(sourceSens * dpi);
+
+      const primaryTarget = sourceGame === 'cs2'
+        ? { label: 'Valorant Equivalent', value: toValorant.toFixed(3) }
+        : { label: 'CS2 / Apex Equivalent', value: toCS2.toFixed(3) };
 
       return {
-        mainLabel: 'CS2 / Apex Equivalent',
-        mainValue: toCS2.toFixed(3),
+        mainLabel: primaryTarget.label,
+        mainValue: primaryTarget.value,
         secondaryLabel: 'True Turn Distance',
         secondaryValue: `${cm360.toFixed(1)} cm / 360°`,
         details: [
-          { label: 'Overwatch 2 Equivalent', value: toOverwatch.toFixed(2) },
+          { label: 'Valorant Sensitivity', value: toValorant.toFixed(3) },
+          { label: 'CS2 / Apex Sensitivity', value: toCS2.toFixed(3) },
+          { label: 'Overwatch 2 / CoD', value: toOverwatch.toFixed(2) },
           { label: 'Fortnite % Equivalent', value: `${toFortnite.toFixed(2)}%` },
-          { label: 'Effective DPI (eDPI)', value: `${Math.round(sourceSens * dpi)} eDPI` }
+          { label: 'R6 Siege Sensitivity', value: toR6.toFixed(2) },
+          { label: `Source eDPI (${srcMeta.label})`, value: `${edpi} eDPI` }
         ]
       };
     }
 
     // 5. Valorant eDPI
     if (tool.id === 'valorant-edpi-calculator' || tool.id === 'fps-valorant-edpi-benchmark') {
-      const dpi = val1;
-      const sens = val2;
+      const dpi = Math.max(50, val1);
+      const sens = Math.max(0.001, val2);
       const edpi = Math.round(dpi * sens);
       const cm360 = (360 / (sens * 0.07 * dpi)) * 2.54;
-      let benchmark = 'Normal Mid Range (Average Pro)';
-      if (edpi < 200) benchmark = 'Ultra-Low Arm Aim (Demon1, yay style)';
-      else if (edpi > 350) benchmark = 'High Wrist Aim (Hiko, f0rsakeN style)';
+      let benchmark = 'Community Mid Range (Approx. 200–350 eDPI)';
+      if (edpi < 200) benchmark = 'Low Arm Aim (Community ref, e.g. <200 eDPI)';
+      else if (edpi > 350) benchmark = 'High Wrist Aim (Community ref, e.g. >350 eDPI)';
 
       return {
         mainLabel: 'Valorant eDPI',
         mainValue: `${edpi}`,
-        secondaryLabel: 'Playstyle Classification',
+        secondaryLabel: 'Community Style Reference',
         secondaryValue: benchmark,
         details: [
           { label: 'Hardware Mouse DPI', value: `${dpi} DPI` },
-          { label: 'In-Game Sensitivity', value: `${sens.toFixed(3)}` },
+          { label: 'In-Game Sensitivity', value: `${sens.toFixed(2)}` },
           { label: '360° Mousepad Sweep', value: `${cm360.toFixed(1)} cm` }
         ]
       };
@@ -288,7 +309,7 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
         { label: 'Secondary Variable Factor', value: `${val2}` }
       ]
     };
-  }, [tool.id, val1, val2, toggleOption]);
+  }, [tool.id, val1, val2, toggleOption, sourceGame]);
 
   const handleCopy = () => {
     const secondaryPart = calculationResult.secondaryValue ? ` | ${calculationResult.secondaryValue}` : '';
@@ -299,8 +320,29 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
   };
 
   const handleReset = () => {
-    setVal1(tool.id.includes('pity') ? 45 : tool.id.includes('vbucks') ? 2400 : 50);
-    setVal2(tool.id.includes('pity') ? 35 : 20);
+    if (tool.id === 'universal-mouse-sensitivity-converter') {
+      setSourceGame('valorant');
+      setVal1(0.35);
+      setVal2(800);
+    } else if (tool.id.includes('edpi')) {
+      setVal1(800);
+      setVal2(0.32);
+    } else if (tool.id.includes('pity')) {
+      setVal1(45);
+      setVal2(35);
+    } else if (tool.id.includes('resin')) {
+      setVal1(80);
+      setVal2(200);
+    } else if (tool.id.includes('cv') || tool.id.includes('crit')) {
+      setVal1(10.5);
+      setVal2(24.8);
+    } else if (tool.id.includes('vbucks')) {
+      setVal1(2400);
+      setVal2(10);
+    } else {
+      setVal1(50);
+      setVal2(20);
+    }
     setToggleOption(true);
   };
 
@@ -342,6 +384,48 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
         {/* Interactive Controls Column */}
         <div className="lg:col-span-7 space-y-5">
           <div className="space-y-4">
+            {tool.id === 'universal-mouse-sensitivity-converter' && (
+              <div className="bg-[#0b0f17] border border-slate-800/90 rounded-lg p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-medium text-slate-200">Source Game</label>
+                  <span className="text-[10px] font-mono text-slate-400">
+                    Quick Cross-Game Hub Converter (see cm/360 Calc for reverse distance)
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                  {(Object.keys(SENS_YAW_MAP) as Array<keyof typeof SENS_YAW_MAP>).map((gameKey) => {
+                    const meta = SENS_YAW_MAP[gameKey];
+                    const active = sourceGame === gameKey;
+                    return (
+                      <button
+                        key={gameKey}
+                        type="button"
+                        onClick={() => {
+                          setSourceGame(gameKey);
+                          setVal1(meta.defaultSens);
+                        }}
+                        className={`px-2 py-1.5 rounded text-[11px] font-mono border transition-colors ${
+                          active
+                            ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold'
+                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {meta.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {tool.id === 'fps-valorant-edpi-benchmark' && (
+              <div className="bg-slate-900/70 border border-slate-800 rounded-lg px-3.5 py-2.5 text-[11px] text-slate-300 leading-relaxed">
+                <span className="font-semibold text-cyan-300">FPS Hub Quick Benchmark:</span>{' '}
+                Quick companion to the dedicated{' '}
+                <span className="text-white font-medium">Valorant eDPI &amp; cm/360 Calculator</span> (which adds tracked ProSettings percentile curves &amp; 400/800/1600 DPI equivalents). Community style tiers below are descriptive benchmarks, not strict thresholds.
+              </div>
+            )}
+
             {/* Input Slider 1 */}
             <div className="bg-[#0b0f17] border border-slate-800/90 rounded-lg p-4">
               <div className="flex items-center justify-between mb-2">
@@ -349,7 +433,7 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
                   {tool.id.includes('pity') ? 'Current Banner Pity Count (0–89)' :
                    tool.id.includes('resin') ? 'Current Original Resin (0–200)' :
                    tool.id.includes('cv') ? 'Artifact Crit Rate %' :
-                   tool.id.includes('sensitivity') ? 'In-Game Mouse Sensitivity' :
+                   tool.id.includes('sensitivity') ? `In-Game Sensitivity (${SENS_YAW_MAP[sourceGame].label})` :
                    tool.id.includes('edpi') ? 'Mouse Hardware DPI' :
                    tool.id.includes('robux') ? 'Robux Amount to Convert' :
                    tool.id.includes('vbucks') ? 'V-Bucks Item Price' :
@@ -363,10 +447,31 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
               </div>
               <input
                 type="range"
-                min={tool.id.includes('pity') ? 0 : tool.id.includes('robux') ? 1000 : 0}
-                max={tool.id.includes('pity') ? 89 : tool.id.includes('resin') ? 200 : tool.id.includes('robux') ? 500000 : tool.id.includes('elytra') ? 10000 : tool.id.includes('vbucks') ? 12500 : 100}
-                step={tool.id.includes('sensitivity') || tool.id.includes('cv') ? 0.1 : tool.id.includes('robux') ? 5000 : tool.id.includes('vbucks') ? 100 : 1}
-                value={val1}
+                min={tool.id.includes('pity') ? 0 : tool.id.includes('robux') ? 1000 : tool.id.includes('edpi') ? 100 : tool.id.includes('sensitivity') ? 0.01 : 0}
+                max={
+                  tool.id.includes('pity') ? 89 :
+                  tool.id.includes('resin') ? 200 :
+                  tool.id.includes('robux') ? 500000 :
+                  tool.id.includes('elytra') ? 10000 :
+                  tool.id.includes('vbucks') ? 12500 :
+                  tool.id.includes('edpi') ? 3200 :
+                  tool.id.includes('sensitivity') ? SENS_YAW_MAP[sourceGame].maxSens :
+                  100
+                }
+                step={
+                  tool.id.includes('sensitivity') ? 0.01 :
+                  tool.id.includes('cv') ? 0.1 :
+                  tool.id.includes('edpi') ? 50 :
+                  tool.id.includes('robux') ? 5000 :
+                  tool.id.includes('vbucks') ? 100 :
+                  1
+                }
+                value={Math.min(
+                  tool.id.includes('edpi') ? 3200 :
+                  tool.id.includes('sensitivity') ? SENS_YAW_MAP[sourceGame].maxSens :
+                  Infinity,
+                  val1
+                )}
                 onChange={(e) => setVal1(parseFloat(e.target.value) || 0)}
                 className="w-full accent-emerald-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer"
               />
@@ -403,6 +508,22 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-mono font-bold text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
+              ) : (tool.id.includes('sensitivity') || tool.id.includes('edpi')) ? (
+                <div className="mt-2.5 flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={tool.id.includes('edpi') ? 50 : 0.001}
+                    max={tool.id.includes('edpi') ? 32000 : 100}
+                    step={tool.id.includes('edpi') ? 50 : 0.01}
+                    value={val1}
+                    onChange={(e) => setVal1(Math.max(0, parseFloat(e.target.value) || 0))}
+                    aria-label={tool.id.includes('edpi') ? 'Exact Mouse Hardware DPI' : 'Exact Source Sensitivity'}
+                    className="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-500"
+                  />
+                  <span className="text-[10px] text-slate-500 font-mono">
+                    {tool.id.includes('edpi') ? 'Common presets: 400, 800, 1600, 3200 DPI' : 'Exact decimal input (step 0.01)'}
+                  </span>
+                </div>
               ) : (
                 <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
                   <span>Min</span>
@@ -433,13 +554,30 @@ export default function ModularGamingTool({ tool }: ModularGamingToolProps) {
                   </div>
                   <input
                     type="range"
-                    min={tool.id.includes('elytra') ? 1 : 0}
-                    max={tool.id.includes('elytra') ? 3 : tool.id.includes('sensitivity') ? 3200 : tool.id.includes('resin') ? 200 : tool.id.includes('pity') ? 180 : 100}
-                    step={tool.id.includes('sensitivity') ? 100 : tool.id.includes('cv') ? 0.2 : 1}
-                    value={val2}
+                    min={tool.id.includes('elytra') ? 1 : tool.id.includes('sensitivity') ? 100 : tool.id.includes('edpi') ? 0.01 : 0}
+                    max={tool.id.includes('elytra') ? 3 : tool.id.includes('sensitivity') ? 3200 : tool.id.includes('edpi') ? 5 : tool.id.includes('resin') ? 200 : tool.id.includes('pity') ? 180 : 100}
+                    step={tool.id.includes('sensitivity') ? 50 : tool.id.includes('edpi') ? 0.01 : tool.id.includes('cv') ? 0.2 : 1}
+                    value={Math.min(tool.id.includes('edpi') ? 5 : tool.id.includes('sensitivity') ? 3200 : Infinity, val2)}
                     onChange={(e) => setVal2(parseFloat(e.target.value) || 0)}
                     className="w-full accent-cyan-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer"
                   />
+                  {(tool.id.includes('sensitivity') || tool.id.includes('edpi')) && (
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <input
+                        type="number"
+                        min={tool.id.includes('sensitivity') ? 50 : 0.001}
+                        max={tool.id.includes('sensitivity') ? 32000 : 20}
+                        step={tool.id.includes('sensitivity') ? 50 : 0.01}
+                        value={val2}
+                        onChange={(e) => setVal2(Math.max(0, parseFloat(e.target.value) || 0))}
+                        aria-label={tool.id.includes('sensitivity') ? 'Exact Hardware Mouse DPI' : 'Exact In-Game Sensitivity'}
+                        className="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-white focus:outline-none focus:border-cyan-500"
+                      />
+                      <span className="text-[10px] text-slate-500 font-mono">
+                        {tool.id.includes('sensitivity') ? 'Slider 100–3200 DPI (direct up to 32,000)' : 'Step 0.01 (direct entry supported)'}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Option Toggle */}

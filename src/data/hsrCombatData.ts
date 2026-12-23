@@ -134,9 +134,10 @@ export function calculateHsrDamage(input: HsrDamageCalcInput): HsrDamageCalcResu
 
   const baseDmg = atk * (skillPct / 100);
   const dmgBoostMult = Math.max(0, 1 + dmgBoostPct / 100);
+  const totalDefShred = Math.min(1, defReduction + defIgnore);
   const defDenominator =
-    (enemyLevel + 80) * (1 - defReduction) * (1 - defIgnore) + attackerLevel + 80;
-  const defMult = defDenominator > 0 ? (attackerLevel + 80) / defDenominator : 1;
+    (enemyLevel + 20) * (1 - totalDefShred) + attackerLevel + 20;
+  const defMult = defDenominator > 0 ? (attackerLevel + 20) / defDenominator : 1;
   const resMult = Math.max(0, 1 - enemyResPct / 100);
   const toughnessMult = input.weaknessBroken ? 1.0 : 0.9;
 
@@ -191,12 +192,12 @@ export const HSR_SUBSTAT_BENCHMARKS: HsrSubstatBenchmark[] = [
   { id: 'crit_rate', label: 'CRIT Rate', unit: '%', maxRoll: 3.24, weight: 1.0 },
   { id: 'crit_dmg', label: 'CRIT DMG', unit: '%', maxRoll: 6.48, weight: 1.0 },
   { id: 'spd', label: 'SPD (Flat)', unit: '', maxRoll: 2.6, weight: 0.8 },
-  { id: 'atk_pct', label: 'ATK%', unit: '%', maxRoll: 4.75, weight: 0.65 },
+  { id: 'atk_pct', label: 'ATK%', unit: '%', maxRoll: 4.32, weight: 0.65 },
   { id: 'break_effect', label: 'Break Effect', unit: '%', maxRoll: 6.48, weight: 0.65 },
-  { id: 'effect_hit_rate', label: 'Effect Hit Rate', unit: '%', maxRoll: 4.75, weight: 0.55 },
-  { id: 'hp_pct', label: 'HP%', unit: '%', maxRoll: 4.75, weight: 0.45 },
-  { id: 'def_pct', label: 'DEF%', unit: '%', maxRoll: 5.93, weight: 0.45 },
-  { id: 'effect_res', label: 'Effect RES', unit: '%', maxRoll: 4.75, weight: 0.45 },
+  { id: 'effect_hit_rate', label: 'Effect Hit Rate', unit: '%', maxRoll: 4.32, weight: 0.55 },
+  { id: 'hp_pct', label: 'HP%', unit: '%', maxRoll: 4.32, weight: 0.45 },
+  { id: 'def_pct', label: 'DEF%', unit: '%', maxRoll: 5.4, weight: 0.45 },
+  { id: 'effect_res', label: 'Effect RES', unit: '%', maxRoll: 4.32, weight: 0.45 },
   { id: 'flat_filler', label: 'Flat ATK / HP / DEF (Unweighted)', unit: '', maxRoll: null, weight: 0 }
 ];
 

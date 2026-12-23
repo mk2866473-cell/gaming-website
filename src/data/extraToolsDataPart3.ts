@@ -1065,26 +1065,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Win/Fair/Lose Percentage & Market Valuation Formula',
-      details: 'Trade outcome is calculated using True Market Value rather than raw RAP to protect against kiosk manipulation. Difference = TheirTotalValue - YourTotalValue. Percentage = (Difference / Max(YourTotalValue, 1)) * 100. Outcome: WIN if Percentage >= +10% (+25% Big Win), FAIR if between -10% and +10%, LOSE if <= -10% (<= -25% Big Lose).',
-      mathSnippet: 'NetDelta = (TheirItemsValue + TheirGems) - (YourItemsValue + YourGems)\nPercentageGain = (NetDelta / YourTotalValue) * 100\nVerdict = Percent >= 10 ? "WIN" : Percent <= -10 ? "LOSE" : "FAIR"'
+      title: 'Win/Fair/Lose Percentage & Variant Valuation Formula',
+      details: 'Each pet multiplies its base value by its variant factor (Regular 1×, Golden 4×, Rainbow 8×, Shiny 10×, Shiny Rainbow 18×). Difference = TheirTotalValue - YourTotalValue, and Percentage = (Difference / YourTotalValue) × 100. Verdicts: >= +25% BIG WIN, >= +10% WIN, -10% to +10% FAIR, <= -10% LOSE, <= -25% BIG LOSE.',
+      mathSnippet: 'NetDelta = (TheirItemsValue + TheirGems) - (YourItemsValue + YourGems) | Percent = (NetDelta / YourTotalValue) * 100'
     },
     faqs: [
       {
         question: 'What does WFL stand for in Pet Simulator 99?',
-        answer: 'WFL stands for Win, Fair, or Lose. It is the community trading standard used to evaluate whether a trade favors the player (+10% or more value = WIN), is equal (±10% = FAIR), or causes a loss (< -10% = LOSE).'
+        answer: 'WFL stands for Win, Fair, or Lose. Here, +10% or more is a WIN (+25% BIG WIN), within ±10% is FAIR, and -10% or lower is a LOSE (-25% BIG LOSE).'
       },
       {
-        question: 'Why is true trading value different from RAP in PS99?',
-        answer: 'RAP (Recent Average Price) can be artificially inflated by scammers buying their own items at absurdly high prices in trading booths. True trading value reflects actual market liquidity and what players are genuinely willing to pay in diamonds.'
+        question: 'How do Golden, Rainbow, and Shiny variants scale value in this calculator?',
+        answer: 'Variants scale base sample item values using 1× for Regular, 4× for Golden, 8× for Rainbow, 10× for Shiny, and 18× for Shiny Rainbow.'
       },
       {
-        question: 'How do Golden, Rainbow, and Shiny variants affect PS99 pet value?',
-        answer: 'Golden variants add ~25% value, Rainbow adds ~75% value, Shiny adds ~60% value, and Shiny Rainbow variants can increase value and damage by up to 180% (2.8x multiplier).'
+        question: 'Why does the calculator track both Value and RAP?',
+        answer: 'Recent Average Price (RAP) comes from Plaza booth sales and can be artificially inflated by self-buys on low-demand pets, so comparing both numbers plus Demand (1–10) helps you avoid kiosk traps.'
       },
       {
-        question: 'What is the baseline currency pet in PS99?',
-        answer: 'The Huge Happy Rock and Huge Hell Rock are considered the baseline community currency Huges for pricing other high-tier pets and enchants.'
+        question: 'Are the prices in the trade calculator live from Roblox?',
+        answer: 'No. Values and RAP figures are community Plaza benchmark samples for quick comparisons—always verify live Trading Terminal prices in-game before confirming a big trade.'
       }
     ],
     proTips: [
@@ -1121,18 +1121,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Daycare Diamond Yield Formula',
-      details: 'Daily Diamonds = BaseTierYield * PetRarityMultiplier * SlotCount. Titanics yield up to 10x higher base daily gems than regular Huges.',
-      mathSnippet: 'TotalDailyGems = Sum(EnrolledPets * PetRarityMult * DaycareEfficiency)'
+      title: 'Exclusive Daycare Exist-Tier, Level & Lockup Formula',
+      details: 'Daily Gems per slot = round(BaseTierDaily × (1 + (Level / 99) × 0.5) × VariantMult × TermBonus), then Total Payout = Daily Gems × Lockup Days. Variants stack additively (+20% Golden, +50% Rainbow, +100% Shiny) and Lockup Terms pay 1.00× (4 days), 1.15× (12 days), or 1.35× (30 days).',
+      mathSnippet: 'DailyGems = round(BaseDaily * (1 + Level / 99 * 0.5) * VariantMult * TermBonus)'
     },
     faqs: [
       {
-        question: 'Can you lose pets enrolled in the Exclusive Daycare?',
-        answer: 'No! Pets in the Exclusive Daycare are safely held by the daycare system and can be withdrawn after their duration or held indefinitely for passive income.'
+        question: 'Which pets can be enrolled in the PS99 Exclusive Daycare?',
+        answer: 'Only Huge, Titanic, and Gargantuan pets are eligible for Exclusive Daycare—standard stat pets and regular Exclusives go in the Normal Daycare instead.'
       },
       {
-        question: 'Which pets give the most diamonds in Exclusive Daycare?',
-        answer: 'Titanics and high-tier Shiny Rainbow Huges generate the highest diamond payout rate per slot.'
+        question: 'How much do pet Level and Variants boost Exclusive Daycare diamonds?',
+        answer: 'Level scales up to +50% (1.50×) at Level 99, while Golden (+20%), Rainbow (+50%), and Shiny (+100%) stack additively—a Shiny Rainbow Level 99 pet earns 1.50 × 2.50 = 3.75× base rate before term bonuses.'
+      },
+      {
+        question: 'How do 4-day, 12-day, and 30-day lockup bonuses compare?',
+        answer: 'A 4-day enrollment pays the 1.00× standard daily rate, 12 days adds a +15% commitment bonus (1.15×), and 30 days adds a +35% commitment bonus (1.35×).'
+      },
+      {
+        question: 'Why does exist count matter so much for Exclusive Daycare?',
+        answer: 'Base daily yields scale sharply with rarity—for example, Common Huges (>50k exist) start at 1.5M/day base, Rare Huges (1k–10k exist) start at 7.5M/day, and Titanics (<500 exist) start at 50M/day.'
       }
     ],
     proTips: [
@@ -1169,18 +1177,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Diminishing Returns Mathematical Thresholds',
-      details: 'Stacking identical enchants past threshold T applies exponential drop-off: EffectiveBoost = Cap * (1 - e^(-RawBoost / Cap)). Stacking a second Diamond book yields ~60% efficiency; a third book yields <25%.',
-      mathSnippet: 'EffectiveBonus = SoftCap * (1 - Math.exp(-TotalRawBonus / SoftCap))'
+      title: 'Community Enchant Diminishing Returns Curve',
+      details: 'Stacking identical stackable enchants applies [100%, 60%, 38.3%, 27.5%, 18%] across copies 1 through 5 (and 5% for 6th+ copies): EffectiveBonus = BaseBonus × StackEfficiency. Unique books (Super Magnet, Chest Mimic, Boss Lucky Block) do not stack at all.',
+      mathSnippet: 'Curve = [1.0, 0.60, 0.383, 0.275, 0.18] | EffectiveBonus = BookBonus * Curve[StackIndex - 1]'
     },
     faqs: [
       {
-        question: 'Does stacking 3 Diamond X enchants work in PS99?',
-        answer: 'Stacking 3 Diamond books hits severe diminishing returns. You reach the 80% soft cap with 2 books; the 3rd slot is better used for Chest Mimic or Fortune.'
+        question: 'How harsh is diminishing returns when stacking Diamond IX books?',
+        answer: 'Your 1st Diamond IX gives its full +60% bonus (100% efficiency), the 2nd drops to +36% (60%), the 3rd gives +22.98% (38.3%), the 4th gives +16.5% (27.5%), and the 5th gives only +10.8% (18%).'
       },
       {
-        question: 'What is the #1 best enchant in PS99?',
-        answer: 'Chest Mimic is widely regarded as the most valuable farming enchant due to frequent mini-chest spawns containing huge gems and item drops.'
+        question: 'Which PS99 enchants are unique and never stack?',
+        answer: 'Super Magnet, Chest Mimic, and Boss Lucky Block are unique enchants—equipping a second copy provides zero extra benefit and triggers a conflict warning in the builder.'
+      },
+      {
+        question: 'Is it better to equip Fortune IV instead of a 3rd or 4th Diamond IX?',
+        answer: 'Yes. Because Fortune IV is a separate book with +40% Diamonds (plus +100% Coins) at 100% first-copy efficiency, it beats both a 3rd Diamond IX (+22.98%) and a 4th (+16.5%).'
+      },
+      {
+        question: 'How many enchant slots can you unlock in Pet Simulator 99?',
+        answer: 'Players unlock up to 9 total active enchant slots across Rank progression and extra Enchant Slot gamepasses.'
       }
     ],
     proTips: [
@@ -1217,18 +1233,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Binomial Hatching Distribution Formula',
-      details: 'Cumulative Probability = 1 - (1 - P_SingleHatch)^TotalEggsOpened. Effective P = BaseOdds * GamepassMultiplier * BookMultiplier.',
-      mathSnippet: 'CumulativeProbability = 1 - Math.pow(1 - EffectiveOdds, TotalEggs)'
+      title: 'Estimated Huge & Shiny Hatching Rate Model',
+      details: 'Total Eggs = Eggs/Hour × Hours. Huge Multiplier = (HugeHunter ? 1.25 : 1) × (LuckyBargain ? 1.15 : 1) × 1.40 (Tier 8 Potion), reducing the ~1 in 5,000,000 base benchmark denominator. Shiny Hunter multiplies the ~1 in 2,000 base Shiny rate by 1.60× (1 in 1,250). Expected Counts = Total Eggs / Denominator.',
+      mathSnippet: 'EffectiveHugeDen = round(5000000 / HugeMult) | ExpectedHuges = (EggsPerHr * Hours) / EffectiveHugeDen'
     },
     faqs: [
       {
-        question: 'What are the base odds of hatching an Active Huge pet in PS99?',
-        answer: 'Base odds without any gamepasses or enchants are approximately 1 in 16.7 million (0.000006%).'
+        question: 'Are the Huge pet odds in this calculator official developer drop rates?',
+        answer: 'No. Big Games never publishes exact secret base hatch odds for Active Huge pets, so this tool uses an honest ~1 in 5,000,000 base Huge benchmark and ~1 in 2,000 Shiny benchmark for planning.'
       },
       {
-        question: 'How much does the Huge Hunter gamepass boost hatching?',
-        answer: 'The Huge Hunter gamepass increases active Huge pet odds by +2,500% (26x multiplier).'
+        question: 'How do Huge Hunter, Lucky Bargain, and Tier VIII Potions combine here?',
+        answer: 'With Huge Hunter (+25% / 1.25×), Lucky Bargain (+15% / 1.15×), and the built-in Tier VIII Lucky Potion factor (1.40×), the combined 2.0125× multiplier adjusts Huge odds from ~1 in 5,000,000 to ~1 in 2,484,472.'
+      },
+      {
+        question: 'How much does the Shiny Hunter toggle change Shiny hatching?',
+        answer: 'Enabling Shiny Hunter (+60% multiplier) reduces the base Shiny denominator from 1 in 2,000 to 1 in 1,250, producing roughly 60% more Shiny stat pets over an AFK session.'
+      },
+      {
+        question: 'Why does Expected Huges often show a decimal like 0.01 or 0.15?',
+        answer: 'Expected count is an average over thousands of eggs—for instance, 0.15 expected Huges across 384,000 eggs means a roughly 15% average yield per 48-hour weekend run, not a guaranteed hatch.'
       }
     ],
     proTips: [
@@ -1326,18 +1350,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'RAP Deviation & Manipulation Detector',
-      details: 'Manipulation Score = (CurrentRAP - TrueMarketValue) / TrueMarketValue. Items with Manipulation Score > 0.40 and Demand < 4.0 are flagged as kiosk manipulation pump-and-dump targets.',
-      mathSnippet: 'DeviationPercentage = ((RAP - TrueValue) / TrueValue) * 100%'
+      title: 'Sample Plaza RAP Benchmark & Demand Index',
+      details: 'Filters curated sample entries by category (Titanic Pets, Huge Pets, Enchants, Items & Potions — up to 10 items per view), displaying each item’s sample RAP in Gems, 1–10 Demand score, and directional trend (Rising, Stable, Dropping) for offline Plaza comparison.',
+      mathSnippet: 'CategoryIndex = PS99_ITEMS_DATABASE.filter(item => item.category === tab).slice(0, 10)'
     },
     faqs: [
       {
-        question: 'How do scammers manipulate RAP in Pet Simulator 99?',
-        answer: 'Scammers buy an obscure item on an alt account from their own trading booth for billions of gems, inflating the automated RAP calculation to trick unwary traders.'
+        question: 'Are the RAP values shown here pulled live from Roblox Trading Plazas?',
+        answer: 'No. They are sample community market benchmarks designed for quick reference—real in-game RAP changes constantly based on recent booth auctions, so always confirm via the in-game Trading Terminal.'
       },
       {
-        question: 'How often does RAP update in PS99?',
-        answer: 'Big Games updates RAP every few hours based on recent trading booth transactions across public trading plazas.'
+        question: 'How do scammers manipulate RAP in Pet Simulator 99?',
+        answer: 'Scammers list a rare or low-demand item in an alt account’s booth and buy it themselves for billions of gems, artificially spiking the recent average price until other traders realize liquidity demand is low.'
+      },
+      {
+        question: 'Why does the tracker show Demand (1–10) next to RAP?',
+        answer: 'Demand reflects how fast an item sells at market price—high-demand staples like Chest Mimic (10/10) or Huge Happy Rock (7.5/10) are far safer to hold than low-demand items with volatile RAP.'
+      },
+      {
+        question: 'Which categories can I browse and export from the tracker?',
+        answer: 'You can switch between Titanic Pets, Huge Pets, Enchants, and Items & Potions and click Copy RAP Manifest to copy all visible rows to your clipboard for Discord trading checks.'
       }
     ],
     proTips: [
@@ -1374,18 +1406,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Clan Battle Member Quota Formula',
-      details: 'Quota Per Member = (TargetPoints - CurrentPoints) / ActiveMembers. Daily Target = QuotaPerMember / DaysRemaining.',
-      mathSnippet: 'DailyMemberQuota = Math.ceil((TargetPoints - CurrentPoints) / (Members * DaysRemaining))'
+      title: 'Clan Battle Member Quota & Grind Pace Formula',
+      details: 'Points Needed = max(0, TargetPoints - CurrentPoints); Member Quota = ceil(Points Needed / ActiveMembers); Daily Quota = ceil((Points Needed / DaysRemaining) / ActiveMembers). Hourly rate defaults to 45k (Chest Mimic), 30k (Boss Arena), or 18k (Last Zone), multiplied by 1.5× when VIP & Super Drops are enabled.',
+      mathSnippet: 'MemberQuota = ceil((Target - Current) / Members) | GrindHours = MemberQuota / (MethodRate * PassMult)'
     },
     faqs: [
       {
-        question: 'What rewards do Top 10 clans receive in PS99 Clan Battles?',
-        answer: 'Top 10 clans receive exclusive Clan Battle Huge pets, huge diamond payouts, and special clan booth trophies.'
+        question: 'How much do VIP & Super Drops change Clan Battle grind hours?',
+        answer: 'Enabling VIP & Super Drops applies a 1.5× multiplier to your hourly point benchmark—lifting Chest Mimic farming from 45,000 pts/hr to 67,500 pts/hr and cutting quota hours by one-third.'
       },
       {
-        question: 'What is the fastest way to earn Clan Battle points?',
-        answer: 'Farming the final zone with Chest Mimic and Boss Chest enchants while running speed potions yields the highest points per hour.'
+        question: 'Are the hourly point rates guaranteed for every Clan Battle event?',
+        answer: 'No. Hourly rates (45k Chest Mimic, 30k Boss Arena, 18k Last Zone) are community benchmarks that vary depending on the current Clan Battle’s specific objective, pet team strength, and zone buffs.'
+      },
+      {
+        question: 'How does having fewer than 50 active members affect quotas?',
+        answer: 'Total remaining points divide strictly by the active member count—dropping from 50 to 40 active contributors raises each remaining player’s quota by 25%.'
+      },
+      {
+        question: 'What presets are built into the Target Rank Tier dropdown?',
+        answer: 'Selecting #1 Global sets 15,000,000 goal points, Top 10 sets 5,000,000, Top 50 sets 2,000,000, and Top 100 sets 800,000—all customizable in the Target Goal Points box.'
       }
     ],
     proTips: [
@@ -2384,14 +2424,14 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       overview: 'Optimize scrap selling strategy in Lethal Company across deadline days to avoid getting ejected into space.',
       steps: [
         { title: 'Enter Quota & Ship Scrap', description: 'Input your target Quota ($130 to $2200+) and total unsold ship scrap value.' },
-        { title: 'Select Current Day', description: 'Choose Current Day (Day 1 = 30%, Day 2 = 57%, Day 3 = 77%, Deadline Day = 100% buying rate).' },
+        { title: 'Select Current Day', description: 'Choose Current Day (Day 1 = 30%, Day 2 = 53%, Day 3 = 77%, Deadline Day = 100% buying rate).' },
         { title: 'Add Store Equipment Budget', description: 'Optionally add Pro-Flashlights, Teleporters, Inverse Teleporters, or Jetpacks to your purchasing list.' },
         { title: 'View Company Directive', description: 'Instantly view exact scrap needed to sell today vs how much scrap to hoard for next quota cycle.' }
       ]
     },
     formulaExplained: {
       title: 'Lethal Company Buying Rate & Overtime Formula',
-      details: 'Buying Rate: Day 1 (30%), Day 2 (57%), Day 3 (77%), Deadline Day (100%). Overtime Cash Bonus = (Excess Cash Sold) / 5 + (Days Left * 15). Worked Examples: 1. Target $500 Quota on Day 1 (30% rate): Need to sell $500 / 0.30 = $1,667 gross scrap. 2. Deadline Day (100% rate): Target $500 with $700 scrap. Sell $500, save $200 scrap on ship. 3. Overtime: Sell $600 on Target $500 (Deadline): Excess $100 -> Bonus = $100 / 5 = $20 cash.',
+      details: 'Buying Rate: Day 1 (30%), Day 2 (53%), Day 3 (77%), Deadline Day (100%). Overtime Cash Bonus = (Excess Cash Sold) / 5 + (Days Left * 15). Worked Examples: 1. Target $500 Quota on Day 1 (30% rate): Need to sell $500 / 0.30 = $1,667 gross scrap. 2. Deadline Day (100% rate): Target $500 with $700 scrap. Sell $500, save $200 scrap on ship. 3. Overtime: Sell $600 on Target $500 (Deadline): Excess $100 -> Bonus = $100 / 5 = $20 cash.',
       mathSnippet: 'ScrapNeededToday = Ceil((Quota - Fulfilled + ItemBudget) / BuyingRatePercentage)'
     },
     faqs: [
@@ -2422,7 +2462,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     categoryId: 'calculators',
     icon: 'TrendingUp',
     shortDescription: 'Calculate Company buying rates (30% to 100%), overtime bonus formulas, and deadline day scrap holdback optimization.',
-    description: 'Lethal Company Quota Profit Margin Matrix. Calculate exact scrap sales across Company buying rate tiers (Day 1: 30%, Day 2: 57%, Day 3: 77%, Deadline Day: 100%). Computes overtime cash bonuses using the official (ExcessScrap / 5) + 15 formula, and recommends exact scrap holdback amounts for future quota cycles.',
+    description: 'Lethal Company Quota Profit Margin Matrix. Calculate exact scrap sales across Company buying rate tiers (Day 1: 30%, Day 2: 53%, Day 3: 77%, Deadline Day: 100%). Computes overtime cash bonuses using the official (ExcessScrap / 5) + 15 formula, and recommends exact scrap holdback amounts for future quota cycles.',
     badge: 'Quota Matrix',
     rating: 4.98,
     reviewsCount: 380,
@@ -2438,7 +2478,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       steps: [
         { title: 'Set Current Quota Target', description: 'Enter required quota cash target and fulfilled cash amount.' },
         { title: 'Input Ship Scrap Value', description: 'Enter total value of unsold scrap on your ship.' },
-        { title: 'Select Selling Day', description: 'Choose Day 1 (30%), Day 2 (57%), Day 3 (77%), or Deadline Day 0 (100%).' },
+        { title: 'Select Selling Day', description: 'Choose Day 1 (30%), Day 2 (53%), Day 3 (77%), or Deadline Day 0 (100%).' },
         { title: 'Review Overtime & Holdback', description: 'View calculated overtime cash bonus and recommended scrap to hoard for next quota.' }
       ]
     },
@@ -2458,7 +2498,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       },
       {
         question: 'What is the Company buying rate schedule across days?',
-        answer: 'Buying rates scale from 30% on Day 1, 57% on Day 2, 77% on Day 3, up to 100% on Deadline Day.'
+        answer: 'Buying rates scale from 30% on Day 1, 53% on Day 2, 77% on Day 3, up to 100% on Deadline Day.'
       }
     ],
     proTips: [

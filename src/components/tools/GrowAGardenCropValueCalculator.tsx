@@ -124,15 +124,23 @@ export default function GrowAGardenCropValueCalculator() {
         <div className="lg:col-span-7 space-y-6">
           {/* 1. Crop Selection */}
           <div className="space-y-3 bg-[#070b19] border border-indigo-950 p-5 rounded-2xl">
-            <label className="text-xs font-mono font-bold uppercase text-slate-300 tracking-wider block">
-              1. Select Crop / Preset
-            </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-xs font-mono font-bold uppercase text-slate-300 tracking-wider block">
+                1. Select Crop / Preset
+              </label>
+              <span className="text-[10px] font-mono text-slate-400">
+                Wiki average baselines · use Custom for exact checks
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {CROP_PRESETS.map(c => (
                 <button
                   key={c.id}
                   type="button"
-                  onClick={() => setSelectedCropId(c.id)}
+                  onClick={() => {
+                    setSelectedCropId(c.id);
+                    setActualWeight(c.baseWeight);
+                  }}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     selectedCropId === c.id
                       ? 'bg-emerald-600/20 border-emerald-500 text-white font-bold shadow-md'
@@ -141,7 +149,7 @@ export default function GrowAGardenCropValueCalculator() {
                 >
                   <div className="text-xs font-bold">{c.name}</div>
                   <div className="text-[11px] font-mono text-emerald-400 mt-0.5">
-                    {c.baseValue} Sheckles • {c.baseWeight} kg
+                    {c.baseValue.toLocaleString()} Sheckles • {c.baseWeight} kg
                   </div>
                 </button>
               ))}

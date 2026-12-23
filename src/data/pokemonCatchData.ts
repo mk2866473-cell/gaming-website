@@ -68,8 +68,8 @@ export const POKE_BALL_OPTIONS: PokeBallMeta[] = [
   { id: 'dusk-ball', name: 'Dusk Ball', baseRateSummary: '3× / 1×', conditionSummary: '3× at night or in caves; 1× otherwise' },
   { id: 'net-ball', name: 'Net Ball', baseRateSummary: '3.5× / 1×', conditionSummary: '3.5× on Water- or Bug-type targets; 1× otherwise' },
   { id: 'repeat-ball', name: 'Repeat Ball', baseRateSummary: '3.5× / 1×', conditionSummary: '3.5× if species is already registered; 1× otherwise' },
-  { id: 'timer-ball', name: 'Timer Ball', baseRateSummary: '1×–4×', conditionSummary: 'min(1 + 0.3 × turns passed, 4)' },
-  { id: 'nest-ball', name: 'Nest Ball', baseRateSummary: '1×–3.9×', conditionSummary: 'max(1, (40 − target level) / 10) for Lv ≤ 30' },
+  { id: 'timer-ball', name: 'Timer Ball', baseRateSummary: '1×–4×', conditionSummary: 'min(1 + 0.3 × turns passed, 4) (cap 4× at 10+)' },
+  { id: 'nest-ball', name: 'Nest Ball', baseRateSummary: '1×–4×', conditionSummary: 'max(1, (41 − target level) / 10) for Lv ≤ 29 (Gen 6–9)' },
   { id: 'dive-ball', name: 'Dive Ball', baseRateSummary: '3.5× / 1×', conditionSummary: '3.5× when encountering on/in water; 1× otherwise' },
   { id: 'luxury-ball', name: 'Luxury Ball', baseRateSummary: '1×', conditionSummary: 'Standard 1× multiplier (boosts friendship gain)' },
   { id: 'heal-ball', name: 'Heal Ball', baseRateSummary: '1×', conditionSummary: 'Standard 1× multiplier (heals on capture)' },
@@ -154,15 +154,15 @@ export function clampInt(value: number, min: number, max: number): number {
 
 export function getHeavyBallDelta(weightKg: number): number {
   const safeWeight = Number.isFinite(weightKg) ? Math.max(0, weightKg) : 0;
-  if (safeWeight < 99.9) return -20;
-  if (safeWeight < 204.8) return 0;
-  if (safeWeight < 307.2) return 20;
+  if (safeWeight < 100) return -20;
+  if (safeWeight < 200) return 0;
+  if (safeWeight < 300) return 20;
   return 30;
 }
 
 export function getBallBonus(input: CatchCalculatorInput): number {
   const level = clampInt(input.targetLevel, 1, 100);
-  const turns = Math.max(1, clampInt(input.turnsPassed, 1, 999));
+  const turns = Math.max(0, clampInt(input.turnsPassed, 0, 999));
 
   switch (input.ballId) {
     case 'poke-ball':
@@ -189,7 +189,7 @@ export function getBallBonus(input: CatchCalculatorInput): number {
     case 'timer-ball':
       return Math.min(1 + 0.3 * turns, 4);
     case 'nest-ball':
-      return level <= 30 ? Math.max(1, (40 - level) / 10) : 1;
+      return level <= 29 ? Math.max(1, (41 - level) / 10) : 1;
     case 'dive-ball':
       return input.isInWater ? 3.5 : 1;
     case 'level-ball':
