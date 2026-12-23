@@ -14,7 +14,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     categoryId: 'trackers',
     icon: 'Zap',
     shortDescription: 'Estimate network round-trip time (RTT), server tickrate interpolation, and client-to-server input lag.',
-    description: 'Calculates total end-to-end gaming input delay in milliseconds (ms) across display refresh rate (60Hz to 360Hz), USB polling rate (1000Hz to 8000Hz), render buffer, and network ping.',
+    description: 'Estimate realistic network round-trip ping between your PC and a game server from physical route distance, ISP medium, and local Ethernet vs. Wi-Fi setup. Instead of guessing what ping another region will give—or confusing local monitor lag with network delay—this physics-grounded model applies the speed of light in optical silica fiber (~200,000 km/s) plus typical equipment overhead to return a minimum theoretical floor, expected ping range, and gaming verdict.',
     badge: 'Pro Latency',
     rating: 4.95,
     reviewsCount: 310,
@@ -25,23 +25,37 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Network Ping & Input Delay Latency Estimator',
     canonicalPath: '/tools/ping-latency-estimator',
     howToGuide: {
-      overview: 'Enter your monitor refresh rate, mouse polling rate, and server ping to compute total system latency.',
+      overview: 'Enter server distance in km or miles (or choose a city-pair preset), select your ISP connection type, and toggle Wired Ethernet vs. Wi-Fi.',
       steps: [
-        { title: 'Hardware Specs', description: 'Enter monitor Hz and mouse polling rate.' },
-        { title: 'Server Ping', description: 'Enter average in-game ping in milliseconds.' }
+        { title: 'Distance to Game Server', description: 'Type your approximate route distance (1–40,000 km) or click a preset like New York ↔ Chicago or London ↔ Frankfurt.' },
+        { title: 'ISP Connection Medium', description: 'Choose Fiber (+2–5 ms), Cable (+5–15 ms), DSL (+10–25 ms), 5G (+15–30 ms), 4G LTE (+30–60 ms), or GEO Satellite (+500–700 ms).' },
+        { title: 'Ethernet vs. Wi-Fi', description: 'Keep Wired Ethernet (0 ms) for stable routing or toggle Wi-Fi (+3–10 ms) to see wireless contention overhead.' }
       ]
     },
     formulaExplained: {
-      title: 'End-to-End Latency Chain',
-      details: 'Total Latency = PeripheralDelay + FrameTime + RenderQueueDelay + (Ping / 2) + TickrateDelay. Worked Examples: 1. Low Latency: 144Hz monitor (6.9ms), 1000Hz mouse (1ms), 20ms Ping. Total delay approx 18ms. 2. High Latency: 60Hz monitor (16.7ms), 125Hz mouse (8ms), 80ms Ping. Total delay approx 65ms.',
-      mathSnippet: 'TotalDelayMs = (1000 / PollingRate) + (1000 / RefreshHz) + (Ping / 2)'
+      title: 'Optical Fiber Propagation & Last-Mile Overhead',
+      details: 'Light travels through silica telecom fiber at roughly 200,000 km/s (refractive index ~1.5). Because a ping packet travels to the server and back (2 × distance), the physical minimum round-trip floor equals Distance (km) ÷ 100 ms. Adding your ISP modulation range and optional Wi-Fi airwave delay (+3–10 ms) yields your realistic ping window and verdict tier.',
+      mathSnippet: 'MinPingMs = DistanceKm / 100 | RealisticRange = MinPingMs + IspOverhead + WifiOverhead'
     },
     faqs: [
-      { question: 'How much delay does a 144Hz monitor save over 60Hz?', answer: 'A 144Hz monitor reduces frame display latency from 16.67ms down to 6.94ms, saving ~9.73ms per frame.' },
-      { question: 'What is the best polling rate for gaming mice?', answer: '1000Hz is the standard for competitive play, providing 1ms reports. Higher rates like 4000Hz or 8000Hz reduce this to 0.25ms or 0.125ms respectively, but require more CPU power.' },
-      { question: 'Why does ping affect input delay?', answer: 'While mouse-to-monitor delay is local, actions like shooting or ability usage must be confirmed by the server. Higher ping increases the time between your click and the server registering the action.' }
+      {
+        question: 'Why is minimum ping roughly 1 ms per 100 km of server distance?',
+        answer: 'Telecom fiber slows light to ~200,000 km/s (200 km/ms). A round trip travels 2 × Distance, so 2 × 100 km ÷ 200 km/ms = 1.0 ms theoretical round-trip time.'
+      },
+      {
+        question: 'What ping ranges correspond to Esports-Ready, Good, Playable, and Rough?',
+        answer: 'The estimator rates average realistic ping under 30 ms as Esports-Ready, 30–59 ms as Good, 60–99 ms as Playable, and 100 ms or higher as Rough.'
+      },
+      {
+        question: 'Why does real in-game ping sometimes exceed the fiber estimate?',
+        answer: 'Subsea cables and ISP peering rarely follow a straight great-circle line; indirect routing paths, congested evening nodes, or packet loss add extra milliseconds beyond straight-line distance.'
+      },
+      {
+        question: 'How much does switching from Wi-Fi to Ethernet save here?',
+        answer: 'Removing Wi-Fi airwave contention eliminates the modeled +3 to +10 ms local wireless overhead and avoids wireless jitter spikes during competitive matches.'
+      }
     ],
-    proTips: ['Enabling NVIDIA Reflex or AMD Anti-Lag cuts render queue latency by up to 50% without dropping graphics fidelity.'],
+    proTips: ['If your actual in-game ping sits 20+ ms above the Fiber + Wired estimate for that city distance, your ISP is likely using an indirect peering route.'],
     relatedToolIds: ['reaction-time-benchmark', 'universal-mouse-sensitivity-converter']
   },
   {
@@ -52,7 +66,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     categoryId: 'converters',
     icon: 'Compass',
     shortDescription: 'Calculate custom gaming resolutions (1440x1080, 1080x1080), aspect ratios (4:3, 16:9, 16:10, 21:9), and DPI scaling.',
-    description: 'Calculates true aspect ratios, custom stretched resolutions, pixel density (PPI), and rendering load comparison relative to baseline 1080p.',
+    description: 'Analyze any display resolution’s simplified aspect ratio, megapixel render load, diagonal pixel density (PPI), and competitive stretched equivalents in one view. Enter pixel width, pixel height, and optional monitor diagonal inches to check exact 4:3, 5:4, 16:10, and 1:1 stretched resolutions that keep native vertical sharpness while widening targets and trimming GPU pixel load.',
     rating: 4.91,
     reviewsCount: 190,
     userCount: '12.8K',
@@ -62,23 +76,37 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Gaming Resolution & Pixel Scaler Calculator',
     canonicalPath: '/tools/gamer-aspect-ratio-calculator',
     howToGuide: {
-      overview: 'Enter custom horizontal width or aspect ratio to calculate native matching height.',
+      overview: 'Input any horizontal and vertical pixel dimensions plus optional diagonal screen size to compute simplified aspect ratio, PPI, and stretched widths.',
       steps: [
-        { title: 'Aspect Ratio', description: 'Select 4:3, 16:10, 16:9, or 21:9.' },
-        { title: 'Width or Height', description: 'Enter desired horizontal pixel width (e.g. 1440).' }
+        { title: 'Width & Height Pixels', description: 'Type custom dimensions (such as 2560 × 1440 or 1440 × 1080) or pick a Standard, Stretched, or Ultrawide preset.' },
+        { title: 'Diagonal Inches (Optional)', description: 'Enter monitor size (e.g., 24", 24.5", 27", 34") to compute Pixels Per Inch (PPI) and millimeter dot pitch.' },
+        { title: 'Inspect Stretched Targets', description: 'Review custom 4:3, 5:4, 16:10, and 1:1 widths matched to your native vertical pixel height.' }
       ]
     },
     formulaExplained: {
-      title: 'Aspect Ratio Geometry',
-      details: 'Resolution height = Width / (RatioWidth / RatioHeight). 1440 width in 4:3 = 1080 height. Worked Examples: 1. 1080p Stretched: 1440 width in 4:3 gives 1080 height. 2. 1440p Stretched: 1920 width in 4:3 gives 1440 height.',
-      mathSnippet: 'CalculatedHeight = (Width * RatioHeight) / RatioWidth'
+      title: 'GCD Aspect Simplification, Stretched Width & Diagonal PPI',
+      details: 'Dividing Width and Height by their Greatest Common Divisor reduces any resolution to lowest whole-number aspect terms (normalizing 8:5 to 16:10). Diagonal PPI applies the Pythagorean theorem across pixel dimensions divided by diagonal screen inches, while the Stretched Helper locks your vertical height H and computes round(H × TargetW ÷ TargetH) alongside pixel reduction % and horizontal stretch factor.',
+      mathSnippet: 'Ratio = (W/gcd):(H/gcd) | StretchedW = round(H × TargetW / TargetH) | PPI = √(W² + H²) / DiagonalIn'
     },
     faqs: [
-      { question: 'What is the most popular stretched resolution in CS2?', answer: '1280x960 (4:3 stretched) is used by over 60% of professional Counter-Strike 2 players.' },
-      { question: 'What is "PPI" and why does it matter?', answer: 'Pixels Per Inch (PPI) measures the sharpness of your display. Higher resolutions on smaller screens result in higher PPI and a clearer image.' },
-      { question: 'Does 4:3 stretched lower my FPS?', answer: 'Usually, yes! Because you are rendering fewer total pixels than 16:9 (e.g. 1280x960 vs 1920x1080), your GPU load is lower, leading to higher frames per second.' }
+      {
+        question: 'Why does 1440×1080 look crisper than 1280×960 for 4:3 stretched on a 1080p monitor?',
+        answer: '1440×1080 keeps all 1,080 vertical pixel rows at a 1:1 vertical match with your panel (requiring only horizontal scaling), whereas 1280×960 must upscale vertically as well.'
+      },
+      {
+        question: 'How does 4:3 stretched actually widen targets and reduce GPU load?',
+        answer: 'Scaling a 4:3 frame to fill a 16:9 screen stretches horizontal geometry by 1.33× (+33% width) while rendering 25% fewer total pixels at matching vertical height.'
+      },
+      {
+        question: 'Why does 3440×1440 simplify to 43:18 instead of exact 21:9?',
+        answer: '21:9 is a commercial marketing label; 3440 and 1440 have a GCD of 80, reducing mathematically to 43:18 (2.39:1), just as 2560×1080 reduces to 64:27 (2.37:1).'
+      },
+      {
+        question: 'What PPI difference do you get moving from 24-inch 1080p to 27-inch 1440p?',
+        answer: '24-inch 1920×1080 delivers 91.8 PPI (0.2767 mm dot pitch), while 27-inch 2560×1440 rises to 108.8 PPI (0.2335 mm dot pitch) for sharper distant silhouettes.'
+      }
     ],
-    proTips: ['1440x1080 is a popular custom 4:3 resolution because it maintains vertical 1080p sharpness while stretching horizontally.'],
+    proTips: ['Pair 1920×1440 on 1440p monitors or 1440×1080 on 1080p monitors to keep vertical crispness intact while testing 4:3 stretched.'],
     relatedToolIds: ['fov-aspect-ratio-calculator', 'universal-mouse-sensitivity-converter']
   },
   {
@@ -448,25 +476,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Helldivers 2 DPS & TTK Formulas',
-      details: 'Burst DPS = (Damage * RPM) / 60. Mag Dump Time = (MagSize / RPM) * 60. Sustained DPS = (Damage * MagSize) / (MagDumpTime + ReloadTime). TTK vs Bile Titan = ((ShotsNeeded - 1) / (RPM / 60)) + (ReloadsNeeded * ReloadTime). Worked Examples: 1. Sickle: (55 * 750) / 60 = 687.5 Burst DPS. 2. Breaker: (330 * 300) / 60 = 1,650 Burst DPS. Titan (2.5k HP) with Breaker: ~7.5s TTK.',
+      details: 'Burst DPS = Math.round((Damage * EffectiveRPM) / 60). Mag Dump Time = (MagSize / EffectiveRPM) * 60. Sustained DPS = Math.round((Damage * MagSize) / (MagDumpTime + ReloadTime)). Against the 2,500 HP Bile Titan underbelly or 750 HP Hulk eye, Shots = Math.ceil(WeakspotHP / Damage) and TTK = ((Shots - 1) / (EffectiveRPM / 60)) + (Reloads * ReloadTime). Worked Example: SG-225 Breaker (320 dmg, 300 RPM, 13 mag, 2.7s reload) hits 1,600 Burst DPS, 785 Sustained DPS, and 1.4s Titan Belly TTK.',
       mathSnippet: 'BurstDPS = (Damage * RPM) / 60\nSustainedDPS = TotalMagDamage / (MagDumpTime + ReloadTime)\nTTK_Titan = TimeToFireShots + ReloadDelays'
     },
     faqs: [
       {
-        question: 'Which weapon has the highest burst DPS in Helldivers 2?',
-        answer: 'The SG-225 Breaker deals the highest point-blank burst DPS in the primary category with 400 damage per shot at 300 RPM, delivering 2,000 Burst DPS.'
+        question: 'Which primary weapon has the highest burst DPS in Helldivers 2?',
+        answer: 'The SG-225 Breaker leads standard primary weapons in close-range Burst DPS inside the calculator with 320 damage per shot at 300 RPM, producing 1,600 Burst DPS and 785 Sustained DPS across its 2.60-second magazine dump and 2.7-second reload cycle.'
       },
       {
-        question: 'How fast can weapons kill a Bile Titan?',
-        answer: 'Against a Bile Titan\'s 2,500 HP vulnerable underbelly and flesh sack, the SG-225 Breaker achieves an approximate 8.5-second Time to Kill point-blank, while the LAS-16 Sickle achieves a sustained TTK of ~14.2 seconds.'
+        question: 'How fast can primary weapons destroy a Bile Titan underbelly or Hulk eye?',
+        answer: 'Targeting the Bile Titan\'s 2,500 HP fleshy underbelly sacs, the SG-225 Breaker needs 8 point-blank shots (1.4s TTK) while the LAS-16 Sickle needs 46 shots (3.6s TTK). Against a 750 HP Hulk eye visor, the Sickle scores 14 hits in 1.0s.'
       },
       {
         question: 'Is the LAS-16 Sickle better than the SG-225 Breaker?',
-        answer: 'The Breaker wins in raw burst DPS (2,000 vs 687 DPS) for sudden close-quarters ambushes, but the Sickle dominates in sustained combat due to its 750 RPM, near-zero recoil (15 vs 50), and infinite heat sink ammo.'
+        answer: 'The Breaker dominates sudden close-quarters bursts (1,600 vs 688 Burst DPS), whereas the Sickle excels in sustained medium-range fights thanks to 750 RPM, 550 Sustained DPS, 15 mrad spread, 85 ergonomics, and unlimited heat-sink cooling.'
       },
       {
-        question: 'How does weapon handling and ergonomics affect gameplay?',
-        answer: 'Higher ergonomics (such as the Sickle at 85 and Scythe at 90) allow your crosshairs and first-person optic sight to snap onto target instantly, whereas heavy weapons like the Eruptor (30 ergonomics) suffer from slow rotational drag.'
+        question: 'How do fire mode toggles and ergonomics affect calculator results?',
+        answer: 'Switching from Auto to Burst scales effective RPM by 0.85x and Single-fire scales by 0.60x (capped at 300 RPM), lowering both Burst DPS and recoil drift. Higher ergonomics (Sickle 85 vs Eruptor 30) translates to faster crosshair snap speed during target transitions.'
       }
     ],
     proTips: [
@@ -505,25 +533,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Galactic War Liberation & Decay Math',
-      details: 'Net Hourly Liberation = (Active Players * 0.0001%) - Planet Decay Rate. Time to 100% = (100 - Current Liberation %) / Net Hourly Rate. Worked Examples: 1. Malevelon Creek: 50k Players (5%/hr) - 1.5% Decay = 3.5%/hr gain. Remaining 20% takes 5.7 hours. 2. Low pop: 10k Players (1%/hr) - 1.5% Decay = -0.5%/hr (Losing ground).',
-      mathSnippet: 'PlayerRatePerHour = TotalPlayers * 0.0001\nNetRatePerHour = PlayerRatePerHour - DecayRatePerHour\nHoursToLiberate = (100 - CurrentPercent) / NetRatePerHour'
+      details: 'Hourly Player Gain = Active Players * 0.0004%. Net Hourly Liberation = Hourly Player Gain - Planet Decay Rate. Time to 100% = (100 - Current Liberation %) / Net Hourly Liberation. Worked Example: Heeth at 45.5% with 18,450 Helldivers generates 7.38%/hr gain minus 0.50%/hr decay = 6.88%/hr net, finishing the remaining 54.5% in 7.9 hours.',
+      mathSnippet: 'PlayerRatePerHour = TotalPlayers * 0.0004\nNetRatePerHour = PlayerRatePerHour - DecayRatePerHour\nHoursToLiberate = (100 - CurrentPercent) / NetRatePerHour'
     },
     faqs: [
       {
         question: 'How does planet decay rate work in Helldivers 2?',
-        answer: 'Game Master Joel and enemy faction forces exert a passive hourly decay (typically between -0.5% and -2.0% per hour). Helldivers must collectively clear enough operations to outpace this decay rate to gain ground.'
+        answer: 'Enemy factions apply a steady hourly defense decay (ranging from 0.5%/hr on Heeth up to 1.5%/hr on Hellmire and Charbal VII in the baseline warfront model). Helldiver squads must generate more hourly liberation than this decay rate to move the bar upward.'
       },
       {
         question: 'How many players are needed to liberate Malevelon Creek?',
-        answer: 'With a -0.5%/hr decay rate, approximately 5,000 active Helldivers are needed just to halt enemy advance. With 12,500+ active Helldivers, the planet gains ~0.75% liberation per hour, liberating the Creek in approximately 73 hours.'
+        answer: 'At a 1.0%/hr enemy decay rate, 2,500 Helldivers break even (2,500 * 0.0004 = 1.00%/hr). At the baseline 22,100 Helldivers, Malevelon Creek gains 8.84%/hr gross and 7.84%/hr net, liberating the remaining 37.6% in roughly 4.8 hours.'
       },
       {
-        question: 'What happens when a Major Order expires?',
-        answer: 'If the community meets the target quota before the countdown reaches zero, all active players receive the medal bounty (typically 45–55 Medals). If the timer runs out without meeting requirements, Super Earth suffers tactical setbacks or loses frontier sectors.'
+        question: 'What happens when a Major Order countdown expires?',
+        answer: 'If the community secures all Major Order objectives before the timer hits zero, all active players receive the Medal reward (such as +55 Medals). If the deadline expires incomplete, the faction holds or expands its contested frontier sectors.'
       },
       {
-        question: 'Why does planet liberation progress drop overnight?',
-        answer: 'When player counts drop during off-peak timezone hours, the total player contribution rate falls below the enemy decay rate, causing net progress to reverse.'
+        question: 'Why do low-population planets lose liberation progress?',
+        answer: 'When active Helldivers drop below the decay break-even threshold—such as Charbal VII with 1,200 divers generating 0.48%/hr against a 1.50%/hr Automaton decay—the net rate turns negative (-1.02%/hr) and liberation ticks backward.'
       }
     ],
     proTips: [
@@ -561,26 +589,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Sample Deficit & Hourly Farm Yield Formula',
-      details: 'Deficit = Target_Ship_Cost - Current_Owned. Missions Needed = Deficit / (Difficulty_Cap * Map_Modifier * Team_Efficiency). Hourly Yield = (Sample_Yield / Mission_Minutes) * 60. Worked Examples: 1. Super Deficit (15): Diff 7 (5/run). Efficiency 80% (4/run). Needs 4 missions (~1.5 hours). 2. Rare Deficit (200): Diff 7 (30/run). Needs ~7 missions.',
-      mathSnippet: 'MissionsNeeded = Math.ceil(SampleDeficit / EffectiveYieldPerMission)\nHoursRemaining = (MissionsNeeded * AvgMissionMinutes) / 60\nDaysToMax = Math.ceil(HoursRemaining / DailyHours)'
+      title: 'Sample Deficit & Diff 7 Farm Quota Formula',
+      details: 'Remaining Cost = Sum of unpurchased module sample costs across the 15-module catalog. Needed Deficit = Math.max(0, Remaining Cost - Owned Samples). Missions Needed = Math.max(ceil(Common/18), ceil(Rare/8), ceil(Super/3)) based on 30-minute Difficulty 7 farm runs, and Farm Hours = (MaxMissions * 30) / 60.',
+      mathSnippet: 'NeededDeficit = Math.max(0, RemainingCost - OwnedSamples)\nMaxMissions = Math.max(ceil(Common/18), ceil(Rare/8), ceil(Super/3))\nHoursNeeded = (MaxMissions * 30 / 60).toFixed(1)'
     },
     faqs: [
       {
-        question: 'What difficulty do Super Samples start spawning in Helldivers 2?',
-        answer: 'Super Uranium Samples (Pink/Fuchsia) begin spawning exclusively on Difficulty 6 (Extreme) with 3 samples, Difficulty 7 (Suicide) with 5 samples, Difficulty 8 (Impossible) with 6 samples, and Difficulty 9 (Helldive) with 7 samples.'
+        question: 'What farming baseline does the sample calculator use per Difficulty 7 run?',
+        answer: 'The planner models Difficulty 7 Suicide Mission farming at 18 Common Samples, 8 Rare Samples, and 3 Super Samples per 30-minute extraction, using your highest deficit ratio to estimate missions and total hours.'
       },
       {
-        question: 'What is the fastest way to farm Rare Samples in Helldivers 2?',
-        answer: 'The fastest method is running Difficulty 7 (Suicide Mission) Search & Destroy Bug missions with a 4-diver squad. Splitting up to hit heavy nests and radar dishes while extracting in ~15 minutes yields approximately 60 Rare and 120 Common samples per hour.'
+        question: 'Which sample type is the biggest bottleneck for ship upgrades?',
+        answer: 'Orange Rare Samples are almost always the limiting bottleneck: with 120 Common, 65 Rare, and 12 Super Samples owned against the default 3-of-15 modules unlocked, you need 111 Diff 7 runs for Rare Samples versus 72 for Common and 33 for Super.'
       },
       {
         question: 'Are extracted samples shared with all squad members?',
-        answer: 'Yes! Samples are 100% duplicated and shared across the entire team upon extraction. If one Helldiver extracts with 7 Super Samples, all 4 players receive 7 Super Samples in their inventory.'
+        answer: 'Yes! Samples are 100% duplicated and shared across the entire team upon extraction. If one Helldiver extracts with 3 Super Samples and 18 Common Samples, all 4 players receive the full amount.'
       },
       {
-        question: 'How do you find the Super Sample rock (Cock Rock) easily?',
-        answer: 'Scan the horizon for a tall, smooth, bulbous stone pillar with silvery-white reflective veins running vertically up the rock face. All Super Samples spawn hovering near its base.'
+        question: 'How do you find the Super Sample monolith rock easily?',
+        answer: 'Scan the horizon on Difficulty 6+ maps for a tall, smooth, bulbous stone pillar with silvery-white veins running vertically up its sides; Super Samples hover around its base.'
       }
     ],
     proTips: [
@@ -618,26 +646,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Ship Upgrade Value Scoring Formula',
-      details: 'Value Score (1–10) = (Combat Impact Weight / Sample Cost Weight). Modules granting cooldown reduction (Zero-G, Streamlined) or +1 extra Eagle bomb charge (Expanded Weapons Bay) score 9.5 to 10.0. Worked Examples: 1. Hangar Tier 3: 80 Rare Samples for +1 Eagle charge (Infinite value). 2. Bridge Tier 1: 60 Common for +10% steering (Low combat value).',
-      mathSnippet: 'FleetProgress% = (OwnedModules / 24) * 100\nRemainingCost = Sum(UnownedModuleCosts)\nValueScore = (ImpactFactor / ResourceCostIndex) * 10'
+      title: 'Ship Upgrade Value & Remaining Cost Math',
+      details: 'Fleet Progress % = Math.round((PurchasedModules / 15) * 100). Remaining Module Cost = Sum of Common, Rare, and Super Samples across unchecked modules, minus your owned sample inventory. Modules are ranked 1–15 by meta priority so cooldown and extra-Eagle upgrades surface first.',
+      mathSnippet: 'FleetProgress% = Math.round((OwnedModules / 15) * 100)\nRemainingCost = Sum(UnownedModuleCosts)\nNeededDeficit = Math.max(0, RemainingCost - OwnedSamples)'
     },
     faqs: [
       {
-        question: 'What is the single best ship module to upgrade first in Helldivers 2?',
-        answer: 'Expanded Weapons Bay in the Hangar is widely considered the #1 best module in the game. It grants +1 extra strike per Eagle stratagem rearm, giving you two 500KG bombs and four Airstrikes before rearming.'
+        question: 'What is the single best ship module to prioritize in Helldivers 2?',
+        answer: 'Expanded Weapons Bay (Hangar Tier 3, Meta Rank #5) is the biggest single power spike because it adds +1 Eagle use per rearm—turning Eagle 500KG Bomb into 2 bombs and Eagle Airstrike into 3 strikes before cooldown—after you clear early Tier 1 picks like Donation Access License and Liquid-Ventilated Cockpit.'
       },
       {
-        question: 'Which ship module category should I prioritize first?',
-        answer: 'Prioritize Hangar upgrades first (Liquid-Ventilated Cockpit, Pit Crew Hazard Pay, Expanded Weapons Bay) for maximum cooldown and bomb capacity, followed by Patriotic Administration (Donation Access License and Streamlined Request).'
+        question: 'Which ship module department should I upgrade first?',
+        answer: 'Unlock Tier 1 across Patriotic Administration (Donation Access License, Rank #1), Orbital Cannons (Zero-G Breech Loading, Rank #2), and Hangar Bay (Liquid-Ventilated Cockpit, Rank #3) first, then push Patriotic Tier 3 (Superior Packing Methodology) and Hangar Tier 3.'
       },
       {
-        question: 'What are the total samples needed to max all Tier 1 to 4 ship modules?',
-        answer: 'To purchase all 24 ship modules across all 6 sections, you need approximately 1,840 Common Samples, 1,315 Rare Samples, 210 Super Uranium Samples, and over 240,000 Requisition Slips.'
+        question: 'How many samples are needed for all 15 core Tier 1–3 ship modules?',
+        answer: 'All 15 Tier 1–3 modules across the five tracked ship bays total exactly 1,620 Common Samples, 1,050 Rare Samples, and 110 Super Samples (higher-tier later game expansions add additional costs beyond this core 15-module tracker).'
       },
       {
         question: 'Does Superior Packing Methodology work on all support weapons?',
-        answer: 'Yes! Superior Packing Methodology ensures that a single supply box from the Resupply pod completely refills all magazines and reserve ammo for heavy support weapons like the Autocannon, Recoilless Rifle, and Spear.'
+        answer: 'Yes! Superior Packing Methodology (Patriotic Administration Tier 3, 30 Common / 30 Rare / 5 Super) ensures one Resupply box restores 100% of reserve ammo for heavy support weapons including the Autocannon, Recoilless Rifle, and Spear.'
       }
     ],
     proTips: [
@@ -676,25 +704,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Time to Kill & Armor Deflection Formulas',
-      details: 'Effective Damage = Weapon Damage * Weakspot Multiplier * Armor Penetration Factor. Shots to Kill = Math.ceil(Enemy HP / Effective Damage). Time to Kill (TTK) = ((Shots - 1) / (RPM / 60)) + (Reloads Needed * Reload Time). Worked Examples: 1. Autocannon vs Hulk Eye (1.0x AP): (260 * 1.5) = 390. STK = CEIL(600/390) = 2. 2. Quasar vs Titan Head: (650 * 2.0) = 1300. STK = CEIL(2500/1300) = 2.',
+      details: 'Effective Damage = Math.max(1, WeaponDamage * WeakspotMult * ArmorMult), where ArmorMult is 1.0 if Weapon AP >= Enemy Armor, 0.5 on weakspots of Armor 4+ enemies with AP2+ weapons (or 0.1 ricochet if under-penetrating). Shots = Math.ceil(EnemyHP / EffectiveDamage) and TTK = ((Shots - 1) / (RPM / 60)) + (Reloads * ReloadTime).',
       mathSnippet: 'EffectiveDamage = BaseDamage * WeakspotMultiplier * ArmorFactor\nShotsToKill = Math.ceil(EnemyHP / EffectiveDamage)\nTTK_Seconds = ((ShotsToKill - 1) / (RPM / 60)) + (Reloads * ReloadTime)'
     },
     faqs: [
       {
         question: 'How many shots does it take to kill a Bile Titan in Helldivers 2?',
-        answer: 'Targeting the Bile Titan\'s forehead weakspot with an Anti-Tank weapon (Quasar Cannon or EAT-17) takes 1 to 2 direct hits. With primary weapons like the SG-225 Breaker or PLAS-1 Scorcher targeting the underbelly fleshy sacs, it requires approximately 15 to 24 shots (~2.1 to 4.5 seconds).'
+        answer: 'Against the Bile Titan (3,500 HP, Armor 5, 2.0x weakspot multiplier), the LAS-99 Quasar Cannon (2,000 damage, AP4) deals 2,000 effective weakspot damage and kills in 2 shots (10.00s TTK including the 5s cooldown). Under-penetrating light primaries ricochet at 10% armor factor.'
       },
       {
-        question: 'How does armor penetration affect Time to Kill?',
-        answer: 'If your weapon\'s AP tier is lower than the enemy armor class, bullets ricochet dealing only 10% damage. Matching armor deals 50% damage (white hit marker), while exceeding armor deals 100% full damage (red hit marker).'
+        question: 'How does armor penetration affect Time to Kill in this calculator?',
+        answer: 'When Weapon AP meets or exceeds Enemy Armor, shots deal 100% damage (full penetration). When targeting a weakspot on Heavy Armor (4+) with AP2+ weapons, shots deal 50% partial damage; otherwise under-penetrating hits ricochet at 10% damage, multiplying shots and reloads needed.'
       },
       {
-        question: 'What is the fastest primary weapon to kill an Automaton Devastator?',
-        answer: 'The SG-8S Slugger and R-36 Eruptor can 1-shot kill Devastators instantly on their 150 HP head weakspot (0.00s TTK). The PLAS-1 Scorcher takes 2 shots (~0.30s TTK).'
+        question: 'How fast can you kill a Charger compared across AP1 and AP2 weapons?',
+        answer: 'Against a Charger (1,200 HP, Armor 4, 1.5x weakspot), the light-AP SG-225 Breaker ricochets at 48 effective damage per shot, requiring 25 shots and 1 reload (7.50s TTK). Switching to the AP2 JAR-5 Dominator jumps to 206.25 damage/shot, killing in 6 shots (1.20s TTK).'
       },
       {
-        question: 'Can you kill a Charger from the front with a primary weapon?',
-        answer: 'Only weapons with explosive or heavy penetrative properties (like the PLAS-1 Scorcher or JAR-5 Dominator) can damage Chargers from the front. Standard light AP rifles will ricochet off its heavy front leg armor unless you strip the armor first or flank the glowing green rear tail.'
+        question: 'Why does Helldive scaling or moving target accuracy increase TTK?',
+        answer: 'Unlike weakspot body math at 100% accuracy, missing weakspots removes the 1.5x–3.0x critical bonus and heavy recoil or suppression adds extra reloads to real combat TTK.'
       }
     ],
     proTips: [
@@ -733,7 +761,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Level Progress & Mission Grind Formulas',
-      details: 'Levels Left = Stratagem Unlock Level - Current Helldiver Level. XP Needed = Levels Left * 5,000 XP. Missions Needed = XP Needed / 300 XP per average mission. Worked Examples: 1. To Level 20 (Railgun): At Level 15, needs 5 levels (25,000 XP). At 500 XP/mission, needs 50 missions. 2. To Level 10 (500KG): At Level 5, needs 5 levels (25,000 XP).',
+      details: 'Levels Left = Math.max(0, Stratagem Unlock Level - Current Helldiver Level). XP Needed = Levels Left * 5,000 XP. Missions Needed = Math.ceil(XP Needed / 300 XP per mission). Worked Example: At Level 12 pushing for the Level 20 Railgun, you need 8 levels (40,000 XP) and ceil(40,000 / 300) = 134 average missions.',
       mathSnippet: 'LevelsLeft = TargetLevel - CurrentLevel\nXP_Needed = LevelsLeft * 5000\nMissions_Needed = Math.ceil(XP_Needed / 300)'
     },
     faqs: [
@@ -790,25 +818,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Super Credits Farm Time & Savings Formulas',
-      details: 'Hours Needed = Target Super Credits / Super Credits Per Hour. Missions Needed = Target SC / Average SC Per Mission. Dollar Savings = Target SC * $0.01 USD. Worked Examples: 1. Goal 1000 SC: At 500 SC/hr, needs 2 hours. Saves $10. 2. Goal 2500 SC: At 500 SC/hr, needs 5 hours. Saves $25. Roughly 100 missions at 25 SC/mission.',
-      mathSnippet: 'HoursNeeded = TargetSC / SC_Per_Hour\nMissionsNeeded = Math.ceil(TargetSC / AvgPerMission)\nDollarsSaved = TargetSC * 0.01'
+      details: 'Remaining SC = Math.max(0, Target SC - Owned SC). Hours Needed = Remaining SC / Method SC Per Hour (500 Solo Trivial, 650 Squad Trivial, 200 Suicide+ Clear). Missions Needed = Math.ceil(Remaining SC / Avg SC Per Mission). Dollars Saved = Target SC * $0.01.',
+      mathSnippet: 'HoursNeeded = (TargetSC - OwnedSC) / SC_Per_Hour\nMissionsNeeded = Math.ceil((TargetSC - OwnedSC) / AvgPerMission)\nDollarsSaved = TargetSC * 0.01'
     },
     faqs: [
       {
         question: 'How to farm super credits fast in Helldivers 2?',
-        answer: 'Run Trivial Difficulty 1 missions on flat Terminid planets like Grand Erit. Equip Light Scout armor and a Jump Pack, loot all minor points of interest (Bunkers yield 30% SC), and quit out without finishing the main mission.'
+        answer: 'Run Trivial Difficulty 1 missions on flat Terminid planets like Grand Erit. Equip Light Scout armor and a Jump Pack, sweep all minor points of interest, and return to ship once cleared (Solo Trivial averages 500 SC/hr; 4-player Squad splits hit 650 SC/hr).'
       },
       {
         question: 'What is the best planet for super credits?',
-        answer: 'Grand Erit (Terminid Sector) is widely considered the meta farming planet because of its flat terrain, high POI density, and absence of heavy Automaton gunships.'
+        answer: 'Grand Erit (Terminid Sector) is widely considered the meta farming planet because of its flat visibility, dense POI spacing, and absence of heavy Automaton gunship patrols.'
       },
       {
-        question: 'How many super credits per mission on average?',
-        answer: 'On average, a thorough POI sweep yields between 15 to 25 Super Credits per 5-minute run (equivalent to ~500 to 650 SC per hour).'
+        question: 'How many super credits per mission does each farming preset assume?',
+        answer: 'Solo Trivial POI sweeps average 18 SC per 6-minute run (500 SC/hr), 4-player Squad splits average 25 SC per 5-minute run (650 SC/hr) by opening two-man bunkers, and normal Difficulty 7+ full clears average 35 SC per 25-minute mission (200 SC/hr).'
       },
       {
         question: 'Do you need to finish the mission to keep super credits?',
-        answer: 'No! Super Credits are credited to your account instantly the moment your character picks up the glowing yellow diamond item off the ground or out of a crate/bunker. You can safely return to your ship immediately.'
+        answer: 'No! Super Credits are added to your account immediately when picked up off the ground or inside crates and bunkers, allowing fast POI-sweep resets.'
       }
     ],
     proTips: [
@@ -847,21 +875,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Warbond Medal Cost & Mission Grind Formulas',
-      details: 'Total Cost = Sum of all checked item medal costs. Medals Needed = Total Cost - Medals You Have. Missions Needed = Medals Needed / Average Medals Per Mission (13.5 for Helldive). Worked Examples: 1. Page 1 Clear (80 Medals): Have 20. Needs 60. At 13.5/mission, needs ~5 missions. 2. Full Warbond (680 Medals): Have 0. Needs 680. Needs ~50 Helldive missions.',
+      details: 'Total Cost = Sum of checked item Medal costs inside the selected Warbond. Medals Needed = Math.max(0, Total Cost - Owned Medals). Helldive Missions = Math.ceil(Medals Needed / 13.5) and Trivial Missions = Math.ceil(Medals Needed / 2.5), with estimated hours at 20 minutes per Helldive operation.',
       mathSnippet: 'TotalCost = Sum(CheckedItemCosts)\nMedalsNeeded = Math.max(0, TotalCost - OwnedMedals)\nMissionsNeeded = Math.ceil(MedalsNeeded / 13.5)'
     },
     faqs: [
       {
-        question: 'How many medals to unlock a full warbond in Helldivers 2?',
-        answer: 'Standard 3-page warbonds require approximately 300 Medals to 100% unlock. Legendary 4-page expansions require 500+ Medals.'
+        question: 'How many medals are tracked per Warbond in the planner?',
+        answer: 'In the Warbond catalog checklist, core gear across 3-page Warbonds totals 300–340 Medals (Helldivers Mobilize 340, Cutting Edge 320, Democratic Detonation 300), while the 4-page Borderline Justice expansion totals 520 Medals.'
       },
       {
-        question: 'How to get medals fast in Helldivers 2?',
-        answer: 'Running high-difficulty Helldive operations (Difficulty 7–9) yields 12 to 15 medals per mission, supplemented by Major Order rewards (+45 medals).'
+        question: 'How does the calculator estimate Helldive vs Trivial missions needed?',
+        answer: 'The planner divides your net Medal deficit by 13.5 Medals per mission for high-difficulty Helldive runs (estimated at 20 minutes per mission) or 2.5 Medals per mission for Trivial solo clears, rounding up to whole missions.'
       },
       {
-        question: 'What is the best warbond to buy first?',
-        answer: 'Cutting Edge is widely recommended as the best first warbond because it unlocks the LAS-16 Sickle assault rifle and G-23 Stun Grenade.'
+        question: 'What is the best Warbond to unlock first for weapons and boosters?',
+        answer: 'Cutting Edge is widely prioritized first for the LAS-16 Sickle rifle (35 Medals on Page 1) and G-23 Stun Grenade (25 Medals), while Democratic Detonation offers the GP-31 Grenade Pistol (60 Medals) and R-36 Eruptor (55 Medals).'
+      },
+      {
+        question: 'Should you uncheck cosmetics or prioritize Super Credit nodes?',
+        answer: 'Unchecking low-impact helmets and capes keeps your Medal shopping list focused on S-Tier weapons and boosters, while claiming the discounted Super Credit packs (10–52 Medals per node) refunds progress toward your next 1,000 SC Warbond.'
       }
     ],
     proTips: [
@@ -899,22 +931,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Armor Penetration & Weakspot Damage Formulas',
-      details: 'Effective Damage = Base_Weapon_Damage * Weakspot_Multiplier * Armor_Penetration_Factor. If Weapon_AP < Enemy_Armor, 0.1x damage. If Weapon_AP == Enemy_Armor, 0.5x damage. Worked Examples: 1. Liberator vs Brood Commander (AP 2): AP 2 vs AP 2 = 0.5x. Dmg = 55 * 0.5 = 27.5. 2. Slugger vs Stalker Head (AP 1): AP 2 vs AP 1 = 1.0x. Dmg = 250 * 2.0 = 500.',
-      mathSnippet: 'ArmorFactor = WeaponAP < EnemyArmor ? 0.1 : (WeaponAP == EnemyArmor ? 0.5 : 1.0)\nEffectiveDamage = BaseDamage * WeakspotMultiplier * ArmorFactor'
+      title: 'Armor Penetration & Counter Matrix Classification',
+      details: 'Every enemy carries a base HP pool, Armor Level (0–5), and mapped weakspots. In the Counter Matrix tab, if Weapon AP >= Enemy Armor (or Armor <= 3 with AP >= 2) the matchup is marked SHRED; if Weapon AP < Enemy Armor, shots deflect (RICOCHET) on armored plates, requiring flanking or armor stripping.',
+      mathSnippet: 'Status = WeaponAP < EnemyArmor ? RICOCHET : (WeaponAP >= EnemyArmor || (EnemyArmor <= 3 && WeaponAP >= 2) ? SHRED : PARTIAL)'
     },
     faqs: [
       {
-        question: 'How to kill a Charger fast in Helldivers 2?',
-        answer: 'Shoot 1 Quasar Cannon, Recoilless Rifle, or 2 Railgun shots directly at its front leg chitin to strip the armor. Once stripped, shoot the exposed pink flesh with your primary weapon to kill it in under 3 seconds.'
+        question: 'How do you kill a Charger fast in Helldivers 2?',
+        answer: 'Dodge the charge sideways, then fire 1 LAS-99 Quasar Cannon or GR-8 Recoilless Rifle hit (or 2 RS-422 Railgun shots) into a front leg to strip chitin—or hit the forehead directly with Anti-Tank—before finishing the exposed leg flesh with your primary.'
       },
       {
-        question: 'What is the weakspot on a Bile Titan?',
-        answer: 'The primary weakspot is its head when opening its mouth to spew acid (1.5x damage). Popping its green underbelly sacs disables its acid attack and removes 2,500 health.'
+        question: 'What are the main weakspots on a Bile Titan?',
+        answer: 'The Bile Titan (3,500 HP, Armor 5) takes 2.0x critical damage when struck cleanly on its head while preparing to spew acid, while popping its green underbelly sacs strips its ranged spit attack and speeds up elimination.'
       },
       {
-        question: 'How to kill a Hulk instantly in Helldivers 2?',
-        answer: 'Throw a G-23 Stun Grenade to freeze the Hulk, then land 1 RS-422 Railgun shot or 2 AC-8 Autocannon shots directly into its glowing red eye visor slot.'
+        question: 'How do you counter an Automaton Hulk cleanly?',
+        answer: 'Use a G-23 Stun Grenade to hold the Hulk still, then fire AP3+ weapons such as the AC-8 Autocannon or RS-422 Railgun directly into its glowing red eye visor (or flank behind to strike the orange rear heatsink).'
+      },
+      {
+        question: 'How does the Weapon Level filter work inside the counter guide?',
+        answer: 'Selecting a level bracket (Levels 1–50, 5+, 10+, or 20+ High Anti-Tank) filters the recommended weapon counters for each enemy so newer divers can see viable early unlocks like the Level 8 Recoilless Rifle or Level 10 Eruptor alongside Level 20 support gear.'
       }
     ],
     proTips: [
@@ -952,26 +988,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Effective Health & Armor Damage Reduction Math',
-      details: 'Base Helldiver HP = 100. Damage Taken = Incoming_Damage * (1 - (Armor_Rating / 500)). Sprint Duration = (Base_Stamina / Drain_Rate). Worked Examples: 1. Light (50 Armor): Takes 100 * (1 - 50/550) = 90.9 HP. 2. Heavy (150 Armor): Takes 100 * (1 - 150/650) = 76.9 HP. Speed 550 vs 450 = 22% faster traverse.',
-      mathSnippet: 'DamageMitigation = (ArmorRating / 200) * 0.75\nDamageTaken = 100 * (1 - DamageMitigation)\nSprint100mTime = 10000 / Speed'
+      title: 'Tiered Armor Mitigation & Mobility Benchmark Math',
+      details: 'In the 3-way comparison table, armors with Armor Rating >= 150 take 25 damage from a 100 HP hit, ratings 100–149 take 50 damage, and ratings below 100 take 75 damage. Weight class sets 100m sprint benchmarks: Light = 18s (40% stamina drain), Medium = 20s (60% drain), Heavy = 22s (85% drain).',
+      mathSnippet: 'DamageTaken_100Hit = Armor >= 150 ? 25 : (Armor >= 100 ? 50 : 75)\nSprint100m = Light 18s / Medium 20s / Heavy 22s\nStaminaDrain100m = Light 40% / Medium 60% / Heavy 85%'
     },
     faqs: [
       {
-        question: 'What is the absolute best armor in Helldivers 2?',
-        answer: 'The B-08 Light Gunner is widely considered the overall #1 armor because its Extra Padding passive gives it 100 Armor Rating (Medium tier) while retaining maximum 550 Speed and 125 Stamina recovery.'
+        question: 'Why does the B-08 Light Gunner sit at the top of the armor tier list?',
+        answer: 'The B-08 Light Gunner combines Light-chassis 550 Speed and 125% Stamina Regen with the Extra Padding passive (+50 Armor), hitting 100 effective Armor Rating (50 damage taken per 100 HP hit) while keeping the 18s / 40%-drain sprint profile for a 99/100 meta score.'
       },
       {
-        question: 'Is Heavy Armor worth using in Helldivers 2?',
-        answer: 'Heavy Armor is exceptionally strong on Automaton bot missions when combined with the Fortified passive (FS-23 Battle Master), reducing explosive rocket damage by 50% and bullet damage by 75%.'
+        question: 'When is Heavy Armor like FS-23 Battle Master worth equipping?',
+        answer: 'Heavy chassis armors (150 Armor, 25 damage taken per 100 HP hit) shine on Automaton defense and eradication missions when paired with Fortified (-50% explosive damage, -30% crouched/prone recoil), trading 4 seconds per 100m sprint for huge rocket survivability.'
       },
       {
-        question: 'How does Democracy Protects passive work?',
-        answer: 'When you take lethal damage that would ordinarily kill you, Democracy Protects has a flat 50% probability to prevent death, leaving you at 1 HP. It can trigger multiple times in a row.'
+        question: 'How does the Democracy Protects passive work in the simulator?',
+        answer: 'Each lethal blow rolls an independent 50% coin flip: on a proc, your Helldiver survives at 1 HP instead of dying. In the Passive Simulator tab, you can run live lethal hit trials against DP-40 Hero of the Federation to observe survival streaks.'
       },
       {
-        question: 'What is better: Scout armor or Engineering Kit?',
-        answer: 'Scout armor is optimal for solo play, stealth, and Super Credits farming because it reduces enemy detection by 30%. Engineering Kit is superior for team combat, giving you 6 total grenades and 30% recoil stabilization.'
+        question: 'Should you pick Scout armor or Engineering Kit for your squad role?',
+        answer: 'Pick Scout (such as SC-34 Infiltrator) for solo stealth, POI sweeps, and radar pings (-30% detection range). Pick Engineering Kit (CE-07 Demolition Specialist or CE-35 Trench Engineer) for team breaches and bug holes thanks to +2 maximum grenades and -30% crouched/prone recoil.'
       }
     ],
     proTips: [
@@ -988,46 +1024,45 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     categoryId: 'general',
     shortDescription: 'Helldivers 2 Recoil Pattern Visualizer & Mouse Guide 2026. Interactive spray pattern simulator, mouse control compensation arrows, stance reductions, and side-by-side recoil comparison.',
     icon: 'Crosshair',
-    description: 'Helldivers 2 Recoil Pattern Visualizer & Mouse Compensation Guide 2026. Interactive spray pattern simulator, mouse control compensation arrows, stance reductions (-60% bipod), and side-by-side weapon recoil comparison.',
+    description: 'Visualize bullet climb, horizontal drift, and exact counter-pull mouse vectors for Helldivers 2 primaries and support machine guns. Switch between Standing, Crouch (-20%), and Prone (-40%), adjust burst size from 5 to 30 rounds, animate shot-by-shot muzzle climb, and compare two weapons side by side.',
     badge: 'NEW 2026',
     rating: 4.9,
     reviewsCount: 1420,
     userCount: '185K',
     tags: ['helldivers 2', 'recoil pattern guide', 'how to control recoil', 'liberator recoil', 'adjudicator recoil pattern', 'mouse control guide', 'recoil tier list', 'side by side recoil', 'spray pattern simulator'],
     seoTitle: 'Helldivers 2 Recoil Pattern Guide - All Weapons Recoil & How to Control 2026',
-    metaDescription: 'Helldivers 2 Recoil Pattern Visualizer & Control Guide 2026. Simulate real bullet spray patterns, mouse movement compensation arrows, stance recoil cuts (-60% bipod), and compare weapons side-by-side.',
+    metaDescription: 'Helldivers 2 Recoil Pattern Visualizer & Control Guide. Simulate bullet spray patterns, mouse movement compensation arrows, stance recoil cuts (-20% crouch, -40% prone), and side-by-side comparisons.',
     h1: 'Helldivers 2 Recoil Pattern Visualizer & Mouse Compensation Guide (2026)',
     canonicalPath: '/tools/helldivers-2-recoil-visualizer',
     howToGuide: {
-      overview: 'Select any weapon to view its real bullet spray pattern, mouse compensation arrow, stance modifiers, and side-by-side comparison.',
+      overview: 'Pick a weapon from the Assault Rifle, SMG, Shotgun, or Support categories, set your firing stance and burst size, and inspect the plotted bullet trail and counter-pull direction.',
       steps: [
-        { title: 'Select Weapon & Category', description: 'Choose from Assault Rifles, SMGs, Shotguns, or Support Weapons to render its exact spray trace.' },
-        { title: 'Adjust Stance & Burst Size', description: 'Toggle Standing, Crouch (-20%), Prone (-40%), or Bipod (-60%) to observe real-time recoil reduction.' },
-        { title: 'Simulate Burst Fire', description: 'Click "Simulate Burst" to watch an animated dot-by-dot bullet progression on the target canvas.' },
-        { title: 'Compare 2 Weapons Side-by-Side', description: 'Switch to Compare Mode to inspect two weapons side-by-side and determine control difficulty advantages.' }
+        { title: 'Select Weapon & Category', description: 'Filter by Assault Rifles, SMGs, Shotguns, or Support Weapons to load base vertical recoil, horizontal recoil, and recovery time.' },
+        { title: 'Set Firing Stance & Burst Size', description: 'Switch between Standing (1.0×), Crouch (-20% / 0.8×), and Prone (-40% / 0.6×) and drag Burst Size from 5 to 30 rounds.' },
+        { title: 'Animate Burst or Compare Weapons', description: 'Click Simulate Burst to trace each bullet on the bullseye canvas, or toggle Compare Mode to pit two guns side by side.' }
       ]
     },
     formulaExplained: {
       title: 'Stance Recoil Reduction & Pattern Calculation Math',
-      details: 'Effective Recoil = Base Recoil * Stance_Multiplier. Multipliers: Standing = 1.0, Crouch = 0.8, Prone = 0.6. Worked Examples: 1. MG-206 (40 recoil): Prone = 40 * 0.6 = 24. 2. Adjudicator (25 recoil) + Engineering Kit: Crouched = 25 * 0.8 * 0.7 = 14 recoil. 3. Liberator: Standing = 15 recoil.',
-      mathSnippet: 'EffectiveVertical = BaseVertical * (1 - StanceCut)\nEffectiveHorizontal = BaseHorizontal * (1 - StanceCut)\nMousePullArrow = Inverse(VectorX, VectorY)'
+      details: 'The visualizer scales base Vertical and Horizontal recoil by your stance multiplier: 1.00 when Standing, 0.80 when Crouched (-20%), and 0.60 when Prone (-40%). During a burst from shot 2 onward, vertical climb escalates by 1 + (shot ÷ burstSize) × 0.4 while horizontal sway follows each weapon’s drift profile; side-by-side control ranking scores overall kick as Vertical × 1.2 + Horizontal.',
+      mathSnippet: 'EffectiveVertical = round(BaseVertical × StanceMult) | EffectiveHorizontal = round(BaseHorizontal × StanceMult) | ControlScore = Vertical × 1.2 + Horizontal'
     },
     faqs: [
       {
-        question: 'How do you control recoil in Helldivers 2?',
-        answer: 'To control recoil in Helldivers 2, pull your mouse downward in opposition to the weapon kick. Crouching reduces recoil by 20%, going prone reduces it by 40%, and using a bipod reduces recoil by 60%.'
+        question: 'How much do Crouching and Going Prone reduce recoil in this visualizer?',
+        answer: 'Crouching applies a 0.80 multiplier (-20% vertical and horizontal recoil) and going Prone applies a 0.60 multiplier (-40% vertical and horizontal recoil). On the BR-14 Adjudicator (28 V / 18 H), Prone drops effective recoil to 17 V / 11 H.'
       },
       {
-        question: 'Which weapon has the lowest recoil in Helldivers 2?',
-        answer: 'The SMG-37 Defender and AR-23 Liberator have the lowest and most controllable recoil patterns in the game, allowing for laser-precise full-auto sprays.'
+        question: 'Why do later bullets in a 30-round burst climb faster than the opening shots?',
+        answer: 'In the pattern generator, vertical step kick scales by an escalation factor of 1 + (shotNumber ÷ burstSize) × 0.4 starting on shot 2, so sustained full-auto sprays pull upward noticeably harder near the end of a mag dump.'
       },
       {
-        question: 'Does crouching reduce recoil in Helldivers 2?',
-        answer: 'Yes! Crouching reduces vertical and horizontal recoil by 20%. Combining crouching with Engineering Kit or Fortified armor passives provides an additional 30% recoil reduction.'
+        question: 'How does Side-by-Side Compare Mode decide which weapon is easier to control?',
+        answer: 'It scores each weapon using VerticalRecoil × 1.2 + HorizontalRecoil and reports the percentage reduction between the two totals—so AR-23 Liberator (28.0) rates 46% easier to control than BR-14 Adjudicator (51.6).'
       },
       {
-        question: 'Why does the Heavy Machine Gun kick so hard?',
-        answer: 'The MG-206 Heavy Machine Gun has a base vertical recoil of 40, making standing full-auto firing practically unusable. Always go prone before firing long bursts.'
+        question: 'Which Helldivers 2 weapon has the heaviest recoil in the tracker?',
+        answer: 'The MG-206 Heavy Machine Gun leads with 40 base vertical recoil and 30 horizontal recoil (0.6s recovery). Going Prone lowers its effective recoil to 24 vertical and 18 horizontal so bursts stay on target.'
       }
     ],
     proTips: [
@@ -1489,8 +1524,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'tfd',
     categoryId: 'calculators',
     icon: 'Cpu',
-    shortDescription: 'Calculate True Average DPS, Fire Rate scaling, Crit Hit multipliers, 10-slot Module Capacity budgets, Energy Activators (+20), and Crystallization Catalyst polarity halving for The First Descendant.',
-    description: 'The First Descendant Weapon DPS & Module Optimizer Calculator (2026). Calculate exact True Raw Burst DPS, Sustained DPS taking reload speeds and magazine depletion into account, 10-slot module capacity budget, Energy Activator (+20 Capacity) toggle, and Crystallization Catalyst socket polarity halving.',
+    shortDescription: 'Calculate True Raw Burst DPS, reload-adjusted Sustained DPS, 10-slot Module Capacity budgets, Energy Activators (+20), and Crystallization Catalyst polarity halving for The First Descendant.',
+    description: 'Model weapon loadouts in The First Descendant across preset Ultimate firearms like Thunder Cage, Enduring Legacy, Python, and Secret Garden or custom gun stats. Compare unmodded vs. modded Burst DPS, Sustained DPS with reload downtime, Energy Activator (+20 capacity) gains, and slot-by-slot Crystallization Catalyst polarity halving across all 10 module sockets.',
     badge: 'NEW 2026',
     rating: 4.98,
     reviewsCount: 312,
@@ -1502,36 +1537,40 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'The First Descendant Weapon DPS & Module Capacity Calculator (2026)',
     canonicalPath: '/tools/tfd-weapon-dps-calculator',
     howToGuide: {
-      overview: 'Compute raw burst DPS, sustained DPS with reload times, and optimize your 10-slot module capacity budget.',
+      overview: 'Simulate weapon DPS after Firearm ATK, Crit, Fire Rate, Magazine, Reload, and Elemental modules while budgeting your 50 or 70 Module Capacity.',
       steps: [
-        { title: 'Select Weapon Preset or Custom Stats', description: 'Choose an Ultimate firearm like Thunder Cage, Enduring Legacy, or Tamer to populate base ATK, Crit Rate, Crit Damage, RPM, Mag Size, and Reload Speed.' },
-        { title: 'Toggle Weapon Enhancers', description: 'Toggle Energy Activator (+20 Capacity) and Crystallization Catalyst (Halves Mod Cost) to expand your loadout capacity.' },
-        { title: 'Equip & Level 10 Modules', description: 'Select modules across 10 slots, adjust enhancement level sliders, and set socket polarities (Almandine, Malachite, Cerulean, Rutile, Xantic).' },
-        { title: 'Analyze True DPS & Capacity Budget', description: 'Review the live True Raw Burst DPS, Sustained DPS, Average Damage Per Shot, and capacity progress bar (e.g., 48 / 70 Capacity).' }
+        { title: 'Pick a Preset or Enter Base Gun Stats', description: 'Load Thunder Cage, Enduring Legacy, Tamer, Python, Greg’s Reversed Fate, Secret Garden, Nazeistra’s Devotion, or type custom ATK, Crit, RPM, Reload, and Mag Size.' },
+        { title: 'Toggle Energy Activator & Catalyst Rules', description: 'Switch Energy Activator (+20 capacity, raising the cap from 50 to 70) or test global Crystallization Catalyst polarity halving.' },
+        { title: 'Configure All 10 Module Slots', description: 'Equip modules, set enhancement sliders (up to +10), and match Almandine, Malachite, Cerulean, Rutile, or Xantic slot polarities.' },
+        { title: 'Compare Burst vs. Sustained DPS', description: 'Check capacity usage percentage alongside True Raw Burst DPS, reload-adjusted Sustained DPS, and Elemental bonus ATK.' }
       ]
     },
     formulaExplained: {
-      title: 'The First Descendant DPS & Capacity Formula',
-      details: 'True Raw Burst DPS = (Base ATK * (1 + (Crit Rate % * Crit Damage Bonus))) * (Fire Rate / 60). Sustained DPS = (MagSize * AvgDamagePerShot) / ((MagSize / (Fire Rate / 60)) + ReloadSpeed). Module Capacity Cost = Ceil(CurrentBaseCost / 2) when module polarity matches socket polarity.',
+      title: 'The First Descendant DPS & Module Capacity Formula',
+      details: 'Firearm ATK modules scale Base ATK first, and Elemental Enhancement modules add a percentage of that modified ATK per shot. Crit Rate and Crit Damage modules scale the weapon’s base crit stats proportionally, raising average shot multiplier via 1 + (CritRate × (CritDamage − 1)). Burst DPS multiplies average shot damage by rounds per second (RPM / 60), whereas Sustained DPS divides total magazine damage by magazine depletion time plus reload duration. Each equipped module costs baseCost + floor(level / 2), halved rounded up on matching socket polarity or increased 10% rounded up on a mismatch.',
       mathSnippet: 'RawBurstDPS = (BaseATK * (1 + (CritRateDec * CritDamageDec))) * (RPM / 60)\nSustainedDPS = TotalMagDamage / (MagDepletionTime + ReloadTime)\nMatchedModCost = Math.ceil(BaseCost / 2)'
     },
     faqs: [
       {
-        question: 'How is True Average DPS calculated in The First Descendant?',
-        answer: 'True Raw DPS is calculated using the formula: (Base ATK * (1 + (Crit Rate % * Crit Damage Multiplier))) * (Fire Rate / 60). Sustained DPS takes magazine capacity and reload speed into account.'
+        question: 'Why are True Raw Burst DPS and Sustained DPS different on the same firearm?',
+        answer: 'True Raw Burst DPS measures firing rate before reloading, whereas Sustained DPS divides total magazine damage by magazine empty time plus reload duration—meaning slow-reloading LMGs or small-magazine SMGs lose substantial sustained uptime.'
       },
       {
-        question: 'What does an Energy Activator do to Weapon Module Capacity?',
-        answer: 'Applying an Energy Activator permanently increases a weapon\'s maximum Module Capacity by +20 (raising max capacity from 50 to 70 at Level 40).'
+        question: 'How much Module Capacity does an Energy Activator add to a weapon?',
+        answer: 'Installing an Energy Activator adds +20 permanent Module Capacity, expanding a Level 40 firearm from 50 to 70 capacity points before Crystallization Catalysts halve individual slot costs.'
       },
       {
-        question: 'How do Crystallization Catalysts halve module costs?',
-        answer: 'Assigning a Crystallization Catalyst changes a module slot\'s Polarity. When a module\'s polarity matches the slot polarity, its capacity cost is halved (rounded up).'
+        question: 'What happens to module cost when slot Polarity mismatches vs. matches?',
+        answer: 'Matching a Crystallization Catalyst polarity (Almandine, Malachite, Cerulean, Rutile, or Xantic) halves the module’s current cost rounded up, whereas slotting an incompatible module adds a +10% cost penalty rounded up.'
+      },
+      {
+        question: 'How do Firearm ATK and Elemental Enhancement modules combine?',
+        answer: 'Rifling Reinforcement and Action and Reaction multiply Base ATK first, and Elemental mods like Fire or Electric Enhancement add 30% (at +10) of that boosted ATK on top of every bullet.'
       }
     ],
     proTips: [
-      'Prioritize maxing Rifling Reinforcement (+48% ATK) and Action & Reaction (+61% ATK) first for maximum baseline damage multiplication.',
-      'Always match socket polarities on high-cost modules to cut capacity requirements in half.'
+      'Prioritize maxing Rifling Reinforcement (+48% ATK) and Action and Reaction (+61% ATK) first—every elemental and critical hit multiplier scales directly from modified Firearm ATK.',
+      'Socket Almandine or Cerulean Catalyst polarities onto high-level rank 10 modules first so a 11-cost or 16-cost mod immediately drops in half rounded up.'
     ],
     relatedToolIds: ['tfd-skill-damage-simulator', 'tfd-reactor-checker', 'tfd-colossus-weakness-calculator']
   },
@@ -1542,8 +1581,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'tfd',
     categoryId: 'calculators',
     icon: 'Zap',
-    shortDescription: 'Simulate Descendant ability burst damage, Skill Power modifiers, Reactor mounting 160% bonuses, and critical hits.',
-    description: 'Official The First Descendant Skill Damage Simulator. Calculate base Skill Power, Reactor mounting 160% bonus, Skill Power Modifier percentages, Elemental/Archetype scaling, and Critical Hit formulas for Bunny, Lepic, Gley, Freyna, Valby, and Hailey.',
+    shortDescription: 'Simulate Descendant skill burst damage across Reactor Skill Power, 1.6× Ultimate weapon mounting, multiplicative Boost Ratios, and additive Skill Power Modifiers.',
+    description: 'Model single-hit non-crit, critical, weighted average, and post-mitigation Colossus or Vulgus ability hits in The First Descendant. Test presets for Bunny, Lepic, Gley, Freyna, Valby, and Hailey while tuning Reactor mounting optimization, General/Elemental/Archetype Boost Ratio buckets, Skill Power Modifier additions, and Crit stats.',
     badge: 'NEW 2026',
     rating: 4.99,
     reviewsCount: 384,
@@ -1555,32 +1594,40 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'The First Descendant Skill Damage Simulator (2026)',
     canonicalPath: '/tools/tfd-skill-damage-simulator',
     howToGuide: {
-      overview: 'Simulate skill hit damage taking Reactor Skill Power, mounting optimization, multiplicative boost buckets, and additive Skill Power Modifiers into account.',
+      overview: 'Separate multiplicative Skill Power Boost buckets from additive Skill Power Modifier % to optimize any Descendant’s skill damage.',
       steps: [
-        { title: 'Select Descendant Preset', description: 'Choose Bunny, Lepic, Gley, Freyna, Valby, or Hailey to load archetype and reference skill modifiers.' },
-        { title: 'Input Reactor Power & Optimization', description: 'Enter your Reactor base Skill Power and toggle the 160% (1.6×) Ultimate weapon mounting bonus.' },
-        { title: 'Configure Buckets & Modifiers', description: 'Adjust General, Elemental, and Archetype Skill Power Boost Ratios, additive Skill Power Modifier %, and Crit stats.' },
-        { title: 'View Pre- & Post-Mitigation Output', description: 'Analyze raw non-crit/crit hits alongside estimated post-mitigation target damage.' }
+        { title: 'Pick a Descendant & Signature Preset', description: 'Select Bunny, Lepic, Gley, Freyna, Valby, or Hailey to load reference skill modifier, base Crit Rate, and Crit Damage.' },
+        { title: 'Set Reactor Power & 1.6× Mounting', description: 'Input Reactor Base Skill Power and toggle the 160% (1.6×) Ultimate weapon mounting condition.' },
+        { title: 'Tune Boost Buckets, Modifiers & Crits', description: 'Adjust General, Elemental, and Archetype Boost Ratios alongside additive Skill Power Modifier % and Skill Crit sliders.' },
+        { title: 'Inspect Raw vs. Net Boss Damage', description: 'Review pre-mitigation Non-Crit, Crit, and Weighted Average hits against estimated Colossus or field monster mitigation.' }
       ]
     },
     formulaExplained: {
       title: 'TFD Skill Damage Multiplier Pipeline',
-      details: 'Boosted Skill Power = (ReactorPower * MountingMult) * (1 + GeneralBoost%) * (1 + ElementBoost%) * (1 + ArchetypeBoost%). Raw Hit Damage = BoostedSkillPower * (BaseModifier% + AddedModifier%). Expected Hit = RawHitDamage * (1 + FinalCritRate * (FinalCritDamage - 1)).',
+      details: 'Effective Reactor Skill Power starts at base Reactor Skill Power multiplied by 1.6 when Ultimate weapon mounting matches (or 1.0 otherwise). That total then multiplies sequentially across three independent Skill Power Boost Ratio buckets—General, Elemental, and Archetype. Meanwhile, additive Skill Power Modifier modules (such as Technician or Focus mods) add straight onto the skill’s base modifier percentage before scaling non-crit, crit, and probability-weighted expected hits and deducting estimated enemy mitigation (capped at 15% on normal Vulgus targets).',
       mathSnippet: 'BoostedSP = (ReactorSP * 1.6) * (1 + Gen) * (1 + Elem) * (1 + Arch)\nHitDamage = BoostedSP * (BaseModifier + AddedModifier)'
     },
     faqs: [
       {
-        question: 'What is the difference between Skill Power and Skill Power Modifier in TFD?',
-        answer: 'Skill Power starts from your Reactor and multiplies across separate Boost Ratio buckets (General, Element, Archetype). Skill Power Modifier adds directly onto a skill\'s base percentage multiplier.'
+        question: 'How do Skill Power Boost Ratio and Skill Power Modifier differ in TFD?',
+        answer: 'Skill Power Boost Ratios multiply your Reactor Skill Power in separate General, Elemental, and Archetype buckets, whereas Skill Power Modifier adds flat percentage points directly onto a skill’s base modifier.'
       },
       {
-        question: 'Why does Reactor 160% mounting matter so much?',
-        answer: 'Meeting an Ultimate Reactor\'s weapon mounting requirement unlocks its 160% Skill Power rate (1.6× instead of 1.0×), forming the base multiplier for every downstream skill damage bucket.'
+        question: 'Why does Ultimate Reactor weapon mounting jump damage by 60%?',
+        answer: 'Holding or mounting the matching Ultimate firearm unlocks the Reactor’s 160% optimization rate (1.6× vs. 1.0×), raising the entire downstream Skill Power multiplication pipeline.'
+      },
+      {
+        question: 'Which Descendants gain the most from flat Skill Power Modifier modules?',
+        answer: 'Fast multi-tick abilities with smaller base percentages—like Bunny’s Lightning Emission (~320%) or Valby’s Clean Up (~280%)—gain far more relative scaling from +45% to +80% Modifier adds than 2,450%+ nukes like Lepic’s Overkill.'
+      },
+      {
+        question: 'How does the simulator treat Field Monsters compared to Void Intercept Colossi?',
+        answer: 'Field Monsters / Vulgus clamp effective mitigation to at most 15%, whereas Void Intercept Colossi use the full user-adjustable mitigation slider (default 30%, up to 70%) to reflect higher boss resistance.'
       }
     ],
     proTips: [
-      'For Descendants with low base modifier skills (like Bunny\'s Lightning Emission at ~320%), flat Skill Power Modifier modules yield higher percentage gains than small flat Skill Power boosts.',
-      'For high base modifier skills (like Lepic\'s Overkill at 2,450%), balancing General, Elemental, and Archetype Skill Power Boost buckets scales substantially higher.'
+      'Low-modifier tick skills like Bunny’s Lightning Emission (320% base) benefit heavily from flat Skill Power Modifier % boosts, whereas high-modifier nukes like Lepic’s Overkill (2,450%) favor General × Element × Archetype Boost buckets.',
+      'Pair the Slayer 4-piece external component bonus (+26.1% General Skill Power Boost Ratio) with Elemental and Archetype modules so all three buckets multiply together.'
     ],
     relatedToolIds: ['tfd-weapon-dps-calculator', 'tfd-reactor-checker', 'tfd-component-optimizer']
   },
@@ -1591,8 +1638,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'tfd',
     categoryId: 'calculators',
     icon: 'Cpu',
-    shortDescription: 'Check Reactor roll quality, 160% weapon mounting condition, substat roll tiers (Gold/Purple), and meta god-roll scores.',
-    description: 'The First Descendant Reactor Roll Checker & Optimizer. Evaluates Skill Critical Hit Damage, Skill Cooldown, Skill Effect Range, and Colossus ATK rolls against maximum Gold tier caps. Calculates total God Roll score and 160% weapon mounting requirements.',
+    shortDescription: 'Score Reactor substat roll efficiency against Gold caps, verify 1.6× Ultimate vs. 1.4× Rare mounting optimization, and grade drops from D to SSS God Roll.',
+    description: 'Grade dropped Ultimate and Rare Reactors in The First Descendant on a 0–100 scale. Enter your Reactor rarity, matching weapon mounting status (+160% Ultimate / +140% Rare), both substat types, Blue/Purple/Gold color tiers, and exact in-game values to separate keepable S/SS/SSS rolls from dismantles.',
     badge: 'God Roll Score',
     rating: 4.98,
     reviewsCount: 326,
@@ -1604,32 +1651,40 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'The First Descendant Reactor Perfect-Roll Checker',
     canonicalPath: '/tools/tfd-reactor-checker',
     howToGuide: {
-      overview: 'Verify if your dropped Reactor has SSS-tier god rolls and matches your descendant archetype.',
+      overview: 'Evaluate whether a dropped Ultimate or Rare Reactor merits Phase Exchangers or dismantling.',
       steps: [
-        { title: 'Select Rarity & Mounting Weapon', description: 'Choose Ultimate or Rare reactor and indicate whether your equipped weapon matches the mounting requirement.' },
-        { title: 'Select Attribute & Archetype', description: 'Pick elemental type (e.g. Tingling Electric) and archetype (Singular, Dimension, Fusion, Tech).' },
-        { title: 'Input Both Substat Rolls', description: 'Choose your 2 substats (Crit DMG, Colossus Bonus, Cooldown, Range) and enter their roll values.' },
-        { title: 'Review God Roll Quality Score', description: 'Check your roll percentage out of 100% and see recommended descendant builds.' }
+        { title: 'Set Rarity & Mounting Match', description: 'Pick Ultimate (1.6×) or Rare (1.4×) alongside Archetype and toggle whether your equipped firearm matches its mounting condition.' },
+        { title: 'Choose Substat 1 & Color Tier', description: 'Select the first substat (such as Skill Crit Hit Damage up to 31.5%), pick Gold/Purple/Blue tier, and type its exact in-game roll.' },
+        { title: 'Choose Substat 2 & Color Tier', description: 'Enter the second substat (such as Bonus Damage to Colossus up to 2,540 ATK or Cooldown up to 7.4%) and its color tier.' },
+        { title: 'Inspect Score & D–SSS Verdict', description: 'Review the 0–100 weighted roll score and see whether the Reactor fits Bossing, Mobbing, or Buffer builds.' }
       ]
     },
     formulaExplained: {
-      title: 'Reactor God Roll Scoring Algorithm',
-      details: 'Each substat is weighted according to meta priority (Colossus Bonus: 10, Crit DMG: 10, Cooldown: 9, Range: 8.5). Roll Efficiency = (CurrentValue / GoldMaxCap) * 100%. Total God Roll Score is the weighted average score.',
+      title: 'Reactor 100-Point Substat & Mounting Scoring Model',
+      details: 'The 100-point Reactor grade awards up to 20 points for matching the weapon mounting condition and up to 40 points for each of the two substats. Each substat’s 40-point share scales by its meta priority weight (for example 10/10 for Crit DMG or Colossus Damage, 9/10 for Cooldown, and 8.5/10 for Range), its roll ratio relative to that stat’s Gold ceiling (capped at 100%), and a color tier factor of 1.0 for Gold, 0.75 for Purple, or 0.50 for Blue. Missing weapon mounting or scoring below 50 automatically flags D / Dismantle.',
       mathSnippet: 'SubstatScore = (Value / GoldMax) * 100 * MetaWeight\nTotalGodRollScore = Sum(SubstatScores) / Sum(Weights)'
     },
     faqs: [
       {
-        question: 'What are the best Reactor substats for Bossing in TFD?',
-        answer: 'For bossing Colossus fights, Bonus Damage to Colossus (Gold ~2,540 ATK) paired with Skill Critical Hit Damage (Gold ~31.5%) is universally considered the ultimate god roll.'
+        question: 'Why does unchecking Matching Weapon Mounted force a D / Dismantle verdict?',
+        answer: 'Without matching weapon mounting, an Ultimate Reactor loses its 1.6× Skill Power bonus (dropping to 1.0×) and forfeits the 20-point mounting score, flagging the piece for dismantling unless implanted.'
       },
       {
-        question: 'What is the best Reactor roll for Bunny mobbing?',
-        answer: 'Skill Effect Range (+24.5%) paired with Skill Critical Hit Rate or Electric Skill Power (+8.2%) provides the fastest room-clearing efficiency.'
+        question: 'What are the Gold max caps for the top bossing Reactor substats?',
+        answer: 'Skill Critical Hit Damage caps at 31.5%, Skill Critical Hit Rate caps at 31.5%, and Bonus Damage to Colossus caps at 2,540 ATK inside the checker’s Gold tier benchmarks.'
+      },
+      {
+        question: 'How heavily do Purple and Blue substats penalize a Reactor score?',
+        answer: 'Gold rolls retain a 1.0× color multiplier, whereas Purple drops to 0.75× and Blue drops to 0.50×—meaning a Purple substat scores 25% fewer points even at a high value.'
+      },
+      {
+        question: 'Which substat pairs rank highest for mobbing vs. support builds?',
+        answer: 'Dungeon farmers like Bunny and Freyna look for Gold Skill Effect Range (24.5%) + Skill Cooldown (7.4%), while infinite buffers like Enzo and Gley prioritize Skill Duration (11.2%) + Skill Cost Reduction (4.1%).'
       }
     ],
     proTips: [
-      'Never dismantle an Ultimate Reactor with double Gold rolls even if you do not main that Descendant yet; you may need it for alternate builds later!',
-      'Rare (Purple) reactors only require holding ANY weapon of that class (e.g. General Rounds), while Ultimate reactors require the exact named weapon in your hands.'
+      'Hold onto double-Gold Skill Crit DMG + Colossus Damage Reactors across off-elements—you can implant additional weapon mountings at Albion later.',
+      'Even an S-Tier (70–84) Ultimate Reactor with one Gold + one Purple meta roll makes an efficient Colossus bridge piece until double-Gold drops.'
     ],
     relatedToolIds: ['tfd-skill-damage-simulator', 'tfd-weapon-dps-calculator', 'tfd-component-optimizer']
   },
@@ -1640,8 +1695,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'tfd',
     categoryId: 'trackers',
     icon: 'Boxes',
-    shortDescription: 'Calculate required Infiltration / Outpost runs, Shape Stabilizers, and Void Shard farming totals for any amorphous pattern.',
-    description: 'The First Descendant Amorphous Material & Void Shard Calculator. Select Amorphous Patterns (082, 099, 113, 073, 058), calculate probability distributions (6%, 10%, 20%, 32%), Shape Stabilizer odds, and required Monomer/Polymer Void Shards.',
+    shortDescription: 'Calculate binomial Amorphous Material drop odds across N opens, 50%/90%/99% run targets, Shape Stabilizer boosts, and Monomer/Polymer/Inorganic/Organic Void Shards.',
+    description: 'Model drop odds and Void Shard grinding for Amorphous Material Patterns in The First Descendant. Check cumulative binomial probability across any pattern count, inspect 50%, 90%, and 99% confidence thresholds, toggle Shape Stabilizer odds boosts (such as 6%→10% or 10%→16%), and calculate Void Fragment runs for Reactor-opened patterns.',
     badge: 'Drop Odds',
     rating: 4.97,
     reviewsCount: 298,
@@ -1653,32 +1708,40 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Amorphous Material Drop & Void Shard Tracker',
     canonicalPath: '/tools/tfd-amorphous-tracker',
     howToGuide: {
-      overview: 'Calculate exactly how many outpost runs and void shards you need to guarantee your target drop.',
+      overview: 'Compute cumulative drop odds across repeated pattern openings and plan exact Void Shard farming runs.',
       steps: [
-        { title: 'Select Amorphous Pattern', description: 'Choose from popular patterns or enter custom target drop percentage.' },
-        { title: 'Set Target Success Confidence', description: 'Select 50%, 80%, 90%, 95%, or 99% acquisition confidence threshold.' },
-        { title: 'Toggle Shape Stabilizers', description: 'See how Shape Stabilizer drop rate boosts reduce required materials.' },
-        { title: 'View Total Shard Shopping List', description: 'Calculate total Monomer, Polymer, Inorganic, and Organic Void Shards needed.' }
+        { title: 'Pick an Amorphous Pattern Preset', description: 'Select Pattern 082, 073, 099, 059, or 113 to load its target item, base/stabilizer drop rate, and Void Fusion Reactor vs. Colossus open method.' },
+        { title: 'Set Patterns Opened & Modifiers', description: 'Enter how many Amorphous Materials you plan to open alongside Shape Stabilizer and Sharen Outpost Infiltration toggles.' },
+        { title: 'Read Confidence Milestones', description: 'Check your exact cumulative chance across N opens plus the 50% (coin-flip), 90%, and 99% pattern counts.' },
+        { title: 'Tally Void Shards & Fragment Runs', description: 'For Void Fusion Reactor patterns, check total Monomer, Polymer, Inorganic, and Organic Void Shards and estimated Fragment missions (~18/run).' }
       ]
     },
     formulaExplained: {
-      title: 'Binomial Acquisition Probability',
-      details: 'P(Fail N times) = (1 - DropRate)^N. Required Runs N = Ceil(ln(1 - DesiredConfidence) / ln(1 - DropRate)). Total Shards = N * ShardsPerOpen.',
+      title: 'Binomial Acquisition & Void Shard Cost Formula',
+      details: 'Because Amorphous Material openings in The First Descendant use independent rolls without bad-luck protection, the chance of seeing at least one target drop across N opens equals 1 − (1 − rate)^N. Dividing ln(1 − confidence) by ln(1 − rate) and rounding up yields exact 50%, 90%, and 99% run targets. For Void Fusion Reactor patterns, multiplying per-open Monomer, Polymer, Inorganic, and Organic shard costs by your planned opens and dividing the highest shard total by ~18 shards/run estimates Void Fragment missions required.',
       mathSnippet: 'RunsNeeded = Math.ceil(Math.log(1 - Confidence) / Math.log(1 - Rate))\nTotalMonomer = RunsNeeded * MonomerCost'
     },
     faqs: [
       {
-        question: 'How many runs do I need for a 6% Ultimate Descendant drop at 90% confidence?',
-        answer: 'At a 6% drop rate, you need approximately 38 openings to reach a 90% cumulative probability of obtaining at least one drop.'
+        question: 'Does The First Descendant have pity protection on Amorphous Materials?',
+        answer: 'No. Every opening uses an independent probability roll—so even at a 6% drop rate, 38 openings only gives a ~90% cumulative chance, leaving roughly 1 in 10 players still dry.'
       },
       {
-        question: 'Where do you farm Monomer Void Shards fastest?',
-        answer: 'Sterile Land Rockfall and Fortress Fallen Ark offer the highest Void Fragment yield per minute for Monomer and Polymer shards.'
+        question: 'How much does a Shape Stabilizer increase rare drop rates?',
+        answer: 'Enabling a Shape Stabilizer boosts a 6% base blueprint drop up to 10% and a 10% drop up to 16%, slashing 90%-confidence openings from 38 down to 22 or from 22 down to 14.'
+      },
+      {
+        question: 'Why do patterns like 099 and 059 show zero Void Shards required?',
+        answer: 'Dungeon-sourced Amorphous Materials such as 099 and 059 open via Void Intercept Colossus Reconstructed Devices rather than zone Void Fusion Reactors, so they consume zero Monomer, Polymer, Inorganic, or Organic shards.'
+      },
+      {
+        question: 'How are estimated Void Fragment missions calculated?',
+        answer: 'The tracker multiplies your planned pattern opens by the preset’s shard cost across all four Void Shard types and divides the largest single shard requirement by ~18 shards per Fragment mission.'
       }
     ],
     proTips: [
-      'Infiltration Dungeons with 250% score multipliers now guarantee 2 Amorphous Material drops per run, making dungeon farming significantly more consistent than Outposts!',
-      'Save Shape Stabilizers specifically for 6% or 10% drops; do not burn them on 20% or 32% drops.'
+      'Save Shape Stabilizers for 6% and 10% Outpost Void Fusion Reactor drops so you cut down on both Outpost stealth farming and Void Fragment shard runs at once.',
+      'Pair stealth Sharen Outpost infiltrations with Void Intercept dungeon presets whenever targeting Energy Activator or Enduring Legacy blueprints.'
     ],
     relatedToolIds: ['tfd-gold-kuiper-calculator', 'tfd-colossus-weakness-calculator', 'tfd-weapon-dps-calculator']
   },
@@ -1689,8 +1752,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'tfd',
     categoryId: 'planners',
     icon: 'Shield',
-    shortDescription: 'Mix and match 2-piece and 4-piece Component sets (Slayer, Annihilation, Supernova, Polar) with core auxiliary HP/DEF/Shield stats.',
-    description: 'The First Descendant External Component Optimizer. Compare 2-piece and 4-piece set synergies (Slayer +26% Modifier, Annihilation +23% Firearm ATK, Supernova Lightning, Polar Night Chill) across Auxiliary Power, Sensor, Memory, and Processor slots.',
+    shortDescription: 'Mix 2-piece and 4-piece External Component sets (Slayer, Annihilation, Supernova, Polar Night, Bravery) and compute Total HP, DEF, physical DR%, and Effective Health Pool (EHP).',
+    description: 'Configure all four External Component slots (Auxiliary Power, Sensor, Memory, Processor) in The First Descendant to preview active 2-piece and 4-piece set bonuses alongside Total Max HP, Total DEF, community-tested physical Damage Reduction%, and Physical EHP.',
     badge: 'Set Synergy',
     rating: 4.97,
     reviewsCount: 275,
@@ -1702,32 +1765,40 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'External Component Set Bonus Optimizer',
     canonicalPath: '/tools/tfd-component-optimizer',
     howToGuide: {
-      overview: 'Configure 4 component slots to activate powerful 2-piece and 4-piece set bonuses while maintaining survivability.',
+      overview: 'Test 4-piece vs. dual 2-piece External Component setups and see how HP, DEF, and Defense modules shape Physical EHP.',
       steps: [
-        { title: 'Select Component Sets', description: 'Assign Slayer, Annihilation, Supernova, Polar Night, or Bravery sets across the 4 equipment slots.' },
-        { title: 'Check Set Bonus Synergies', description: 'View active 2-piece and 4-piece set bonuses automatically computed.' },
-        { title: 'Balance Base Survivability', description: 'Inspect total added Max HP, Max DEF, and Max Shield values.' },
-        { title: 'Match Descendant Archetype', description: 'Check whether your chosen combination aligns with Lepic, Gley, Bunny, or Hailey.' }
+        { title: 'Assign Sets Across All 4 Component Slots', description: 'Select Slayer, Annihilation, Supernova, Polar Night, or Bravery for Auxiliary Power, Sensor, Memory, and Processor.' },
+        { title: 'Adjust HP & DEF Base + Flat + Module Sliders', description: 'Set Lv. 40 Descendant base HP/DEF, total flat HP/DEF component stats, and module percentage bonuses like Increased HP (+218%) or Increased DEF (+160%).' },
+        { title: 'Inspect Active Set Bonuses', description: 'Verify unlocked 2-piece and 4-piece set effects—or mix two 2-piece sets without losing survivability.' },
+        { title: 'Compare Physical DR% & Total EHP', description: 'Review final Max HP, Total DEF, modeled non-elemental physical Damage Reduction %, and Physical EHP.' }
       ]
     },
     formulaExplained: {
-      title: 'Component Slot Sub-Stats, Set Activation & DEF Curve',
-      details: 'Each External Component slot draws from distinct sub-stat pools (Auxiliary Power: Max HP/Fire Resist; Sensor: Max MP/Chill Resist; Memory: DEF/Electric Resist; Processor: Max Shield/Toxic Resist). Equipping 2 or 4 pieces of the same set activates its 2-piece or 4-piece bonus. Physical DR estimate follows DR ≈ 1 - 150 / (sqrt(DEF) + 150).',
+      title: 'Component Set Activation, HP/DEF Scaling & EHP Curve',
+      details: 'Total Max HP and Total DEF each add Descendant Level 40 base stats to flat External Component stats before multiplying by your total HP or DEF module percentage. Non-elemental physical Damage Reduction follows the community-tested diminishing-returns curve DR = 1 − 150 / (sqrt(TotalDEF) + 150) (capped at 85%), and Physical EHP divides Total Max HP by (1 − DR). Equipping two or four pieces of Slayer, Annihilation, Supernova, Polar Night, or Bravery activates its 2-piece and 4-piece set perks.',
       mathSnippet: 'ActiveTier = Count(SetItems) >= 4 ? "4-Piece" : Count(SetItems) >= 2 ? "2-Piece" : "None"\nDR ≈ 1 - 150 / (Math.sqrt(TotalDEF) + 150)'
     },
     faqs: [
       {
-        question: 'Why is the Slayer 4-piece set so popular for Lepic and Hailey?',
-        answer: 'The Slayer 4-piece bonus grants +26.1% Skill Power Boost Ratio alongside +9% Magazine capacity (at the cost of +15% Skill Cost), making it premier for boss-killing skill burst damage.'
+        question: 'What tradeoffs come with the full 4-piece Slayer set bonus?',
+        answer: 'The 4-piece Slayer set grants +26.1% Skill Power Boost Ratio and +9% Rounds per Magazine, but increases Skill Cost by +15%—making MP management or resource substats important for sustained skill casters.'
       },
       {
-        question: 'Is Max HP better than Max DEF on external components?',
-        answer: 'Because DEF only mitigates non-elemental physical hits and suffers diminishing returns past ~27,500 DEF (~50% physical DR), stacking Max HP with boss-specific Antibody resistances yields much higher overall survivability.'
+        question: 'Why does Physical DEF hit diminishing returns above ~25,000–30,000 DEF?',
+        answer: 'Because physical reduction follows 1 − 150 / (sqrt(DEF) + 150), ~21,840 DEF reaches ~49.6% physical DR while doubling DEF past ~30,000 yields smaller DR gains—and DEF never mitigates elemental Colossus attacks.'
+      },
+      {
+        question: 'Which substats roll exclusively on each of the four component slots?',
+        answer: 'Auxiliary Power rolls Max HP / Fire Resist / Kuiper Drop, Sensor rolls Max MP / Chill Resist / Consumable Drop, Memory rolls DEF / Electric Resist / Gold Drop, and Processor rolls Max Shield / Toxic Resist / Equipment Drop.'
+      },
+      {
+        question: 'Can I combine two different 2-piece component bonuses instead of one 4-piece set?',
+        answer: 'Yes. Assigning two pieces of one set (such as Annihilation for +5.7% Skill Duration) alongside two pieces of another (such as Bravery for +11.9% Max Shield / +1.8% HP Recovery) activates both 2-piece perks simultaneously.'
       }
     ],
     proTips: [
-      'Look for double HP rolls or Max HP + boss-matching Elemental Resistance on your External Components for Hard Void Intercepts.',
-      'Mixing 2-piece Annihilation (+5.7% Skill Duration) with other sets is an easy way to extend buff uptime without committing to a full 4-piece set.'
+      'Stack Max HP plus boss-matching Antibody or component elemental resistance for Hard Void Intercepts—physical DEF does not reduce elemental beams or ground pools.',
+      'Aim around 20,000–27,500 Total DEF (~49–53% physical DR) and put remaining substats and modules into Max HP for higher true EHP.'
     ],
     relatedToolIds: ['tfd-reactor-checker', 'tfd-skill-damage-simulator', 'tfd-colossus-weakness-calculator']
   },
@@ -1738,8 +1809,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'tfd',
     categoryId: 'calculators',
     icon: 'Coins',
-    shortDescription: 'Calculate Kuiper Shards and Gold for Lv 0 to 10 module upgrades, plus weapon proficiency grinding hours across 8–10 catalysts.',
-    description: 'The First Descendant Gold, Kuiper Shard & XP Leveling Calculator. Calculate exact upgrade costs for Normal, Rare, Ultimate, and Transcendent modules, weapon proficiency cycles (1–40), and optimal farm spot speeds (Echo Swamp, Sterile Land).',
+    shortDescription: 'Calculate exact Kuiper Shards and Gold (10:1) for Normal, Rare, Ultimate, and Transcendent module enhancements (Lv 0–10), plus weapon proficiency hours across Catalyst resets.',
+    description: 'Budget module upgrades and Crystallization Catalyst weapon leveling in The First Descendant. Sum step-by-step Kuiper Shard and Gold costs for Normal (Blue), Rare (Purple), Ultimate (Gold), and Transcendent (Red) modules across any level range, calculate 1→40 proficiency XP across Catalyst cycles, and spot whether Gold or Kuiper bottlenecks your chosen farm spot.',
     badge: 'Economy',
     rating: 4.99,
     reviewsCount: 350,
@@ -1751,32 +1822,40 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Gold, Kuiper Shard & Weapon XP Leveling Calculator',
     canonicalPath: '/tools/tfd-gold-kuiper-calculator',
     howToGuide: {
-      overview: 'Plan module upgrade budgets and determine grinding hours required for full catalyst weapon mastery.',
+      overview: 'Estimate exact module enhancement Gold/Kuiper costs alongside weapon leveling time across Catalyst resets.',
       steps: [
-        { title: 'Select Module Rarity & Level', description: 'Choose Blue, Purple, Ultimate, or Transcendent module and select starting and target enhancement level.' },
-        { title: 'Set Catalyst Polarization Cycles', description: 'Input how many Crystallization Catalysts (0 to 10) you plan to apply to your weapon.' },
-        { title: 'Toggle Active Boosters', description: 'Enable +30% Gold, Kuiper, or Weapon XP boosters from event rewards or store.' },
-        { title: 'Identify Resource Bottlenecks', description: 'View total farming hours and see whether Gold or Kuiper is your primary limiter.' }
+        { title: 'Pick Module Rarity, Range & Quantity', description: 'Select Normal (1×), Rare (2×), Ultimate (3×), or Transcendent (5×), set Current to Target Levels (0–10), and enter module quantity.' },
+        { title: 'Set Weapon Level & Catalyst Resets', description: 'Input Current Weapon Level (1–40) and planned Crystallization Catalyst cycles (up to 12) to compute total 1,856,900-XP leveling resets.' },
+        { title: 'Toggle +30% Store/Event Boosters', description: 'Switch +30% XP, +30% Gold, and +30% Kuiper multipliers to reflect your active boosters.' },
+        { title: 'Compare Grinding Benchmarks & Bottleneck', description: 'Pick Daily Invasions, 400% Hard Infiltrations, Special Ops, or Echo Swamp Refinery to see farm hours and whether Gold or Kuiper runs short first.' }
       ]
     },
     formulaExplained: {
-      title: 'Module Cost Progression & Weapon XP Curve',
-      details: 'Module enhancement follows an exact step-by-step curve across Lv 0→10 totaling 103,100 Kuiper (Normal), 206,200 (Rare), 309,300 (Ultimate), and 515,500 (Transcendent), with Gold always equal to 10× Kuiper. Leveling a weapon or Descendant from Lv 1 to 40 takes 1,856,900 XP.',
+      title: 'Step-by-Step Module Cost & 1–40 Proficiency XP Formula',
+      details: 'Normal-rarity (Blue) module steps from Lv. 0→10 sum exactly 103,100 Kuiper Shards across ten tiers (300 up to 40,000), while Rare multiplies each step by 2× (206,200), Ultimate by 3× (309,300), and Transcendent by 5× (515,500), with Gold always fixed at 10× Kuiper. Each weapon or Descendant 1→40 leveling cycle requires 1,856,900 XP, scaled by remaining levels in your active cycle plus (Catalysts − 1) full resets before dividing totals by your selected farm spot’s +30%-boosted hourly rates.',
       mathSnippet: 'TotalGold = TotalKuiper * 10\nWeaponXP_1_to_40 = 1856900 * CatalystCycles'
     },
     faqs: [
       {
-        question: 'How much Gold and Kuiper does an Ultimate module cost to max out?',
-        answer: 'Maxing one Ultimate module from Level 0 to Level 10 costs 309,300 Kuiper Shards and 3,093,000 Gold (and Transcendent costs 515,500 Kuiper / 5,155,000 Gold).'
+        question: 'How much Kuiper and Gold does maxing one module from Lv. 0 to Lv. 10 cost?',
+        answer: 'Total Lv. 0→10 cost is 103,100 Kuiper / 1,031,000 Gold for Normal (Blue), 206,200 / 2,062,000 for Rare (Purple), 309,300 / 3,093,000 for Ultimate (Gold), and 515,500 / 5,155,000 for Transcendent (Red).'
       },
       {
-        question: 'What is the fastest spot to farm Gold and weapon proficiency XP?',
-        answer: 'Daily Hard Invasions grant a guaranteed 1.25M Gold per run (up to 5M Gold/day for 4 clears), while 400% Hard Infiltration Operations and Block Kuiper Mining Special Ops are top picks for Weapon Proficiency XP.'
+        question: 'Why does Gold always appear at a 10:1 ratio to Kuiper Shards?',
+        answer: 'Every enhancement tier in The First Descendant charges exactly 10 Gold per 1 Kuiper Shard required, so 309,300 Kuiper on an Ultimate module always pairs with 3,093,000 Gold.'
+      },
+      {
+        question: 'How much total XP does an 8-Catalyst weapon grind require?',
+        answer: 'Because each Lv. 1→40 proficiency cycle takes 1,856,900 XP, resetting a Level 1 weapon across 8 full Catalyst polarizations totals 14,855,200 Weapon Proficiency XP.'
+      },
+      {
+        question: 'Which farm spot fits Gold vs. Weapon XP best?',
+        answer: 'Daily Hard Invasions deliver 1.25M Gold per run (up to 5M/day across 4 runs), whereas 400% Hard Infiltration Operations lead for Weapon Proficiency XP (~1.85M XP/hr base) and Echo Swamp Refinery yields high Kuiper.'
       }
     ],
     proTips: [
-      'Dismantle duplicate modules with Silion in Albion regularly to convert extras into steady Kuiper Shards.',
-      'Equip Auxiliary Power with Kuiper Drop Rate and Memory with Gold Drop Rate + Firearm Proficiency Gain when grinding 400% Infiltrations.'
+      'Run all 4 Daily Hard Invasions whenever Gold lags behind Kuiper—picking up 5,000,000 Gold in ~20–30 minutes eliminates most Gold bottlenecks.',
+      'Stack +30% Weapon XP Boosters alongside Firearm Proficiency Gain sub-stats on your Memory component before starting 8–10 Catalyst resets.'
     ],
     relatedToolIds: ['tfd-weapon-dps-calculator', 'tfd-invasion-timer', 'tfd-amorphous-tracker']
   },
@@ -1787,8 +1866,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'tfd',
     categoryId: 'trackers',
     icon: 'Clock',
-    shortDescription: 'Interactive stopwatch for Daily Invasion Gold tier thresholds, Hailey craft parts, and Colossus frenzy / grapple stall timers.',
-    description: 'The First Descendant Daily Invasion & Colossus Boss Mechanics Timer. Track daily 07:00 UTC resets, Gold tier infiltration stopwatches, glyph defusal puzzles (drone, laser plates, tumors), and Colossus enrage frenzy countdowns with 10s grapple stall mechanics.',
+    shortDescription: 'Live 07:00 UTC daily reset countdown, Daily Invasion Gold/Silver/Bronze clear stopwatch (5/4/3 Hailey parts + 1.25M Gold), and Colossus ~8–10s grapple-stall practice timer.',
+    description: 'Track The First Descendant’s 07:00 UTC daily reset, pace Daily Invasion runs across Magister Lab, The Asylum, Forgotten Basin, and Caligo Ossuary against reference Gold clear times, and switch to the Colossus Fight Stopwatch to drill 8–10 second yellow-part grapple holds on Gluttony, Molten Fortress, Death Stalker, and Pyromaniac.',
     badge: 'Reset & Timer',
     rating: 4.98,
     reviewsCount: 342,
@@ -1800,32 +1879,40 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Daily Invasion & Void Boss Mechanics Timer',
     canonicalPath: '/tools/tfd-invasion-timer',
     howToGuide: {
-      overview: 'Monitor the 07:00 UTC daily reset, time your Invasion runs against reference Gold pace targets, and practice Colossus grapple-hold windows.',
+      overview: 'Monitor the 07:00 UTC daily reset, time Invasion runs against Gold clear brackets, and practice Colossus grapple-stall holds.',
       steps: [
-        { title: 'Check Daily UTC Reset', description: 'Monitor the live countdown to the 07:00 UTC daily reset.' },
-        { title: 'Select Invasion Dungeon', description: 'Pick Magister Lab, The Asylum, Forgotten Basin, or Caligo Ossuary mechanics.' },
-        { title: 'Use Run Stopwatch', description: 'Track your clear time against reference Gold/Silver/Bronze pacing targets.' },
-        { title: 'Practice Colossus Grapple Stalls', description: 'Switch to the Colossus tab for the manual fight stopwatch and ~8–10s grapple-hold practice timer.' }
+        { title: 'Watch the 07:00 UTC Daily Reset', description: 'Check hours, minutes, and seconds left before the two active daily Invasion dungeons and 4-run cap refresh at 07:00 UTC.' },
+        { title: 'Pick an Invasion Dungeon & Puzzle Guide', description: 'Select Magister Lab (3:30 Gold ref), The Asylum (4:30), Forgotten Basin (4:00), or Caligo Ossuary (4:10) to view Drone, Laser Plate, or Tumor steps.' },
+        { title: 'Time Your Clear Tier Live', description: 'Start the Invasion stopwatch to track whether your pace stays inside Gold (5 Hailey parts), Silver (+90s window, 4 parts), or Bronze (3 parts).' },
+        { title: 'Practice Colossus Grapple Holds', description: 'Switch to the second tab for Gluttony (10s), Molten Fortress (9s), Death Stalker (10s), and Pyromaniac (8s) stall practice.' }
       ]
     },
     formulaExplained: {
-      title: 'Invasion Clear Rewards & Daily Caps',
-      details: 'Since Hotfix 1.1.1, clearing Daily Invasions awards 5 Hailey research materials on Gold, 4 on Silver, and 3 on Bronze (up to 4 runs/day across the 2 active dungeons = up to 20/day), plus a flat 1,250,000 Gold per clear (5,000,000 Gold/day).',
+      title: 'Daily Reset Clock, Trophy Tier Windows & Grapple Stall Timing',
+      details: 'The daily clock computes remaining time until the next 07:00 UTC server reset. During an Invasion run, clearing at or under each dungeon’s reference Gold benchmark (210s–270s) awards Gold tier (5 Hailey research materials), within 90 seconds past Gold awards Silver (4 parts), and slower runs award Bronze (3 parts), while all clears pay 1,250,000 Gold up to 4 daily runs (5M Gold and up to 20 Hailey parts/day). On Tab 2, grapple-hold countdowns drill 8–10s armor freezes without breaking parts early.',
       mathSnippet: 'DailyGold = Clears * 1250000 // up to 5,000,000/day (4 clears)\nDailyHaileyParts = Clears * TierParts // 5 Gold, 4 Silver, 3 Bronze'
     },
     faqs: [
       {
-        question: 'When is the daily reset in The First Descendant?',
-        answer: 'The daily reset occurs every day at 07:00 UTC (11:00 PM PST / 12:00 AM PDT).'
+        question: 'When do Daily Invasions reset in The First Descendant?',
+        answer: 'The daily server reset hits every day at 07:00 UTC (11:00 PM PST / 12:00 AM PDT), refreshing your 4 daily Invasion bonus rewards.'
       },
       {
-        question: 'How do you stall a Colossus frenzy enrage?',
-        answer: 'When a removable part turns yellow, grapple onto it and HOLD ON without immediately breaking it. Holding freezes the boss and delays its frenzy meter (which builds from damage dealt) for roughly 8–10 seconds.'
+        question: 'Do Silver or Bronze Invasion clears reduce the 1.25M Gold payout?',
+        answer: 'No. Every Invasion clear awards the flat 1,250,000 Gold payout (up to 5,000,000 Gold across 4 clears/day) regardless of medal; speed only affects Hailey parts (5 Gold, 4 Silver, 3 Bronze).'
+      },
+      {
+        question: 'Is Colossus Frenzy driven by a fixed battle timer?',
+        answer: 'No—Colossus Frenzy builds dynamically from non-weakpoint damage dealt rather than a fixed stopwatch. The fight stopwatch lets you track clear pace while practicing ~8–10s grapple stalls.'
+      },
+      {
+        question: 'How does holding a yellow grappled Colossus part delay Frenzy?',
+        answer: 'Grappling a yellow removable armor part and holding on without breaking it freezes the boss and stalls frenzy progression for roughly 8 to 10 seconds so teammates can deal uninterrupted weakpoint damage.'
       }
     ],
     proTips: [
-      'Even Bronze clears still grant the full 1.25M Gold per Invasion clear, so completing all 4 daily runs is one of the best Gold farms in the game.',
-      'Equip Antibody / environmental resistance modules if soloing Invasion boss rooms without high Max HP.'
+      'Even if a run slips past Silver pace, finish all 4 Daily Invasions anyway so you never miss the 5,000,000 daily Gold payout.',
+      'Practice releasing or breaking yellow grappled parts just before the ~8–10 second hold expires to chain directly into a boss knockdown.'
     ],
     relatedToolIds: ['tfd-colossus-weakness-calculator', 'tfd-gold-kuiper-calculator', 'tfd-skill-damage-simulator']
   },
@@ -1836,8 +1923,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'tfd',
     categoryId: 'calculators',
     icon: 'Crosshair',
-    shortDescription: 'Elemental weaknesses, firearm physical types (Crush, Pierce, Burst), removable parts, and wipe mechanics for every Void Colossus.',
-    description: 'The First Descendant Void Intercept Boss Matrix. Comprehensive guide to elemental weaknesses (+40% DMG), severe resistances, Crush/Pierce/Burst vulnerabilities, removable shoulder/sensor parts, and wipe bypass strategies for Gluttony, Molten Fortress, Death Stalker, Pyromaniac, and more.',
+    shortDescription: 'Look up primary elemental weaknesses, resisted elements, Crush/Pierce/Burst firearm weakpoints, removable parts, Antibody modules, and wipe mechanics across all 14 Colossi.',
+    description: 'Browse verified elemental weaknesses, strong boss resistances, Crush/Pierce/Burst weakpoint types, recommended Antibody defense modules, removable grapple parts, and enrage wipe mechanics for all 14 Normal and Hard Mode Void Intercept Colossi—including Gluttony, Death Stalker, Infernal Walker, Molten Fortress, Frost Walker, and Pyromaniac.',
     badge: 'Boss Matrix',
     rating: 4.99,
     reviewsCount: 420,
@@ -1849,32 +1936,40 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Colossus Void Intercept Boss Weakness & Resistance Matrix',
     canonicalPath: '/tools/tfd-colossus-weakness-calculator',
     howToGuide: {
-      overview: 'Identify each Colossus\'s verified elemental weakness, strong resistances, firearm weakpoint types, and wipe prevention mechanics.',
+      overview: 'Match your Descendant element, firearm physical type, Antibody defense module, and wipe counter before queuing Void Intercepts.',
       steps: [
-        { title: 'Select Difficulty & Colossus', description: 'Filter by All, Hard, or Normal mode across all 14 Void Intercept Colossi.' },
-        { title: 'Check Elemental & Physical Weakness', description: 'Match your weapons and skills to the boss\'s primary elemental weakness and Crush/Pierce/Burst weakpoint type.' },
-        { title: 'Equip Recommended Antibody Module', description: 'Install the matching elemental Antibody resistance module to survive boss bursts.' },
-        { title: 'Study Wipe Enrage Mechanics', description: 'Review the exact wipe bypass mechanics (Gluttony orbs, Molten Fortress dials, Obstructor orbs).' }
+        { title: 'Filter All, Hard, or Normal Colossi', description: 'Browse all 14 Void Intercept bosses from Grave Walker and Stunning Beauty up to Gluttony, Death Stalker, and Infernal Walker.' },
+        { title: 'Check Elemental Weakness vs. Resistance', description: 'Read the boss’s lowest elemental resist alongside its attack attribute to avoid firing resisted elements.' },
+        { title: 'Verify Physical Type & Antibody Module', description: 'Align your weapon’s Crush, Pierce, or Burst damage class and slot the boss’s matching Heat, Cold, Electric, or Toxin Antibody.' },
+        { title: 'Review Grapple Parts & Wipe Counters', description: 'Identify yellow removable armor zones and squad mechanics like Gluttony cooled orbs or Molten Fortress arrow dials.' }
       ]
     },
     formulaExplained: {
-      title: 'Colossus Elemental Matchup Principle',
-      details: 'Every Void Colossus has a Very Weak primary element paired with Strong/Very Strong resistances against its own attack element and a secondary attribute. Always align weapons and descendants with the Very Weak attribute and avoid resisted elements.',
+      title: 'Void Intercept Elemental, Physical & Defense Pairing',
+      details: 'Each Void Intercept Colossus exposes one weak element (lowest resistance) while strongly resisting its own attack attribute—most often paired oppositely such as Fire vs. Chill or Electric vs. Toxic. Aligning your firearm Enhancement or Descendant skill to the weak element and weapon class to its Crush, Pierce, or Burst vulnerability maximizes damage, while slotting the Antibody module matching the boss’s attack attribute mitigates incoming elemental bursts alongside removable yellow grapple breaks.',
       mathSnippet: 'MatchElement = Boss.VeryWeakAttribute\nDefenseMod = Boss.AttackAttributeAntibody'
     },
     faqs: [
       {
-        question: 'How do you stop the wipe mechanic on Gluttony?',
-        answer: 'Players must shoot and herd cooled white orbs into Gluttony (alongside purple vacuum anomalies) using Valby or Chill damage to reduce his temperature gauge.'
+        question: 'How do you stop Gluttony’s temperature gauge wipe in Hard Void Intercept?',
+        answer: 'Shoot or herd cooled white orbs into Gluttony—especially alongside purple vacuum anomalies—using Chill or Spiral Tidal Wave Valby setups to lower his temperature buildup before he wipes.'
       },
       {
-        question: 'Why does Pyromaniac shrug off standard firearm shots?',
-        answer: 'Pyromaniac has strong firearm resistance alongside Fire/Electric resistance, making Chill skill Descendants like Viessa or Hailey far more effective.'
+        question: 'Why does Pyromaniac take reduced damage from regular firearm builds?',
+        answer: 'Pyromaniac carries heavy firearm and Fire resistance, making Chill skill Descendants like Viessa or high-crit Hailey Zenith shots—alongside Heat Antibody—far stronger than unbuffed gun spam.'
+      },
+      {
+        question: 'How do I know which Antibody defense module matches a Colossus?',
+        answer: 'Always slot the Antibody module matching the boss’s Attack/Resistance element (for example Cold Antibody for Chill bosses Dead Bride, Frost Walker, and Gluttony; Heat Antibody for Fire bosses Pyromaniac and Infernal Walker).'
+      },
+      {
+        question: 'What is the best tactic for Molten Fortress pillar dials?',
+        answer: 'Assign each player to two outer pillars, shoot the dials until every beam arrow links clockwise/right, and intercept falling magma rocks before they reset aligned towers.'
       }
     ],
     proTips: [
-      'Equip the elemental Antibody module matching the boss\'s Attack Attribute when pushing Hard Mode Void Intercepts.',
-      'Assign one mobile Descendant (like Bunny or Valby) to clear arena wipe orbs or totems during squad Void Intercept runs.'
+      'Never shoot an element the Colossus resists—Swap your Elemental Enhancement module between Fire, Chill, Electric, and Toxic based on each intercept card.',
+      'Hold onto yellow removable parts like Shoulder Cannons or Cores for 8–10 seconds instead of breaking immediately so teammates gain free DPS windows.'
     ],
     relatedToolIds: ['tfd-weapon-dps-calculator', 'tfd-skill-damage-simulator', 'tfd-invasion-timer']
   },
@@ -1885,8 +1980,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'oncehuman',
     categoryId: 'calculators',
     icon: 'Coins',
-    shortDescription: 'Calculate exact Fragment XP required for 1★ to 5★ weapon blueprint upgrades (29,600 XP max), factor in Same-Name double XP (160 XP), and compute Starchrom costs for Once Human.',
-    description: 'Once Human Blueprint Upgrade & Fragment XP Calculator (2026). Select target star levels for legendary weapon blueprints (1★ to 5★), compute exact Fragment XP required (29,600 XP for Max 5★), input Same-Name (160 XP) and Same-Brand (80 XP) fragments, and estimate Starchrom Wish Machine costs.',
+    shortDescription: 'Calculate exact Fragment XP required for 1★ to 5★ weapon blueprint upgrades (29,600 XP max), factor in Same-Name double XP (160 XP), and estimate Starchrom costs in Once Human.',
+    description: 'Plan weapon blueprint star upgrades from 1★ to 5★ in Once Human. Total cumulative Fragment XP requirements up to 29,600 XP, count Same-Name double-XP fragments (160 XP) alongside Same-Brand (80 XP), Epic (40 XP), and Generic (20 XP) stock, and estimate Wish Shop or Wish Machine Starchrom spending.',
     badge: 'NEW 2026',
     rating: 4.99,
     reviewsCount: 245,
@@ -1898,35 +1993,39 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Once Human Blueprint Star Upgrade & Fragment XP Calculator (2026)',
     canonicalPath: '/tools/once-human-blueprint-calculator',
     howToGuide: {
-      overview: 'Compute exact Fragment XP needed to level up your weapon blueprint stars and optimize your Starchrom spent in Once Human.',
+      overview: 'Compute remaining Fragment XP and Starchrom needed to reach your target weapon blueprint star tier in Once Human.',
       steps: [
-        { title: 'Select Weapon & Target Star Level', description: 'Choose a Legendary weapon like SOCR Outsider, KAM Abyss Glance, or MG4 Predator, and set your current (1★ to 4★) and target (2★ to 5★) Star level.' },
-        { title: 'Input Blueprint Fragment Inventory', description: 'Enter the number of Same-Name fragments (gives 160 XP), Same-Brand fragments (80 XP), Epic fragments (40 XP), and generic fragments (20 XP) you own.' },
-        { title: 'Review XP Shortfall & Starchrom Estimate', description: 'View the remaining Fragment XP needed to reach your target milestone, exact fragment shortfall count, and estimated Starchrom or Wish Machine draws required.' }
+        { title: 'Select Weapon & Star Range', description: 'Pick a preset firearm (or custom target) and choose your current star tier (1★–4★) and upgrade goal (2★–5★).' },
+        { title: 'Enter Blueprint Fragment Inventory', description: 'Count your owned Same-Name (160 XP), Same-Brand Legendary (80 XP), Same-Brand Epic (40 XP), and Generic (20 XP) fragments.' },
+        { title: 'Review Shortfall & Starchrom Estimate', description: 'Inspect remaining XP, fragment shortfall counts, progress percentage, and estimated Wish Shop or Wish Machine Starchrom.' }
       ]
     },
     formulaExplained: {
       title: 'Once Human Blueprint Star Upgrade XP Formula',
-      details: 'Cumulative XP thresholds: 1★ = 0 XP, 2★ = 1,600 XP, 3★ = 5,600 XP, 4★ = 13,600 XP, 5★ = 29,600 XP. Fragment XP Yield = (SameName * 160) + (SameBrandLegendary * 80) + (SameBrandEpic * 40) + (Generic * 20). Worked Examples: 1. Legendary Upgrade: 1★ to 2★ target. Needs 1,600 XP. Using 10 Same-Name fragments = 10 * 160 = 1,600 XP. Shortfall = 0. 2. Partial Inventory: Target 5,600 XP (3★). Have 20 Same-Brand Legendaries (20 * 80 = 1,600) and 50 Generic (50 * 20 = 1,000). Total 2,600 XP. Shortfall = 3,000 XP.',
+      details: 'Legendary weapon blueprints follow fixed cumulative XP thresholds: 1★ = 0 XP, 2★ = 1,600 XP, 3★ = 5,600 XP, 4★ = 13,600 XP, and 5★ = 29,600 XP. Subtracting your current star tier cumulative XP from your target tier gives the net XP required. Each owned fragment contributes XP by category: 160 XP per Same-Name fragment (2× match bonus), 80 XP per Same-Brand Legendary fragment, 40 XP per Same-Brand Epic fragment, and 20 XP per Generic fragment. Any leftover shortfall divides by 160 (Same-Name) or 80 (Same-Brand) and converts into estimated Wish Shop Starchrom at 100 Starchrom per fragment or Wish Machine pulls at roughly 15 Same-Brand-equivalent fragments per 500-Starchrom draw.',
       mathSnippet: 'TotalXpNeeded = TargetStarCumulativeXp - CurrentStarCumulativeXp\nInventoryXp = (SameName * 160) + (SameBrand * 80) + (Epic * 40) + (Generic * 20)\nRemainingXp = Math.max(0, TotalXpNeeded - InventoryXp)'
     },
     faqs: [
       {
-        question: 'How much total Fragment XP is required to max a blueprint to 5-Star in Once Human?',
-        answer: 'Upgrading a Legendary weapon blueprint from 1-Star to 5-Star requires exactly 29,600 total Fragment XP.'
+        question: 'How much total Fragment XP is needed to upgrade a Legendary blueprint from 1-Star to 5-Star?',
+        answer: 'Maxing a Legendary weapon blueprint from 1★ to 5★ requires 29,600 cumulative Fragment XP: 1,600 for 2★, +4,000 for 3★ (5,600 total), +8,000 for 4★ (13,600 total), and +16,000 for 5★.'
       },
       {
-        question: 'Why do Same-Name fragments give double XP in Once Human?',
-        answer: 'Same-Name fragments match the exact weapon blueprint (e.g. SOCR Outsider on a SOCR Outsider) and grant a 2x bonus (160 XP per fragment compared to 80 XP for same-brand fragments).'
+        question: 'Why do Same-Name fragments yield 160 XP instead of 80 XP?',
+        answer: 'Feeding fragments of the exact matching weapon (such as SOCR - Outsider fragments into a SOCR - Outsider blueprint) applies a 2× Same-Name bonus, granting 160 XP per fragment rather than the 80 XP Same-Brand rate.'
       },
       {
-        question: 'Do Blueprint Star levels carry over across scenario wipes?',
-        answer: 'Yes! Blueprint star upgrades and unlocked blueprint fragments are permanent collectibles that stay on your account across all server wipes and scenario resets.'
+        question: 'How does the Starchrom estimate translate fragment shortfalls into Wish Machine draws?',
+        answer: 'Wish Shop direct unlocks average 100 Starchrom per fragment (8,000 Starchrom for an 80-fragment Legendary blueprint), while Wish Machine pulls cost 500 Starchrom per draw at roughly 15 Same-Brand-equivalent fragments averaged per pull.'
+      },
+      {
+        question: 'Do Blueprint Star upgrades persist across scenario resets in Once Human?',
+        answer: 'Yes. Unlocked blueprints, star upgrades, and unspent fragments remain permanently tied to your character account across seasonal scenario wipes and server transfers.'
       }
     ],
     proTips: [
-      'Never convert Same-Name fragments as generic XP filler for other weapons—always use them on their matching blueprint for 2x double XP value!',
-      'Save Starchrom to buy guaranteed full weapon blueprints (80 fragments = 8,000 Starchrom) from the Wish Shop when targeting specific 5-Star builds.'
+      'Never burn Same-Name Legendary fragments as generic XP fodder on another gun—save them for their matching weapon’s 160 XP double yield.',
+      'Buying a guaranteed duplicate Legendary blueprint in the Wish Shop for 8,000 Starchrom gives 80 Same-Name fragments worth 12,800 XP on that matching gun.'
     ],
     relatedToolIds: ['once-human-mystical-crate-map', 'once-human-weapon-calibration-tool', 'once-human-acid-farm-calculator']
   },
@@ -1937,48 +2036,52 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'oncehuman',
     categoryId: 'trackers',
     icon: 'MapPin',
-    shortDescription: 'Interactive checklist and tactical coordinate guide for all Mystical Crates, Weapon/Gear Crates, and Rift Anchors across Dayton Wetlands, Broken Delta, Iron River, Chalk Peak, Red Sands, and Blackfell.',
-    description: 'Track guaranteed Weapon and Armor Blueprint fragments, Stardust Source, and Rift Anchors across all major Once Human settlements and strongholds. Includes exact X/Y map coordinates, location clues, level ranges, and persistent progress saving.',
+    shortDescription: 'Interactive checklist for all 46 Manibus Mystical Crates across Dayton Wetlands, Broken Delta, Iron River, Chalk Peak, Red Sands, and Blackheart Region with landmark clues and local progress tracking.',
+    description: 'Track every one-time Mystical Crate across Once Human’s six Manibus regions—Dayton Wetlands (9), Broken Delta (8), Iron River (9), Chalk Peak (8), Red Sands (7), and Blackheart Region (5). Filter by zone or search keyword, hide already-looted crates, inspect exact landmark and climbing clues, and keep progress saved locally.',
     badge: 'Tactical Map',
     rating: 4.98,
     reviewsCount: 312,
     userCount: '28.4K',
     featured: true,
-    tags: ['once human', 'mystical crate map', 'crate checklist', 'rift anchor', 'dayton wetlands', 'blackfell', 'weapon crate', 'blueprint fragments'],
-    seoTitle: 'Once Human Interactive Tactical Map & Mystical Crate Checklist 2026',
-    metaDescription: 'Complete Once Human Mystical Crate and Rift Anchor map checklist. Track guaranteed legendary blueprint fragments, coordinates, and loot in Dayton, Broken Delta, Red Sands, and Blackfell.',
+    tags: ['once human', 'mystical crate map', 'crate checklist', 'manibus crates', 'dayton wetlands', 'blackheart region', 'blueprint fragments'],
+    seoTitle: 'Once Human Mystical Crate Checklist & Route Tracker 2026',
+    metaDescription: 'Complete 46-crate Once Human Manibus Mystical Crate checklist. Track permanent blueprint fragments across Dayton Wetlands, Broken Delta, Iron River, Chalk Peak, Red Sands, and Blackheart Region.',
     h1: 'Interactive Tactical Map & Mystical Crate Checklist (2026)',
     canonicalPath: '/tools/once-human-mystical-crate-map',
     howToGuide: {
-      overview: 'Use this interactive checklist to find every Mystical Crate and Rift Anchor in Once Human.',
+      overview: 'Use this 46-crate regional checklist to collect every permanent Blueprint Fragment crate across Manibus in Once Human.',
       steps: [
-        { title: 'Select Region & Filter', description: 'Filter by Dayton Wetlands, Broken Delta, Iron River, Chalk Peak, Red Sands, or Blackfell.' },
-        { title: 'Follow Tactical Coordinates & Hints', description: 'Read exact X/Y coordinates and climbing instructions (e.g. fire escapes, elevator cables, church attics).' },
-        { title: 'Track Completion Progress', description: 'Check off found crates to save your progress locally and ensure 100% map exploration completion.' }
+        { title: 'Filter Region or Search Landmark', description: 'Pick All Regions or focus on Dayton Wetlands, Broken Delta, Iron River, Chalk Peak, Red Sands, or Blackheart Region.' },
+        { title: 'Follow Landmark & Elevation Clues', description: 'Check each entry’s stronghold level, blueprint fragment reward, and rooftop, basement, or access-card hint.' },
+        { title: 'Hide Found & Save Progress', description: 'Mark looted crates to update your 46-crate completion percentage, toggle Hide Found to isolate remaining targets, and rely on automatic browser storage.' }
       ]
     },
     formulaExplained: {
-      title: 'Exploration Completion Tracking',
-      details: 'Territory Completion % = (Found Crates / Total Crate Objectives in Zone) * 100. Mystical crates yield permanent blueprint fragments. Worked Examples: 1. Early Game: Found 4/5 crates in Dayton Wetlands. Completion = (4/5) * 100 = 80%. 2. Mid Game: Found 12/15 crates in Iron River. Completion = (12/15) * 100 = 80%.',
-      mathSnippet: 'ZoneProgressPct = (FoundObjectives / TotalObjectives) * 100'
+      title: 'Regional & Global Crate Completion Tracking',
+      details: 'The tracker stores a persistent checklist of all 46 named Mystical Crates distributed across six Manibus regions (9 in Dayton Wetlands, 8 in Broken Delta, 9 in Iron River, 8 in Chalk Peak, 7 in Red Sands, and 5 in Blackheart Region). Global completion equals found crates divided by 46, rounded to the nearest integer, alongside remaining crate counts per region so you can clear unlooted settlements efficiently.',
+      mathSnippet: 'GlobalProgressPct = Math.round((FoundCrates / 46) * 100)  // 46 total Manibus Mystical Crates'
     },
     faqs: [
       {
+        question: 'How many Mystical Crates are tracked across the Manibus map here?',
+        answer: 'The checklist tracks 46 Manibus Mystical Crates total: 9 in Dayton Wetlands, 8 in Broken Delta, 9 in Iron River, 8 in Chalk Peak, 7 in Red Sands, and 5 in Blackheart Region.'
+      },
+      {
         question: 'Do Mystical Crates respawn in Once Human?',
-        answer: 'No, Mystical Crates do not respawn on a timer within the same season—they are one-time exploration rewards that guarantee specific weapon and armor blueprint fragments.'
+        answer: 'No. Mystical Crates are one-time exploration chests per scenario season that reward guaranteed weapon or armor Blueprint Fragments (whereas regular Weapon and Gear Crates respawn on a timer).'
       },
       {
-        question: 'What is the difference between Mystical Crates and Weapon Crates?',
-        answer: 'Mystical Crates provide permanent Blueprint Fragments that level up your blueprint stars, whereas Weapon and Gear Crates drop randomized pre-crafted weapons and armor for immediate use or dismantling.'
+        question: 'Does the tracker save my checked crates if I close the page?',
+        answer: 'Yes. Checked crate IDs save automatically in browser localStorage, and you can toggle Hide Found to show only missing crates or Reset All when starting a fresh scenario.'
       },
       {
-        question: 'Where do I find Rift Anchors?',
-        answer: 'Rift Anchors are typically located near the entrance or center of major strongholds; they appear as glowing purple pillars that must be activated to complete the "Territory Exploration" objective.'
+        question: 'Why do some Mystical Crates mention access cards like V1, V2, or V3?',
+        answer: 'High-tier strongholds lock certain crate rooms behind Rosetta or Vulture access keycards (for example V2 in Broken Delta or V3 in Red Sands), which drop from elite guards inside the same compound.'
       }
     ],
     proTips: [
-      'Always climb to the highest roof or water tower in a settlement—Mystical Crates are almost always perched at the highest elevation point!',
-      'Bring a Stardust Tea or Sanity Pills when exploring High-Pollution zones like Sutherland Chemical or 73 Source Extraction.'
+      'Always clear rooftops, church rafters, and radio towers—most Mystical Crates sit at the highest climbable platform or inside a locked control room.',
+      'Enable Hide Found after finishing lower-level zones so your list immediately narrows to missing Red Sands and Blackheart Region fragments.'
     ],
     relatedToolIds: ['once-human-blueprint-calculator', 'once-human-weapon-calibration-tool', 'once-human-acid-farm-calculator']
   },
@@ -1989,8 +2092,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'oncehuman',
     categoryId: 'calculators',
     icon: 'Droplet',
-    shortDescription: 'Calculate automated passive Acid production per hour/day, water pump extraction rates, reverse osmosis purifiers, fermentation barrels, power wattage balance, and Sulfur Chemist synthesis.',
-    description: 'Complete Once Human Acid Farming and Base Power Grid Automation Calculator. Input your territory pollution zone (Low, Medium, High), number of Water Pumps, Reverse Osmosis Water Purifiers, and Brewing Barrels to compute exact Pure Acid output per hour, 24 hours, and weekly player vending market value.',
+    shortDescription: 'Calculate automated passive Acid production per hour/day, water pump extraction rates, reverse osmosis purifiers, brewing barrels, power grid wattage balance, and Sulfur Chemist synthesis.',
+    description: 'Design and balance an automated passive Acid territory grid in Once Human. Dial in Polluted Water and Clean Water pumps (12 water/hr at 10W each), Osmosis Water Purifiers, Brewing Barrels, Solar/Deviant/Biomass generators, and optional Sulfur Chemist synthesis to spot wattage deficits or input bottlenecks.',
     badge: 'Automation',
     rating: 4.99,
     reviewsCount: 389,
@@ -1998,39 +2101,43 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     featured: true,
     tags: ['once human', 'acid farm calculator', 'pure acid', 'impure acid', 'water pump', 'brewing barrel', 'power grid', 'sulfur chemist', 'base automation'],
     seoTitle: 'Once Human Acid Farming & Base Power Grid Calculator 2026',
-    metaDescription: 'Calculate automated Acid farm yields in Once Human. Optimize water pumps, osmosis purifiers, fermentation barrels, solar wattage balance, and Sulfur Chemist perks.',
+    metaDescription: 'Calculate automated Acid farm yields in Once Human. Optimize water pumps, osmosis purifiers, brewing barrels, solar/deviant wattage balance, and Sulfur Chemist output.',
     h1: 'Base Power Grid & Acid Farming Calculator (2026)',
     canonicalPath: '/tools/once-human-acid-farm-calculator',
     howToGuide: {
-      overview: 'Design and balance an automated passive Acid generation base in Once Human.',
+      overview: 'Balance territory wattage, water purification ratios, and fermentation barrels to maximize passive Pure Acid output in Once Human.',
       steps: [
-        { title: 'Set Pollution & Pump Ratio', description: 'Place Water Pumps in Polluted zones for Polluted Water and in clean zones/rain collectors for Pure Water.' },
-        { title: 'Configure Purifiers, Barrels & Power', description: 'Balance Osmosis Water Purifiers (2 Polluted Water -> 1 Impure Acid), Brewing Barrels (10 Impure Acid + 10 Purified Water -> 1 Pure Acid in ~5 mins), and Solar/Deviant/Biomass wattage.' },
-        { title: 'Check Bottlenecks & Sulfur Chemist', description: 'Inspect Impure Acid, Clean Water, and Power grid alerts, or toggle Sulfur Chemist synthesis.' }
+        { title: 'Set Generators & Wattage Boosts', description: 'Enter Solar (15W or 25W with Solar Panel Output Boost), Deviant (35W), and Biomass (25W) generators so total generation exceeds total 10W machine load.' },
+        { title: 'Balance Polluted Pumps, Clean Pumps & Purifiers', description: 'Size Polluted Pumps (12/hr) and Clean Water Pumps (12/hr) alongside Osmosis Water Purifiers (360 inputs/hr max each, converting 2 Polluted Water into 1 Impure Acid).' },
+        { title: 'Scale Brewing Barrels & Sulfur Chemist', description: 'Add Brewing Barrels (10 Impure Acid + 10 Purified Water -> 1 Pure Acid, max 12/hr each), optionally enable Sulfur Chemist bench crafts, and inspect bottleneck diagnostics.' }
       ]
     },
     formulaExplained: {
-      title: 'Automated Acid Production Chain',
-      details: 'Verified Chain Ratios: Water Pumps extract ~30 Polluted Water/hr in polluted soil. Osmosis Water Purifiers convert 2 Polluted Water into 1 Impure Acid. Brewing Barrels ferment 10 Impure Acid + 10 Purified Water into 1 Pure Acid every ~5 minutes (up to 12 Pure Acid/hr per fully supplied barrel). Market EL outputs are player-trade estimates that vary by server phase.',
-      mathSnippet: 'PureAcidPerHour = Math.min(Barrels * 12, ImpureAcidPerHr / 10, PurifiedWaterPerHr / 10)'
+      title: 'Territory Wattage & Automated Acid Pipeline Ratios',
+      details: 'Each Water Pump, Osmosis Water Purifier, and Brewing Barrel draws 10W; if total power consumption exceeds Solar (15W base, 25W boosted), Deviant (35W), and Biomass (25W) supply, brownout sets automated barrel output to zero. Pumps extract 12 water/hr each. Each Osmosis Purifier processes up to 360 inputs/hr total, converting 2 Polluted Water into 1 Impure Acid and 1 Dirty Water into 1 Purified Water. Each Brewing Barrel consumes 10 Impure Acid plus 10 Purified Water per Pure Acid up to 12 Pure Acid/hr, and Sulfur Chemist adds your daily Synthesis Bench crafts divided by 24.',
+      mathSnippet: 'BarrelAcidPerHr = SurplusW < 0 ? 0 : Math.min(Barrels * 12, ImpureAcidPerHr / 10, PurifiedWaterPerHr / 10)'
     },
     faqs: [
       {
-        question: 'What is the best location for an automated Acid farm in Once Human?',
-        answer: 'The border between Red Sands and Blackfell Oil Fields (near 73 Source Extraction Point) is the premier location because it offers high pollution water alongside crude oil deposits for portable fuel production.'
+        question: 'Why does a negative power surplus drop barrel output to zero in the planner?',
+        answer: 'Each Pump, Osmosis Purifier, and Brewing Barrel draws 10W. When demand exceeds Solar (15W or 25W boosted), Deviant (35W), and Biomass (25W) output, territory brownout stalls automation until generators are added.'
       },
       {
-        question: 'How does the Sulfur Chemist Memetic Specialization work?',
-        answer: 'Sulfur Chemist unlocks a craft at the Synthesis Bench: 5 Sulfur + 50 Energy Links crafts 1 Pure Acid, providing a direct crafting alternative to water pump setups.'
+        question: 'What is the ideal Polluted Pump to Clean Water Pump ratio for Acid?',
+        answer: 'Because 2 Polluted Water make 1 Impure Acid while 1 Dirty Water makes 1 Purified Water—and each Pure Acid needs 10 of both—a 2:1 Polluted-to-Clean pump ratio keeps Impure Acid and Purified Water balanced.'
       },
       {
-        question: 'Does rain affect my water pumps?',
-        answer: 'In polluted zones, pumps pull Polluted Water continuously; Rainwater Collectors paired with Water Purifiers give an easy Clean Water stream for the 10 Purified Water barrel requirement.'
+        question: 'How many Brewing Barrels do 10 Polluted Pumps and 5 Clean Pumps support?',
+        answer: 'At 12 water/hr per pump, 10 Polluted Pumps yield 60 Impure Acid/hr and 5 Clean Pumps yield 60 Purified Water/hr, which supplies 6.0 Pure Acid/hr—fully supported by a single 12/hr Brewing Barrel.'
+      },
+      {
+        question: 'How does the Sulfur Chemist Memetic Specialization factor in?',
+        answer: 'Toggling Sulfur Chemist adds your chosen daily Synthesis Bench craft rate divided by 24 to hourly Pure Acid output, while tracking the daily 5 Sulfur and 50 Energy Links per craft cost.'
       }
     ],
     proTips: [
-      'Stack your base with Solar Generators (15W/25W), Deviant Generators (35W), or Biomass Generators (25W) before connecting Osmosis Purifiers (10W each) and Pumps (10W each)!',
-      'Market Energy Link prices for Acid fluctuate heavily between Scenario Phases—treat vending prices as rough server estimates.'
+      'A 2:1 ratio of Polluted Pumps to Clean Water Pumps prevents either Impure Acid or Purified Water from backing up inside your Osmosis Purifiers.',
+      'Stack Solar Panel Output Boost (+10W per Solar Generator) or Deviant Generators (35W each) before scaling past 12 machines to keep your grid out of brownout.'
     ],
     relatedToolIds: ['once-human-memetic-specialization-planner', 'once-human-blueprint-calculator', 'once-human-weapon-calibration-tool']
   },
@@ -2041,48 +2148,51 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'oncehuman',
     categoryId: 'calculators',
     icon: 'Crosshair',
-    shortDescription: 'Calculate weapon calibration scaling (+1 to +10), Rapid/Heavy/Precise blueprint styles, substat roll combinations, true sustained DPS, and Stardust Source upgrade costs.',
-    description: 'Calculate weapon performance after calibration upgrades in Once Human. Supports all Tier V weapon archetypes (SOCR Outsider, KAM Abyss Glance, AWM Bingo, MG4 Predator, MP7 Outer Space). Test Rapid Shot, Heavy, and Precise blueprint styles with double substat roll variations.',
+    shortDescription: 'Calculate weapon calibration scaling (+0 to +10), Rapid Shot / Heavy / Precision blueprint styles, Epic vs. Legendary secondary roll tiers, and modeled body & weakspot DPS in Once Human.',
+    description: 'Model Tier V firearm calibration upgrades (+0 to +10) and Calibration Blueprint styles in Once Human across rifles, sniper rifles, SMGs, pistols, and LMGs. Compare Rapid Shot, Heavy, and Precision styles alongside Epic or Legendary crit-rate and crit-damage rolls to evaluate sustained body and weakspot DPS.',
     badge: 'DPS Tuning',
     rating: 4.97,
     reviewsCount: 278,
     userCount: '25.6K',
-    tags: ['once human', 'weapon calibration', 'stardust source', 'calibration blueprint', 'socr outsider', 'kam abyss glance', 'rapid shot', 'heavy calibration'],
+    tags: ['once human', 'weapon calibration', 'calibration blueprint', 'socr outsider', 'kam abyss glance', 'awm bingo', 'rapid shot', 'heavy calibration'],
     seoTitle: 'Once Human Weapon Calibration & Stat Modifier Tool 2026',
-    metaDescription: 'Optimize Once Human weapon calibrations from +1 to +10. Compare Rapid, Heavy, and Precise blueprint styles, calculate true DPS, and track Stardust Source costs.',
+    metaDescription: 'Optimize Once Human weapon calibrations from +0 to +10. Compare Rapid Shot, Heavy, and Precision blueprint styles and evaluate modeled body and weakspot DPS.',
     h1: 'Weapon Calibration & Stat Modifier Tool (2026)',
     canonicalPath: '/tools/once-human-weapon-calibration-tool',
     howToGuide: {
-      overview: 'Tune and calculate exact stat improvements from calibrating Tier V weapons in Once Human.',
+      overview: 'Compare weapon calibration tiers, blueprint styles, and secondary roll rarities for Once Human firearms.',
       steps: [
-        { title: 'Select Weapon Archetype', description: 'Choose your weapon (e.g. SOCR Outsider, KAM Abyss Glance, AWM Bingo, DE.50 Jaws).' },
-        { title: 'Set Calibration Level (+1 to +10)', description: 'Slide the calibration level to view attack gains (+5% per level, up to +50% at +10).' },
-        { title: 'Choose Blueprint Style & Substats', description: 'Select Rapid Shot, Heavy, or Precise styles and configure your two substat rolls (Crit Rate, Crit DMG, Weakspot).' },
-        { title: 'Analyze True DPS & Costs', description: 'View sustained DPS, precision weakspot DPS, and total required Stardust Source and Tungsten Ingots.' }
+        { title: 'Select Weapon & Calibration Tier', description: 'Pick a weapon (such as SOCR - Outsider, KAM - Abyss Glance, AWM - Bingo, DE.50 - Jaws, or MG4 - Predator) and set Calibration Level from +0 to +10.' },
+        { title: 'Choose Blueprint Style', description: 'Switch between Standard, Rapid Shot (+12% Fire Rate), Heavy (+16% ATK, -10% Fire Rate), or Precision (+4% ATK, +20% Weakspot) compatible with your weapon class.' },
+        { title: 'Set Substat Roll Quality & Inspect DPS', description: 'Toggle Epic (+5% Crit Rate, +12% Crit DMG) or Legendary (+8.5% Crit Rate, +22% Crit DMG) rolls to inspect final ATK, RPM, body DPS, and weakspot DPS.' }
       ]
     },
     formulaExplained: {
-      title: 'Weapon Calibration Scaling Formula',
-      details: 'FinalAttack = BaseAttack * (1 + (CalibrationLevel * 0.05) + StyleAttackBonus + SubstatAttackBonus). ExpectedDPS = FinalAttack * (FireRate / 60) * (1 + (CritRate * CritDMG / 10000)). Worked Examples: 1. Legendary Sniper: Base 400 Atk. +10 Calibration (+50%) = 600 Atk. With Precise style (+10%) = 640 Atk. 2. SMG Build: Base 80 Atk. +5 Calibration (+25%) = 100 Atk. With Rapid Shot (+15% Fire Rate) = higher sustained DPS despite lower per-hit damage.',
-      mathSnippet: 'FinalAttack = BaseAtk * (1 + (CalibLevel * 0.05) + StyleBonusPct + SubstatPct)'
+      title: 'Calibration Attack, Fire Rate & Crit DPS Model',
+      details: 'Each calibration level adds +5% base weapon attack (+50% at +10) stacked additively with blueprint style attack modifiers (Heavy +16%, Precision +4%). Rapid Shot scales Fire Rate by +12% while Heavy scales Fire Rate by −10%, and Precision adds +20% Weakspot DMG. Epic or Legendary roll presets add flat Crit Rate (+5% or +8.5%) and Crit DMG (+12% or +22%) on top of the weapon’s base crit stats, and sustained Body DPS multiplies modeled ATK by rounds per second and average crit multiplier.',
+      mathSnippet: 'BodyDPS = Math.round(FinalAtk * (FinalRPM / 60) * (1 + (CritRate/100) * (CritDMG/100)))'
     },
     faqs: [
       {
-        question: 'What is the maximum calibration level for Tier V weapons in Once Human?',
-        answer: 'Tier V Legendary weapons can be calibrated up to +10, which grants a +50% baseline weapon attack bonus before blueprint style and substat multipliers.'
+        question: 'How much attack bonus does upgrading calibration from +0 to +10 provide?',
+        answer: 'Each calibration level adds +5% weapon attack scaling, reaching +50% base ATK at +10 before any Heavy (+16%) or Precision (+4%) blueprint style bonus is applied.'
       },
       {
-        question: 'Can you transfer a calibration blueprint from one weapon to another?',
-        answer: 'Yes! Calibration blueprints are items that can be attached to weapons of matching category (e.g., Assault Rifle calibrations can be applied to any AR).'
+        question: 'Why are some Calibration Blueprint styles locked on certain weapons?',
+        answer: 'Weapons only accept compatible calibration classes—for example, AWM - Bingo and DE.50 - Jaws cannot equip Heavy assault/LMG styles, while MG4 - Predator excludes Precision.'
       },
       {
-        question: 'What happens if I fail a calibration?',
-        answer: 'Calibration in Once Human is 100% guaranteed. There is no chance of failure or item destruction when upgrading from +1 to +10.'
+        question: 'What is the difference between Epic and Legendary blueprint roll tiers in this tool?',
+        answer: 'Epic Calibration adds +5.0% Crit Rate and +12.0% Crit DMG, whereas Legendary Calibration adds +8.5% Crit Rate and +22.0% Crit DMG to raise both average body and weakspot DPS.'
+      },
+      {
+        question: 'Can calibrating a Once Human weapon fail or break the item?',
+        answer: 'No. Calibration upgrades in Once Human have a 100% success rate up to +10, and weapon Calibration Blueprints can be swapped onto another matching firearm.'
       }
     ],
     proTips: [
-      'Rapid Shot calibrations are generally best for elemental trigger builds (Power Surge, Burn, Frost Vortex) to maximize trigger frequency per minute.',
-      'Heavy calibrations excel on raw damage and Shrapnel builds like AWM Bingo and SOCR Outsider.'
+      'Rapid Shot (+12% Fire Rate) pushes elemental status guns like SOCR - Outsider or KAM - Abyss Glance faster by generating more Power Surge or Frost Vortex hits per second.',
+      'Precision (+4% ATK, +20% Weakspot) pairs naturally with AWM - Bingo weakspot builds where nearly every shot lands on an enemy critical zone.'
     ],
     relatedToolIds: ['once-human-cradle-override-planner', 'once-human-blueprint-calculator', 'once-human-boss-loot-calculator']
   },
@@ -2093,47 +2203,51 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'oncehuman',
     categoryId: 'builders',
     icon: 'Zap',
-    shortDescription: 'Plan and theorycraft season Cradle Override builds within the 8-node allocation budget. Optimize Shrapnel Souvenir, Transient Impact, Frost Compression, and Deviant perks.',
-    description: 'Interactive Cradle Override Build Planner for Once Human season meta. Allocate up to 8 seasonal override perks across 5 tiers: weapon enhancements, status explosions, deviant buffs, and combat agility. Features one-click meta loadout presets.',
+    shortDescription: 'Plan and theorycraft Once Human Cradle Override loadouts within the 8-slot capacity. Lock in a keyword focus (Power Surge, Shrapnel, Frost Vortex, Bull’s Eye) and sum aggregate combat bonuses.',
+    description: 'Build 8-slot Cradle Override loadouts in Once Human with keyword-compatibility filtering and instant aggregate stat totals. Test one-click Power Surge, Shrapnel, and Frost Vortex presets or assemble custom node sets across Weapon DMG, Status/Elemental DMG, Crit DMG, Shield Bonus, and Deviant Power.',
     badge: 'Season Meta',
     rating: 4.96,
     reviewsCount: 224,
     userCount: '19.8K',
-    tags: ['once human', 'cradle override', 'build planner', 'transient impact', 'shrapnel souvenir', 'cradle awakening', 'season perks', 'build optimizer'],
+    tags: ['once human', 'cradle override', 'build planner', 'transient impact', 'shrapnel souvenir', 'cradle awakening', 'power surge', 'frost vortex'],
     seoTitle: 'Once Human Cradle Override Build Planner 2026 – Season Meta',
-    metaDescription: 'Build and optimize Once Human Cradle Override loadouts. Allocate 8 seasonal perks, view aggregate damage multipliers, and test Power Surge, Shrapnel, and Frost builds.',
+    metaDescription: 'Build and optimize Once Human Cradle Override loadouts. Allocate up to 8 seasonal perks, lock in keyword focus synergy, and view aggregate combat multipliers.',
     h1: 'Cradle Override Build Planner (2026)',
     canonicalPath: '/tools/once-human-cradle-override-planner',
     howToGuide: {
-      overview: 'Allocate and optimize your 8 seasonal Cradle Override perks in Once Human.',
+      overview: 'Assemble an 8-slot Cradle Override loadout aligned to your weapon keyword and inspect cumulative combat buffs.',
       steps: [
-        { title: 'Browse Perks by Tier', description: 'Review perks across Tier 1 (Weapon), Tier 2 (Utility), Tier 3 (Elemental Key Words), Tier 4 (Agility), and Tier 5 (Endgame).' },
-        { title: 'Select Up to 8 Nodes', description: 'Click nodes to activate them, staying within the strict 8-slot season capacity.' },
-        { title: 'Check Aggregate Buff Totals', description: 'Monitor cumulative Weapon DMG %, Status DMG %, Crit DMG %, and Shield bonuses.' }
+        { title: 'Pick Keyword Focus or Meta Preset', description: 'Select Power Surge, Shrapnel, Frost Vortex, or Bull’s Eye focus—or load one of the 3 pre-built 8/8 meta loadouts.' },
+        { title: 'Toggle Up to 8 Override Perks', description: 'Activate compatible perks across Tiers 1–5 while respecting the hard 8-slot capacity and keyword-lock rules on Tier-3 nodes.' },
+        { title: 'Review Aggregate Stat Totals', description: 'Check summed Weapon DMG %, Status/Elemental DMG %, Crit DMG %, Shield %, and Deviant Power % across all active nodes.' }
       ]
     },
     formulaExplained: {
-      title: 'Cradle Damage Multiplier Synergy',
-      details: 'All percentage bonuses from selected Cradle Overrides stack additively into your global combat bucket, scaling your base and calibrated weapon outputs. Worked Examples: 1. Power Surge: Selecting "Transient Impact" (+50% surge damage) and "Cradle Awakening" (+15% weapon damage). Total multiplier = 1.5 * 1.15 = 1.725x. 2. Defense/Utility: 4 combat nodes + 4 survival nodes (e.g., "Shield Recovery" and "Agility"). Balanced build with moderate damage and high survivability.',
-      mathSnippet: 'NetDamageMult = (1 + CradleWeaponDmgPct) * (1 + CradleStatusDmgPct)'
+      title: '8-Slot Allocation & Additive Stat Aggregation',
+      details: 'The planner enforces Once Human’s hard 8-node cap and locks Tier-3 elemental keyword overrides that conflict with your chosen Keyword Focus (such as hiding Shrapnel or Frost nodes when Power Surge is selected). Each active node contributes flat percentage modifiers across five stat buckets—Weapon DMG, Status DMG, Crit DMG, Shield Bonus, and Deviant Power—which the summary panel sums additively across your 8 chosen overrides.',
+      mathSnippet: 'TotalBucketPct = Sum(SelectedNodes[0..7].stats[bucket])  // Hard Cap: 8 Active Nodes'
     },
     faqs: [
       {
-        question: 'How many Cradle Overrides can you have active at one time?',
-        answer: 'You can have a maximum of 8 Cradle Overrides active simultaneously. Swapping them in the menu is free and can be done at any time.'
+        question: 'How many Cradle Override slots can be active at the same time?',
+        answer: 'Once Human caps active Cradle Overrides at 8 slots simultaneously. You start scenarios with fewer slots unlocked and reach 8/8 by clearing seasonal progression milestones.'
       },
       {
-        question: 'Do Cradle Overrides reset each season?',
-        answer: 'Yes! The Cradle Override grid rotates each season to introduce new combat mechanics and buff different weapon and elemental archetypes.'
+        question: 'Why does changing Keyword Focus lock some Tier-3 perks?',
+        answer: 'Keyword-specific Tier-3 overrides like Transient Impact (Power Surge) or Shrapnel Souvenir only trigger with their matching weapon keyword, so selecting a focus disables conflicting keyword nodes to prevent wasted slots.'
       },
       {
-        question: 'When do I unlock more Cradle slots?',
-        answer: 'You start with 2 slots and unlock more as you complete the main seasonal journey milestones, up to the hard cap of 8 slots per season.'
+        question: 'How do multiple Weapon DMG or Status DMG Cradle perks combine here?',
+        answer: 'Selected Cradle Override stats sum additively inside each category—for example, +15% Automatic Weapon Enhancement, +15% Cradle Awakening, and +12% Lone Wolf Survival total +42% Weapon DMG.'
+      },
+      {
+        question: 'Can I swap Cradle Overrides freely once unlocked?',
+        answer: 'Yes. Reassigning active Cradle Overrides costs nothing and can be changed out of combat whenever you switch weapons, bosses, or PvP loadouts.'
       }
     ],
     proTips: [
-      'Transient Impact is mandatory for Power Surge builds—it doubles your burst damage during mob clearing and Prime Wars.',
-      'Shrapnel Souvenir gives a 50% chance to refund ammo on Shrapnel hits, effectively giving high-crit weapons near-infinite magazines!'
+      'Start by picking your weapon’s keyword focus so Tier-3 perks automatically filter out off-element overrides before you fill all 8 slots.',
+      'Combining Deviant Assistance (+25% Deviant) with Cradle Awakening (+15% Weapon / +15% Deviant) nets +40% Deviant Power alongside weapon scaling.'
     ],
     relatedToolIds: ['once-human-weapon-calibration-tool', 'once-human-blueprint-calculator', 'once-human-deviance-optimizer']
   },
@@ -2144,47 +2258,51 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'oncehuman',
     categoryId: 'optimizers',
     icon: 'Sparkles',
-    shortDescription: 'Optimize Securement Unit containment chambers for Digby Boy, Butterfly, Festering Gel, Chefosaurus Rex, and Growshroom to reach 5★ habitat comfort and maximum recharge rates.',
-    description: 'Deviance Mood & Energy Recovery Habitat Calculator for Once Human. Configure chamber lighting (Red, Blue, Green), audio radio frequencies, temperature (Warm, Cold, Standard), and companionship (Flowers, Crops, Toys, Power) to hit 5-Star comfort and maximize passive mining or combat summon uptime.',
+    shortDescription: 'Optimize Securement Unit containment chambers for Digby Boy, Butterfly’s Emissary, Festering Gel, Chefosaurus Rex, Growshroom, and Polar Jelly to reach 100% chamber match and optimal energy recovery.',
+    description: 'Configure Securement Unit containment chambers in Once Human across five key habitat requirements—illumination color, Radio audio, temperature, nearby companion furnishings, and 5W territory power—to hit a 5/5 (100%) chamber match and shorten Deviant Mood and Energy recovery windows.',
     badge: 'Habitat 5★',
     rating: 4.98,
     reviewsCount: 305,
     userCount: '23.1K',
     tags: ['once human', 'deviance optimizer', 'digby boy', 'butterfly emissary', 'festering gel', 'securement unit', 'mood recovery', 'energy recharge'],
     seoTitle: 'Once Human Deviance Mood & Energy Recovery Optimizer 2026',
-    metaDescription: 'Optimize Once Human Securement Unit chambers for Digby Boy, Butterfly, and Festering Gel. Calculate 5-Star habitat comfort, energy recharge rates, and yields.',
+    metaDescription: 'Optimize Once Human Securement Unit chambers for Digby Boy, Butterfly’s Emissary, Festering Gel, Chefosaurus Rex, Growshroom, and Polar Jelly for 100% habitat match.',
     h1: 'Deviance Mood & Energy Recovery Optimizer (2026)',
     canonicalPath: '/tools/once-human-deviance-optimizer',
     howToGuide: {
-      overview: 'Configure ideal Securement Unit habitats to achieve 5-Star comfort for all your captured Deviants.',
+      overview: 'Verify all five Securement Unit habitat checks to unlock 100% synergy and faster Deviant Energy recovery.',
       steps: [
         { title: 'Select Your Deviant', description: 'Choose Digby Boy, Butterfly\'s Emissary, Festering Gel, Chefosaurus Rex, Growshroom, or Polar Jelly.' },
-        { title: 'Match Environmental Conditions', description: 'Set lighting color, music frequency, chamber temperature, flora/toys, and 5W electrical wire.' },
-        { title: 'View Recharge Speed', description: 'Analyze minutes required to reach 100% Energy and Mood from empty.' }
+        { title: 'Configure 5 Chamber Checks', description: 'Match Illumination Color (Red, Blue, Green, Standard), Radio Audio, Temperature (Warm, Cold, Standard), Nearby Furnishings, and 5W Power Wire.' },
+        { title: 'Review Match & Recovery Window', description: 'Verify 5/5 (100%) Chamber Match in the checklist or click Auto-Fit Ideal Chamber to view the target setup and estimated recovery window.' }
       ]
     },
     formulaExplained: {
-      title: 'Deviant Energy & Mood Recovery Formula',
-      details: 'EffectiveRate = BaseRate * (1 + SatisfiedConditions * 0.25) * (1 + RatingLevel * 0.10). RechargeMinutes = 100 / EffectiveRate. Worked Examples: 1. Digby Boy 5★: Lighting (Red), Temp (Warm), Music (Radio). Comfort = 5. Recharge speed increases from 0.8/min to 2.0/min. 2. Butterfly Emissary: Lighting (Blue), Flora (Flowers). Comfort = 4. Energy recovery = 1.6/min.',
-      mathSnippet: 'RechargeTimeMinutes = 100 / (BaseRate * (1 + (Stars * 0.25)) * (1 + (Rating * 0.10)))'
+      title: '5-Check Securement Match & Activity Recovery Model',
+      details: 'Each Deviant checks five independent containment requirements: preferred lighting spectrum, working Radio music, chamber temperature, every required nearby furnishing category (Flowers, Crops, Toys, or Electricity), and a 5W power connection when required by territory units. Satisfying all 5 checks (100%) unlocks Optimal Habitat Synergy, reducing the modeled recovery window linearly by 4 minutes per Activity Rating level (for example 55 − 4×Activity down to a 30–45 min minimum range), whereas 3–4 checks drop to Moderate Synergy and ≤2 checks stall at 100+ minutes.',
+      mathSnippet: 'MatchPct = Math.round((MetChecks / 5) * 100)  // 5/5 => Optimal [max(30, 55 - 4*Activity) to max(45, 70 - 4*Activity)] min'
     },
     faqs: [
       {
-        question: 'Why does my Digby Boy stop mining in Once Human?',
-        answer: 'Digby Boy stops working when its Energy reaches 0 or its Mood falls below the threshold. Maintaining a 5-Star Securement Unit habitat ensures it recharges in under 45 minutes instead of over 2 hours.'
+        question: 'Which five Securement Unit conditions matter for Digby Boy?',
+        answer: 'Digby Boy accepts any light color, requires a playing Radio, prefers Warm temperature, needs both Toys and Electricity nearby, and requires a 5W territory power wire connected to its Securement Unit.'
       },
       {
-        question: 'Does connecting a 5W power wire to the Securement Unit help?',
-        answer: 'Yes! Powering the Securement Unit with a territory wire provides an automatic +25% recovery rate boost across both Mood and Energy.'
+        question: 'Do Combat Deviants like Butterfly’s Emissary or Festering Gel require 5W power?',
+        answer: 'No. Combat Deviants list a 0W requirement so the power check auto-passes, though Butterfly’s Emissary still wants Green light, Flowers + Electricity nearby, and Standard temperature for full 5/5 synergy.'
       },
       {
-        question: 'Does the level of the Deviant affect its work speed?',
-        answer: 'Yes, higher Activity/Skill levels (e.g., a Level 5 Digby Boy) mine significantly faster and produce rarer ores like Gold and Silver compared to Level 1 variants.'
+        question: 'How do Activity Rating and Skill Rating change a Deviant’s performance?',
+        answer: 'Skill Rating improves work output quality and yield tiers (such as Digby Boy finding rarer Silver or Tungsten), while Activity Rating speeds up cycle recovery—trimming optimal recharge estimates toward 35–50 minutes at Activity Lv. 5.'
+      },
+      {
+        question: 'Can one Radio or Heater satisfy multiple Securement Units at the same time?',
+        answer: 'Yes. Placing a playing Radio, colored ceiling lights, or temperature sources near a cluster of Securement Units fulfills the matching checks for all nearby chambers simultaneously.'
       }
     ],
     proTips: [
-      'Place a Radio tuned to the preferred genre directly next to your Securement Units to satisfy the audio condition for multiple units at once!',
-      'Digby Boy prefers Red light and warm temperature—place a small wall torch or heater beside his glass cage.'
+      'Click Auto-Fit Ideal Chamber after switching Deviants to immediately preview every exact prop, temperature, and light color needed in your base.',
+      'Even though Digby Boy accepts any light color, pairing Red or Warm lighting with a heater and Toys covers both Digby Boy and Chefosaurus Rex in the same zone.'
     ],
     relatedToolIds: ['once-human-acid-farm-calculator', 'once-human-memetic-specialization-planner', 'once-human-cradle-override-planner']
   },
@@ -2195,8 +2313,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'oncehuman',
     categoryId: 'planners',
     icon: 'Layers',
-    shortDescription: 'Plan your 10 Memetic Specialization milestones (Lv 5–50). Evaluate Sulfur Chemist, Solar Drills, Combo Chipsets, and manage your 5 seasonal Memory Cleaner re-roll tokens.',
-    description: 'Once Human Memetic Specialization & Memory Cleaner Re-roll Tool. Choose from all iconic specialization perks across player Levels 5, 10, 15, 20, 25, 30, 35, 40, 45, and 50. Track your 5 season reset tokens and calculate your overall build tier score (S-Tier Economy, Combat, Territory).',
+    shortDescription: 'Plan your 10 Memetic Specialization milestones (Lv 5–50) across 3 bracket pools. Evaluate Sulfur Chemist, Solar Drills, Combo Chipsets, and simulate 5 Memory Cleaner re-rolls.',
+    description: 'Plans all 10 Once Human Memetic Specialization slots (Levels 5 through 50) across the Lv 5–15, Lv 20–35, and Lv 40–50 bracket pools, blocks duplicate perks and invalid higher-bracket assignments, simulates up to 5 seasonal Memory Cleaner re-rolls, and scores S-Tier and A-Tier synergy.',
     badge: 'Spec Planner',
     rating: 4.99,
     reviewsCount: 412,
@@ -2204,39 +2322,43 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     featured: true,
     tags: ['once human', 'memetic specialization', 'memory cleaner', 'sulfur chemist', 'solar drill', 'combo chipset', 'biomass missiles', 'spec re-roll'],
     seoTitle: 'Once Human Memetic Specialization & Re-roll Planner 2026',
-    metaDescription: 'Plan Once Human Memetic Specializations from Level 5 to 50. Optimize Sulfur Chemist, Solar Drills, Combo Chipsets, and manage Memory Cleaner re-rolls.',
+    metaDescription: 'Plan Once Human Memetic Specializations from Level 5 to 50. Optimize Sulfur Chemist, Solar Drills, Combo Chipsets, and simulate Memory Cleaner re-rolls.',
     h1: 'Memetic Specialization & Re-roll Planner (2026)',
     canonicalPath: '/tools/once-human-memetic-specialization-planner',
     howToGuide: {
-      overview: 'Plan the optimal 10 specialization perk slots for your Once Human character.',
+      overview: 'Assign non-duplicate specializations across your 10 milestone slots, track Memory Cleaner tokens, and measure your build grade.',
       steps: [
-        { title: 'Review Level Milestones', description: 'Inspect available perks at Level 5, 10, 15, 20, 25, 30, 35, 40, 45, and 50.' },
-        { title: 'Select Top Tier Choices', description: 'Target iconic S-Tier economy perks like Sulfur Chemist, Solar Drill, and Combo Chipset.' },
-        { title: 'Manage Memory Cleaner Tokens', description: 'Simulate using your 5 season re-roll tokens to fix bad rolls from earlier levels.' }
+        { title: 'Assign Slot Choices by Bracket', description: 'Review Levels 5–15 (QOL & smelting), Levels 20–35 (Sulfur Chemist, Combo Chipset, Solar Drill, Oil Processing), and Levels 40–50 (endgame crafting & ammo).' },
+        { title: 'Prevent Duplicates & Lockouts', description: 'Select unique perks per milestone—already picked specializations lock in other slots and higher-tier perks cannot slot into lower levels.' },
+        { title: 'Test Memory Cleaner Re-rolls', description: 'Spend from your 5 Memory Cleaner tokens on weak slots and watch your Build Score update across S+ (90%+), A-Tier (75%+), and B-Tier grades.' }
       ]
     },
     formulaExplained: {
-      title: 'Memetic Build Quality Score',
-      details: 'BuildScore = (STierCount * 10) + (ATierCount * 6) + Baseline. Having Sulfur Chemist, Solar Drill, and Combo Chipset guarantees an S+ rating. Worked Examples: 1. Eco Build: Level 5 (Sulfur Chemist), Level 10 (Combo Chipset), Level 15 (Solar Drill). Score = 3 * 10 + 10 = 40 (S-Tier Economy). 2. Combat Build: Level 25 (Biomass Missiles), Level 40 (Advanced AP Ammo). Score = 2 * 10 + 10 = 30 (S-Tier War).',
-      mathSnippet: 'BuildScore = Math.min(100, (STier * 10) + (ATier * 6) + 10)'
+      title: 'Memetic Bracket Pool & Build Score Calculation',
+      details: 'Your 10 milestone slots (Levels 5, 10, 15, 20, 25, 30, 35, 40, 45, and 50) draw from three level-gated specialization pools: Lv 5–15, Lv 20–35, and Lv 40–50. The planner tracks unique assignments across all 10 slots, counts every selected S-Tier perk (+10 points) and A-Tier perk (+6 points) on top of a +10 baseline, and caps the score at 100%—assigning S+ Economy & Raid Build at 90% or higher, A-Tier Meta Build at 75%–89%, and B-Tier Balanced below 75%.',
+      mathSnippet: 'BuildScore = Math.min(100, (STierCount * 10) + (ATierCount * 6) + 10)'
     },
     faqs: [
       {
         question: 'How many times can you reset a Memetic Specialization in Once Human?',
-        answer: 'Players receive 5 Memory Cleaner tokens per season to re-roll specializations. Choose your resets wisely on high-impact levels like Level 5, 10, and 25!'
+        answer: 'Once Human grants 5 Memory Cleaner tokens per season to re-roll specializations. Save your resets for Level 50 after every milestone bracket has rolled.'
       },
       {
-        question: 'Why is the Combo Chipset specialization so popular?',
-        answer: 'Combo Chipsets can be sold directly to settlement NPC merchants for 12,000 Energy Links each, allowing players to instantly max their weekly 50,000 EL cap in 5 seconds.'
+        question: 'How do the Lv 5–15, Lv 20–35, and Lv 40–50 bracket pools restrict picks?',
+        answer: 'Lower-level milestone slots cannot equip specializations from higher brackets—for example, Sulfur Chemist and Combo Chipset unlock starting in the Lv 20–35 pool—while duplicate perks are blocked across all 10 slots.'
       },
       {
-        question: 'Can I trade specializations with my Hive members?',
-        answer: 'You cannot trade the specialization itself, but you can craft the items (e.g., Solar Drills or AP Ammo) for your friends if you have the perk unlocked.'
+        question: 'Why are Combo Chipset and Sulfur Chemist considered top S-Tier picks?',
+        answer: 'Combo Chipsets sell to settlement NPC merchants for 12,000 Energy Links each to clear weekly vendor caps effortlessly, while Sulfur Chemist converts abundant Sulfur + 50 EL directly into Pure Acid.'
+      },
+      {
+        question: 'Can you share Memetic Specializations with Hive teammates?',
+        answer: 'You cannot transfer the specialization perk itself, but you can craft or upgrade items like Solar Drills, Backpack Expansions, or Electric Furnaces inside a Hive mate’s territory or drop tradeable crafts.'
       }
     ],
     proTips: [
-      'If you roll Solar Drill at Level 10, craft a batch with Gold/Treasure Hunter ingots and sell them on vending machines for 5,000–10,000 EL each!',
-      'Sulfur Chemist at Level 5 solves all your Acid problems for the entire season.'
+      'Hold your 5 Memory Cleaner tokens until Level 40–50 so you never waste a re-roll on a perk that rolls naturally in the next bracket.',
+      'Aim for at least 7 S-Tier picks plus 2 A-Tier picks (or 6 S-Tier + 4 A-Tier) to cross the 90% S+ Economy & Raid Build threshold.'
     ],
     relatedToolIds: ['once-human-acid-farm-calculator', 'once-human-blueprint-calculator', 'once-human-boss-loot-calculator']
   },
@@ -2247,15 +2369,15 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'oncehuman',
     categoryId: 'calculators',
     icon: 'Trophy',
-    shortDescription: 'Calculate expected Legendary Mod drops and Stardust Source returns per Controller spent. View Calamity shield mechanics, elemental counters, and weakspot locations.',
-    description: 'Once Human Monolith Boss, Prime War, and Securement Silo Loot Calculator (2026). Select boss encounters (Treant, Arachsiam, Rabid Shadow Hound, Prime War Hard/Nightmare, Lea Lab), adjust difficulty tiers (Normal, Hard, Master, Pro), and calculate expected Stardust Source and Legendary Mod returns for your Controller budget.',
+    shortDescription: 'Model Stardust Source, Energy Links, and Mod quality across Once Human Monolith Bosses, Prime Wars, and LEA Research Lab without Controller gates.',
+    description: 'Once Human Monolith Boss, Prime War, and LEA Research Lab Loot Calculator (2026). Pick Ravenous Hunter, Treant, Arachsiam, Shadow Hound, Forsaken Giant, Prime War, or Mother of Life, select valid difficulty tiers (Normal through Apocalypse), and project modeled Stardust Source, Energy Links, Mod drops, and shield counters.',
     badge: 'Boss Loot Matrix',
     rating: 4.97,
     reviewsCount: 338,
     userCount: '29.3K',
-    tags: ['once human', 'boss loot calculator', 'prime war', 'monolith boss', 'stardust source', 'legendary mods', 'controller budget', 'calamity shield'],
+    tags: ['once human', 'boss loot calculator', 'prime war', 'monolith boss', 'stardust source', 'legendary mods', 'lea research lab', 'calamity shield'],
     seoTitle: 'Once Human Boss Loot Calculator & Prime War Calamity Matrix 2026',
-    metaDescription: 'Calculate Once Human Monolith Boss & Prime War drops. Optimize Controller spending for Stardust Source and Legendary Weapon Mods with weakspot and mechanic guides.',
+    metaDescription: 'Project Once Human Monolith Boss, Prime War, and LEA Research Lab Stardust Source, Energy Links, and Mod tiers with weakspot and shield-break strategies.',
     h1: 'Monolith Boss & Prime War Loot Calculator (2026)',
     canonicalPath: '/tools/once-human-boss-loot-calculator',
     howToGuide: {
@@ -2268,26 +2390,30 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Encounter Yield Modeling (No Controller Limit)',
-      details: 'Controllers have been removed from Once Human—Monolith and Silo rewards can now be claimed indefinitely without a currency gate. Expected Stardust Source, Energy Links, and Gold Mod counts shown are community-sourced modeled estimates across Pro/Nightmare/Apocalypse tiers.',
-      mathSnippet: 'EstimatedStardust = ClearCount * ModeledStardustPerClear[Boss][Difficulty]'
+      details: 'Because Starry Studio removed Controllers from Once Human, Monolith Bosses, Prime Wars, and LEA Research Lab clears can be farmed endlessly. The calculator takes each encounter’s baseline modeled clear reward—such as 160 Stardust Source and 8,000 Energy Links on Forsaken Giant, or 200 Stardust Source and 10,000 Energy Links on Prime Wars—scales it by the selected difficulty multiplier (1.0× Normal, 1.4× Hard, 2.0× Pro, 2.4× Nightmare, 3.0× Apocalypse), and multiplies by your planned clear count while mapping guaranteed versus chance-based Mod quality.',
+      mathSnippet: 'EstimatedStardust = Math.round(BaseStardust * DifficultyMult * ClearCount)'
     },
     faqs: [
       {
-        question: 'Do I still need Controllers to claim Monolith or Silo boss loot in Once Human?',
-        answer: 'No! Starry Studio removed Controllers from Once Human, allowing players to farm Monolith bosses and Securement Silos without spending Controllers for full loot.'
+        question: 'Do Monolith Bosses and Silos still consume Controllers in Once Human?',
+        answer: 'No. Starry Studio permanently removed Controllers, allowing players to repeat Monolith Bosses and Silos endlessly for full Stardust Source and Mod drops.'
       },
       {
-        question: 'Why do conventional weapons deal 0 damage to Prime War bosses?',
-        answer: 'Prime War bosses spawn with a Silver Calamity Shield that is immune to conventional firearm damage. Players must construct Gatling Cannons and shoot Biomass Missiles or Red Plasma rounds to shatter the shield.'
+        question: 'Why are Nightmare and Apocalypse locked on standard Monolith Bosses?',
+        answer: 'Standard Manibus Monolith Bosses scale across Normal (1.0×), Hard (1.4×), and Pro (2.0×), whereas Nightmare (2.4×) and Apocalypse (3.0×) apply exclusively to Prime Wars and LEA Research Lab is fixed to Pro.'
       },
       {
-        question: 'Which Monolith houses which boss?',
-        answer: 'Ravenous Hunter is in Monolith of Greed (Dayton), Treant in Gaia Cliff Monolith (Broken Delta), Arachsiam in Mirage Monolith (Iron River), Shadow Hound in Monolith of Thirst (Red Sands), and Forsaken Giant in Forsaken Monolith.'
+        question: 'How do you break the Silver Calamity Shield in Prime Wars?',
+        answer: 'Conventional guns deal negligible damage until teammates deploy Gatling Cannons or turrets loaded with Biomass Missiles or Red Plasma Rounds to shatter the Silver Calamity Shield.'
+      },
+      {
+        question: 'Which builds work best against Forsaken Giant compared to LEA Research Lab?',
+        answer: 'Forsaken Giant resists status-only damage and favors direct physical weakspot builds (Shrapnel or Precision), whereas LEA Research Lab requires coordinated 4-player colored mob decontamination to strip Mother of Life immunity shields.'
       }
     ],
     proTips: [
-      'Coordinate with your hive to bring at least 30 Biomass Missiles into Prime War Hard/Nightmare/Apocalypse raids before firing bullets!',
-      'Target Treant\'s human torso after breaking the vine creepers to deal critical weakspot damage.'
+      'Craft plenty of Biomass Missiles (or Red Plasma Rounds on higher tiers) before starting Hard, Nightmare, or Apocalypse Prime Wars so shields drop immediately.',
+      'Farming Pro-tier Forsaken Giant gives ~320 modeled Stardust Source and ~16,000 Energy Links per clear with guaranteed top-tier Mod rolls and zero Controller limit.'
     ],
     relatedToolIds: ['once-human-weapon-calibration-tool', 'once-human-cradle-override-planner', 'once-human-blueprint-calculator']
   },
@@ -3066,21 +3192,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Enshrouded Crafting Bundle Yield Math',
-      details: 'Building blocks craft in bundles of 100 blocks. BundlesNeeded = Ceil(TargetBlocks / 100). TotalMaterial = MaterialPerBundle * BundlesNeeded. Worked Examples: 1. Small Cabin: Needs 450 Shroud Wood blocks. Bundles = Ceil(4.5) = 5. Total Wood Logs = 5 * 10 = 50 logs. 2. Castle Tower: Needs 2,500 Castle Wall blocks. Bundles = 25. Total Stone = 25 * 15 = 375 stone.',
-      mathSnippet: 'BundlesNeeded = Ceil(TargetBlocks / 100) | RawMaterialQty = IngredientPerBundle * BundlesNeeded'
+      details: 'Building blocks in Enshrouded craft in fixed bundles of 100 blocks per crafting action. The calculator divides your target block count by 100 (rounding up to the nearest whole bundle) and multiplies each raw ingredient quantity per bundle by that bundle count while identifying the required workbench, craftsman NPC, and Flame Altar level.',
+      mathSnippet: 'BundlesNeeded = Math.ceil(TargetBlocks / 100) | RawMaterialQty = IngredientPerBundle * BundlesNeeded'
     },
     faqs: [
       {
         question: 'Which NPC crafts building blocks in Enshrouded?',
-        answer: 'Cade Hawthorn the Carpenter is the primary NPC for wooden and refined stone blocks, while the Blacksmith unlocks metal and roof blocks.'
+        answer: 'Cade Hawthorn the Carpenter is the primary NPC for wooden and refined stone blocks, while Oswald Anders the Blacksmith unlocks metal, copper roofs, and Highly Refined Stone.'
       },
       {
         question: 'How do block bundles work in Enshrouded?',
-        answer: 'Each crafting action produces a bundle of 100 building blocks. Crafting 500 blocks requires 5 craft actions.'
+        answer: 'Each crafting action produces a bundle of 100 building blocks. Crafting 450 blocks requires 5 craft actions, yielding 500 blocks with 50 blocks left over.'
       },
       {
         question: 'Do building materials vary by biome?',
-        answer: 'Yes, advanced blocks like Desert City Stone require materials found exclusively in the Kindlewastes, such as Sand and Sandstone.'
+        answer: 'Yes. Advanced blocks like Desert City Stone and Sandstone require materials found exclusively in the Kindlewastes, such as Sand and Sandstone, while Refined Stone requires Revelwood resources.'
+      },
+      {
+        question: 'Can you uncraft building blocks back into raw wood logs or stone?',
+        answer: 'No. Removing placed blocks with the Construction Hammer returns the 100-block bundles to your inventory, but blocks cannot be recycled back into raw tree logs or mined stone.'
       }
     ],
     proTips: [
@@ -3119,7 +3249,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Crit Value & Roll Quality Score',
-      details: 'Crit Value = (Crit Rate * 2) + Crit DMG. Roll Efficiency calculates the percentage distance from minimum to maximum roll for every offensive substat. Worked Examples: 1. High-Roll Crit: Rate 10.5, DMG 21.0. CV = (10.5 * 2) + 21.0 = 42.0. 2. Mid-Roll Crit: Rate 8.0, DMG 16.0. CV = (8.0 * 2) + 16.0 = 32.0.',
+      details: 'Crit Value evaluates offensive substat weight by taking twice the Crit Rate percentage plus the Crit DMG percentage. Roll efficiency calculates the exact quality percentage of each substat based on its position within official Kuro Games range tiers (6.3% to 10.5% for Crit Rate, and 12.6% to 21.0% for Crit DMG), producing a normalized 0 to 100% score for overall Echo tiering and tuner investment decisions.',
       mathSnippet: 'CritValue = (CritRate * 2) + CritDMG | RollPct = (Roll - MinRoll) / (MaxRoll - MinRoll) * 100'
     },
     faqs: [
@@ -3134,6 +3264,10 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       {
         question: 'Does the Main Stat affect the available Substats?',
         answer: 'No, but you cannot roll a substat that matches your main stat (e.g., if Main Stat is Crit Rate, you cannot roll Crit Rate as a substat).'
+      },
+      {
+        question: 'How much Echo EXP and Tuners are refunded when feeding a leveled Echo?',
+        answer: 'Recycling or feeding an upgraded Echo into a new candidate returns 70% of the invested Echo EXP (Sealed Tubes) and approximately 30% of spent Tuners.'
       }
     ],
     proTips: [
@@ -3172,7 +3306,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Pity & Astrite Conversion Formula',
-      details: '1 Pull = 160 Astrite. Character hard pity is 80 pulls (160 worst-case with 50/50 loss). Weapon banner is 100% guaranteed at 80 pulls without any loss mechanic. Worked Examples: 1. Fresh Banner: 0 Pity, 0 Savings. Needs 80 * 160 = 12,800 Astrite for first pity. 2. Guaranteed Pull: 40 Pity, already lost 50/50. Needs (80 - 40) * 160 = 6,400 Astrite.',
+      details: 'Calculates total pulls required to guarantee target Resonators or signature weapons. Character Event banners feature an 80-pull hard pity with a 50/50 mechanic (requiring up to 160 pulls worst-case if the 50/50 is lost), while Weapon Event banners are 100% guaranteed at 80 pulls with zero 50/50 risk. Each pull converts at 160 Astrite, and the planner subtracts current pity count and held Tides from your target goal.',
       mathSnippet: 'TotalPulls = TidesHeld + Floor(ProjectedAstrite / 160) | WorstCase = (IsGuaranteed ? 80 : 160) - CurrentPity'
     },
     faqs: [
@@ -3187,6 +3321,10 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       {
         question: 'Does pity carry over between banners?',
         answer: 'Yes! Pity carries over between banners of the same type (e.g., Character Event 1 to Character Event 2).'
+      },
+      {
+        question: 'How do Afterglow Corals factor into Astrite budgeting on featured banners?',
+        answer: 'Each duplicate pull generates Afterglow Corals (40 for a 5-star, 8 for a 4-star). Every 8 Afterglow Corals can be exchanged for 1 Radiant or Forging Tide in the shop, effectively refunding pulls toward your next pity cycle.'
       }
     ],
     proTips: [
@@ -3225,7 +3363,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Cumulative Resonance Multiplier Formula',
-      details: 'NetDamageGainPct = ((TargetCumulative / CurrentCumulative) - 1) * 100. Accounts for sequence node additive and multiplicative combat boosts. Worked Examples: 1. Jinhsi S1: S0 (1.0x) to S1 (1.15x). Gain = ((1.15 / 1.0) - 1) * 100 = 15%. 2. Full Whale: S0 to S6 (e.g., 2.2x). Gain = ((2.2 / 1.0) - 1) * 100 = 120%.',
+      details: 'Computes percentage DPS scaling between Resonator duplicate sequence nodes from S0 base up to S6 maximum. Each node grants distinct additive stat increases, multiplicative talent scalings, or rotation-altering cooldown reductions. Net percentage damage growth evaluates the target node multiplier divided by the starting node multiplier minus one, incorporating Afterglow Coral shop purchasing limits of two wavebands per banner.',
       mathSnippet: 'NetGain = ((Multiplier[Target] / Multiplier[Current]) - 1) * 100'
     },
     faqs: [
@@ -3240,6 +3378,10 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       {
         question: 'What happens when I pull a duplicate of an S6 character?',
         answer: 'You receive 40 Afterglow Corals (for a 5-star) or 8 Afterglow Corals (for a 4-star) which can be used to buy wavebands or tides in the shop.'
+      },
+      {
+        question: 'Does pulling a signature weapon provide a bigger DPS increase than an S1 sequence duplicate?',
+        answer: 'For most hypercarries (like Jiyan, Jinhsi, and Changli), pulling their 100% guaranteed 5-star signature weapon grants a 15% to 22% overall DPS jump over standard 5-star options, which is often higher value than an S1 duplicate.'
       }
     ],
     proTips: [
@@ -3278,7 +3420,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Waveplate Farm Estimation Math',
-      details: 'TotalWaveplates = (BossRuns * 60) + (ForgeryRuns * 40) + (WeeklyBossRuns * 60). Daily regeneration is 240 Waveplates. Worked Examples: 1. Final Ascension: Needs 16 Boss Cores. At 2-3 cores per run, needs ~7 runs. Total Waveplates = 7 * 60 = 420. 2. Full Forte: Needs hundreds of materials. Est. 1500 Waveplates for Level 10 across all skills.',
+      details: 'Aggregates total material requirements across all six ascension phases (Levels 1 to 90) and all five Forte skill talent branches (Levels 1 to 10). Boss drop requirements scale from 3 cores at Level 40 up to 16 cores at Level 80 for a total of 46 cores. Total Waveplates are projected by multiplying boss runs (60 Waveplates each), Forgery Domain runs (40 Waveplates each), and weekly challenge runs (60 Waveplates each) against daily 240 regeneration.',
       mathSnippet: 'FarmDays = Math.max(0, TotalWaveplates - (SolventsHeld * 60)) / 240'
     },
     faqs: [
@@ -3293,6 +3435,10 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       {
         question: 'Can I craft high-tier materials from lower-tier ones?',
         answer: 'Yes! You can use the Synthesizer in Jinzhou to convert 3 lower-tier materials into 1 higher-tier material (e.g., 3 Blue to 1 Purple).'
+      },
+      {
+        question: 'How many total Shell Credits are required for a full Level 90 Resonator and Forte 10 upgrade?',
+        answer: 'Ascending a Resonator from Level 1 to 90 and raising all five Forte skill branches from Level 1 to 10 requires approximately 3.3 million Shell Credits, excluding weapon and echo leveling costs.'
       }
     ],
     proTips: [
@@ -3331,7 +3477,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Shell Credit Budget Allocation',
-      details: 'TotalRequired = CharCost + WeaponCost + ForteCost + EchoCost. Simulation Challenge yields 80,000 Shell Credits per 40 Waveplates at SOL3 Phase 7/8. Worked Examples: 1. Level 80 to 90: Costs 610,000 credits. Needs ~8 Simulation runs (320 Waveplates). 2. Full Reset: Have 100k, need 5.4M. Deficit = 5.3M. Needs ~67 runs (2,680 Waveplates).',
+      details: 'Allocates Shell Credit expenditures across four primary upgrade sinks: character ascension (up to ~1.02M credits), weapon ascension (up to ~330k credits), Forte skills (up to ~1.4M credits for core skills), and Echo tuning. The optimizer models the Shell Credit Simulation Challenge yielding 80,000 credits per 40 Waveplates at SOL3 Phase 7/8, projecting total energy runs and calendar days needed to clear budget deficits.',
       mathSnippet: 'Deficit = Math.max(0, TotalCost - CurrentCredits) | RunsNeeded = Ceil(Deficit / 80000)'
     },
     faqs: [
@@ -3346,6 +3492,10 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       {
         question: 'Do weekly bosses give Shell Credits?',
         answer: 'Yes, but in small amounts (around 20,000 - 30,000). The primary source is the Simulation Challenge or Event rewards.'
+      },
+      {
+        question: 'Why does weapon ascension cost so much less Shell Credits than Forte leveling?',
+        answer: 'Ascending a 5-star weapon to Level 90 costs roughly 330,000 Shell Credits, whereas maxing all five Forte skill branches requires over 1.4 million credits due to steep exponential costs between skill levels 8 and 10.'
       }
     ],
     proTips: [
@@ -3384,7 +3534,7 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Concerto Outro Deepen Multiplier',
-      details: 'Deepen buffs in Wuthering Waves act as true separate multipliers on final output. RotationDPS = BaseDPS * (1 + TotalAtkBuff * 0.008) * (1 + TotalDeepen * 0.012). Worked Examples: 1. Jiyan Team: Mortefi Outro (+38% Heavy Deepen) + Bell-Borne (+10% All Deepen). Total = 1.48x multiplier. 2. Camellya Team: Sanhua Outro (+38% Basic Deepen) + Heron Outro (+12% ATK). High synergistic multiplier.',
+      details: 'Evaluates Concerto rotation synergy by multiplying base team DPS by additive ATK bonuses from Sonata sets and multiplicative Deepen buffs from Outro Skills. Moonlit Clouds provides +22.5% ATK to the next swapped Resonator, Rejuvenating Glow grants +15% team ATK upon healing, and Outro Skill Deepens (such as Mortefi’s +38% Heavy Attack Deepen or Sanhua’s +38% Basic Attack Deepen) multiply final outgoing damage directly.',
       mathSnippet: 'TotalDeepen = SubDpsOutro + SupportOutro + BellBorne(10%)'
     },
     faqs: [
@@ -3399,6 +3549,10 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       {
         question: 'Do Outro buffs stack if I swap between multiple sub-DPS?',
         answer: 'No, Outro buffs usually only apply to the next character swapped in. You must maintain a clean rotation to ensure your main DPS receives all buffs.'
+      },
+      {
+        question: 'What is the standard 4-3-3-1-1 Echo cost distribution in Wuthering Waves?',
+        answer: 'The universal endgame standard is 4-3-3-1-1 totaling 12 Echo Cost: one 4-Cost Overlord Echo (Crit Rate or Crit DMG), two 3-Cost Elite Echoes (Elemental DMG%), and two 1-Cost Common Echoes (ATK%), fully activating your 5-piece Sonata effect.'
       }
     ],
     proTips: [
@@ -3999,8 +4153,8 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     gameId: 'bg3',
     categoryId: 'builders',
     icon: 'Wand2',
-    shortDescription: 'Plan level 1–12 multiclass builds with exact Effective Caster Level (ECL), standard Lv 1–6 spell slots, separate Warlock Pact Magic slots, Feat thresholds, and scroll DC priority.',
-    description: 'Baldur\'s Gate 3 Multiclass Skill & Spell Slot Builder. Mix up to 4 classes across Wizard, Sorcerer, Cleric, Paladin, Bard, Warlock, Rogue, and Fighter. Computes exact Effective Caster Level (ECL), long rest spell slot tiers (Lv 1–6), separate short-rest Warlock Pact Magic slots, Feat availability at class levels 4/8/12 (and Fighter 6 / Rogue 10), and reveals which class ability dictates item and scroll save DC.',
+    shortDescription: 'Plan Lv. 1–12 BG3 multiclass splits with exact Effective Caster Level (ECL), Lv. 1–6 spell slots, Warlock Pact Magic slots, Feat counts, Extra Attack, and scroll DC stat.',
+    description: 'Build up to four-class Level 1–12 multiclass splits in Baldur’s Gate 3 or test meta presets like Sorcadin, Lockadin, Swords Bard Paladin, and Tempest Storm Sorcerer. Instantly compute Effective Caster Level (ECL), long-rest Level 1–6 spell slots, short-rest Warlock Pact Magic slots, total Feats, Extra Attack unlocks, and the last-added class controlling item and scroll save DCs.',
     badge: 'Level 12 Cap',
     rating: 4.99,
     reviewsCount: 520,
@@ -4012,36 +4166,40 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     h1: 'Multiclass Skill & Spell Slot Builder (2026)',
     canonicalPath: '/tools/bg3-multiclass-spell-builder',
     howToGuide: {
-      overview: 'Assemble your multiclass split up to Level 12 and immediately verify your spell slots, Feat count, and Extra Attack status.',
+      overview: 'Configure your BG3 class order, level split, and subclasses up to Level 12 to verify spell slots, Feats, and scroll casting stats.',
       steps: [
-        { title: 'Add Classes & Levels', description: 'Select up to 4 classes and allocate levels up to the BG3 cap of 12.' },
-        { title: 'Select Subclasses', description: 'Pick subclasses like Oath of Vengeance, Draconic Bloodline, or Eldritch Knight.' },
-        { title: 'Inspect Spell Slots', description: 'Review your standard Level 1–6 spell slot matrix and separate Warlock Pact Magic slots.' },
-        { title: 'Check Scroll Casting Stat', description: 'Verify which ability modifier governs your scrolls and item save DC (determined by the last new class taken).' }
+        { title: 'Select Presets or Add Up to 4 Classes', description: 'Load Sorcadin, Lockadin, Gloomstalker Assassin, or custom combinations capped at Character Level 12.' },
+        { title: 'Choose Subclasses (Including 1/3 Casters)', description: 'Pick Eldritch Knight or Arcane Trickster to add 1/3 caster scaling on Fighter or Rogue, or Swords/Valour Bard for Lv. 6 Extra Attack.' },
+        { title: 'Check Standard vs. Pact Magic Slots', description: 'Inspect long-rest Lv. 1–6 spell slots derived from Effective Caster Level alongside separate short-rest Warlock Pact slots.' },
+        { title: 'Verify Feats, Extra Attack & Scroll DC', description: 'Confirm total Feats (4/8/12 + Fighter 6 + Rogue 10), Extra Attack eligibility, and your last-added class’s Scroll/Item DC ability.' }
       ]
     },
     formulaExplained: {
-      title: 'Multiclass Spell Slot & ECL Formula',
-      details: 'Effective Caster Level = FullCasters (Wizard + Sorcerer + Cleric + Druid + Bard) + Floor(HalfCasters / 2 [Paladin + Ranger]) + Floor(ThirdCasters / 3 [Eldritch Knight + Arcane Trickster]). Worked Example 1: A Level 5 Sorcerer (Full) and Level 4 Paladin (Half) results in ECL 5 + Floor(4/2) = 7, unlocking Level 4 spell slots. Example 2: A Level 10 Rogue (Non-caster) and Level 2 Wizard results in ECL 0 + 2 = 2.',
+      title: 'BG3 Multiclass Effective Caster Level, Feats & Scroll DC Rules',
+      details: 'Effective Caster Level (ECL) sums full-caster levels (Wizard, Sorcerer, Cleric, Druid, Bard) at 1×, half-caster levels (Paladin, Ranger) floored after dividing by 2, and Eldritch Knight or Arcane Trickster levels floored after dividing by 3, up to Level 12 to look up long-rest Lv. 1–6 spell slots. Warlock Pact Magic slots never add to ECL and refresh separately on Short Rest. Feats tally class milestones at 4, 8, and 12 (plus Fighter 6 and Rogue 10), and Item/Scroll Save DC uses the spellcasting ability of the very last new class added.',
       mathSnippet: 'ECL = Full + Floor(Half / 2) + Floor(Third / 3)'
     },
     faqs: [
       {
-        question: 'Which ability score determines scroll save DC in BG3?',
-        answer: 'In Baldur\'s Gate 3, scrolls and magic items scale with the spellcasting ability of the LAST NEW CLASS your character gained a level in. For example, if you start Paladin (CHA) and take 1 level of Wizard (INT) last, all scrolls will scale with Intelligence!'
+        question: 'Why does the order you add multiclass classes change Item & Scroll Save DC?',
+        answer: 'Baldur’s Gate 3 calculates spell save DC for scrolls and magic-item spells using the spellcasting ability of the last NEW class added—so finishing with Wizard sets scroll DC to Intelligence even on a Charisma build.'
       },
       {
-        question: 'Can you scribe high-level spells with just 1 level of Wizard in BG3?',
-        answer: 'Yes! Unlike tabletop D&D 5e, Larian\'s rules allow a character with 1 level of Wizard to scribe and cast ANY spell scroll for which they possess a valid multiclass spell slot. An 11 Sorcerer / 1 Wizard can scribe Level 6 spells like Globe of Invulnerability.'
+        question: 'Do Warlock levels count toward Effective Caster Level (ECL)?',
+        answer: 'No. Warlock Pact Magic stays completely separate from standard spell slot progression (for instance giving 2× Level 3 short-rest slots at Warlock 5), though Pact slots can still fuel standard spells or Divine Smite.'
       },
       {
-        question: 'Do Warlock levels contribute to ECL?',
-        answer: 'No, Warlock Pact Magic is separate. A Level 5 Sorcerer / Level 5 Warlock has an ECL of 5 for long-rest slots and two Level 3 Pact slots that refresh on short rest.'
+        question: 'Why does taking 1 level of Paladin or Ranger add 0 to multiclass ECL?',
+        answer: 'Half casters divide their class level by 2 rounded down (floor(Level / 2)), so Paladin 1 or Ranger 1 contributes 0 ECL while Paladin 2 or 3 contributes +1 ECL and Paladin 6 contributes +3 ECL.'
+      },
+      {
+        question: 'Why do Fighters and Rogues sometimes show Extra Feats or Caster Progress?',
+        answer: 'Fighter grants an extra Feat at Level 6 and Rogue grants one at Level 10, while selecting the Eldritch Knight or Arcane Trickster subclass grants 1/3 caster scaling toward standard ECL spell slots.'
       }
     ],
     proTips: [
-      'Paladin 2 / Sorcerer 10 ("Sorcadin") gives access to Level 6 spell slots that can be converted into devastating 5d8 Divine Smites.',
-      'In Tactician difficulty, Warlock Pact of the Blade (Level 5) Deepened Pact stacks with standard Extra Attack, granting 3 attacks per action!'
+      'A 1-level Wizard dip lets full casters (such as 11 Sorcerer / 1 Wizard) scribe Level 6 spell scrolls like Globe of Invulnerability, though Wizard-scribed spells use Intelligence.',
+      'Reaching Paladin 6 / Sorcerer 6 unlocks Extra Attack, Aura of Protection, and ECL 9 (up to Level 5 slots) for maximum Divine Smite burst with 2 Feats.'
     ],
     relatedToolIds: ['bg3-dice-probability-calculator', 'bg3-armor-class-optimizer', 'bg3-weapon-action-damage-counter']
   },
@@ -4074,21 +4232,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'D&D 5e / BG3 Critical Dice Mathematics',
-      details: 'Success Probability formula: P = (21 - (DC - Mod)) / 20. Worked Example: For DC 15 with a +4 modifier, you need a d20 roll of 11+. P = (21 - 11) / 20 = 0.50 (50%). With Advantage, P_adv = 1 - (1 - 0.50)^2 = 0.75 (75%). Guidance (+1d4) convolves a discrete uniform distribution across [1, 4].',
+      details: 'For a plain d20 check, the tool adds your Ability Modifier, Proficiency Bonus, and extra flat bonuses to find the minimum d20 face needed to reach the Target DC—always treating a Natural 20 as an automatic pass and a Natural 1 as an automatic miss. Under Advantage, Disadvantage, or Elven Accuracy, it evaluates the max of 2d20, min of 2d20, or max of 3d20; whenever Guidance (+1d4) or Bardic Inspiration (+1d4 to +1d10) is toggled on, it loops through every discrete die combination directly instead of estimating.',
       mathSnippet: 'P(Success | Advantage) = 1 - (1 - P_single)^2'
     },
     faqs: [
       {
         question: 'Does a Natural 20 always succeed on DC 30 or DC 99 checks in BG3?',
-        answer: 'Yes! In Baldur\'s Gate 3, rolling a Natural 20 on a d20 die is an absolute Critical Success on all skill checks and attack rolls, regardless of the Difficulty Class.'
+        answer: 'Yes. In Baldur\'s Gate 3, rolling a Natural 20 on any d20 die is an unconditional Critical Success on both skill checks and attack rolls regardless of the DC—raising Nat 20 odds from 5% to 9.75% with Advantage and 14.26% with Elven Accuracy.'
       },
       {
         question: 'How much does Advantage increase your success rate?',
-        answer: 'Advantage is equivalent to an average +3.32 to +5.0 bonus depending on the target DC, peaking around a DC where you have a 50% baseline chance of success (raising it to 75%).'
+        answer: 'Rolling 2d20 and taking the higher result boosts success odds most when your single-roll chance sits near 50%—for instance raising a 50% baseline roll to 75%, or an 11% baseline to ~21%.'
       },
       {
-        question: 'How does Guidance affect the math?',
-        answer: 'Guidance adds 1d4 (average 2.5) to your roll. This shifts the probability curve, effectively lowering the target DC by an average of 2.5 points and increasing overall success odds.'
+        question: 'How does Guidance + Bardic Inspiration change the exact calculation?',
+        answer: 'Unlike flat bonuses, Guidance (+1d4, avg +2.5) and Bardic Inspiration (+1d4 up to +1d10) introduce extra random dice. The calculator enumerates every combined die outcome so partial rolls that bridge a gap—like a 14 + 3 from 1d4 beating DC 17—are counted accurately.'
+      },
+      {
+        question: 'When does Elven Accuracy (3d20) actually apply in Baldur\'s Gate 3?',
+        answer: 'Elven Accuracy rolls 3d20 and keeps the highest result only when an Elf or Half-Elf makes an Attack Roll using Dexterity, Intelligence, Wisdom, or Charisma while already having Advantage—it does not apply to Strength attacks or standard ability checks.'
       }
     ],
     proTips: [
@@ -4126,21 +4288,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'BG3 3:1 Extraction & Combination System',
-      details: '3 identical raw herbs, minerals, or beast parts extract into 1 Solution, Suspension, Salt, Ash, Vitriol, or Sublimate. Worked Example: 9x Hyena Ears yields 3x Ashes of Hyena Ear. Each Ash can be combined with 1 Salt of Mugwort to create 1 Potion of Speed (Total 3).',
+      details: 'Baldur\'s Gate 3 converts 3 identical raw herbs, minerals, or monster parts into 1 refined primary reagent (Ashes, Salts, Suspension, Essence, or Sublimate). The batch calculator divides your raw ingredient count by 3 (rounding down) to find total extractions, then takes the lesser of that extraction count and your secondary reagent stock to determine how many finished potions, elixirs, or coatings you can craft.',
       mathSnippet: 'CraftableItems = Math.min(Math.floor(RawReagents / 3), SecondaryStock)'
     },
     faqs: [
       {
         question: 'Where can you buy endless Elixirs of Hill Giant Strength in Act 1?',
-        answer: 'Auntie Ethel at the Druid Grove sells 3 Elixirs of Hill Giant Strength every single day! Her inventory completely restocks every time you take a Long Rest or every time any party member levels up.'
+        answer: 'Auntie Ethel at the Druid Grove stocks 3 Elixirs of Hill Giant Strength per restock, and her vendor inventory refreshes after every Long Rest or whenever any party member levels up (including respec level-ups at Withers).'
       },
       {
         question: 'How long do Elixirs last in Baldur\'s Gate 3?',
-        answer: 'Unlike Potions which last 3 to 10 turns, Elixirs (such as Bloodlust or Giant Strength) last until your next Long Rest. Drinking a new elixir replaces the existing one.'
+        answer: 'Elixirs such as Bloodlust, Peerless Focus, and Giant Strength last until your next Long Rest—and each character can hold only one active Elixir buff at a time, so drinking a second overwrites the first.'
       },
       {
-        question: 'Can you craft higher tier potions from lower ones?',
-        answer: 'No, BG3 alchemy is based on specific raw ingredients. You must find the correct "Essence" or "Salt" to craft specific high-tier elixirs.'
+        question: 'Can you craft Smokepowder Bombs inside the BG3 Alchemy window?',
+        answer: 'No. Smokepowder Bombs cannot be brewed from raw alchemical ingredients—they must be looted from chests/Zhentarim stashes or purchased from merchants such as Derryth Bonecloak and Quartermaster Talli.'
+      },
+      {
+        question: 'Do secondary ingredients like Any Salt or Any Suspension have to match a specific herb?',
+        answer: 'No. Once you extract 3 identical primary reagents into the specific named Ashes or Salts required, the secondary slot accepts any extracted reagent matching the broad category (e.g., Any Salt, Any Suspension, or Any Essence).'
       }
     ],
     proTips: [
@@ -4178,21 +4344,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Approval Tiers & Romance Milestones',
-      details: 'Approval spans -100 to +100 (-100..-50 Very Low, -49..-20 Low, -19..20 Neutral, 21..40 Medium, 41..60 High, 61..80 Very High, 81..100 Exceptional). Jaheira and Minsc join in Act 2/3 and are non-romanceable.',
+      details: 'Companion approval runs on a clamped numeric scale from -100 to +100 broken into seven relationship brackets: Very Low (-100 to -50), Low (-49 to -20), Neutral (-19 to +20), Medium/Fair (21 to 40), High/Good (41 to 60), Very High (61 to 80), and Exceptional (81 to 100). Crossing story thresholds unlocks Act 1 celebration scenes, Act 2 romance locks, or permanent party departures across all 10 companions.',
       mathSnippet: 'ApprovalTier = Clamped(Score, -100, 100)'
     },
     faqs: [
       {
         question: 'Which actions make companions leave the party permanently?',
-        answer: 'Raiding the Emerald Grove causes Wyll and Karlach to leave permanently. Refusing Gale magic artifacts causes him to leave. Sacrificing a companion to BOOOAL or handing Astarion to Gandrel removes them permanently, and killing Minsc instead of knocking him out prevents recruiting him.'
+        answer: 'Raiding the Emerald Grove causes Wyll and Karlach to depart permanently; ignoring Gale\'s Arcane Hunger three times makes him leave; handing Astarion to Gandrel or sacrificing a companion to BOOOAL removes them forever; and killing Minsc instead of knocking him out locks out his recruitment.'
       },
       {
         question: 'Can you romance multiple companions simultaneously in BG3?',
-        answer: 'In Act 1 you can flirt with multiple companions, but in Act 2 you must commit to one primary partner. Halsin can form a consensual polyamorous arrangement with certain partners in Act 3, while Jaheira and Minsc cannot be romanced.'
+        answer: 'You can initiate casual Act 1 flings with multiple companions, but in Act 2 you must lock in a single primary partner. In Act 3, Halsin (and certain partners like Shadowheart or Astarion) may consent to polyamory, while Jaheira and Minsc are never romanceable.'
       },
       {
-        question: 'Can you regain approval after a companion leaves?',
-        answer: 'No. If approval drops to critical departure thresholds (near -50 to -100) or you trigger a walk-out event, that companion leaves permanently.'
+        question: 'How do you recruit Minthara without raiding the Emerald Grove?',
+        answer: 'Enable Non-Lethal Attacks and knock Minthara unconscious using melee damage during the Act 1 Goblin Camp/Grove conflict, leaving her at 1 HP rather than killing her, then rescue her from Moonrise Towers Prison in Act 2.'
+      },
+      {
+        question: 'What is required to recruit Minsc in Act 3?',
+        answer: 'Jaheira must have survived Act 2 and joined your party/camp, you must bring her to the Counting House and Abandoned Cistern sewers, and you must toggle Non-Lethal Attacks on to knock Minsc out instead of killing him.'
       }
     ],
     proTips: [
@@ -4231,21 +4401,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'BG3 Armor Class & Hit Probability Formula',
-      details: 'Base AC = Armor Base + Applicable DEX Mod + Shield + Item Bonuses + Passives. Worked Example: A Monk with 18 DEX (+4) and 16 WIS (+3) has an unarmored AC of 10 + 4 + 3 = 17. Adding Bracers of Defence (+2) raises it to 19. Probability of Enemy Hit = (21 - (TargetAC - EnemyAttackBonus)) / 20.',
+      details: 'Armor Class starts from your chosen armor preset plus its exact Dexterity rule: Light, Unarmored, Mage Armor, and Exotic Medium armors add your full DEX modifier, standard Medium armor caps DEX at +2, Heavy Plate adds +0 DEX, Monk adds DEX + WIS, and Barbarian adds DEX + CON. Shields, magic jewelry, Fighting Style Defense (only when wearing armor), concentration buffs, and +5 Shield reaction stack on top, while boss hit probability evaluates (21 - (AC - EnemyAttackBonus)) / 20 clamped between 5% and 95%.',
       mathSnippet: 'HitChance% = Max(5, Min(95, (21 - (AC - AtkBonus)) * 5))'
     },
     faqs: [
       {
         question: 'What is the best armor for high-DEX characters in BG3?',
-        answer: 'Exotic Medium Armors like the Armour of Agility (Base 17 AC) and Yuan-Ti Scale Mail (Base 15 AC) add your FULL Dexterity modifier with no cap! With 20 DEX (+5), Armour of Agility gives 22 AC before shields or rings.'
+        answer: 'Exotic Medium Armors—Armour of Agility (Base 17 AC) and Yuan-Ti Scale Mail (Base 15 AC)—add your full uncapped Dexterity modifier rather than capping at +2. At 20 DEX (+5), Armour of Agility hits 22 AC before shields, rings, or Defense style.'
       },
       {
         question: 'Does Paladin Aura of Protection stack with Ring and Cloak of Protection?',
-        answer: 'Yes! Paladin Aura of Protection adds your full Charisma modifier (+3 to +6) to ALL 6 saving throws, and stacks additively with the +1 save bonus from Ring and Cloak of Protection.'
+        answer: 'Yes. Level 6+ Paladin Aura of Protection adds your Charisma modifier to all six saving throws and stacks additively with the +1 Universal Save bonuses from Ring of Protection, Cloak of Protection, and Warding Bond.'
       },
       {
-        question: 'Does heavy armor disable Monk or Barbarian passives?',
-        answer: 'Yes! Monk Unarmored Defence and Barbarian Unarmored Defence are disabled if you wear any armor piece. Shields also disable Monk movement bonuses but not Barbarian AC.'
+        question: 'Does equipping armor disable Monk or Barbarian Unarmored Defense?',
+        answer: 'Yes—wearing Light, Medium, or Heavy armor disables both Monk and Barbarian Unarmored Defense. Additionally, holding a Shield preserves Barbarian AC scaling while disabling Monk Unarmored Movement.'
+      },
+      {
+        question: 'Can Wizards or Rogues wear Helldusk Armour without Heavy Armor proficiency?',
+        answer: 'Yes. Helldusk Armour (21 flat AC) grants automatic proficiency to whoever equips it, letting casters wear heavy armor without losing spellcasting ability or taking a Fighter/Cleric multiclass dip.'
       }
     ],
     proTips: [
@@ -4284,21 +4458,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Statistical Damage Per Round (DPR) Formula',
-      details: 'Expected DPR = TotalAttacks * [ (HitChance - CritChance) * AvgNormalDamage + CritChance * AvgCritDamage ]. Worked Example: A Level 5 Fighter with 20 STR (+5) and GWM (-5 hit, +10 dmg) attacking AC 15 with a Greatsword (2d6+15). Avg Dmg = 22. Hit Chance = 50%. Expected DPR = 0.50 * 22 * 2 = 22.',
-      mathSnippet: 'DPR = Attacks * (P_hit * AvgDmg + P_crit * DiceAvg)'
+      details: 'For each weapon hit, the calculator sums base weapon dice, rider dice (Divine Smites, Silver Sword Psychic, Monk Manifestation, Hunter\'s Mark, Helldusk Gloves), enchantment, ability modifier, and flat bonuses (Giantslayer 2× STR, GWM/Sharpshooter +10, Tavern Brawler 2× STR, Caustic/Callous rings), doubling everything if the target is Vulnerable. It multiplies total attacks from Extra Attack, Action Surge, Haste (1 extra attack in Honour Mode vs full action in Tactician), and Bonus Attacks against hit and crit probabilities to compute expected turn DPR.',
+      mathSnippet: 'DPR = Attacks * ((HitProb - CritProb) * AvgDmg + CritProb * CritAvgDmg)'
     },
     faqs: [
       {
         question: 'How does Tavern Brawler work in BG3?',
-        answer: 'Tavern Brawler adds your Strength modifier a SECOND time to both your Attack Roll (accuracy) and Damage Roll when making unarmed attacks, improvised weapons, or throwing weapons. With 27 STR (+8), you gain +16 to hit and +16 flat damage!'
+        answer: 'Tavern Brawler adds your Strength modifier a second time to both attack rolls and damage rolls on unarmed strikes, thrown weapons (like Nyrulna), and improvised attacks—doubling your STR bonus to +16 at 27 Strength.'
       },
       {
         question: 'Does Haste give multiple attacks in BG3 Honour Mode?',
-        answer: 'In Explorer, Balanced, and Tactician modes, Haste gives a full Action that benefits from Extra Attack (2 to 3 attacks). In Honour Mode, Larian balanced Haste so that the extra action grants strictly 1 attack.'
+        answer: 'No. While Explorer, Balanced, and Tactician grant a full second Action that triggers Extra Attack (2 or 3 hits), Honour Mode restricts the extra Haste action to strictly 1 single weapon attack.'
       },
       {
         question: 'Does Extra Attack from different classes stack?',
-        answer: 'In standard BG3, Extra Attack from Fighter, Paladin, Ranger, and Barbarian do NOT stack. Only Fighter Level 11 grants a third attack. Warlock Deepened Pact is the exception in non-Honour modes.'
+        answer: 'Extra Attack from Fighter, Paladin, Ranger, Barbarian, Swords Bard, and Valor Bard never stacks. Only Fighter Level 11 unlocks Improved Extra Attack (3 hits), though Pact of the Blade Deepened Pact stacks in non-Honour rulesets.'
+      },
+      {
+        question: 'How much does Vulnerability boost Great Weapon Master or Piercing builds?',
+        answer: 'Inflicting Vulnerability—such as Bloodthirst\'s Piercing Vulnerability, Bhaalist Armor Aura of Murder, or Wet status for Lightning/Cold—doubles the entire final hit damage after flat modifiers and dice riders are summed.'
       }
     ],
     proTips: [
@@ -4335,22 +4513,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Permanent Buff Stacking Mechanics',
-      details: 'Worked Example: A character with 17 base STR uses Ethel\'s Hair (+1) and a Strength ASI (+2) to reach 20 STR. Adding the Potion of Everlasting Vigour (+2) pushes it to 22 STR (+6 modifier). Permanent buffs stack multiplicatively with origin features.',
-      mathSnippet: 'MaxStat = 17_Base + 1_Ethel + 2_ASI + 2_Mirror + 2_Item = 24'
+      title: 'Origin Passives & Permanent Buff Stacking',
+      details: 'Origin characters retain unique mechanical traits—like Astarion\'s +1 Happy buff and +1d10 Ascendant Necrotic hits, Dark Urge\'s Deathstalker Mantle invisibility, Karlach\'s +2d4 Fire Soul Coins, and Lae\'zel\'s Astral Knowledge—independent of class respecs at Withers. Permanent Act 1–3 campaign bonuses (Auntie Ethel\'s +1 Hair, Potion of Everlasting Vigour +2 STR, and Act 3 Mirror of Loss +2) stack additively on top of base stats and Ability Score Improvements to surpass the normal 20 cap up to 24.',
+      mathSnippet: 'MaxStat = Base(17) + Ethel(+1) + ASI(+2) + Mirror(+2) [+ Vigour(+2)] = 22 to 24'
     },
     faqs: [
       {
         question: 'What is the Awakened buff in BG3 and why is it so strong?',
-        answer: 'The Awakened buff is acquired by succeeding on 3 consecutive saving throws in the Githyanki Zaith\'isk machine at Crèche Y\'llek. It allows you to cast ALL Illithid Powers (including Black Hole, Mind Sanctuary, and Cull the Weak) as a BONUS ACTION instead of an Action!'
+        answer: 'Unlocked by passing three consecutive checks in the Crèche Y\'llek Zaith\'isk infirmary chair, Awakened converts every Illithid Power—including Black Hole, Mind Sanctuary, and Stage Fright—into a Bonus Action rather than a full Action.'
       },
       {
-        question: 'What is Astarion\'s Vampire Ascendant bonus?',
-        answer: 'If you complete Cazador\'s Black Mass ritual in Act 3, Astarion gains +1d10 Necrotic damage on ALL attacks (weapon and unarmed), his bite deals 6d6 necrotic damage and heals for 6d6 HP, and he gains Misty Escape gaseous form.'
+        question: 'What is Astarion\'s Vampire Ascendant bonus compared to his normal Happy buff?',
+        answer: 'Every morning Bite gives Astarion the Happy buff (+1 to all Attack Rolls, Saves, and Checks). Ascending in Act 3 adds +1d10 Necrotic damage on every weapon and unarmed attack, upgrades Bite to 6d6 damage/heal, and grants Misty Escape.'
       },
       {
-        question: 'Is the Slayer Form tied to a specific level?',
-        answer: 'No, the Slayer Form is granted to the Dark Urge after a specific Act 2 story milestone (killing Isobel or your companion) and scales its HP based on character level.'
+        question: 'Can the Mirror of Loss and Auntie Ethel\'s Hair push an ability score above 20?',
+        answer: 'Yes. While normal ASIs stop at 20, the Mirror of Loss (+2) pushes stats up to 24, and combining 17 Base + Ethel\'s Hair (+1) + one ASI (+2) reaches 20 cleanly so your second Feat stays free.'
+      },
+      {
+        question: 'Is Dark Urge\'s Slayer Form tied to character level?',
+        answer: 'No. The Slayer transformation is unlocked via Act 2 story choices (killing Isobel or a companion) or claiming Bhaal\'s favor in Act 3, and its transformation HP scales dynamically as your character levels up.'
       }
     ],
     proTips: [
@@ -4391,21 +4573,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Flame Strengthening vs. Individual Altar Size',
-      details: 'Strengthening the Flame upgrades your global progression up to Level 11 (Passage Lv 1–11, Shroud Timer 5–15 mins, Max Altars 2–16, Water Sources 1–50). Expanding an individual base boundary (40m -> 80m -> 120m -> 160m) is done separately at each altar using 1, 5, and 10 Shroud Cores.',
-      mathSnippet: 'PassageLevel = FlameLevel (1–11) | MaxAltars = 2 to 16 | AltarFootprint = 40m to 160m via Shroud Cores'
+      details: 'The calculator sums every intermediate tier cost strictly between your Current Flame Level (1–10) and Target Level (up to Level 11), aggregating identical offerings like Sparks and Shroud Liquid across tiers. Global Flame Strengthening sets your Shroud Passage Level (1–11), Shroud survival timer (5–15 minutes), Water Sources cap (1–50), and Max Active Altars (2–16); individual Altar build zones expand separately from 40m to 160m using 1, 5, and 10 Shroud Cores.',
+      mathSnippet: 'TotalMaterials = Sum_{L = Start+1..Target} LevelMaterials[L]'
     },
     faqs: [
       {
         question: 'What is the maximum Flame Altar level in Enshrouded?',
-        answer: 'The Flame Altar upgrades up to Level 11 across Embervale updates, increasing your Shroud Passage Level, Shroud survival timer (up to 15 minutes), and global max active altars (up to 16).'
+        answer: 'Global Flame Strengthening upgrades up to Level 11, granting Shroud Passage Level 11, a 15-minute baseline Shroud timer, up to 50 Water Sources, and 16 active Flame Altars across Embervale.'
       },
       {
         question: 'Where do you get Sparks for Flame Altar upgrades in Enshrouded?',
-        answer: 'Sparks are obtained by inspecting Flame Shrines and Flame Sanctuaries scattered across Embervale. Each shrine grants Sparks.'
+        answer: 'Sparks are gathered by communing at Flame Shrines and larger Flame Sanctuaries scattered across Springlands, Revelwood, Nomad Highlands, Kindlewastes, and Albaneve Summits.'
       },
       {
         question: 'How do I increase my base build area boundary?',
-        answer: 'Base build size is upgraded per individual Flame Altar using Shroud Cores: 40×40m starter -> 80×80m (1 Core) -> 120×120m (5 Cores) -> 160×160m (10 Cores).'
+        answer: 'Each individual Flame Altar expands independently with Shroud Cores: starter 40×40×40m upgrades to 80×80×80m for 1 Core, 120×120×120m for 5 Cores, and 160×160×160m for 10 Cores.'
+      },
+      {
+        question: 'Which boss heads are needed for Flame Altar Levels 3 through 6?',
+        answer: 'Level 3 requires the Scavenger Matron Head, Level 4 asks for the Fell Wispwyvern Head at Pikemead\'s Reach, Level 5 takes the Fell Thunderbrute Head, and Level 6 requires the Fell Sicklescythe Head.'
       }
     ],
     proTips: [
@@ -4442,22 +4628,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: '100-Block Craft Bundle Formula',
-      details: 'Building blocks craft in bundles of 100 blocks. Bundles Needed = Ceil(Target Blocks / 100). Total Ingredients = Bundle Cost * Bundles Needed. Worked Examples: 1. Stone Pathway: Needs 250 Refined Stone blocks. Bundles = 3. Total Ingredients = 3 * 2 Stone = 6 Stone. 2. Large Mansion: Needs 8,000 Obsidian blocks. Bundles = 80. Total Obsidian Ore = 80 * 10 = 800 Obsidian.',
-      mathSnippet: 'Bundles = Math.ceil(TargetBlocks / 100) | IngredientTotal = RecipeCost * Bundles'
+      title: '0.5m Voxel Geometry & 100-Block Craft Bundle Formula',
+      details: 'Enshrouded building blocks measure 0.5m per edge, meaning every square meter of wall, floor, or roof surface contains 4 single-layer blocks. The tool multiplies room perimeter by wall height, subtracts your door/window percentage, multiplies by 4 and your wall thickness (1 or 2 voxels), adds floor voxels (4 per m²) and pitched roof voxels (+15% slope overhang), and rounds each surface up into 100-block craft bundles to sum total Wood Logs, Stone, Metal Scraps, Resin, and Tar.',
+      mathSnippet: 'Bundles = Math.ceil(SurfaceM2 * 4 * Thickness / 100) | RawMaterial = Bundles * RecipePerBundle'
     },
     faqs: [
       {
         question: 'Which Craftsman NPC unlocks Refined Stone blocks in Enshrouded?',
-        answer: 'Refined Stone blocks are unlocked by rescuing Cade Hawthorn the Carpenter and crafting the Table Saw.'
+        answer: 'Refined Stone Blocks unlock via Cade Hawthorn the Carpenter (using 10 Stone + 1 Metal Scraps per 100 blocks), while Highly Refined Stone unlocks at Flame Level 3 via the Blacksmith Smelter.'
       },
       {
         question: 'How many blocks are produced per craft action in Enshrouded?',
-        answer: 'Each crafting action produces exactly 100 building blocks.'
+        answer: 'Every building block crafting action yields a bundle of exactly 100 blocks—so needing 576 Refined Stone wall blocks requires rounding up to 6 craft actions (600 blocks crafted).'
       },
       {
-        question: 'Can I dismantle blocks to get resources back?',
-        answer: 'You can remove placed blocks with the construction hammer, which returns the blocks to your inventory, but you cannot "uncraft" blocks back into raw logs or stones.'
+        question: 'Can I dismantle placed blocks to recover raw logs or stone?',
+        answer: 'Right-clicking with the Construction Hammer refunds 100% of the placed building blocks back into your inventory, though crafted blocks cannot be broken back down into raw logs or stone.'
+      },
+      {
+        question: 'How does the tool determine which Flame Altar size tier your blueprint needs?',
+        answer: 'It checks the larger of your building Length and Width against single-altar boundary tiers: up to 40m fits Starter Lv 1, 41–80m requires 1 Shroud Core, 81–120m needs 5 Cores, and 121–160m needs 10 Cores.'
       }
     ],
     proTips: [
@@ -4494,22 +4684,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Craftsman Station Progression Hierarchy',
-      details: 'Rescuing a Survivor unlocks tier 1 recipes at the Flame Altar. Crafting their specialized workstations (e.g. Mortar -> Alchemy Station -> Laboratory) unlocks advanced tier armors and potions. Worked Examples: 1. Alchemist Start: Rescue Balthazar. Unlocks Bug Dust and basic potions. 2. Mid-Game Alchemist: Build the Alchemy Station. Unlocks Health Potion (Greater) and Acid Bite.',
-      mathSnippet: 'UnlockedTier = Max(RescuedNPCs) + BuiltWorkstations'
+      title: 'Craftsman Rescue & Workstation Progression Hierarchy',
+      details: 'Summoning any of Enshrouded\'s 7 core Craftspeople (Blacksmith, Alchemist, Carpenter, Farmer, Hunter, Collector, and Bard) inside an active Flame Altar radius unlocks their starter hand-craftable items. Higher-tier armors, Shroud Survival Flasks, Magic Chests, Leather batches, and Ectoplasm Soup require rescuing specific Ancient Vault NPCs at Flame Level 1–3 and placing their upgraded workstations such as the Smelter, Alchemy Station, Table Saw, Tanning Station, or Ectoplasm Press.',
+      mathSnippet: 'RecipeAccess = RescuedSurvivorNPC (Flame Lv 1–3) && BuiltStationTier'
     },
     faqs: [
       {
         question: 'Where do you find Balthazar the Alchemist in Enshrouded?',
-        answer: 'Balthazar the Alchemist is located inside the Ancient Vault - Alchemist in western Springlands, northwest of Harvest Homestead.'
+        answer: 'Balthazar rests inside the Ancient Vault – Alchemist in western Springlands, northwest of Harvest Homestead (Flame Level 1 required), unlocking the Mortar, Alchemy Station, Laboratory, and Shroud Survival Flasks.'
       },
       {
-        question: 'What station is required to craft Leather in Enshrouded?',
-        answer: 'Leather is crafted at the Tanning Station unlocked by Athalan Skree the Hunter.'
+        question: 'What station is required to craft Leather batches in Enshrouded?',
+        answer: 'Leather requires rescuing Athalan Skree the Hunter in Revelwood (Flame Level 2) and building the Tanning Station, which processes 20 Dried Fur, 3 Tannin, and 5 Salt per batch.'
       },
       {
-        question: 'How do I unlock the Collector NPC?',
-        answer: 'The Collector is a specialized NPC found in the Blackmire region, specifically within the Ancient Vault - Collector located in the deep swamp biomes.'
+        question: 'How do you unlock Alden Crowley the Collector and Ectoplasm Soup?',
+        answer: 'Alden Crowley is rescued inside the Springlands Hollow Halls crypt vault west of Braelyn Bridge (Flame Level 2), unlocking the Ectoplasm Press for Ectoplasm Soup and Hollow Halls keys.'
+      },
+      {
+        question: 'Which NPC unlocks Magic Chests and musical comfort instruments?',
+        answer: 'Cade Hawthorn the Carpenter unlocks 32-slot Medium Magic Chests (allowing base-wide remote crafting), while Valory the Bard in Blackmire/Heartland Caravan Camp unlocks playable instruments for nearby Comfort buffs.'
       }
     ],
     proTips: [
@@ -4547,21 +4741,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Enshrouded Comfort & Rested Duration Formula',
-      details: 'Total Comfort = Sum(Highest Item per Unique Category across ~16 categories). Rested Duration (Minutes) = 5 (Shelter Base) + Total Comfort Score (+5m if Well Rested skill is unlocked). Duplicate items in the same category do not stack; Comfort governs buff duration rather than stamina percentage.',
-      mathSnippet: 'RestedMinutes = 5 + Sum(MaxCategoryComfort) + (WellRested ? 5 : 0)'
+      details: 'Placed base items are grouped across 16 distinct categories (Flame Altar, Bed, Chair, Stool, Bench, Table, Throne, Hearth, Illumination, Rug, Bathtub, Shower, Sink, Toilet, Decor, and Trophy), and only the single highest-value piece in each category adds to Total Comfort. Provided both Shelter (roof and walls) and Warmth (active hearth/fire) are satisfied, Rested Duration equals 5 baseline minutes plus 1 minute per Comfort point—plus an extra 5 minutes if the Well Rested Survivor skill is active.',
+      mathSnippet: 'RestedMinutes = (Shelter && Warmth) ? (5 + Sum(MaxCategoryComfort) + (WellRested ? 5 : 0)) : 0'
     },
     faqs: [
       {
-        question: 'Do duplicate beds or chairs stack Comfort in Enshrouded?',
-        answer: 'No! Only the single highest Comfort item in each unique category (Bed, Chair, Stool, Bench, Table, Throne, Hearth, Illumination, Bathtub, Shower, Sink, Toilet, Trophy, etc.) contributes to your Comfort score.'
+        question: 'Do duplicate beds, chairs, or trophies stack Comfort in Enshrouded?',
+        answer: 'No. Only your single highest-Comfort item in each of the 16 unique categories counts toward your score—for example, owning both a Straw Bed (+1) and Palm Wood Bed (+6) counts strictly +6.'
       },
       {
-        question: 'How long does the Rested Buff last at Comfort level 35?',
-        answer: 'At Comfort level 35 with shelter and warmth, your Rested Buff lasts 40 minutes (5m base + 35m Comfort), or 45 minutes with the Well Rested skill.'
+        question: 'How long does the Rested Buff last at Comfort level 34 or 35?',
+        answer: 'At Comfort 34 with Shelter and Warmth active, the Rested Buff lasts 39 minutes (5m base + 34m Comfort), or 44 minutes with Well Rested unlocked; Comfort 35 lasts 40 minutes (45 minutes with Well Rested).'
       },
       {
         question: 'Does the Rested buff decay while I am logged out?',
-        answer: 'No, the timer for the Rested buff is paused when you are logged out of the server and resumes when you log back in.'
+        answer: 'No. Your active Rested timer freezes completely when you exit the world or server and resumes from its exact remaining minutes on your next login.'
+      },
+      {
+        question: 'Does higher Comfort increase the Stamina regeneration percentage of the Rested buff?',
+        answer: 'No—Rested grants a fixed stamina regeneration boost as long as the timer stays above 0. Higher Comfort strictly extends how many minutes you can explore Shroud zones and mines before returning to refresh.'
       }
     ],
     proTips: [
@@ -4614,6 +4812,10 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       {
         question: 'Can I respec my skill points in Enshrouded?',
         answer: 'Yes! You can reset your skill tree at any Flame Altar for 1 Rune per spent Skill Point.'
+      },
+      {
+        question: 'Which skill nodes should every character unlock first regardless of build?',
+        answer: 'Double Jump (+1 jump height) in the Survivor tree and Updraft (+glide altitude) provide essential traversal mobility, while Well Rested (+5m rested duration) significantly extends exploration time.'
       }
     ],
     proTips: [
@@ -4666,6 +4868,10 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       {
         question: 'What does the Improved Grappling Hook do?',
         answer: 'Crafted at the Carpenter (1 Grappling Hook, 1 Shroud Core, 2 Shroud Liquid, 3 Shroud Spores), the Improved Grappling Hook lowers grapple stamina consumption from 40 to 30 Stamina per swing.'
+      },
+      {
+        question: 'Does the Updraft skill node reduce Glider stamina consumption in Enshrouded?',
+        answer: 'Updraft consumes 120 Mana to launch your character upward once per glide, allowing you to regain altitude without burning stamina, which effectively doubles maximum gliding flight distance.'
       }
     ],
     proTips: [
@@ -7177,6 +7383,10 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       {
         question: 'When should I use the manual DEF-modifier override field?',
         answer: 'Leave it blank to compute Enemy DEF = 8 × EnemyLevel + 792 and the level-based DEF modifier, or enter a custom multiplier (such as ~0.52) to compare against flat matched-level assumptions.'
+      },
+      {
+        question: 'How does enemy RES Shred function when resistance drops below zero in Wuthering Waves?',
+        answer: 'When total enemy resistance (RES% minus Shred%) drops below 0%, negative resistance applies at half effectiveness: RES modifier = 1 - (RES_total / 2), preventing infinite damage scaling from shred stacking.'
       }
     ],
     proTips: [
@@ -7329,6 +7539,10 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       {
         question: 'How many points does each Elixir Well grant compared to a Shroud Root?',
         answer: 'Each Elixir Well grants 3 skill points (up to 54 across 18 wells), whereas each standalone Shroud Root grants 1 skill point (up to 60).'
+      },
+      {
+        question: 'Do Elixir Wells reset when you reload or restart the game world?',
+        answer: 'Elixir Well completion and their 3-point rewards are tracked permanently on your character save file, so you cannot farm duplicate skill points by repeatedly destroying the same well.'
       }
     ],
     proTips: [
