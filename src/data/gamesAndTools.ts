@@ -698,14 +698,27 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Midpoint Circle Algorithm (Bresenham Discrete Voxelization)',
-      details: 'Rasterizing a circle onto a square grid uses the midpoint circle theorem: a block at coordinate (x, y) is selected if (x - cx)² + (y - cy)² ≤ (radius + 0.5)². Worked Examples: 1. Diameter 7 (Radius 3.5): Central block + 3 blocks out in cardinal directions. 2. Diameter 15 (Radius 7.5): 181 total blocks for a filled disc. 3. Diameter 31 (Radius 15.5): 753 blocks for a filled circle, ~100 for a thin ring.',
-      mathSnippet: '(x - cx)^2 + (y - cy)^2 <= (radius + 0.5)^2'
+      title: 'Midpoint Circle & Discrete Voxel Rasterization',
+      details: 'Rasterizing a circle onto a Minecraft voxel grid evaluates the Euclidean distance of each block coordinate relative to the circle center. For a circle of width W and height H, center coordinates are defined as cx = (W - 1) / 2 and cz = (H - 1) / 2, with radii rx = W / 2 and rz = H / 2. A block at grid position (x, z) is considered inside the circle if (x - cx)² / rx² + (z - cz)² / rz² ≤ 1. In thin outline mode, the generator keeps only filled blocks that border at least one empty orthogonal neighbor (north, south, east, or west). In thick border mode, diagonal neighbors are also evaluated to prevent single-corner diagonal gaps.',
+      mathSnippet: '(x - cx)^2 / rx^2 + (z - cz)^2 / rz^2 <= 1'
     },
     faqs: [
-      { question: 'Should I use an odd or even diameter for my Minecraft tower?', answer: 'Use an odd diameter (e.g., 17, 33, 65) if you want a single center block for spiral staircases or beacon beams. Use an even diameter (e.g., 16, 32, 64) if your base has 2-wide doors or central dual corridors.' },
-      { question: 'Can I export this blueprint to use in survival?', answer: 'Yes! Click "Export SVG" for vector schematics or click "Copy Coordinates" for a step-by-step block placement guide.' },
-      { question: 'How do I make a perfect glass circle in Minecraft?', answer: 'Use the "Hollow" mode. Glass doesn\'t have a special voxel rule, but using a thin 1-block outline ensures your greenhouse or observatory looks smooth from a distance.' }
+      {
+        question: 'Should I use an odd or even diameter for my Minecraft build?',
+        answer: 'Use an odd diameter (such as 17, 21, or 33) when your structure needs an exact single center block, which is essential for central spiral staircases, beacon beams, or single-door entrances. Use an even diameter (such as 16, 20, or 32) when building two-block-wide double doors, dual minecart tracks, or four-way central corridors that meet at a 2×2 block center.'
+      },
+      {
+        question: 'What is the difference between thin and thick circle outline modes?',
+        answer: 'Thin outline mode includes only blocks that border an empty orthogonal space, creating a sleek 1-block perimeter with 56 blocks for a 21-block circle. Thick outline mode includes blocks bordering diagonal empty spaces as well, adding corner reinforcement blocks to ensure zero visual gaps when viewing the structure from steep diagonal angles.'
+      },
+      {
+        question: 'How do I center my circle at specific coordinates in survival?',
+        answer: 'For odd diameters, place a marker block at your intended center coordinate and measure out (Diameter - 1) / 2 blocks in each cardinal direction (North, South, East, West). For even diameters, place a 2×2 square of blocks as your center core and measure out (Diameter / 2) - 1 blocks outward from the outer edge of that 2×2 core.'
+      },
+      {
+        question: 'Can I export blueprints from this circle generator?',
+        answer: 'Yes. You can download an SVG vector blueprint for schematics, view coordinate tooltips for individual blocks on hover, or use the interactive grid zoom and pan controls to follow block placement row-by-row on a secondary screen while building in survival.'
+      }
     ],
     proTips: [
       'For giant mega-bases (diameter > 50), build the 4 cardinal outer edges first, then connect the diagonal arcs.',
@@ -836,14 +849,27 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Minecraft Portal 8:1 Scale & Search Distance',
-      details: 'Horizontal coordinates scale by a factor of 8. Worked Examples: 1. Overworld (800, 200) -> Nether (100, 25). 2. Nether (-50, 100) -> Overworld (-400, 800). 3. Java Speedrun: Stronghold at (1600, 800) needs a Nether portal at (200, 100).',
-      mathSnippet: 'Nether_X = floor(Overworld_X / 8), Nether_Z = floor(Overworld_Z / 8)'
+      title: 'Minecraft Nether-Overworld 8:1 Coordinate Mapping & Search Radius',
+      details: 'Minecraft scales horizontal coordinates between the Overworld and the Nether by an exact ratio of 8 to 1. To map an Overworld portal to the Nether, divide horizontal X and Z coordinates by 8 and round down using floor division: Nether_X = floor(Overworld_X / 8) and Nether_Z = floor(Overworld_Z / 8). To map from the Nether back to the Overworld, multiply Nether X and Z by 8: Overworld_X = Nether_X * 8 and Overworld_Z = Nether_Z * 8. The vertical Y coordinate is not scaled horizontally, remaining on a 1:1 scale. When a portal is activated, the game engine searches for existing active portals within a 128-block radius in the destination dimension (equivalent to 1,024 blocks in the Overworld). If two Overworld portals are closer than 1,024 blocks horizontally, they risk linking to the same Nether portal unless manually built at exact corresponding coordinates.',
+      mathSnippet: 'Nether_X = floor(OW_X / 8), Nether_Z = floor(OW_Z / 8), Nether_Y = OW_Y'
     },
     faqs: [
-      { question: 'Why did my Nether portal link to the wrong place?', answer: 'If a portal is auto-generated by the game, it searches for open air/solid ground up to 128 blocks away. Manually building a portal at the exact paired coordinates forces an immediate 1-to-1 sync.' },
-      { question: 'Does Nether portal scaling affect the Y-coordinate?', answer: 'No! The 8:1 ratio applies strictly to horizontal X and Z coordinates. The Y-coordinate (height) remains 1:1.' },
-      { question: 'How far apart should portals be in the Nether?', answer: 'To avoid "bleeding" (portals linking to the same exit), place portals at least 16 blocks apart in the Nether (which is 128 blocks in the Overworld).' }
+      {
+        question: 'Why did my Nether portal link to the wrong exit or create a new portal?',
+        answer: 'When you step into a portal, Minecraft searches for an existing lit portal within a 128-block horizontal radius in the target dimension. If the auto-generated portal was placed in an open cave 60 blocks away because the ideal spot was solid rock or lava, a returning player may find the original Overworld portal is outside the return search radius. Building a portal manually at the exact calculated coordinates permanently fixes this linking bug.'
+      },
+      {
+        question: 'Does the 8:1 Nether ratio apply to the vertical Y coordinate (height)?',
+        answer: 'No. The 8:1 compression ratio applies strictly to horizontal X and Z coordinates. Vertical Y coordinates remain 1:1. However, because the portal search algorithm evaluates three-dimensional Euclidean distance, matching the Y coordinate closely helps guarantee that high-elevation portals (such as Nether roof hubs at Y=128+) link to high-elevation Overworld mob farms rather than lower caves.'
+      },
+      {
+        question: 'How far apart must Overworld portals be to prevent cross-linking?',
+        answer: 'To avoid accidental cross-linking with default auto-generated portals, Overworld portals must be placed at least 1,024 blocks apart horizontally (corresponding to 128 blocks in the Nether). If you build portals closer than 1,024 blocks apart in the Overworld, you must manually construct and light both corresponding Nether portals at their exact floor-divided coordinates.'
+      },
+      {
+        question: 'Why must floor division be used for negative Minecraft coordinates?',
+        answer: 'Simple integer truncation rounds negative numbers toward zero (e.g., -15 / 8 = -1.875 truncated to -1), whereas Minecraft coordinates use true floor division rounding toward negative infinity (floor(-1.875) = -2). Truncating negative coordinates places your portal 8 to 16 blocks away from its intended position, often resulting in linking errors.'
+      }
     ],
     proTips: [
       'Place your Nether transport highways around Y = 115–120 in Java (just beneath the bedrock ceiling) or Y = 13 for lava-free tunnels.',
@@ -974,14 +1000,27 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Vanilla Minecraft XP Formulas (Java & Bedrock)',
-      details: 'Total XP from Level 0 to Level L is defined piecewise. Worked Examples: 1. Level 0 to 30: 1,395 XP points. 2. Level 30 to 31: 107 XP points. 3. Level 50 to 51: 297 XP points. Note that levels become exponentially more "expensive" over time.',
-      mathSnippet: 'L30 Total XP = 1395 | L30 to L31 = 107 XP'
+      title: 'Vanilla Minecraft Experience & Leveling Polynomial Formulas',
+      details: 'Minecraft determines experience requirements between levels using a three-tier piecewise quadratic equation. For Levels 0 to 16, total experience required from Level 0 is Level² + 6 × Level, with experience to next level equal to 2 × Level + 7. For Levels 17 to 31, total experience is floor(2.5 × Level² - 40.5 × Level + 360), with experience to next level equal to 5 × Level - 38. For Levels 32 and above, total experience is floor(4.5 × Level² - 162.5 × Level + 2220), with experience to next level equal to 9 × Level - 158. Reaching Level 30 requires exactly 1,395 experience points. To compute mob farm requirements, the calculator divides remaining experience by average orb yield: Endermen drop 5 XP, Blazes drop 10 XP, and Bottles o Enchanting yield an average of 7 XP (ranging from 3 to 11 points per bottle).',
+      mathSnippet: 'XP(L) = L <= 16 ? L^2 + 6L : L <= 31 ? 2.5L^2 - 40.5L + 360 : 4.5L^2 - 162.5L + 2220'
     },
     faqs: [
-      { question: 'How much XP is needed to reach Level 30 from Level 0?', answer: 'Reaching Level 30 from Level 0 requires exactly 1,395 XP points (approx. 279 Enderman kills or 127 Bottles of Enchanting).' },
-      { question: 'Is it more efficient to enchant at Level 30 than higher levels?', answer: 'Yes! Because XP requirements scale quadratically, dying or spending levels above Level 30 wastes more raw XP points.' },
-      { question: 'What gives the most XP in Minecraft?', answer: 'The Ender Dragon gives 12,000 XP upon the first kill. For renewable farming, Endermen give 5 XP, and Blazes give 10 XP.' }
+      {
+        question: 'Why should I enchant gear immediately upon hitting Level 30?',
+        answer: 'Because Minecraft experience formulas scale quadratically, higher levels cost significantly more raw experience points. Going from Level 0 to Level 30 takes 1,395 XP, whereas going from Level 30 to Level 40 takes an additional 1,515 XP. If you die or spend 3 levels at Level 50, you consume far more raw XP than spending 3 levels at Level 30.'
+      },
+      {
+        question: 'How many mob kills are needed to reach Level 30 from Level 0?',
+        answer: 'Starting from Level 0 with zero progress, reaching Level 30 requires 1,395 raw experience points. In terms of farm kills, this equals exactly 279 Endermen (5 XP each), 140 Blazes (10 XP each), or approximately 200 Bottles o Enchanting (averaging 7 XP each).'
+      },
+      {
+        question: 'How does current level progress percentage affect the XP calculation?',
+        answer: 'The experience bar below your level represents fractional progress toward the next level. The calculator multiplies your progress percentage by the specific XP cost of your current level (e.g., 5 × Level - 38 for levels between 16 and 30) and subtracts that value from the total target requirement, giving an exact count of remaining XP points.'
+      },
+      {
+        question: 'Which mobs give the most experience in vanilla Minecraft?',
+        answer: 'The Ender Dragon gives 12,000 XP on the first kill and 500 XP on subsequent respawn kills. The Wither awards 50 XP, Piglin Brutes and Ravagers grant 20 XP, Blazes and Guardians yield 10 XP, and common hostiles like Endermen, Zombies, Creepers, and Skeletons drop 5 XP.'
+      }
     ],
     proTips: [
       'Always enchant as soon as you hit Level 30 rather than saving up to Level 50+, because higher levels require significantly more XP per level.',
@@ -1394,14 +1433,27 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Greedy Snake Draft & Partition Algorithm',
-      details: 'Players are sorted by skill rating in descending order. Teams are populated using a snake draft heuristic (Team 1, Team 2, Team 2, Team 1) followed by iterative pair-swapping to minimize the variance in total team MMR. Worked Examples: 1. Two Teams: Players rated 10, 8, 7, 5. Team 1 gets 10 and 5 (MMR 15). Team 2 gets 8 and 7 (MMR 15). Perfectly balanced. 2. Three Teams: Players rated 10, 9, 8, 7, 6, 5. T1: 10, 5 (15). T2: 9, 6 (15). T3: 8, 7 (15).',
-      mathSnippet: 'Min Var(TeamMMR_1, TeamMMR_2, ... TeamMMR_K)'
+      title: 'Greedy Snake-Draft Heuristic & MMR Partition Balancing',
+      details: 'The team balancer distributes players across N squads by minimizing the variance between total team skill ratings. In skill-balanced mode, players are sorted in descending order by their individual skill rating (1 to 10). The algorithm iterates through the sorted pool and assigns each successive player to whichever team currently holds the lowest cumulative skill sum. This heuristic mirrors an optimized snake draft (such as Seed 1 to Team A, Seed 2 to Team B, Seed 3 to Team B, Seed 4 to Team A) and dynamically adjusts when roster sizes or rating tiers are uneven. The fairness score is computed as 100 minus the percentage deviation: Fairness = max(0, min(100, round(100 - ((MaxTeamSkill - MinTeamSkill) / TotalPoolSkill) * 100))). A difference of 0 MMR produces a 100% fairness score.',
+      mathSnippet: 'Fairness = 100 - round(((MaxSkill - MinSkill) / TotalSkill) * 100)'
     },
     faqs: [
-      { question: 'How does MMR balancing work?', answer: 'The algorithm balances total team skill points while keeping average player ratings across all teams as close as mathematically possible.' },
-      { question: 'What if I have an odd number of players?', answer: 'The generator will assign the extra player to a "Bench" or "Reserve" list, or create one team with one fewer player if requested.' },
-      { question: 'Can I lock specific players to the same team?', answer: 'Yes, you can use the "Duo Lock" feature to ensure friends or partners stay on the same roster regardless of skill rating.' }
+      {
+        question: 'How does the MMR balancing algorithm create fair squads?',
+        answer: 'The generator sorts all players from highest to lowest skill rating and places each successive player onto the team with the lowest current cumulative skill rating. This greedy partition ensures high-rated aces and lower-rated novices are evenly distributed across both sides rather than stacked onto one roster.'
+      },
+      {
+        question: 'What does the Matchup Fairness Score percentage indicate?',
+        answer: 'The fairness score measures the MMR balance between the strongest and weakest generated squads relative to total player skill. A 100% score indicates identical cumulative MMR across all teams, while scores above 90% represent highly competitive scrim lobbies with minimal skill discrepancy.'
+      },
+      {
+        question: 'How should I assign skill ratings (1 to 10) to players?',
+        answer: 'For competitive games like Valorant or CS2, map official competitive ranks to the 1-10 scale: Iron/Bronze = 2-3, Silver/Gold = 4-5, Platinum/Diamond = 6-7, Ascendant/Immortal = 8-9, and Radiant/Faceit 10 = 10. Consistent rank mapping gives the most balanced matchup results.'
+      },
+      {
+        question: 'Can I quickly import player names from Discord or tournament chats?',
+        answer: 'Yes. Click the Bulk Add button and paste a comma- or line-separated list of player handles directly into the text box. The generator imports the names immediately with default ratings that you can fine-tune before generating rosters.'
+      }
     ],
     proTips: [
       'Assign realistic skill numbers (e.g. Bronze = 2, Gold = 5, Diamond = 8, Radiant = 10) for the most balanced matchups.'
@@ -1438,14 +1490,27 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Physics-Based Angular Deceleration',
-      details: 'The wheel uses a realistic friction curve:\nOmega(t) = InitialSpeed * exp(-Friction * t)\nThe winning sector is computed deterministically from the final resting angle modulo 2π. Worked Examples: 1. Slow Spin: Initial velocity 500 deg/s, friction 0.1. Wheel stops at 180 degrees. 2. Turbo Spin: Initial velocity 2000 deg/s. Wheel completes 5 full rotations before landing on a random sector.',
-      mathSnippet: 'FinalAngle = (InitialAngle + SpinVelocity * Duration) mod 360'
+      title: 'Rotational Physics Simulation & Deterministic Angular Rest',
+      details: 'The decision wheel simulates realistic mechanical rotation using initial angular velocity and exponential friction deceleration. When spun, an initial impulse sets rotational velocity between 25 and 45 radians per second. During each animation frame, friction slows the wheel: Velocity(t + dt) = Velocity(t) * FrictionMultiplier, where the friction factor typically ranges from 0.985 to 0.992. The angular position advances by Velocity * dt until velocity falls below a minimum threshold (0.001 rad/s). The winning slice is determined by normalizing the pointer position (at 270 degrees or 3π/2 radians) against the resting wheel angle modulo 360 degrees. Each slice’s angular share is proportional to its weight: SliceAngle = (Weight / TotalWeight) * 360°, ensuring that higher-weighted options occupy a correspondingly larger arc.',
+      mathSnippet: 'SliceAngle = (Weight / TotalWeight) * 360, Winner = floor(RestAngle / SliceAngle)'
     },
     faqs: [
-      { question: 'Can I customize the slice colors and text?', answer: 'Yes! Add, edit, or delete any options. The wheel dynamically redistributes sector angles evenly.' },
-      { question: 'Is the wheel truly random?', answer: 'Yes, it uses a high-entropy PRNG seed combined with user-interaction timing to ensure every spin result is unpredictable.' },
-      { question: 'How do I share my custom wheel?', answer: 'Once you add your options, click the "Share" button to generate a unique URL containing your encoded wheel settings.' }
+      {
+        question: 'How does slice weighting influence the odds of winning?',
+        answer: 'Each option’s probability equals its assigned weight divided by the sum of all slice weights. By default, all slices have a weight of 1.0 (equal odds, such as 12.5% on an 8-option wheel). If you assign one slice a weight of 3.0 while others remain 1.0, that slice receives 3 times the angular width and a 3-fold higher probability of landing.'
+      },
+      {
+        question: 'What happens when Elimination Mode is activated?',
+        answer: 'In elimination mode, the winning slice is automatically removed from the wheel after each spin. The wheel dynamically redistributes the remaining options across the full 360-degree circle, allowing tournament brackets, game rosters, or challenge lists to cycle through choices without duplicate selections.'
+      },
+      {
+        question: 'Is the decision wheel spin mathematically fair and unbiased?',
+        answer: 'Yes. The spin velocity and duration are generated using high-entropy random numbers combined with timestamp offsets, ensuring that every rotation is unpredictable. Because slice angles map directly to proportional arcs on the canvas, the physical stopping angle accurately reflects configured probabilities.'
+      },
+      {
+        question: 'Can I save or load custom presets for different multiplayer games?',
+        answer: 'Yes. The tool includes built-in presets for Battle Royale hot drops, game night selections, squad roles, and streamer forfeit challenges. You can also add, edit, recolor, or delete custom options to tailor the wheel to your squad’s specific game night rules.'
+      }
     ],
     proTips: [
       'Use Elimination Mode when doing sub-challenges on stream to cycle through every option without duplicates.'
@@ -1482,13 +1547,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Official Roblox Floor Rounding Formula',
-      details: 'Roblox truncates fractional Robux using the mathematical floor function:\n• Creator Net Robux = floor(Listing Price * 0.70)\n• Roblox Tax Fee = Listing Price - Creator Net Robux\n• Required Price for Target = ceil(Target Robux / 0.70)',
-      mathSnippet: 'Net_Robux = floor(Price * 0.70) | Price = ceil(Target / 0.70)'
+      title: 'Official Roblox Floor Rounding & Reverse Price Formula',
+      details: 'In selling mode, Roblox calculates creator payouts by multiplying the gross listing price by 70% and rounding down with a mathematical floor so fractional Robux go to the 30% platform tax. In target-net mode, the calculator divides your desired net Robux by 0.70, rounds up with ceiling, and increments by 1 Robux if the floored 70% payout falls short, while also showing the $0.0038/R$ DevEx USD equivalent of your net proceeds.',
+      mathSnippet: 'Net = floor(Price × 0.70) | TargetPrice = ceil(Target × 100 / 70)'
     },
     faqs: [
-      { question: 'Why does Roblox take 30% of gamepass sales?', answer: 'Roblox charges a 30% marketplace fee on all user-created items (gamepasses, shirts, pants, UGC 3D accessories, and developer products) to fund platform hosting, server bandwidth, customer support, and developer infrastructure.' },
-      { question: 'How long do Robux stay in "Pending Sales"?', answer: 'Pending Robux typically clear into your account balance within 3 to 7 business days for security and anti-fraud verification.' }
+      { question: 'Why does Roblox take 30% of gamepass and catalog sales?', answer: 'Roblox deducts a 30% marketplace fee on gamepasses, developer products, clothing, and avatar items to cover server hosting, moderation, payment processing, and platform infrastructure, leaving creators with 70% floored to a whole Robux.' },
+      { question: 'Why must I list an item at 1,429 Robux instead of 1,428 to clear 1,000 R$?', answer: 'Because Roblox always floors fractional payouts: 1,428 × 0.70 equals 999.6, which floors to 999 R$. Raising the listing price by 1 to 1,429 R$ gives 1,000.3, which floors to an exact 1,000 R$ net payout.' },
+      { question: 'What happens if I price an item at 1 or 2 Robux after the 30% cut?', answer: 'Because 70% payouts are always floored to a whole Robux, a 2 R$ listing pays floor(1.4) = 1 R$ (an effective 50% cut), and low odd prices lose extra fractional Robux to rounding, so avoid 1–2 R$ pricing if you want full 70% yield.' },
+      { question: 'How long do Robux stay in Pending Sales after a buyer purchases?', answer: 'Net creator Robux enter Pending Sales immediately upon purchase and typically clear into your spendable personal or group balance after 3 to 7 business days of anti-fraud verification.' }
     ],
     proTips: [
       'If you want to receive an even 1,000 Robux, set your price to 1,429 R$ (1,429 × 0.70 = 1,000.3 → 1,000 R$).',
@@ -1526,13 +1593,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Official DevEx Rate ($0.0038 USD per Robux)',
-      details: 'Gross USD = Earned Robux * 0.0038\nNet Take-Home = Gross USD - Tax Withheld - Wire/Tipalti Processing Fee\n\nEvery 100,000 Earned Robux cashes out to exactly $380.00 USD before local taxes.',
-      mathSnippet: 'USD_Gross = Earned_Robux * 0.0038 ($380 per 100k R$)'
+      title: 'Official DevEx Rate ($0.0038/R$) & Net Take-Home Method',
+      details: 'The calculator checks whether your Earned Robux balance meets the 30,000 R$ minimum eligibility gate and computes gross USD payout by multiplying Earned Robux by Roblox’s verified $0.0038 rate ($380.00 per 100,000 R$). It then deducts your entered W-9 or W-8BEN tax withholding percentage from the gross USD total plus the $2.50 Tipalti processing fee (floored at $0) to estimate net bank or PayPal take-home.',
+      mathSnippet: 'GrossUSD = EarnedRobux × 0.0038 | NetUSD = GrossUSD × (1 - Tax%) - TipaltiFee'
     },
     faqs: [
-      { question: 'What is the minimum amount of Robux needed for DevEx?', answer: 'The minimum threshold to submit a DevEx request is 30,000 Earned Robux (which converts to $114.00 USD).' },
-      { question: 'What counts as "Earned Robux"?', answer: 'Earned Robux are Robux generated through game monetization (gamepasses, dev products, paid access, premium payouts) or UGC catalog sales. Robux from trading limiteds or purchasing gift cards cannot be cashed out.' }
+      { question: 'What is the minimum Earned Robux balance and gross USD payout for DevEx?', answer: 'You need at least 30,000 Earned Robux in your account to submit a DevEx request, which equals $114.00 USD gross at the $0.0038/R$ official exchange rate before any tax withholding or Tipalti transfer fee.' },
+      { question: 'What counts as Earned Robux versus ineligible Robux?', answer: 'Only clean revenue generated through gamepasses, developer products, paid access, engagement payouts, or avatar catalog sales qualifies as Earned Robux—Robux bought with gift cards, Stipends, or Limited item trading cannot be cashed out.' },
+      { question: 'How do tax withholding percentage and Tipalti fees affect my final payout?', answer: 'The calculator applies your estimated W-9 or W-8BEN tax withholding percentage directly to your Gross USD value and subtracts a $2.50 Tipalti wire/transfer fee, showing both total deductions and final estimated take-home.' },
+      { question: 'What account requirements must be completed before submitting DevEx?', answer: 'Creators must be at least 13 years old, hold an active verified email with 2-Factor Authentication enabled, have at least 30,000 Earned Robux, and maintain an approved Tipalti portal account with valid W-9 or W-8BEN tax forms.' }
     ],
     proTips: [
       'Complete your Tipalti account registration and tax forms (W-9 for US, W-8BEN for international) before submitting your first cashout request.',
@@ -1571,13 +1640,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Blox Fruits Experience & Stat Scaling Formulas',
-      details: '• Stat Points Gained = (Target Level - Current Level) * 3\n• Total Max Stat Points = 2600 * 3 = 7,800 Points\n• Level 700 Requirement: Unlocks Second Sea (Cafe, Raids, Trading)\n• Level 1500 Requirement: Unlocks Third Sea (Mansion, Race V4, Leviathan)',
-      mathSnippet: 'Stat_Points = Levels * 3 | Max Stat Points = 7,800'
+      title: 'Per-Level Polynomial EXP, Stat Points & Pace Estimate',
+      details: 'For every integer level between your Current Level and Target Goal Level up to the 2,800 EXP cap, the calculator sums round(2 × L^2.3 + 84) to return total experience required (~143.84B cumulative EXP from Level 1 to 2,800). It multiplies gained levels by 3 for unlocked Stat Points and divides levels needed by a 20 levels/hour baseline—doubled by 2x EXP boosts and multiplied by 1.4x when Awakened Buddha is enabled—to give a rough playtime pace.',
+      mathSnippet: 'TotalEXP = Σ round(2 × L^2.3 + 84) | StatPoints = (Target - Current) × 3'
     },
     faqs: [
-      { question: 'What is the current max level in Blox Fruits?', answer: 'The current maximum level cap in Blox Fruits is Level 2600.' },
-      { question: 'What is the best fruit for leveling up fast?', answer: 'Awakened Buddha (Beast fruit) is universally considered the best fruit for grinding because its transformation increases reach and defense while letting you spam high-damage melee/sword M1 attacks.' }
+      { question: 'What is the standard EXP cap in Blox Fruits and how many Stat Points does it grant?', answer: 'The standard EXP cap tracked by the calculator is Level 2,800, granting 3 Stat Points per level for 8,400 total Stat Points (~143.84 billion cumulative EXP from Level 1). Secret levels 2,801–3,000 do not use standard EXP.' },
+      { question: 'At which levels do Second Sea and Third Sea unlock?', answer: 'Reaching Level 700 unlocks travel to the Second Sea (Cafe, raids, and fruit trading), and reaching Level 1,500 unlocks the Third Sea (Mansion, Race V4 trials, and Leviathan sea events).' },
+      { question: 'How do 2x EXP boosts and Awakened Buddha affect estimated grinding hours?', answer: 'The pace estimator starts at a 20 levels/hour baseline, doubles to 40 levels/hour with 2x EXP codes or the gamepass active, and scales by an extra 1.4x to 56 levels/hour when Awakened Buddha is checked.' },
+      { question: 'Why is the playtime card labeled as a rough pace estimate only?', answer: 'Actual leveling speed depends heavily on quest routing, server competition for bosses, fruit mobility, and whether your 20-minute 2x EXP codes stay active without downtime, whereas exact EXP and Stat Points follow fixed formulas.' }
     ],
     proTips: [
       'Redeem active 2x EXP Twitter/Discord codes in 20-minute intervals while farming bosses for maximum leveling efficiency.'
@@ -1707,13 +1778,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Gamepass Revenue & Conversion Rate Math',
-      details: '• Monthly Net Robux = Monthly Sales * floor(Price * 0.70)\n• Monthly DevEx USD = Monthly Net Robux * $0.0038\n• Visitor Conversion Rate = (Monthly Sales / (Daily Visits * 30)) * 100%',
-      mathSnippet: 'Net_Robux = Sales * floor(Price * 0.70) | USD = Net_Robux * 0.0038'
+      title: 'Gamepass Unit Floor, Monthly/Annual DevEx & Conversion Method',
+      details: 'Rather than taking 70% of gross sales in bulk, Roblox applies its 30% fee per unit sold, so the calculator first floors each single sale (floor(Price × 0.70)) and multiplies by Estimated Monthly Sales for Monthly Net Creator Robux and ×12 for Annual Net Robux. Both net figures convert to USD at $0.0038/R$, while Conversion Rate divides Monthly Sales by (Daily Game Visits × 30) expressed as a percentage.',
+      mathSnippet: 'MonthlyNetR$ = Sales × floor(Price × 0.70) | Conv% = (Sales / (Visits × 30)) × 100'
     },
     faqs: [
-      { question: 'What is a typical gamepass conversion rate on Roblox?', answer: 'Most successful Roblox experiences achieve a gamepass purchase conversion rate between 0.05% and 0.5% of total monthly visits.' },
-      { question: 'What is the optimal price for a VIP gamepass?', answer: 'Data from top experiences shows pricing between 199 R$ and 499 R$ strikes the best balance between purchase volume and net revenue.' }
+      { question: 'Why does the calculator floor the 30% cut per gamepass sale instead of on monthly gross?', answer: 'Roblox deducts its 30% marketplace fee individually on every buyer transaction, so a 149 R$ pass nets floor(104.3) = 104 R$ per sale rather than 104.3 R$ averaged over thousands of buyers.' },
+      { question: 'How is visitor-to-buyer conversion rate calculated from Daily Game Visits?', answer: 'The model multiplies your Daily Game Visits by 30 to get Monthly Visits, then divides Estimated Monthly Sales by Monthly Visits—for instance, 1,000 sales across 1,500,000 monthly visits (50,000/day) yields a 0.067% conversion rate.' },
+      { question: 'What counts as a healthy gamepass conversion rate on Roblox?', answer: 'Successful front-page or genre experiences typically convert between 0.05% and 0.50% of monthly visits on core passes, depending on onboarding, value visibility, and price tier.' },
+      { question: 'How does the Annual Projected DevEx card translate gamepass sales into USD?', answer: 'It multiplies Monthly Net Creator Robux by 12 to get annual net Robux and multiplies that yearly total by the $0.0038/R$ DevEx rate, assuming Earned Robux come cleanly from eligible experience sales.' }
     ],
     proTips: [
       'Offer tiered gamepass pricing (Entry level 99 R$, Mid-tier 399 R$, Premium 999 R$) to capture all player spending brackets.'
@@ -3387,14 +3460,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Combat Power & Synergy Formula',
-      details: 'Total Power = Sum(Cookie Base Power) × (1 + Treasure ATK Boost + Skill Buff Multipliers). Cooldown reduction reduces base skill start timer and cycle interval.\n\nWorked Example 1: A team with 500k base power and +20% ATK from a level 12 Old Pilgrim\'s Scroll results in 600k total combat power.\nWorked Example 2: Equipping a level 12 Squishy Jelly Watch (-25% CD) reduces a 10s base skill cooldown to exactly 7.5 seconds.',
-      mathSnippet: 'Team_Power = Sum(Cookie_Power) × (1 + Treasure_Buffs)'
+      title: 'Combat Power & Treasure Multiplier Formula',
+      details: 'The team builder sums the individual Base Power, Base ATK, and Base HP across all five selected Cookie slots, then adds the percentage ATK bonuses from up to three equipped Treasures (such as Sleepy Jelly Watch +9%, Old Pilgrim\'s Scroll +59.7%, and Dreamy Conductor\'s Whistle +15%). Both Raw Team Power and Total ATK are multiplied by (1 + Total Treasure ATK% / 100), while Cooldown Reduction bonuses like Jelly Watch (-25.4%) are summed separately alongside a Frontline/DPS/Healer balance check.',
+      mathSnippet: 'Team_Power = Round(Sum(Cookie_Base_Power) × (1 + Sum(Treasure_ATK%) / 100))'
     },
     faqs: [
-      { question: 'What is the standard team setup in CRK?', answer: 'Most comps use 1–2 Front (Tank/Charge), 2 Middle (Magic/Ranged/Ambush), and 1–2 Rear (Healing/Support) along with the Squishy Jelly Watch for CD reduction.' },
-      { question: 'Do Treasures affect individual cookie stats?', answer: 'Yes, most Treasures apply global buffs to your entire team\'s ATK, DEF, or Crit, while some like the Whistle target specific highest-ATK cookies.' },
-      { question: 'Which cookies should I put in the Front?', answer: 'Cookies with high HP and Defense, usually of the Defense or Charge class, such as Hollyberry, Crimson Coral, or Financier Cookie.' }
+      { question: 'How does the CRK Team Builder calculate adjusted Team Combat Power?', answer: 'It adds the base power of your five deployed Cookies and multiplies that sum by 1 plus the combined ATK percentage bonus from your three equipped Treasures. For example, +83.7% combined Scroll, Watch, and Whistle ATK multiplies base squad power by 1.837.' },
+      { question: 'Which Treasure combination is best for most Arena and PvE teams?', answer: 'Sleepy Jelly Watch (up to 25.4% Cooldown Reduction and +9% ATK), Old Pilgrim\'s Scroll (+59.7% team ATK), and Dreamy Conductor\'s Whistle (+15% team ATK plus CRIT% and highest-ATK buffs) form the standard core, swapping Whistle for Shining Feather or Bookseller\'s Monocle when survival or cleanse is needed.' },
+      { question: 'Why does the squad balance monitor flag missing Frontline or Healer roles?', answer: 'Even high-power squads wipe quickly in Kingdom Arena or late Crispia chapters if they lack at least one Charge/Defense Cookie to absorb frontline burst or a Healing/Support unit like Mystic Flour or Snapdragon to sustain cooldown cycles.' },
+      { question: 'Do Invulnerable Rear Supports like Snapdragon or Icicle Yeti change role counts?', answer: 'Yes. Safeguarded Special Cookies cannot be targeted by enemy damage, so they safely satisfy the Healing/Support balance check while buffing Front and Middle carries.' }
     ],
     proTips: [
       'Always equip Squishy Jelly Watch (Common or Epic version) to cycle skills faster in Arena before enemy burst damage.'
@@ -3429,14 +3503,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Topping Set Bonus & Cooldown Threshold Math',
-      details: 'Total Stat Boost = Main Stat Sum + Substat Sum + Set Bonus (5-set Swift Chocolate grants +3% CD, 5-set Searing Raspberry grants +10% ATK, 5-set Solid Almond grants +5% DMG Resist). Damage reduction from DEF is calculated as DEF / (DEF + 3000), stacking multiplicatively with DMG Resist.\n\nWorked Example 1: 5x Swift Chocolate (+4% CD main stat each) with a +3% 5-set bonus gives 20% + 3% = 23% total Cooldown bonus before substats.\nWorked Example 2: A cookie with 30,000 DEF has 30,000 / (30,000 + 3,000) = 90.9% mitigation factor against unpenetrated hits.',
-      mathSnippet: 'Mitigated_DMG = Raw_DMG × (1 - DMG_Resist%) × (3000 / (DEF + 3000))'
+      title: 'Topping Set Bonus, Cooldown & DEF Mitigation Math',
+      details: 'Each 5-piece Resonance M Topping setup adds five main-stat rolls plus its 5-set bonus (Swift Chocolate +20% main plus +3% set CD, Solid Almond +20.5% main plus +5% set DMG Resist, Searing Raspberry +45% main plus +10% set ATK), plus your substat rolls and optional Jelly Watch Cooldown. Incoming damage mitigation converts Cookie DEF into a defense factor equal to 3000 / (DEF + 3000), multiplies it by (1 - min(0.85, DMG_Resist% / 100)), and divides Base HP by that combined factor to show Effective HP.',
+      mathSnippet: 'Effective_HP = Base_HP / ((1 - min(0.85, DMG_Resist)) × (3000 / (DEF + 3000)))'
     },
     faqs: [
-      { question: 'What is the minimum Cooldown for a 3-second Arena start?', answer: 'Most 4-second base CD skills require 24.1% total Cooldown (including Jelly Watch) to start cast at 3 seconds into the match.' },
-      { question: 'Is DMG Resist better than Defense?', answer: 'Yes! DMG Resist (Solid Almond) is a flat percentage reduction of all incoming damage and is significantly more effective than raw Defense in high-tier PvP.' },
-      { question: 'Can I mix topping sets?', answer: 'Yes, but you usually lose the powerful 5-piece set bonus. Some builds use a 3+2 mix to gain two smaller set bonuses if they can\'t reach specific substat goals.' }
+      { question: 'How much total Cooldown is required for a 3-second Arena start?', answer: 'With a maxed 25.4% Jelly Watch equipped, 15s base cooldown cookies (Pure Vanilla, Frost Queen) need 24.1% total Cooldown, 14s skills (Mystic Flour, Golden Cheese) need 22.3%, and 12s skills (Snapdragon, Icicle Yeti) need 17.5% to cast at 3 seconds.' },
+      { question: 'What does a 2-second Arena start require on 13-second skills?', answer: 'Hitting the 2-second fast start breakpoint on 13-second cooldown cookies demands 45.5% combined Cooldown, which typically requires five Swift Chocolate toppings (+23% base and set bonus) plus high Cooldown substat rolls and a maxed Jelly Watch.' },
+      { question: 'Why is DMG Resist stronger than Hard Walnut DEF in Arena?', answer: 'DEF follows diminishing returns via DEF / (DEF + 3000), whereas DMG Resist acts as a direct multiplicative shield after DEF. Stacking Solid Almond or high DMG Resist substats lowers the combined damage factor far more efficiently and avoids DEF-shred penalties.' },
+      { question: 'How does the optimizer calculate Effective HP (EHP)?', answer: 'It caps your total DMG Resist at 85%, multiplies the remaining damage fraction by 3000 / (DEF + 3000), and divides your Cookie Base HP by that combined damage factor to show how much raw unmitigated damage your cookie can survive.' }
     ],
     proTips: [
       'Prioritize DMG Resist sub-stats (up to 48.5% total cap) on all Arena cookies to survive burst damage comps.'
@@ -3471,14 +3546,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Crafting Time & Material Bottleneck Calculation',
-      details: 'Craft Time = Base Item Time × (1 - Gnome Research Reduction %). Raw materials recursively calculated from sub-items in building trees.\n\nWorked Example 1: A 10-minute Roll Cake Wood craft with a 10% research speed bonus takes exactly 9 minutes.\nWorked Example 2: Crafting one Jam Pie requires 3x Flour and 2x Jelly Jam, which in turn require 15 minutes of base processing time.',
-      mathSnippet: 'Craft_Time = Base_Time × (1 - Research_Buff%)'
+      title: 'Crafting Queue Time & Recursive Raw Material Formula',
+      details: 'For every queued item, the planner adjusts base craft duration by (1 - Sugar Gnome Research Speed% / 100), multiplies by order quantity, and sums total time and Gold trade value. Each higher-tier item recursively unfolds into base Roll Cake Wood, Sugar Cube, and Jelly Bean totals—for example, one Spooky Muffin expands through Sweet Bread and Jelly Jam to require 7 Sugar Cubes and 10 Jelly Beans in raw materials.',
+      mathSnippet: 'Total_Time = Sum(Qty × Base_Craft_Seconds × (1 - Research_Speed% / 100))'
     },
     faqs: [
-      { question: 'Should I upgrade production buildings to max level early?', answer: 'Be cautious! Higher tier goods require complex crafting chains and can lock your Bear Jelly Train requests if you lack stock.' },
-      { question: 'How do I unlock more building slots?', answer: 'You can purchase extra production slots using Crystals, allowing you to queue more items while you are away from the game.' },
-      { question: 'What is the best way to spend Gold?', answer: 'Prioritize expanding your Kingdom territory and upgrading your Castle level, then focus on research lab upgrades.' }
+      { question: 'How does Sugar Gnome Research Lab speed reduce queue times?', answer: 'Each percentage point on the Research Speed slider reduces individual item crafting seconds multiplicatively by (1 - Bonus / 100), so a +10% lab bonus turns a 5,400-second queue into 4,860 seconds (1h 21m).' },
+      { question: 'Why do Sweet Bread and Spooky Muffin consume so many base goods?', answer: 'Upper-tier Bakery recipes use intermediate products that themselves need raw ingredients. Counting intermediate steps, one Sweet Bread consumes 7 Sugar Cubes and 4 Jelly Beans, while one Spooky Muffin needs 7 Sugar Cubes and 10 Jelly Beans.' },
+      { question: 'Should I fulfill high-tier goods on Tree of Wishes or Bear Jelly Trains?', answer: 'Save high-margin crafts like Sweet Bread (720 Gold) and Spooky Muffin (1,450 Gold) for daily Burning Time Tree of Wishes rewards or full Train crates while keeping 30+ Roll Cake Wood, Sugar Cubes, and Jelly Beans banked overnight.' },
+      { question: 'Does building upgrade level change raw ingredient recipes?', answer: 'No. Upgrading your Woodshop, Sugar Quarry, or Bakery unlocks higher-tier items and extra queue slots, while ingredient ratios per recipe remain fixed.' }
     ],
     proTips: [
       'Keep a stockpile of 30+ basic items (Roll Cake Wood, Sugar Cubes, Jelly Beans) so advanced recipes never freeze production.'
@@ -3513,14 +3589,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'EXP & Powder Scaling Matrix',
-      details: 'EXP(Lv) increases exponentially per bracket up to Level 100. Skill Powders transition from Regular (Lv 1-20) -> Refined (Lv 21-40) -> Pristine (Lv 41-100).\n\nWorked Example 1: Leveling from 1 to 80 requires approx 12.8M EXP points, while pushing to Level 100 requires high-density Concentrated EXP Jellies.\nWorked Example 2: One talent upgrade past Level 80 requires Pristine Skill Powders and high-tier coins.',
-      mathSnippet: 'Total_EXP = Sum(EXP_Cost_Per_Level)'
+      title: 'EXP Jelly, Skill Powder Tier & Star Promotion Math',
+      details: 'Cookie leveling sums an exponential per-level curve of floor(1200 × 1.075^Level) across every step from your Current Level up to Target Level (capped at Level 100), converts that EXP into equivalent Lv 4 EXP Star Jellies (3,200 EXP each), and prices Level Gold at 0.75× total EXP. Skill upgrades count Regular Powder for levels 1–20, Refined Powder for levels 21–40, and Pristine Powder for levels 41–100 plus 18,000 Gold per skill level, while 0★ to 5★ promotions sum the 20/30/50/70/100 Soulstone milestones.',
+      mathSnippet: 'Total_Gold = Round(Total_EXP × 0.75) + (Target_Skill - Current_Skill) × 18,000'
     },
     faqs: [
-      { question: 'What is the maximum Cookie level and Skill level in CRK?', answer: 'The maximum level cap for both Cookies and Skills is Level 100.' },
-      { question: 'Where is the best place to farm Skill Powders?', answer: 'The Daily Bounties in the World Exploration menu are the primary source of Skill Powders, rotating by class every day.' },
-      { question: 'What are Soulcores used for?', answer: 'Soulcores are used for the Ascension system (stars 6–10) once a cookie has reached 5-star Promotion.' }
+      { question: 'How many Lv 4 EXP Star Jellies and Gold does Level 1 to 90 cost in this planner?', answer: 'Leveling one Cookie from 1 to 90 requires 10,719,717 EXP (3,350 Lv 4 EXP Jellies at 3,200 EXP each) and 8,039,788 Gold just for level-ups before counting Skill upgrade Gold.' },
+      { question: 'At what Skill levels do Skill Powders switch from Regular to Refined and Pristine?', answer: 'Levels 1–20 consume Regular Class Powder (320 total from Lv 1), levels 21–40 consume Refined Powder (942 total), and levels 41–100 consume Pristine Powder (5,196 Pristine needed from Lv 41 up to Skill Lv 90).' },
+      { question: 'How many Soulstones are needed to promote a Cookie from 0★ to 5★?', answer: 'Standard Star Promotion requires 20 Soulstones for 1★, 30 for 2★, 50 for 3★, 70 for 4★, and 100 for 5★, totaling 270 Soulstones before Ascension Soulcores begin.' },
+      { question: 'How can I save EXP Jellies when leveling multiple new Cookies?', answer: 'Only level your core five Heroes with EXP Star Jellies to raise your Hall of Ancient Heroes Paragon floor, then place extra Arena or Guild Battle Cookies in Hall slots for free instant level matching.' }
     ],
     proTips: [
       'Use the Hall of Ancient Heroes to boost secondary cookies to your top 5 Paragon level without consuming EXP Jellies.'
@@ -3555,14 +3632,27 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Pity & Probability Formula',
-      details: 'Pulls = (Crystals / 300) + Cutters. Cumulative Probability P(At least 1 success) = 1 - (1 - Drop_Rate)^Pulls. Featured Epic Banners feature a 100-pull hard pity (30,000 Crystals), while Nether-Gacha uses 250 pulls.\n\nWorked Example 1: 30,000 Crystals provide 100 pulls, reaching the 100-pull hard pity guarantee for the featured Epic cookie banner.\nWorked Example 2: Reaching 250 pulls guarantees the featured Ancient/Beast cookie in Nether-Gacha events.',
-      mathSnippet: 'P(Success) = 1 - (1 - Rate)^Pulls'
+      title: 'Cookie Run: Kingdom Gacha Pity & Cumulative Probability Model',
+      details: 'This tool converts gacha currency into total pull volume and models milestone progress. Total available pulls equal floor(CurrentCrystals / CrystalsPerPull) + OwnedCutters, where single pulls cost 300 Crystals (or 3,000 for a ten-pull). Featured Epic banners feature a hard pity milestone at 100 pulls, while Nether-Gacha and Beast banners require 250 pulls for a guaranteed copy. Deficit pulls equal max(0, HardPity - CurrentPity - TotalPullsAvailable), and crystal deficit equals DeficitPulls * 300. The cumulative binomial probability of obtaining at least one copy prior to hard pity is calculated as P = 1 - (1 - SinglePullRate)^TotalPulls, where the Featured Epic rate is 1.44% and Nether-Gacha Ancient rate is 0.3%. Weekly Crystal income sums Kingdom Arena rank rewards, daily quest completions (300/day * 7), and baseline fountain/guild rewards (2,000/week), computing days to pity as ceil((DeficitCrystals / WeeklyIncome) * 7). Each pull awards 20 Mileage Points.',
+      mathSnippet: 'Pulls = floor(Crystals / 300) + Cutters, P(Success) = 1 - (1 - Rate)^Pulls'
     },
     faqs: [
-      { question: 'What is the hard pity for Featured Cookie Banners?', answer: 'Featured Epic banners guarantee the featured cookie at 100 pulls (30,000 Crystals or 100 Special Cookie Cutters). Nether-Gacha events maintain a 250-pull pity.' },
-      { question: 'Does pity reset if I pull the cookie early?', answer: 'On banners with milestone-based pity, pulling early does not deduct your progress toward guaranteed chest rewards. Always check active banner rules.' },
-      { question: 'What is the "Soulstone" rate?', answer: 'Featured cookies have a separate rate for individual Soulstones (usually ~8%), which help you promote the cookie even if you don\'t pull the full character.' }
+      {
+        question: 'What are the hard pity counts for Featured Epic versus Nether-Gacha banners?',
+        answer: 'Standard Featured Epic Cookie banners guarantee a copy of the featured cookie at 100 pulls (equivalent to 30,000 Crystals or 100 Special Cookie Cutters). Special Nether-Gacha events for Ancient or Beast cookies require 250 pulls using event-specific currency or Fate Tickets to guarantee the character.'
+      },
+      {
+        question: 'Does pulling the featured cookie early reset my hard pity progress?',
+        answer: 'On Cookie Run: Kingdom milestone-based reward banners, pulling the featured cookie early does not subtract from your accumulated pull counter. You will still receive the milestone chest reward upon reaching 100 pulls on a Featured Epic banner or 250 pulls on a Nether-Gacha banner.'
+      },
+      {
+        question: 'How do Mileage Points work and what is the best way to spend them?',
+        answer: 'Every gacha pull grants exactly 20 Mileage Points. You can spend accumulated Mileage Points in the Mileage Shop. The highest-value investments are Treasure Tickets (to max out meta treasures like the Old Pilgrim Scroll and Squishy Jelly Watch) or Soulstones for essential Epic cookies that you need to promote.'
+      },
+      {
+        question: 'How many Crystals can a free-to-play player earn per week?',
+        answer: 'An active player reaching Master I in Kingdom Arena earns approximately 12,000 Crystals weekly from arena tallies, plus 2,100 Crystals from daily quests (300/day), alongside Guild Battle rank rewards and Fountain of Abundance collections, totaling 15,000 to 18,000 Crystals per week.'
+      }
     ],
     proTips: [
       'Save Mileage Points for Treasure Tickets or Soulstones of top-tier Epic cookies instead of standard gacha pulls.'
@@ -3597,14 +3687,27 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Stamina Regeneration Rate',
-      details: 'Stamina regenerates at 1 Jelly every 5 minutes (or faster with Gnome Lab research). Full cap refill time = (Max_Cap - Current_Jellies) × 5 min.\n\nWorked Example 1: If you have 50/150 stamina, you need 100 jellies, which will take 500 minutes (8h 20m) to refill.\nWorked Example 2: Leveling up often provides a flat +20-50 Stamina bonus that can overflow your current cap.',
-      mathSnippet: 'Refill_Time_Minutes = (Max - Current) × 5'
+      title: 'Stamina Jelly Regeneration Pace & Daily Server Reset Timing',
+      details: 'Cookie Run: Kingdom operates on a unified global daily reset at 00:00 KST (Korea Standard Time), corresponding to 15:00 UTC, 10:00 AM EST, or 07:00 AM PST. At reset, players receive 3 daily Guild Battle tickets, daily quest checklists reset, and bounty attempts refresh. Stamina Jellies regenerate passively at a baseline rate of 1 Jelly every 5 minutes (300 seconds), equivalent to 12 Jellies per hour. To calculate full refill duration, the tool takes the missing capacity (MaxCap - CurrentJellies) and multiplies by 5 minutes: TotalMinutes = (MaxCap - CurrentJellies) * 5. Full refill time is added to the current system timestamp to project the exact clock time of energy overflow. Research upgrades in the Gnome Laboratory can slightly shorten the per-jelly timer.',
+      mathSnippet: 'MinutesToFull = (StaminaMax - StaminaCurrent) * 5, DailyReset = 00:00 KST (15:00 UTC)'
     },
     faqs: [
-      { question: 'When does the daily reset occur in CRK?', answer: 'The daily reset occurs at 00:00 KST (15:00 UTC / 10:00 AM EST).' },
-      { question: 'How often do Guild Battle tickets refresh?', answer: 'You receive 3 Guild Battle tickets every day at the daily reset time.' },
-      { question: 'What are Fountain of Abundance rewards based on?', answer: 'The rewards scale with your Fountain level and your Castle level. Collect them regularly as the storage cap fills every 8–12 hours.' }
+      {
+        question: 'What time is the daily server reset in Cookie Run: Kingdom?',
+        answer: 'The daily reset occurs at exactly 00:00 KST (Korea Standard Time) every day. This translates to 15:00 UTC, 10:00 AM EST, and 07:00 AM PST. Daily bounties, guild tickets, daily gifts, and event mission quotas reset at this specific moment.'
+      },
+      {
+        question: 'How fast do Stamina Jellies regenerate in CRK?',
+        answer: 'Stamina Jellies regenerate at a baseline pace of 1 Jelly every 5 minutes (12 Jellies per hour). Refilling an empty 180-Jelly stamina bar takes exactly 900 minutes, or 15 hours. Certain Gnome Laboratory technology nodes can reduce recharge times by small percentage increments.'
+      },
+      {
+        question: 'How often do Guild Battle boss tickets refresh and when does weekly tallying occur?',
+        answer: 'Guild members receive 3 Guild Battle tickets every day at the 00:00 KST reset. Tickets do not roll over past the 9-ticket limit, so you should spend all 3 daily attempts. Weekly guild season calculation occurs every Sunday at 00:00 KST, locking boss battles temporarily for tallying.'
+      },
+      {
+        question: 'When does the Fountain of Abundance reach full capacity?',
+        answer: 'The Fountain of Abundance stores accumulated coins, EXP Star Jellies, and kingdom materials. Depending on your Fountain and Cookie Castle upgrade tier, the storage reservoir fills to its maximum cap in 8 to 14 hours, after which rewards stop generating until collected.'
+      }
     ],
     proTips: [
       'Use all 3 Guild Battle attempts daily before weekly tallying begins to maximize Guild Trophies and Heroic Medals.'
@@ -3639,14 +3742,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Dream Realm Damage & Multipliers',
-      details: 'Damage Output = (Base Hero DPS × True Damage Buffs) × (1 + Faction Advantage 15%) × Artifact Burst Multipliers.\n\nWorked Example 1: A team with 10M base DPS and a 15% Faction advantage deals 11.5M damage before artifact bonuses.\nWorked Example 2: Adding a level 10 Starshard spell (+20% damage) increases total output to 11.5M * 1.2 = 13.8M damage.',
-      mathSnippet: 'Total_Damage = Base_DPS × Faction_Buff × Artifact_Multiplier'
+      title: 'Boss Progression Heuristic & Meta Pairing Logic',
+      details: 'For each Dream Realm and Primal Lord boss, the planner surfaces Endless Meta and accessible standard five-hero teams alongside optimal Artifact Spells and boss-mechanic strategies. The Account Investment Check multiplies your Base Resonance Level by 1.6 and applies a 1.45× multiplier when key carries and supports hold Mythic+ (+10 EX or higher) weapons to classify your expected leaderboard bracket (380+ Endless Meta, 240–379 Hell/Master, under 240 Early-Mid).',
+      mathSnippet: 'Investment_Index = Round(Resonance_Level × 1.6 × (EX_Weapons_Unlocked ? 1.45 : 1.0))'
     },
     faqs: [
-      { question: 'Which heroes are best for Dream Realm in AFK Journey?', answer: 'Odie, Marilee, Korin, Smokey & Meerky, Reinier, and Koko form the core of most top-tier Dream Realm compositions.' },
-      { question: 'When does the Dream Realm boss reset?', answer: 'Dream Realm bosses rotate every 24 hours at the daily server reset time.' },
-      { question: 'Does positioning matter in Dream Realm?', answer: 'Yes! Placing heroes like Smokey & Meerky so their aura covers the entire team is crucial for sustaining through the boss\'s enraged phase.' }
+      { question: 'Why does having +10 Exclusive Equipment matter so much for Dream Realm bosses?', answer: 'Key boss carries like Odie, Marilee, and Lily May unlock huge true-damage, execute, or boss-disrupt mechanics at Mythic+ (+10 EX), which is why enabling the EX toggle raises your progression index by 1.45× into the Endless bracket.' },
+      { question: 'What is the difference between Endless Meta comps and Standard F2P comps?', answer: 'Endless Meta teams pair Celestial/Hypogean staples like Phraesto, Elijah & Lailah, and Reinier for top-leaderboard haste and damage links, while Standard comps substitute accessible heroes like Thoran, Kruger, Koko, Odie, and Marilee.' },
+      { question: 'Which Artifact Spell should I equip for Necrodrakon, Snow Stomper, and King Croaker?', answer: 'Starshard Spell leads on Necrodrakon and Snow Stomper for consistent true-damage bursts, while Tidesurge Spell is frequently favored on King Croaker and Necrodrakon Endless runs to speed up ultimate cycles before bubble wipes.' },
+      { question: 'When do Dream Realm bosses rotate and how do I beat Primal Lords?', answer: 'Dream Realm bosses rotate daily at 00:00 UTC across Necrodrakon, Snow Stomper, King Croaker, Crystal Beetle, and Skyclops, while Primal Lords appear during seasonal world events with server-wide HP and seasonal magic/physical modifiers.' }
     ],
     proTips: [
       'Upgrade Odie and Marilee to Mythic+ (+10 Exclusive Weapon) immediately for execute mechanic and true damage shred.'
@@ -3681,14 +3785,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Hero Duplicate & Acorn Requirements',
-      details: 'S-Level Hero to Supreme+: 8 Copies + 350 Faction Acorns. A-Level Hero to Supreme+: 64 Copies + 200 Faction Acorns.\n\nWorked Example 1: To take an S-Level Vala from Epic to Mythic+, you need 4 total copies and 150 Faction Acorns.\nWorked Example 2: An A-Level Odie requires 40 copies to reach Mythic+ and a total of 64 copies to reach Supreme+.',
-      mathSnippet: 'Supreme_Plus = Target_Tier_Copies + Faction_Acorns'
+      title: 'Soul Sigil Duplicate & Faction Acorn Gates',
+      details: 'Every ascension tier stores exact cumulative Soul Sigils and Faction Acorns from base rarity. Subtracting your current tier from your target tier yields exact remaining copies and acorns: 4-faction S-Level heroes start at Epic (1 copy) and need 8 total copies + 350 Faction Acorns (50 at Legendary, 100 at Mythic, 200 at Supreme) for Supreme+; A-Level heroes start at Elite and need 64 total copies + 200 Acorns; Celestial/Hypogean heroes require 14 total copies for Supreme+ and 0 Acorns.',
+      mathSnippet: 'Remaining_Cost = Cumulative(Target_Tier) - Cumulative(Current_Tier)'
     },
     faqs: [
-      { question: 'How many copies of an S-Level hero are needed for Supreme+?', answer: 'Upgrading an S-Level hero from Epic to Supreme+ requires 8 total copies and 350 Faction Acorns.' },
-      { question: 'How do I get more Faction Acorns?', answer: 'Faction Acorns are primarily obtained through Noble Path rewards, Legend Trial progression, and Summoning bonuses.' },
-      { question: 'What is the benefit of Supreme+ rank?', answer: 'Supreme+ unlocks the hero\'s final skill enhancement and provides a significant boost to all base attributes, essential for high-tier Arena play.' }
+      { question: 'How many copies and Acorns does a 4-faction S-Level hero need from Epic to Supreme+?', answer: 'Taking an S-Level hero from base Epic (1 copy) to Supreme+ requires 7 additional copies (8 total) plus 350 Faction Acorns: 50 at Legendary, 100 at Mythic, and 200 at Supreme.' },
+      { question: 'Why do Celestial and Hypogean heroes show 0 Acorns required?', answer: 'Celestial and Hypogean heroes ascend purely with Soul Sigil duplicates from Stargaze Station and Guild Store—requiring 14 total copies (13 extra from Epic) to hit Supreme+ and 0 Faction Acorns.' },
+      { question: 'How many copies and Acorns do A-Level heroes need compared to S-Level?', answer: 'A-Level heroes start at Elite and demand 64 cumulative copies to reach Supreme+ (44 for Mythic+) alongside a single 200-Acorn gate at Supreme, plus 45/45/68/68 copies across Paragon 1 through 4.' },
+      { question: 'Which Ascension tiers unlock Hero Focus, Exclusive Weapons, and Paragon?', answer: 'Legendary+ unlocks the Hero Focus passive, Mythic+ unlocks Exclusive Equipment (+1 to +25), Supreme+ unlocks Enhance Force, and Paragon 1 unlocks once you raise 25 distinct heroes to Supreme+.' }
     ],
     proTips: [
       'Prioritize ascending S-tier supports (Smokey, Rowan) and core DPS (Eironn, Carolina) to Mythic+ to unlock their Exclusive Weapons.'
@@ -3723,14 +3828,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Resonance Dust Wall Math',
-      details: 'Dust Walls occur every 10 Resonance levels (e.g., Lv 220 -> 240). Total Days = (Target_Dust - Current_Dust) / Daily_Dust_Generation.\n\nWorked Example 1: If you need 20,000 Hero Essence and generate 200 per hour (4,800/day), it will take approx 4.16 days to reach your goal.\nWorked Example 2: Using 2 hours of "Instant AFK" provides a flat 400 Essence boost, reducing the timer by about 4 hours.',
-      mathSnippet: 'Days_To_Target = Deficit_Dust / Daily_AFK_Dust'
+      title: 'Prorated Dust Wall & Daily AFK Income Formula',
+      details: 'Pre-240 levels prorate Hero Essence across every individual level step (from 60/level under Lv 60 up to 800/level for Lv 180–199 and 1,200/level for Lv 200–239) so partial pushes like 181 to 189 track real progress, while Lv 240+ Resonance Synergy scales from 3,000+ Essence per level. Daily Dust income totals (Hourly Rate × 24) + (Instant AFK Claims × Hourly Rate × 2) + 800 Emporium Gold Dust + 200 Daily Quests, and Days to Target divides total Dust needed by daily income rounded up.',
+      mathSnippet: 'Daily_Dust = (Hourly × 24) + (Instant_Claims × Hourly × 2) + 1,000'
     },
     faqs: [
-      { question: 'Should I buy Hero Essence in the shop for Gold daily?', answer: 'Yes! Always buy the daily 800 Gold Hero Essence in the Emporium shop to speed up Resonance level progression.' },
-      { question: 'How do I increase my hourly Hero Essence rate?', answer: 'Push further in the AFK Stage campaign; every 5–10 stages usually increases your passive income rate.' },
-      { question: 'What is the Resonance Wall?', answer: 'A Resonance Wall occurs every 10 levels (e.g., 220, 230, 240) where you must spend a large amount of Hero Essence to advance all heroes simultaneously.' }
+      { question: 'Why does the planner prorate Hero Essence on every level below Resonance 240?', answer: 'In-game Essence walls happen every 10th level per hero across your 5 Resonating Hands, so spreading that 10-level gate smoothly across each single step ensures short pushes like 181 to 189 show accurate progress instead of zero.' },
+      { question: 'What sources make up the 1,000 fixed daily Dust added to AFK generation?', answer: 'The planner adds 800 Hero Essence from the daily Gold Emporium purchase plus 200 from Daily Quest completions on top of your 24-hour passive AFK timer and 2-hour Instant AFK claims.' },
+      { question: 'How does Hero Essence scaling change once you hit Resonance Level 240?', answer: 'After Level 240 unlocks Resonance Synergy, every single level consumes Hero Essence directly (starting around 3,000 per level and rising steadily), and excess Training Manuals can be converted at 3,300:1.' },
+      { question: 'When should I spend Diamonds on extra Instant AFK attempts?', answer: 'Wait until you have pushed as far as possible in AFK Stages for the day before claiming free or 50/100-Diamond Instant AFK bundles, because each Instant claim snapshots your highest hourly Dust rate.' }
     ],
     proTips: [
       'Save Instant AFK claims for after pushing high AFK Stage campaign levels to maximize dust yield per hour.'
@@ -3765,14 +3871,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Pity & Wishlist Rate Math',
-      details: 'All-Hero Banner: 2.05% S-Level drop rate, 40-pull hard pity. Wishlist restricts S-Level pool to your 10 selected heroes (5 per faction slot).\n\nWorked Example 1: 12,000 Diamonds provide 40 pulls (at 300 each), which guarantees at least one S-Level hero on the All-Hero banner.\nWorked Example 2: With 20 Invite Letters and 6,000 Diamonds, you have 40 total pulls, triggering the hard pity reset.',
-      mathSnippet: 'Net_Pulls = (Diamonds / 300) + Invite_Letters'
+      title: 'Banner Hard Pity & Currency Conversion Rules',
+      details: 'Each banner enforces its true currency and pity cap: All-Hero Recruitment uses Invite Letters or Diamonds (2,700 per 10-pull with the 10% discount or 300 single) with a 60-pull hard pity; Rate-Up uses Rate-Up Letters or Diamonds at a flat 3,000 per 10-pull with a 40-pull hard pity and no 50/50 loss; Epic Recruitment accepts Epic Invite Letters only (30 pity); and Stargaze Station accepts Stellar Crystals only (40 pity). Guaranteed S-Level copies equal floor((Total_Pulls + Current_Pity) / Hard_Pity).',
+      mathSnippet: 'Guaranteed_S_Copies = Floor((Total_Pulls + Current_Pity) / Banner_Hard_Pity)'
     },
     faqs: [
-      { question: 'How does the Wishlist work in AFK Journey?', answer: 'You must fill all 5 S-Level slots per faction on your Wishlist so all S-Level summons drop exclusively from your selected heroes.' },
-      { question: 'Is the Rate-Up banner better than the All-Hero banner?', answer: 'The Rate-Up banner is better for targeting a specific new hero, but the All-Hero banner has a better S-Level rate for general roster growth.' },
-      { question: 'What are Starlight Letters used for?', answer: 'Starlight Letters are used for the Stellar Station to pull for rare Celestial and Hypogean heroes like Reinier or Scarlita.' }
+      { question: 'Why is the All-Hero hard pity 60 pulls while Rate-Up and Stargaze are 40 pulls?', answer: 'All-Hero Recruitment guarantees an S-Level wishlist drop every 60 summons and offers a 10% Diamond discount (2,700 per 10-pull), whereas Rate-Up (100% featured hero) and Stargaze Station (Celestial/Hypogean) have 40-pull hard pity caps.' },
+      { question: 'Can I spend Diamonds on Epic Recruitment or Stargaze Station?', answer: 'No. Epic Recruitment strictly requires Epic Invite Letters (30 pity, 5.22% consolidated rate) and Stargaze Station strictly uses Stellar Crystals (40 pity), so the planner disables Diamond input when those banners are active.' },
+      { question: 'How does the Rate-Up banner treat 10-pulls compared to All-Hero Recruitment?', answer: 'Rate-Up charges the full 3,000 Diamonds per 10-pull with no 10% discount, though every S-Level pulled on Rate-Up is 100% guaranteed to be the featured hero with zero 50/50 coin toss.' },
+      { question: 'What happens if I leave Wishlist slots blank on All-Hero Recruitment?', answer: 'You must fill every faction slot on your All-Hero Wishlist to unlock summoning or force S-Level drops strictly from your chosen priority pool.' }
     ],
     proTips: [
       'Never leave empty slots on your Wishlist, or non-wishlist S-Level heroes will randomly drop instead.'
@@ -3807,14 +3914,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Faction Synergy Buff Calculation',
-      details: '3 Same Faction = +10% HP/ATK | 3+2 Dual Faction = +15% HP/ATK | 4 Same = +18% HP/ATK | 5 Same = +22% HP/ATK. Celestials/Hypogeans act as wildcards.\n\nWorked Example 1: A team with 3 Wilders and 2 Maulers receives a +15% HP/ATK synergy bonus.\nWorked Example 2: A full 5-hero Graveborn team receives the maximum +22% synergy bonus, greatly increasing Thoran\'s durability.',
-      mathSnippet: 'Team_Power = Base_Power × (1 + Faction_Synergy_Buff%)'
+      title: 'Faction Synergy, Wildcard & Team Power Formula',
+      details: 'Main factions (Lightbearer, Mauler, Wilder, Graveborn) grant +10% ATK & HP for 3 matching heroes, +14% for a 3+2 split, +18% for 4 matching, and +22% for all 5 matching. Each deployed Celestial or Hypogean acts as a wildcard toward your largest main faction and adds +1% ATK & HP on top. Estimated Team Power computes round(12,000 × (Resonance / 100)^1.85 × Ascension_Multiplier) per hero across active slots and scales the total by (1 + Synergy% / 100).',
+      mathSnippet: 'Team_Power = Round(Active_Heroes × Hero_Est × (1 + (Base_Synergy% + CeleHypo_Count) / 100))'
     },
     faqs: [
-      { question: 'What is the top meta PvP comp in AFK Journey?', answer: 'The "Eironn Burst Comp" (Eironn, Carolina, Arden, Thoran, Damian) dominates Arena by instantly pulling and freezing the enemy team.' },
-      { question: 'How do Celestial and Hypogean heroes affect synergies?', answer: 'They act as wildcards, filling the requirement for whatever faction has the most members currently on the field.' },
-      { question: 'What is the best artifact for Arena?', answer: 'The Confining Spell is highly rated for disrupting enemy backline casters, while the Ironwall Spell is better for defensive stall comps.' }
+      { question: 'What are the exact faction synergy percentages in AFK Journey?', answer: 'Deploying 3 heroes of the same main faction gives +10% ATK and HP, 3+2 split gives +14%, 4 of the same faction gives +18%, and 5 of the same faction gives the maximum +22% base faction bonus.' },
+      { question: 'How do Celestial and Hypogean wildcards boost faction synergy?', answer: 'Every Celestial or Hypogean unit counts toward the headcount of your largest represented main faction—turning 3 Wilders into a 4-Wilder (+18%) threshold—and grants an extra +1% ATK & HP per Celestial/Hypogean deployed.' },
+      { question: 'Which Ascension multipliers scale the estimated Team Power slider?', answer: 'The per-hero estimate multiplies 12,000 × (Resonance / 100)^1.85 by 1.0× for Epic, 1.25× for Legendary, 1.6× for Mythic+ (+10 EX), 2.0× for Supreme+ (+15 EX), and 2.35× for Paragon 1–4.' },
+      { question: 'Which Artifact Spell pairs best with the default Eironn & Lily May Wilder core?', answer: 'Starshard Spell delivers high true-damage procs in PvE and Dream Realm, while Confining Spell locks enemy backlines in Supreme Arena and Tidesurge Spell accelerates Eironn and Ulmus ultimates.' }
     ],
     proTips: [
       'Place Thoran in front of your primary DPS hero so his Soul Retaliation skill absorbs deadly initial damage.'
@@ -3849,14 +3957,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Season Talent & Level Scaling',
-      details: 'Season Resonance levels stack on top of base Resonance. Season Talents unlock specialized combat passives for Season PvP and PvE.\n\nWorked Example 1: Reaching Season Level 200 adds a flat +15% stat bonus to your base Resonance level attributes.\nWorked Example 2: Investing 50 points into the Season Talent tree can unlock a 10% damage reduction passive for all Wilder heroes in season-specific modes.',
-      mathSnippet: 'Total_Stats = Base_Resonance_Stats + Season_Level_Stats'
+      title: 'UTC Server Reset Clock & Season Resonance Mechanics',
+      details: 'The tracker reads live UTC system time every second to calculate exact countdowns to the next Daily Server Reset at 00:00 UTC and the Weekly Server Reset every Monday at 00:00 UTC using Date.UTC calendar boundaries. Alongside active season chapter notes (such as Veil of Memories Season 8, Crown of Ashes Season 7, and Tower of Memory Season 6), the Season Resonance slider tracks seasonal level investment (Lv 1 to 1,000) stacked atop your base Lv 240 Resonating Hall.',
+      mathSnippet: 'Daily_Countdown = Next_00:00_UTC - Current_UTC_ms | Weekly_Countdown = Next_Monday_00:00_UTC - Current_UTC_ms'
     },
     faqs: [
-      { question: 'What happens to Season Levels when a season ends?', answer: 'Season Levels reset at the start of a new season, but permanent rewards, titles, and cosmetics remain unlocked.' },
-      { question: 'Do I keep my Season Levels after the season ends?', answer: 'No, Season Levels reset to 1 at the start of a new season, but you receive permanent rewards based on your peak progress.' },
-      { question: 'What are District Quests?', answer: 'District Quests are seasonal missions that grant high amounts of Season Essence and are required to progress the seasonal story arc.' }
+      { question: 'What exact UTC time do AFK Journey daily and weekly resets happen?', answer: 'AFK Journey daily quests, Dream Realm attempts, and shop refreshes reset every day at 00:00 UTC, while Weekly Quests, Guild Chest tallies, Honor Duel rotations, and Supreme Arena brackets reset every Monday at 00:00 UTC.' },
+      { question: 'How does Season Resonance work on top of base Resonance Level 240?', answer: 'Once your base Resonating Hall reaches Level 240, seasonal chapters introduce Season Manuals and Season Essence that level your Season Resonance from 1 up toward 1,000 alongside Season Magic Charms and Talent Trees.' },
+      { question: 'What happens to Season Resonance levels and Magic Charms when a season ends?', answer: 'Seasonal levels, seasonal artifacts, and seasonal Magic Charms reset when the next ~4-month chapter launches, converting leftover progress into permanent end-of-season rewards and cosmetics.' },
+      { question: 'Why can season start or end dates differ slightly across servers?', answer: 'Newer server districts enter active seasons on staggered schedules tied to server launch age before catching up, so always check your in-game Season tab for your district\'s exact unlock day.' }
     ],
     proTips: [
       'Complete District Quests as soon as they unlock to maximize Season Essence drops and push Season Resonance.'
@@ -3892,13 +4001,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Vault Star Value Math',
-      details: 'Vault Stars = Sum(Duplicate_Count × Sticker_Star_Rating × (2 if Gold else 1)). Current Monopoly GO Vault tiers unlock at 250★, 450★, and 700★.\n\nWorked Example 1: Having 10× 1-star duplicates and 2× 5-star duplicates gives 10×1 + 2×5 = 20 vault stars.\nWorked Example 2: A single 5-star Gold duplicate counts as 10 stars toward the 700-star Gold Safe Vault.',
+      details: 'Duplicate vault value sums every extra sticker’s count multiplied by its star rating, doubling the value of Gold duplicates (so a 4-star Gold adds 8 stars and a 5-star Gold adds 10 stars). That combined star total is measured against Monopoly GO’s three active vault chests—250★ Orange, 450★ Blue, and 700★ Gold Safe—while album completion percentages divide your owned stickers across 21 sets (189 total stickers) by 189.',
       mathSnippet: 'Total_Stars = Sum(Dupes × Star_Rating × (Gold ? 2 : 1))'
     },
     faqs: [
-      { question: 'When is the best time to open the 700-Star Gold Safe Vault?', answer: 'Wait until a Sticker Boom flash event (+50% extra stickers per pack) so packs inside the 700-star vault yield more cards.' },
-      { question: 'Do Gold stickers count for more stars?', answer: 'Yes, Gold duplicates are worth double their star rating in the vault (e.g., a 4-star Gold = 8 stars, a 5-star Gold = 10 stars).' },
-      { question: 'What is a Wild Sticker?', answer: 'A Wild Sticker lets you pick any missing sticker from your current album, including Golds, though availability rotates by event and vault season.' }
+      { question: 'When is the best time to open the 700-Star Gold Safe Vault?', answer: 'Wait until a Sticker Boom flash event (+50% extra stickers per pack) so every pack inside the 700-star vault drops bonus cards.' },
+      { question: 'Do Gold duplicate stickers count for double stars in the vault?', answer: 'Yes. Gold duplicates always double their star rating toward vault chests—each 4-star Gold duplicate counts as 8 vault stars and each 5-star Gold duplicate counts as 10 stars.' },
+      { question: 'How many total stickers and sets does the tracker measure?', answer: 'The album tracker spans 21 seasonal sets at 9 stickers per set (189 stickers total) and reports both overall completion percentage and completed set count.' },
+      { question: 'Should you burn 4-star and 5-star duplicates inside a vault exchange?', answer: 'No—keep tradeable 4-star and 5-star duplicates (and extra Golds for Golden Blitz windows) out of manual star selection by using lower-tier 1★–3★ duplicates first.' }
     ],
     proTips: [
       'Save your 5-star duplicates for Golden Blitz trading windows or 1:1 direct trades rather than turning them into vault stars.'
@@ -3934,13 +4044,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Community Trade Value Estimate',
-      details: 'Vault parity treats Golds at 2× star value (4★ Gold = 8★, 5★ Gold = 10★). Daily regular trades are capped at 5 sends/day, with 5 separate Golden Blitz sends reserved ONLY for the 2 featured Golds during an active Blitz.\n\nNote: Star-for-sticker ratios (like 15–25 stars for a 5★ card) are community estimates based on player demand, not fixed official rates.',
+      details: 'Each side’s total vault star value multiplies sticker star rating by card quantity and doubles Gold cards (`4★ Gold = 8★`, `5★ Gold = 10★`). Dividing offered vault stars by requested vault stars gives the exchange ratio: values between `0.80×` and `1.50×` indicate balanced parity, under `0.80×` flags an undervalued offer, and above `1.50×` flags a multi-card star premium.',
       mathSnippet: 'Vault_Star_Ratio = Offered_Vault_Stars / Requested_Vault_Stars'
     },
     faqs: [
-      { question: 'How does Safe Exchange work in Monopoly GO?', answer: 'Toggle "Make an exchange!" before sending so both players confirm the proposal. Exchanges still count toward your 5 daily regular sends (or 5 Gold sends during Blitz).' },
-      { question: 'Can you trade Gold stickers anytime?', answer: 'No, Gold stickers cannot be traded normally. During a Golden Blitz event, only 2 featured Gold stickers become tradeable (max 5 sends).' },
-      { question: 'How many stickers can you send per day?', answer: 'You get 5 regular sticker sends per day, plus up to 5 separate Golden Blitz sends when a Blitz event is live.' }
+      { question: 'How does Safe Exchange work in Monopoly GO?', answer: 'Toggle "Make an exchange!" before sending a sticker so both players approve the trade before either card transfers. Proposed exchanges still count toward your 5 daily sends.' },
+      { question: 'What ratio does the Trade Matcher treat as balanced?', answer: 'Offered-to-requested vault star ratios from 0.80× to 1.50× read as Balanced Community Star Ratio (~1:1 value), below 0.80× signals Below Star Parity, and above 1.50× indicates a High Star Premium.' },
+      { question: 'Can you trade Gold stickers anytime?', answer: 'No—Gold stickers stay trade-locked until a Golden Blitz event makes 2 featured Gold cards temporarily tradeable with 5 dedicated Blitz sends.' },
+      { question: 'How many stickers can you send per day?', answer: 'Every account has 5 regular sticker sends per day, plus 5 separate Golden Blitz sends reserved strictly for the two active Blitz stickers.' }
     ],
     proTips: [
       'Always use in-game Safe Exchange when trading with players outside your trusted friends list.'
@@ -3975,14 +4086,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Free Dice Generation Schedule',
-      details: 'Scopely releases 2 to 4 official free dice links daily via social channels, yielding 50–100 extra dice rolls per day.\n\nWorked Example 1: Claiming 3 active links of 25 dice each gives you a total of 75 rolls for your daily tournament push.\nWorked Example 2: If a special event is active, a link might provide 30 dice plus 200 Partner Tokens.',
-      mathSnippet: 'Daily_Free_Dice = Sum(Active_Verified_Link_Values)'
+      title: 'Official Free Dice Source Checklist',
+      details: 'Scopely issues verified `mply.io` reward links across official Facebook, Instagram (`@monopolygo`), X (`@MonopolyGO`), and Support FAQ pages alongside the in-game 8-hour Shop Gift and Daily Quick Wins. Because official links pay ~25–30 dice once per account and expire within roughly 48–72 hours once your account reaches Net Worth Level 15, this checklist tracks which of the five official channels you have already checked today.',
+      mathSnippet: 'Checked_Channels = Count(Completed_Official_Sources / 5)'
     },
     faqs: [
-      { question: 'Why do some Monopoly GO dice links say "Already Claimed"?', answer: 'Each free dice link can only be redeemed once per Monopoly GO user ID. If you previously claimed it on social media, it will show as claimed.' },
-      { question: 'How long do free dice links last?', answer: 'Most links are valid for approximately 48 to 72 hours before they expire and become unusable.' },
-      { question: 'Can I get banned for using these links?', answer: 'No, these links are official rewards generated by Scopely (the game developer) and distributed through verified social media channels.' }
+      { question: 'Why do Monopoly GO dice links say "Already Claimed" or fail to open?', answer: 'Each official Scopely reward link can only be redeemed once per account, expires after roughly 48–72 hours, and requires Net Worth Level 15 unlocked to activate the Album and link redemptions.' },
+      { question: 'Why does this tracker verify official channels instead of scraping live links?', answer: 'Official mply.io reward URLs rotate daily and expire quickly, so linking straight to Scopely’s official Facebook, Instagram, X, and Support channels prevents dead buttons and blocks third-party phishing scams.' },
+      { question: 'How many free dice rolls do official social links usually pay?', answer: 'Most verified Scopely social drops award 25 to 30 free dice rolls each, occasionally paired with extra sticker packs or seasonal partner event tokens.' },
+      { question: 'Can you get banned for claiming Scopely social dice links?', answer: 'No. Links published on Scopely’s official social handles and support portal are legitimate developer promotions—never enter your Monopoly GO login credentials on third-party dice generator websites.' }
     ],
     proTips: [
       'Bookmark this page and check back at 12 PM EST and 8 PM EST for newly published reward links.'
@@ -4017,14 +4129,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Flash Event Stacking Synergy',
-      details: 'Stacking Wheel Boost (2x spins) + Color Wheel Rush yields 4 spins per full hotel board clear, doubling sticker pack output.\n\nWorked Example 1: Completing a set of hotels during Wheel Boost gives 2 spins. If Color Wheel Rush is also active, you get 2 + 2 = 4 spins per set.\nWorked Example 2: Rolling with a 500x multiplier during High Roller (5 mins) can yield 50,000+ points in a single session if you hit the right tiles.',
-      mathSnippet: 'Wheel_Spin_Yield = Base_Spins × Wheel_Boost_Multiplier'
+      title: 'US Eastern DST & Quick Wins Reset Schedule',
+      details: 'The schedule clock detects whether `America/New_York` is in Daylight Saving Time (`EDT`, UTC-4) or Standard Time (`EST`, UTC-5) and targets the next 9:00 AM Eastern reset (`13:00 UTC` during EDT and `14:00 UTC` during EST). It ticks second-by-second to both the daily Quick Wins reset and the Monday weekly reset, while documenting variable flash events whose exact spawn windows Scopely rotates dynamically.',
+      mathSnippet: 'Daily_Reset_UTC = isEasternDST ? 13:00 UTC : 14:00 UTC'
     },
     faqs: [
-      { question: 'How long do Monopoly GO flash events last once activated?', answer: 'Flash events trigger upon logging into the game during their active schedule window and run for 5 to 30 minutes.' },
-      { question: 'What is High Roller?', answer: 'High Roller is a flash event that increases your maximum roll multiplier up to 1000x, allowing for massive point gains in tournaments.' },
-      { question: 'What is a Sticker Boom?', answer: 'Sticker Boom is a flash event that grants 50% more stickers from every pack you open while the timer is active.' }
+      { question: 'What time do Monopoly GO Daily Quick Wins reset in UTC?', answer: 'Daily Quick Wins reset around 9:00 AM US Eastern Time, which translates to 13:00 UTC during Daylight Saving Time (EDT) and 14:00 UTC during Eastern Standard Time (EST).' },
+      { question: 'When does the Weekly Quick Wins Purple Pack bar reset?', answer: 'The seven-day Quick Wins milestone bar resets each Monday alongside the 13:00–14:00 UTC daily reset boundary.' },
+      { question: 'Why are High Roller, Sticker Boom, and Wheel Boost not on a fixed countdown?', answer: 'Scopely dynamically varies flash event timing across patches, regions, and milestone rewards, so no fixed global clock can accurately predict exact daily start times.' },
+      { question: 'Which flash events pair best when hoarding dice or cash?', answer: 'Combine Wheel Boost (double Color Wheel spins) with Sticker Boom (+50% extra stickers per pack) while clearing full-hotel boards, and save big cash pools for Builder’s Bash discounts.' }
     ],
     proTips: [
       'Log into Monopoly GO during overlapping Wheel Boost and Sticker Boom windows for maximum sticker pack gains.'
@@ -4060,13 +4173,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Shutdown Defense vs Bank Heist Mechanics',
-      details: 'Shields block Landmark Shutdown attacks only—they NEVER block Bank Heists. Rebuilding a damaged landmark after an unshielded Shutdown costs 50% of that landmark upgrade price. On a classic 40-tile board with 4 active shield tiles, missing shields take ~10 rolls each on 1x on average. Bank Heist cash stolen scales dynamically with Net Worth, stored cash, and attacker multiplier.',
-      mathSnippet: 'Shutdown_Repair_Cost = Upgrade_Cost × 0.50 | Avg_Rolls_Per_Shield ≈ 10 (at 1x)'
+      details: 'Missing shields equal your maximum capacity (3, 4, or 5) minus current active shields. Because a standard 40-tile board carries 4 shield tiles, refilling each missing shield at 1× takes about 10 rolls on average. Meanwhile, repairing an unshielded landmark after a Shutdown attack costs 50% of that landmark’s upgrade price, whereas Bank Heists ignore shields completely and scale with stored cash, Net Worth, and attacker multiplier.',
+      mathSnippet: 'Shutdown_Repair_Cost = Upgrade_Cost × 0.50 | Est_Rolls_1x = Missing_Shields × 10'
     },
     faqs: [
-      { question: 'Is it better to leave landmarks unbuilt to avoid Shutdowns?', answer: 'Yes! If you do not have enough cash to complete the entire board in one sitting, keep cash stored or complete board instantly to prevent attackers from destroying landmarks.' },
-      { question: 'How do I get more shields?', answer: 'Land on the Shield tiles scattered around the board. If your shields are full, landing on a shield tile refunds the dice used for that roll.' },
-      { question: 'Do shields protect against Bank Heists?', answer: 'No, shields only protect your Landmarks from Shutdown attacks. Your stored cash can still be stolen during a Bank Heist regardless of your shield count.' }
+      { question: 'Is it better to leave landmarks unbuilt to avoid Shutdowns?', answer: 'Yes. If you cannot finish all 25 upgrades on a board in one sitting, leaving landmarks empty eliminates Shutdown damage completely while waiting for enough cash.' },
+      { question: 'Why does the calculator estimate ~10 rolls per missing shield at 1×?', answer: 'A standard Monopoly GO board has 40 spaces with 4 active Shield tiles (10% chance per roll on average), so restoring 2 missing shields averages around 20 single-roll drops.' },
+      { question: 'Do shields protect your unspent cash from Bank Heists?', answer: 'No—shields only block Landmark Shutdown attacks. Large unspent cash reserves remain exposed to Bank Heist raids regardless of how many shields you hold.' },
+      { question: 'What happens if you land on a Shield tile while already at max capacity?', answer: 'Landing on a Shield tile at full capacity refunds the exact dice spent on that roll (counted toward net roll efficiency).' }
     ],
     proTips: [
       'Always roll on 1x multiplier until you land on Shield tiles to refill your shields efficiently without wasting dice.'
@@ -4102,13 +4216,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Community 112× Board Cost Estimator',
-      details: 'Scopely adjusts exact board prices dynamically based on Net Worth and patches. Community tracking shows finishing all 25 upgrades (5 landmarks × 5 levels) reliably totals ~112× your first upgrade price (115× safe buffer).\n\nWorked Example: If the first landmark upgrade costs $1.0B, clearing the full board takes ~$112B (or ~$78.4B during a -30% Builder\'s Bash).',
+      details: 'Every board contains 5 landmarks with 5 upgrade stages each (25 total upgrades). Rather than guessing a stale flat table per board number, multiplying your fresh board’s cheapest first landmark upgrade by `112×` estimates total full-board cash (with `115×` as a safe buffer against late-upgrade spikes). Toggling Builder’s Bash applies your active `-10%` to `-50%` discount multiplier across the board total and displays exact billions saved.',
       mathSnippet: 'Est_Board_Cost = First_Upgrade_Cost × 112 × (1 - Discount%)'
     },
     faqs: [
-      { question: 'What is Builder\'s Bash in Monopoly GO?', answer: 'Builder\'s Bash is a flash event that discounts landmark upgrades by tiered amounts between 10% and 50%, saving cash when finishing full boards.' },
-      { question: 'How many upgrades are needed per board?', answer: 'Each board has 5 landmarks, and each landmark has 5 upgrade stages, totaling 25 upgrades to move to the next board.' },
-      { question: 'Does Net Worth affect board costs?', answer: 'Yes—board prices scale with Net Worth and game updates, which is why estimating from your live 1st landmark upgrade (×112) is far more accurate than a fixed board formula.' }
+      { question: 'Why does the planner multiply your 1st landmark upgrade by 112× instead of using Board Number?', answer: 'Scopely scales board prices dynamically by account Net Worth and game updates, whereas the sum of all 25 upgrades consistently stays near 112× (or 115× safely) of the opening cheapest landmark cost.' },
+      { question: 'How much does Builder’s Bash reduce board completion cost?', answer: 'Builder’s Bash applies tiered discounts ranging from 10% up to 50% off landmark upgrades—for example, a 30% discount cuts a $95.20B board down to $66.64B.' },
+      { question: 'How many total upgrades are on each Monopoly GO board?', answer: 'Every board consists of 5 landmarks with 5 upgrade levels apiece, meaning 25 upgrades complete the board and award Net Worth, dice, and board-clear cash.' },
+      { question: 'Why should you save up for the 115× safe buffer before building?', answer: 'Clearing all 25 upgrades in one sitting during Builder’s Bash or Landmark Rush avoids leaving partially built landmarks vulnerable to Shutdown attacks overnight.' }
     ],
     proTips: [
       'Save your cash and upgrade boards exclusively during Builder\'s Bash or Landmark Rush flash events for bonus dice rewards.'
@@ -4144,13 +4259,14 @@ export const TOOLS: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Seven Knights Damage Mitigation & Buff Formula',
-      details: 'Final Damage = (Hero ATK × Formation Buff × Passive Buffs × Skill Coeff) × [1000 / (1000 + Effective DEF)] × Crit Multiplier × Lethal Multiplier (1.3x) × Damage Amp.\n\nWorked Example 1: A hero with 3,000 ATK in a solo backline (+100% ATK formation) has 6,000 effective ATK. A 200% skill yields 12,000 raw base damage.\nWorked Example 2: Against 1,000 enemy DEF, defense mitigation factor is 1000 / (1000 + 1000) = 0.50 (50% reduction). With Lethal (+30%), damage is 12,000 × 0.50 × 1.30 = 7,800.',
-      mathSnippet: 'Final_Damage = Raw_Power × (1000 / (1000 + DEF)) × Crit × Lethal'
+      details: 'Effective Attack scales Hero Base ATK by both your Formation slot bonus (such as +100% Backline Solo DPS) and passive team ATK buffs, then multiplies by the active skill coefficient percentage. Unless Ignore Defense is active, Enemy Defense is reduced by your defense shred percentage and plugged into Seven Knights’ diminishing defense factor `1000 / (1000 + EffectiveDEF)` before multiplying by Critical Damage% (when critting) and `1.30×` for Lethal Attack.',
+      mathSnippet: 'Final_Damage = Raw_Skill_DMG × (1000 / (1000 + EffectiveDEF)) × CritMult × LethalMult'
     },
     faqs: [
-      { question: 'What is the maximum damage limit in raids?', answer: 'Damage limit depends on boss difficulty; focusing on defense shred is usually more impactful than raw ATK once base stats are optimized.' },
-      { question: 'Does Crit Rate or Crit DMG matter more?', answer: 'Crit Rate is essential to ensure your hits actually crit, but once you reach a high enough rate, stacking Crit DMG provides the biggest boost to your overall DPS.' },
-      { question: 'How does defense shred interact with defense?', answer: 'Defense shred reduces the enemy\'s armor value by a percentage, making your hits penetrate deeper and deal more raw damage.' }
+      { question: 'How does the 1000-Defense mitigation curve scale in Seven Knights Re:BIRTH?', answer: 'Incoming base skill damage is multiplied by 1000 / (1000 + EffectiveDEF), meaning 1,000 defense halves damage (50% mitigation) while 2,000 defense reduces it by 67%.' },
+      { question: 'How much extra damage does Lethal Attack add in this calculator?', answer: 'Toggling Lethal Attack active applies a flat 1.30× (+30%) damage amplification after defense mitigation, stacking multiplicatively with Critical Damage.' },
+      { question: 'Should backline solo carries stack ATK buffs or Defense Shred first?', answer: 'Combining backline formation (+100% ATK) with defense shred against high-DEF raid bosses outperforms raw ATK alone because lowering defense directly lifts the 1000 / (1000 + DEF) factor.' },
+      { question: 'What changes when Ignore Defense (Penetration) is enabled?', answer: 'Enabling Ignore Defense sets Effective Defense to 0 so the defense mitigation factor becomes 1.00 (0% reduction), bypassing enemy armor completely.' }
     ],
     proTips: [
       'Prioritize defense shred for bosses with high innate damage reduction.'
@@ -4185,14 +4301,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Gear Utility Scoring & Seven Knights Equipment Slots',
-      details: 'Utility Score = Sum(Weighted Substat Values) + Set Bonus Synergy Score. Evaluates authentic Seven Knights equipment: 2 Weapons (Physical/Magic ATK), 2 Armors (Physical/Magic DEF), and 1 Accessory across verified sets like Dragon Slayer, Destruction, Swiftness, Guardian, and Bloodthirst.\n\nWorked Example 1: A Dragon Slayer Weapon with dual Crit Rate/Damage sub-rolls scores 24 points, marking it as high-priority "Keep".\nWorked Example 2: Armor with flat defense and low resistance rolls scores under 5 points, resulting in a "Sell" recommendation.',
-      mathSnippet: 'Score = Σ(Substat_Weight) + Set_Score'
+      title: 'Gear Utility Scoring & Salvage Valuation Formula',
+      details: 'Each of the four substat rolls is checked against slot synergy: Weapons favor Crit Rate, Lethal Attack, Attack %, and Speed, while Armor and Accessory slots favor Counter Rate, Block Rate, Max HP %, and Defense %. Matching substats score `25 × (Value / 6.0)` points while off-slot substats score 12 points; the subtotal multiplies by Grade (`1.2×` Mythic, `1.0×` Legendary, `0.75×` Epic, `0.5×` Rare), caps at 100, and calculates salvage gold from base grade value scaled by `+15%` per refinement level.',
+      mathSnippet: 'Score = Min(100, Round(Sum(SubstatScores) × GradeMult)) | SellGold = Floor(BaseGold × (1 + 0.15 × Level))'
     },
     faqs: [
-      { question: 'What equipment slots exist in Seven Knights?', answer: 'Each hero equips 5 items: Weapon 1, Weapon 2, Armor 1, Armor 2, and 1 Accessory.' },
-      { question: 'What stats should I prioritize for DPS gear?', answer: 'Focus on Crit Rate, Crit Damage, and Speed/Lethal sub-stats on Weapons for all primary DPS heroes.' },
-      { question: 'What is a "God Roll" for gear?', answer: 'A "God Roll" is a piece of gear where all sub-stats are the highest possible tier and perfectly match the hero\'s role (e.g., all offensive stats for a DPS).' }
+      { question: 'What equipment slots can each Seven Knights hero wear?', answer: 'Every hero equips five items total: Weapon Slot 1, Weapon Slot 2, Armor Slot 1, Armor Slot 2, and one Accessory.' },
+      { question: 'Which substats score highest on Weapons vs Armors?', answer: 'Weapons award synergy points for Crit Rate %, Lethal %, Attack %, and Speed, whereas Armors and Accessories reward Counter Rate %, Block Rate %, Max HP %, and Defense %.' },
+      { question: 'When does the valuation tool recommend Reroll vs Keep vs Sell?', answer: 'Rare items always flag Sell; scores ≥ 88 mark Keep God-Roll; scores ≥ 58 or 2+ matching stats mark Keep Solid; Mythic/Legendary items below those thresholds recommend Reroll.' },
+      { question: 'Does refinement level raise salvage gold value?', answer: 'Yes—refinement adds +15% per level (+0 to +15) on top of the grade base gold (up to 95,000 base Gold for Mythic pieces).' }
     ],
     proTips: [
       'Sell gear with poor sub-stats early on; don\'t waste upgrade gold on non-meta pieces.'
@@ -4227,14 +4344,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Team Power & Synergy',
-      details: 'Total Team Power = Sum(Hero Power) × (1 + Synergy Buff Multiplier). Effective teams maximize buff uptime.\n\nWorked Example 1: A team with 100k total power receiving a 10% Faction synergy bonus results in 110k effective team power.\nWorked Example 2: Pairing a high-ATK DPS with a support that grants a 50% ATK buff results in a 1.5x damage multiplier for your primary damage dealer.',
-      mathSnippet: 'Team_Power = Sum(Power) × Synergy'
+      title: '5-Position Formation & Role Balance Method',
+      details: 'Your five-hero roster assigns units across slots `POS 1` through `POS 5` from core Defense, Universal, Support, and Offense archetypes across Light, Fire, Dark, Ice, and Water elements. Placing durable tanks and sustain units in frontline slots shields fragile Offense carries in backline damage slots while covering key Arena and Raid buff roles.',
+      mathSnippet: 'Balanced_Squad = Frontline (Defense + Universal) + Support + Primary Offense Carries (5 Slots)'
     },
     faqs: [
-      { question: 'What is the best team for early game?', answer: 'A balanced team of 1 tank, 2 DPS, 1 support, and 1 utility hero is generally recommended.' },
-      { question: 'How do hero positions affect the match?', answer: 'Front-row heroes are targeted more frequently by standard attacks, so place your tankiest heroes there to protect your back-line DPS.' },
-      { question: 'What are faction synergy bonuses?', answer: 'Faction synergies are triggered when multiple heroes from the same faction (e.g., Seven Knights, Dark Knights) are used together, granting team-wide stat boosts.' }
+      { question: 'What is a reliable 5-hero starter core for PvE Raids?', answer: 'Pairing at least one Defense tank (Rudy or Evan), one Support healer (Karin), and three Offense or Universal damage dealers/buffers (such as Dellons, Eileene, and Rachel) covers survival and burst.' },
+      { question: 'Which Seven Knights heroes appear in the builder pool?', answer: 'The interactive selector includes Rudy, Evan, Karin, Eileene, Jave, Spike, Rachel, Dellons, Kris, and Lene with their Offense, Defense, Universal, and Support classifications.' },
+      { question: 'Why does slot order across POS 1 to POS 5 matter in Seven Knights?', answer: 'Positioning determines which heroes absorb standard enemy targeting in the frontline versus receiving protective backline formation ATK scaling.' },
+      { question: 'How do you edit or clear a single position without resetting the whole lineup?', answer: 'Click any occupied slot to swap its hero from the roster grid below, or click the corner × button on that card to empty only that position.' }
     ],
     proTips: [
       'Experiment with position order; some heroes have passive buffs tied to their position in the lineup.'
@@ -4269,14 +4387,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Ruby Spend Efficiency & Fodder Farming',
-      details: 'Efficiency = (Item Value / Ruby Cost). Reaching hard pity requires 10,000 rubies (100 pulls). Hero leveling (+2 rubies per level 30 fodder hero) provides consistent daily ruby income alongside Arena weekly tier payouts.\n\nWorked Example 1: Leveling 50 fodder heroes to Level 30 yields 100 rubies per day (3,000 rubies per month).\nWorked Example 2: Reaching Master rank in Arena provides 550 rubies weekly, providing ~2,200 rubies monthly toward banner pity.',
-      mathSnippet: 'Efficiency = Value / Cost'
+      title: 'Daily/Weekly Ruby Income & 100-Pity Timeline Formula',
+      details: 'Net daily income combines 60 daily mission rubies, 2 rubies per fodder hero leveled to Lv 30, and an optional +100 Monthly Subscription bonus minus 50 rubies per daily key refill. Weekly income sums your selected Arena tier payout (`200` to `1,200`), Guild Raid reward, and `300` weekly mission rubies. Adding projected daily and `(Days / 7) × Weekly` income onto current rubies forecasts future pulls at 100 rubies each and divides any ruby deficit by average daily-equivalent income to estimate days to goal.',
+      mathSnippet: 'ProjectedRubies = Current + (NetDaily × Days) + (TotalWeekly × Days / 7)'
     },
     faqs: [
-      { question: 'Is it better to spend rubies on gear summons or hero summons?', answer: 'Generally, prioritize hero summons to fill out your roster before heavily investing in gear.' },
-      { question: 'How can I earn free rubies fast?', answer: 'Farming fodder heroes to Level 30 (+2 rubies each), completing daily/weekly quests, and pushing weekly Arena rank tiers provide the fastest ruby generation.' },
-      { question: 'Should I spend rubies on shop refreshes?', answer: 'Only refresh the shop if you are looking for specific high-tier progression materials and have rubies to spare.' }
+      { question: 'How many rubies are needed for a 100-pull hard pity guarantee?', answer: 'Single pulls cost 100 rubies each (1,000 per 10-pull), so reaching a full 100-pull guarantee from zero pity requires 10,000 rubies.' },
+      { question: 'How does daily Lv 30 fodder farming generate rubies?', answer: 'Leveling a fodder hero to Level 30 awards +2 rubies per unit; leveling 10 fodder heroes daily covers +20 rubies toward offsetting key refills.' },
+      { question: 'What fixed daily and weekly income sources are built into the planner?', answer: 'The model automatically credits 60 rubies per day from daily missions and 300 rubies per week from weekly missions on top of your Arena tier, Guild Raid payout, fodder farming, and optional 100/day subscription.' },
+      { question: 'Why can too many daily key refills shrink net summon savings?', answer: 'Each key refill deducts 50 rubies per day from net daily income, so buying more refills than your fodder leveling earns slows progress toward 10,000-ruby pity reserves.' }
     ],
     proTips: [
       'Save rubies for meta-defining hero banners.'
@@ -4311,14 +4430,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Bundle Value Index & Key Conversion Benchmarks',
-      details: 'Value Index = (Resource Quantity / Ruby Cost). Keys are benchmarked at 50 rubies per 100 keys (0.5 rubies/key). Compare packages against standard ruby conversion benchmarks to optimize summons, keys, and gold.\n\nWorked Example 1: Purchasing 100 Adventure Keys for 50 rubies has an efficiency ratio of 1.0x baseline.\nWorked Example 2: A bundle offering 200 keys, 50,000 gold, and 5 summon tickets for 500 rubies delivers a 1.6x value index compared to buying items separately.',
-      mathSnippet: 'ValueIndex = Qty / Price'
+      title: 'Shop Pack Ruby-Equivalent & ROI Formula',
+      details: 'Each shop pack converts every included resource into a common ruby benchmark (`1 Summon Ticket = 100 Rubies`, `1 Adventure Key = 0.5 Rubies`, `1M Gold = 120 Rubies`, `1 Reforge Stone = 25 Rubies`) added to direct rubies. Dividing `TotalRubyEquivalent / 100` yields the pack’s baseline USD value (at $1.00 per 100 rubies), dividing baseline USD by pack price yields Value Ratio % (300%+ God Tier, 200%+ Excellent, 130%+ Modest, under 130% Trap), and dividing price by effective summons calculates cost per pull.',
+      mathSnippet: 'ValueRatio% = Round(((TotalRubyEquiv / 100) / PackPriceUSD) × 100)'
     },
     faqs: [
-      { question: 'Are daily shop refreshes worth it?', answer: 'Yes, if you are actively farming for specific growth materials.' },
-      { question: 'Which bundles should F2P players buy?', answer: 'Focus on high-efficiency monthly cards or seasonal event passes that offer long-term ruby and material generation.' },
-      { question: 'What is the "First Purchase" bonus?', answer: 'Many ruby packs offer double the amount of rubies for the first purchase, making them exceptionally high-value for new players.' }
+      { question: 'How does the optimizer convert bundle items into ruby equivalents?', answer: 'In its calculation engine, each Summon Ticket counts as 100 rubies, Adventure Keys count as 0.5 rubies each, 1M Gold adds 120 rubies, and Reforge Stones add 25 rubies each.' },
+      { question: 'What Value Ratio qualifies a pack as God Tier vs Trap?', answer: 'Packs hitting 300%+ baseline value earn God Tier (Must Buy), 200%–299% earn Excellent Value, 130%–199% mark Modest Deal, and below 130% flag Trap / Poor Value.' },
+      { question: 'How is Effective Cost Per Summon calculated?', answer: 'The tool divides the pack’s USD price by the sum of its Summon Tickets plus Direct Rubies divided by 100, benchmarking against the $1.00 per pull baseline.' },
+      { question: 'Can you test custom in-game event packs beyond the four presets?', answer: 'Yes—select any preset tab and edit its price, rubies, tickets, keys, gold, and reforge stones live to check its true value percentage.' }
     ],
     proTips: [
       'Focus on packs that offer long-term progression materials rather than just immediate, temporary boosts.'
@@ -4353,14 +4473,15 @@ export const TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Summon Probability & 100-Pity Guarantee',
-      details: 'Probability = 1 - (1 - Featured_Rate)^Summons. Seven Knights features a 100-pull hard pity guarantee (10,000 rubies at 100 rubies per pull or 1,000 rubies per 10-pull).\n\nWorked Example 1: With a featured rate of 1.0%, making 100 pulls gives you a ~63.4% chance of getting the hero naturally before reaching pity.\nWorked Example 2: Reaching 100 pulls without the hero triggers the guaranteed hard pity reward, securing the rate-up unit.',
-      mathSnippet: 'P(Success) = 1 - (1 - Rate)^Summons'
+      title: 'Binomial Pull Probability & 100-Pity Guarantee Formula',
+      details: 'Available summons combine stored rubies divided by 100 (rounded down) plus Summon Tickets. Pulls remaining to hard pity equal `100 - CurrentPity`, and any shortfall beyond held tickets multiplies by 100 rubies. When available summons reach or exceed remaining pity, guaranteed success reads `100%`; otherwise natural hit odds follow `1 - (1 - BannerRate)^TotalPulls`, while logarithmic milestones solve pulls needed for 50%, 75%, and 90% unassisted odds.',
+      mathSnippet: 'P(Natural) = 1 - (1 - Rate)^Pulls | Guarantee = Pulls >= (100 - CurrentPity)'
     },
     faqs: [
-      { question: 'What is the hard pity rate for featured heroes?', answer: 'The hard pity guarantee is exactly 100 summons (10,000 rubies at 100 rubies per single pull or 1,000 rubies per 10-pull).' },
-      { question: 'Does pity carry over between banners?', answer: 'In Seven Knights Re:BIRTH, pity usually only carries over between banners of the exact same type. Check the rules for each specific limited-time banner.' },
-      { question: 'What happens if I pull the hero before pity?', answer: 'The pity counter resets to zero immediately upon pulling the featured hero, regardless of how many pulls were remaining.' }
+      { question: 'How many pulls trigger the hard pity guarantee on featured banners?', answer: 'Seven Knights enforces a 100-pull hard pity ceiling—if you do not pull the rate-up hero naturally first, summon #100 guarantees them and resets pity to zero.' },
+      { question: 'How does the planner treat rubies vs Summon Tickets?', answer: 'Stored rubies convert at 100 rubies per summon (`floor(Rubies / 100)`) and add directly to your Summon Tickets to evaluate both natural odds and pity coverage.' },
+      { question: 'Why can the Guaranteed Success Chance show 100% before 100 natural pulls?', answer: 'Whenever your inventory pulls equal or exceed `100 - CurrentPity`, the hard pity counter guarantees the featured hero on or before your final pull.' },
+      { question: 'Does the 10x simulator share state with your inventory inputs?', answer: 'No—the interactive Pull 10x test engine maintains its own simulated pity counter so you can test banner luck repeatedly without altering your budget numbers.' }
     ],
     proTips: [
       'Always aim to have enough resources for hard pity before starting major pulls on a new banner.'

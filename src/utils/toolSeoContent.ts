@@ -216,36 +216,12 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'minecraft-nether-portal-calculator') {
     return [
       {
-        title: 'Example 1: Linking Primary Overworld Base to Nether Transport Hub',
-        scenario: 'A player builds their main survival castle at Overworld coordinates X = 1,280, Y = 68, Z = -640 and needs to place an exact corresponding portal in the Nether.',
-        inputValues: { 'Overworld X': '1280', 'Overworld Y': '68', 'Overworld Z': '-640' },
-        calculation: 'Nether X = 1280 ÷ 8 = 160. Nether Z = -640 ÷ 8 = -80. Height Y remains aligned at 68 for 3D proximity matching.',
-        result: 'Nether Coordinates: X = 160, Y = 68, Z = -80',
-        takeaway: 'Building the Nether portal at exactly (160, 68, -80) guarantees an unbreakable 1:1 bi-directional link without accidental cross-linking.'
-      },
-      {
-        title: 'Example 2: Connecting a Nether Fortress Outpost Back to Overworld',
-        scenario: 'A player discovers a Nether Fortress blaze spawner at Nether coordinates X = -75, Y = 54, Z = 220 and wants to create an escape exit directly to the Overworld.',
-        inputValues: { 'Nether X': '-75', 'Nether Y': '54', 'Nether Z': '220' },
-        calculation: 'Overworld X = -75 × 8 = -600. Overworld Z = 220 × 8 = 1760. Vertical Y matches around 64 (sea level).',
-        result: 'Overworld Coordinates: X = -600, Y = 64, Z = 1760',
-        takeaway: 'Light the Overworld portal at (-600, 64, 1760) before entering the Nether outpost portal to prevent spawning in a deep underground ocean.'
-      },
-      {
-        title: 'Example 3: Safe Nether Bedrock Roof Super-Highway Portal',
-        scenario: 'Connecting an Overworld mob farm at X = 320, Y = 210, Z = 480 to a Nether ceiling transit hub above the bedrock layer (Y = 128+).',
-        inputValues: { 'Overworld X': '320', 'Overworld Y': '210', 'Overworld Z': '480' },
-        calculation: 'Nether X = 320 ÷ 8 = 40, Nether Z = 480 ÷ 8 = 60. To avoid lower cavern portals, set Nether Y to 130 on the roof.',
-        result: 'Nether Roof Coordinates: X = 40, Y = 130, Z = 60',
-        takeaway: 'Because 3D Euclidean distance includes Y-values, matching the high Y-coordinate ensures the mob farm connects to the ceiling rather than subterranean caves.'
-      },
-      {
-        title: 'Example 4: Handling Negative Coordinate Rounding Quirks',
-        scenario: 'A player has Overworld coordinates with negative values at X = -15, Z = -35. Simple integer truncation leads to portal displacement.',
-        inputValues: { 'Overworld X': '-15', 'Overworld Z': '-35' },
-        calculation: 'Using floor division: Floor(-15 ÷ 8) = Floor(-1.875) = -2 (NOT -1). Floor(-35 ÷ 8) = Floor(-4.375) = -5 (NOT -4).',
-        result: 'Correct Nether Coordinates: X = -2, Z = -5',
-        takeaway: 'Always use floor division for negative Minecraft coordinates to avoid placing your portal 8 to 16 blocks off-target.'
+        title: 'Example 1: Default Survival Base Coordinates to Nether Transit Hub',
+        scenario: 'A player enters the calculator defaults for an Overworld base and evaluates coordinates and proximity to a secondary portal outpost.',
+        inputValues: { 'Overworld Coords': 'X: 800, Y: 64, Z: -1200', 'Secondary Portal': 'X: 1200, Z: -1200' },
+        calculation: 'Nether X = floor(800 ÷ 8) = 100. Nether Z = floor(-1200 ÷ 8) = -150. Nether Y matches 64. The secondary portal lies 400 blocks away in the Overworld (50 blocks in the Nether), triggering the linking conflict warning since 400 < 1024 blocks.',
+        result: 'Nether Coordinates: (100, 64, -150) · Overworld Separation: 400 blocks (Nether: 50.0 blocks)',
+        takeaway: 'Because 400 Overworld blocks is within the 1024-block search window, you must manually construct both portals at exact paired coordinates to prevent crosstalk.'
       }
     ];
   }
@@ -298,36 +274,12 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'minecraft-circle-generator') {
     return [
       {
-        title: 'Example 1: Medieval Lighthouse Tower Footprint (Odd Diameter)',
-        scenario: 'Building a circular watchtower base with a central spiral staircase requires an odd diameter so there is an exact single-block center.',
-        inputValues: { 'Diameter': '17 blocks', 'Mode': 'Hollow Outline', 'Thickness': '1 block' },
-        calculation: 'Radius = 8 blocks + 1 center block. Outer cardinal endpoints extend exactly 8 blocks north, south, east, and west from the center anchor.',
-        result: 'Perimeter: ~48 blocks | Center: 1 unique anchor block (X=0, Z=0)',
-        takeaway: 'Odd diameter circles make beacon placements and vertical spiral stairs symmetrical with 0 offset.'
-      },
-      {
-        title: 'Example 2: Large Nether Hub Dome or Glass Biosphere (Even Diameter)',
-        scenario: 'Constructing a 32-block wide Nether transit hub designed with 2-block wide double-doors at all 4 cardinal gates.',
-        inputValues: { 'Diameter': '32 blocks', 'Mode': 'Hollow Outline', 'Thickness': '1 block' },
-        calculation: 'Radius = 16 blocks per quadrant. Center consists of a 2×2 block core rather than a single block.',
-        result: 'Perimeter: ~96 blocks | Center Core: 4 blocks (2×2)',
-        takeaway: 'Even diameter builds seamlessly integrate with double iron doors, redstone piston gates, and dual-track minecart railways.'
-      },
-      {
-        title: 'Example 3: 3D Spherical Mega-Base Layer Slicing',
-        scenario: 'Constructing a hollow glass death star / floating planet of diameter 25 blocks from the bottom layer up to the apex.',
-        inputValues: { 'Diameter': '25 blocks', 'Total Layers': '25 vertical Y-levels', 'Wall Thickness': '1 block' },
-        calculation: 'Bottom layer (Y=1): 3×3 circle footprint. Equator (Y=13): full 25-block diameter circle. Apex (Y=25): 3×3 roof cap.',
-        result: 'Total Glass Blocks Needed: ~1,520 blocks (~24 stacks)',
-        takeaway: 'Build quadrant by quadrant (NE, NW, SE, SW) on each layer before moving to the next vertical level to ensure perfect roundness.'
-      },
-      {
-        title: 'Example 4: Elliptical / Oval Colosseum Arena',
-        scenario: 'Laying out an elongated Roman colosseum fighting ring with 60 blocks length and 36 blocks width.',
-        inputValues: { 'Length (Major Axis)': '60 blocks', 'Width (Minor Axis)': '36 blocks' },
-        calculation: 'Formula: (x / 30)² + (z / 18)² ≤ 1. Generates smoothly stepped diagonal arcs along the long axis.',
-        result: 'Perimeter: ~156 blocks | Arena Floor Area: ~1,690 blocks',
-        takeaway: 'Mark the 4 extreme apex points first with temporary dirt pillars, then fill in the arc curvatures.'
+        title: 'Example 1: Default 21×21 Voxel Circle Outline',
+        scenario: 'A builder lays out the perimeter for a 21-block diameter medieval tower using the default thin outline mode on a voxel grid.',
+        inputValues: { 'Diameter': '21 blocks (Radius 10.5)', 'Mode': 'Hollow (Outline Only)', 'Thickness': 'Thin' },
+        calculation: 'The midpoint rasterizer evaluates (x - 10)² + (z - 10)² ≤ (10.5)². A solid disc contains 349 blocks. Thin outline filtering retains only solid voxels that share an edge with empty space, generating 56 perimeter blocks.',
+        result: '56 blocks total · Exact single center block at (10, 10)',
+        takeaway: 'Odd diameter circles provide an unambiguous single-block anchor at the center, making spiral stairs and beacon beams perfectly symmetrical.'
       }
     ];
   }
@@ -336,28 +288,15 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'blox-fruits-xp-calculator') {
     return [
       {
-        title: 'Example 1: Level 1 to Level 700 — Reaching the Second Sea',
-        scenario: 'A new pirate grinds quests through the First Sea and wants to know how many stat points unlock on the road to Level 700, the Second Sea requirement.',
-        inputValues: { 'Current Level': '1', 'Target Level': '700' },
-        calculation: 'Levels gained = 700 - 1 = 699. Stat points gained = 699 × 3 = 2,097 points.',
-        result: 'Stat Points Gained: 2,097 points | Unlocks Second Sea (Cafe, raids, trading)',
-        takeaway: 'Every level grants exactly 3 stat points, so the First Sea grind alone banks over 2,000 points before you ever set sail for the Second Sea.'
-      },
-      {
-        title: 'Example 2: Level 700 to Level 1500 — Second Sea with a 2x EXP Boost',
-        scenario: 'A player at Level 700 activates a 2x EXP code and grinds Second Sea bosses and quests toward Level 1500, the Third Sea requirement.',
-        inputValues: { 'Current Level': '700', 'Target Level': '1500', 'EXP Buff': '2x EXP code active' },
-        calculation: 'Levels gained = 1500 - 700 = 800. Stat points gained = 800 × 3 = 2,400 points. A 2x EXP boost doubles EXP per quest and boss kill, roughly halving the grind time.',
-        result: 'Stat Points Gained: 2,400 points | Unlocks Third Sea (Mansion, Race V4, Leviathan)',
-        takeaway: 'Redeem 2x EXP codes in 20-minute intervals while farming bosses — the boost stacks with quest EXP, so the 800-level Second Sea stretch takes about half the playtime.'
-      },
-      {
-        title: 'Example 3: Level 1500 to Max Level 2600 — Third Sea Buddha Grind',
-        scenario: 'A Third Sea player switches to Awakened Buddha fruit to grind the final stretch from Level 1500 to the max level cap of 2600.',
-        inputValues: { 'Current Level': '1500', 'Target Level': '2600', 'Fruit': 'Awakened Buddha' },
-        calculation: 'Levels gained = 2600 - 1500 = 1,100. Stat points gained = 1,100 × 3 = 3,300 points. Total stat points at max level = 2600 × 3 = 7,800 points.',
-        result: 'Stat Points Gained: 3,300 points | Max Stat Points at Level 2600: 7,800',
-        takeaway: 'Awakened Buddha is the best grinding fruit because its transformation boosts reach and defense while you spam melee/sword M1 attacks — ideal for clearing the 1,100-level final stretch.'
+        title: 'Second Sea Entry to Level 2,800 EXP Cap With 2x EXP & Buddha',
+        scenario: 'Using the calculator defaults to grind from entering the Second Sea at Level 700 all the way to the Level 2,800 EXP cap with both 2x EXP boosts and Awakened Buddha active.',
+        inputValues: {
+          'Level Range': '700 (Second Sea) → 2,800 (Third Sea Cap)',
+          'Active Buffs': '2× EXP Codes/Gamepass + Awakened Buddha'
+        },
+        calculation: 'Gained = 2,800 - 700 = 2,100 levels × 3 = 6,300 Stat Points. Summing round(2 × L^2.3 + 84) for L = 700 to 2,799 equals 142,360,630,186 EXP. Grinding speed scales from 20 × 2 × 1.4 = 56 levels/hour, giving 2,100 ÷ 56 = 37.5 estimated hours.',
+        result: '+2,100 Levels (+6,300 Stat Points) · 142,360,630,186 EXP · ~37.5 Hours',
+        takeaway: 'Keep 20-minute 2x EXP codes synced with Awakened Buddha M1 farming so Third Sea quests carry you smoothly to the 2,800 cap.'
       }
     ];
   }
@@ -366,28 +305,12 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'minecraft-xp-calculator') {
     return [
       {
-        title: 'Example 1: Level 0 to Level 30 for Max Enchanting Table',
-        scenario: 'A player has freshly died and needs to reach Level 30 to unlock tier-III enchantments (Fortune III, Looting III, Protection IV).',
-        inputValues: { 'Current Level': '0', 'Target Level': '30' },
-        calculation: 'Levels 0-16: 352 XP. Levels 17-30: 1,043 XP. Total XP Points = 1,395 points.',
-        result: 'Total Experience Required: 1,395 XP Points (~88 Enderman kills with Looting III)',
-        takeaway: 'Because XP costs scale quadratically, dying at Level 30 loses vastly more raw experience points than dying at Level 15.'
-      },
-      {
-        title: 'Example 2: Avoiding the "Too Expensive!" Anvil Penalty',
-        scenario: 'Combining 6 enchanted books onto a Netherite Sword without hitting the hard 40-level anvil cutoff.',
-        inputValues: { 'Items': 'Sword + 6 Enchant Books', 'Prior Work Penalty': '0 uses' },
-        calculation: 'Use binary tree merging: combine pairs of books first (Book 1+2, Book 3+4, Book 5+6) so each item only receives 2 prior work penalties before final merge.',
-        result: 'Max Combine Cost: 22 levels (Leaves sword fully repairable)',
-        takeaway: 'Linear merging (adding 1 book at a time) spikes prior work penalties to 2^n - 1, triggering "Too Expensive!" after just 5 combinations.'
-      },
-      {
-        title: 'Example 3: Repairing Mending Gear with Mob Farm Bottles o\' Enchanting',
-        scenario: 'Repairing a damaged Netherite Pickaxe missing 1,200 durability points using Bottles o\' Enchanting.',
-        inputValues: { 'Missing Durability': '1,200 points', 'Mending Ratio': '2 durability per 1 XP point' },
-        calculation: 'Required XP = 1,200 ÷ 2 = 600 XP points. Average XP per Bottle = 7 points. Bottles needed = 600 ÷ 7 = ~86 bottles.',
-        result: '86 Bottles o\' Enchanting (~1.3 stacks)',
-        takeaway: 'Hold the damaged tool in your off-hand while throwing bottles at your feet for instant 100% durability restoration.'
+        title: 'Example 1: Level 0 to Level 30 Enchanting Milestone Breakdown',
+        scenario: 'A player begins at Level 0 with 0% progress and calculates the exact experience points and mob farm kills needed to reach Level 30.',
+        inputValues: { 'Current Level': '0 (0% progress)', 'Target Level': '30' },
+        calculation: 'Level 0 requires 0 XP. Level 30 total XP = floor(2.5 × 30² - 40.5 × 30 + 360) = 1,395 XP. Farm equivalents: ceil(1395 ÷ 7) = 200 Bottles o Enchanting, ceil(1395 ÷ 5) = 279 Endermen, and ceil(1395 ÷ 10) = 140 Blazes.',
+        result: '1,395 XP Points · 200 Bottles · 279 Endermen · 140 Blazes',
+        takeaway: 'Enchant gear immediately upon reaching Level 30 because levels above 30 demand exponentially more raw XP per level.'
       }
     ];
   }
@@ -3762,20 +3685,15 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'robux-tax-calculator') {
     return [
       {
-        title: 'Example 1: Setting Gamepass Price to Receive Exactly 100 Robux',
-        scenario: 'A Roblox developer wants to earn exactly 100 net Robux after Roblox deducts the mandatory 30% marketplace fee.',
-        inputValues: { 'Desired Net Earnings': '100 R$', 'Roblox Marketplace Tax': '30%' },
-        calculation: 'Gross Price = Desired Net ÷ (1 - 0.30) = 100 ÷ 0.70 = 142.85 -> Rounded up = 143 Robux.',
-        result: 'List Price: 143 Robux (You receive 100 Robux, Roblox fee is 43 Robux)',
-        takeaway: 'If you priced it at 130 Robux, you would only receive 91 Robux due to 30% tax on the gross total.'
-      },
-      {
-        title: 'Example 2: Selling a 500 R$ Developer Product After 30% Fee',
-        scenario: 'A creator prices an in-experience Developer Product at 500 Robux and checks net creator proceeds.',
-        inputValues: { 'Listed Price': '500 R$', 'Creator Share': '70%' },
-        calculation: 'Net Robux = floor(500 × 0.70) = 350 Robux. Marketplace Fee = 500 − 350 = 150 Robux.',
-        result: 'Net Creator Earnings: 350 Robux (150 R$ Marketplace Fee)',
-        takeaway: 'Every Roblox gamepass and developer product retains 70% for the creator, floored to the nearest whole Robux.'
+        title: 'Reverse-Pricing a Gamepass to Receive Exactly 1,000 Net Robux',
+        scenario: 'Switching to Target Net mode to clear an exact 1,000 R$ payout after Roblox’s 30% marketplace cut and whole-number floor rule.',
+        inputValues: {
+          'Mode & Target': 'Receive Exact Net Robux · 1,000 R$',
+          'Marketplace Split': '70% Creator / 30% Roblox Tax'
+        },
+        calculation: 'Required Price = ceil(1,000 × 100 ÷ 70) = ceil(1,428.57) = 1,429 R$. Checking forward floor: floor(1,429 × 0.70) = floor(1,000.3) = 1,000 R$ net, leaving 1,429 − 1,000 = 429 R$ fee and $3.80 USD DevEx value.',
+        result: 'List at 1,429 R$ → You Receive 1,000 R$ ($3.80 DevEx) · 429 R$ Fee',
+        takeaway: 'Always check reverse floor rounding on target payouts—pricing one Robux lower at 1,428 R$ drops your net payout to 999 R$.'
       }
     ];
   }
@@ -3783,20 +3701,15 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'roblox-devex-calculator') {
     return [
       {
-        title: 'Example 1: Cashing Out 50,000 Earned Robux via DevEx',
-        scenario: 'A creator meets the 30,000 Robux minimum DevEx threshold and submits an exchange request for 50,000 earned Robux.',
-        inputValues: { 'Earned Robux': '50,000 R$', 'Official DevEx Rate': '$0.0038 USD per Robux' },
-        calculation: 'Gross DevEx Payout = 50,000 × $0.0038 = $190.00 USD.',
-        result: 'Gross Cash Payout: $190.00 USD (Before local W-9 / W-8BEN tax)',
-        takeaway: 'DevEx requires 13+ age verification, government ID, and clean Earned Robux from gamepasses or UGC sales.'
-      },
-      {
-        title: 'Example 2: Checking the 30,000 Robux Minimum DevEx Threshold',
-        scenario: 'An emerging developer checks the exact USD value of Roblox’s 30,000 Earned Robux minimum DevEx cash-out tier.',
-        inputValues: { 'Minimum Threshold': '30,000 R$', 'DevEx Multiplier': '$0.0038/R$' },
-        calculation: 'Minimum Payout = 30,000 × $0.0038 = $114.00 USD.',
-        result: 'Minimum Eligible DevEx Cashout: $114.00 USD',
-        takeaway: 'Robux purchased directly or received from limited trading cannot be submitted through DevEx.'
+        title: 'Default 100,000 Earned Robux Cashout With $2.50 Tipalti Fee',
+        scenario: 'Checking gross USD value and net take-home when cashing out 100,000 Earned Robux at the official $0.0038/R$ rate with 0% upfront withholding.',
+        inputValues: {
+          'Earned Robux': '100,000 R$ (Eligible ≥ 30,000 R$)',
+          'Withholding & Fee': '0% Tax Withheld · $2.50 Tipalti Fee'
+        },
+        calculation: 'Gross USD = 100,000 × $0.0038 = $380.00. Deducting $0.00 withholding and the $2.50 Tipalti wire fee leaves $380.00 − $2.50 = $377.50 estimated take-home.',
+        result: 'Gross USD: $380.00 · Net Take-Home: $377.50 (Eligible)',
+        takeaway: 'Batching larger payouts above 100,000 R$ reduces the relative impact of the fixed $2.50 Tipalti transfer fee.'
       }
     ];
   }
@@ -3804,20 +3717,15 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'roblox-gamepass-revenue-calculator') {
     return [
       {
-        title: 'Example 1: Monthly Gamepass Revenue from 1,200 VIP Pass Sales',
-        scenario: 'An experience sells 1,200 VIP gamepasses in a month at 250 Robux each.',
-        inputValues: { 'Monthly Sales': '1,200 units', 'Gamepass Price': '250 R$' },
-        calculation: 'Gross Revenue = 1,200 × 250 = 300,000 R$. Net Revenue (70%) = 300,000 × 0.70 = 210,000 Robux ($798.00 USD at $0.0038/R$).',
-        result: 'Net Creator Earnings: 210,000 R$ (~$798.00 USD DevEx)',
-        takeaway: 'Offering tiered passes (e.g., 250 R$ VIP + 99 R$ Trail Pass) lifts average revenue per paying visitor.'
-      },
-      {
-        title: 'Example 2: Projecting Visitor Conversion at 10,000 Daily Visits',
-        scenario: 'An experience averages 10,000 daily visits with a 1.5% gamepass conversion rate on a 149 R$ pass.',
-        inputValues: { 'Daily Visits': '10,000', 'Conversion Rate': '1.5%', 'Pass Price': '149 R$' },
-        calculation: 'Monthly Sales = 10,000 × 30 × 0.015 = 4,500 sales. Net per sale = floor(149 × 0.70) = 104 R$. Monthly Net = 4,500 × 104 = 468,000 R$.',
-        result: 'Monthly Net: 468,000 R$ (~$1,778.40 USD DevEx)',
-        takeaway: 'Floor rounding on individual gamepass prices affects high-volume totals—149 R$ yields 104 R$, whereas 150 R$ yields 105 R$.'
+        title: 'Default 450 R$ Pass at 1,000 Monthly Sales & 50,000 Daily Visits',
+        scenario: 'Projecting monthly and annual gamepass proceeds using the calculator’s default pricing, monthly unit volume, and daily traffic inputs.',
+        inputValues: {
+          'Price & Sales': '450 R$ Pass · 1,000 Monthly Sales (~33/day)',
+          'Daily Traffic': '50,000 Daily Game Visits (1,500,000/mo)'
+        },
+        calculation: 'Net per sale = floor(450 × 0.70) = 315 R$. Monthly Net = 315 × 1,000 = 315,000 R$ (from 450,000 R$ gross), worth 315,000 × $0.0038 = $1,197.00/mo or $14,364.00/yr DevEx at a (1,000 ÷ 1,500,000) × 100 = 0.067% conversion rate.',
+        result: '315,000 R$/mo Net · $1,197.00/mo ($14,364.00/yr) DevEx · 0.067% Conv.',
+        takeaway: 'Floor rounding happens on every single purchase, so verify net-per-sale on odd Robux prices before scaling traffic.'
       }
     ];
   }
@@ -5524,40 +5432,32 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'grow-a-garden-crop-value-calculator') {
     return [
       {
-        title: 'Example 1: Gold Carrot with Shocked & Frozen Mutations',
-        scenario: 'A player harvests a 0.55 kg Gold Carrot with Shocked and Frozen environmental mutations and no friend boost.',
-        inputValues: { 'Crop': 'Carrot (20 Sheckles, 0.275kg)', 'Actual Weight': '0.55 kg', 'Variant': 'Gold (x20)', 'Mutations': 'Shocked (x100) + Frozen (x10)' },
-        calculation: 'Base (20) × WeightFactor ((0.55/0.275)^2 = 4.0) × Variant (20) × EnvBracket [1 + (Shocked: 99) + (Frozen: 9) = 109] × FriendBoost (1.0) × Qty (1) = 20 × 4 × 20 × 109 = 174,400 Sheckles.',
-        result: '174,400 Sheckles',
-        takeaway: 'Because weight scaling is quadratic, doubling the actual weight yields a 4x multiplier, which scales exponentially with high-tier mutation brackets.'
-      },
-      {
-        title: 'Example 2: Rainbow Carrot with Celestial Mutation',
-        scenario: 'A player harvests a 0.275 kg base-weight Rainbow Carrot with the Celestial environmental mutation.',
-        inputValues: { 'Crop': 'Carrot (20 Sheckles, 0.275kg)', 'Actual Weight': '0.275 kg', 'Variant': 'Rainbow (x50)', 'Mutations': 'Celestial (x120)' },
-        calculation: 'Base (20) × WeightFactor (1.0) × Variant (50) × EnvBracket [1 + (Celestial: 119) = 120] × Qty (1) = 20 × 1.0 × 50 × 120 = 120,000 Sheckles.',
-        result: '120,000 Sheckles',
-        takeaway: 'Rainbow variant (x50) multiplies the entire environmental bracket sum, producing 120,000 Sheckles on base weight alone.'
+        title: 'Gold Carrot (0.55 kg) with Shocked & Frozen Mutations',
+        scenario: 'Appraising the default 0.55 kg Gold Carrot carrying Shocked and Frozen mutations with 0% Friend Boost and Quantity 1.',
+        inputValues: {
+          'Crop Preset': 'Carrot (20 Sheckles, 0.275 kg base)',
+          'Actual Weight': '0.55 kg',
+          'Variant': 'Gold (×20)',
+          'Mutations & Boost': 'Shocked (×100) + Frozen (×10) · Friend Boost 0% · Qty 1'
+        },
+        calculation: 'WeightFactor = max(0.55 / 0.275, 0.95)² = 2.0² = 4.0000×; EnvBracket = 1 + (100 − 1) + (10 − 1) = 1 + 108 = ×109; Total = round(20 × 4.0000 × 20 × 109 × 1.00 × 1) = 174,400 Sheckles.',
+        result: '174,400 Sheckles (×2,180 Combined Multiplier)',
+        takeaway: 'Doubling Carrot weight quadruples value via quadratic scaling, and Gold multiplies the entire ×109 environmental bracket.'
       }
     ];
   }
   if (slug === 'grow-a-garden-mutation-calculator') {
     return [
       {
-        title: 'Example 1: Stacking Rainbow Variant with Shocked & Celestial Mutations',
-        scenario: 'Calculating total multiplier for Rainbow variant with Shocked and Celestial mutations.',
-        inputValues: { 'Variant': 'Rainbow (x50)', 'Mutations': 'Shocked (x100), Celestial (x120)' },
-        calculation: 'Variant (Rainbow x50) × Bracket [1 + (Shocked: 100−1 = 99) + (Celestial: 120−1 = 119)] = 50 × [1 + 99 + 119] = 50 × 219 = x10,950.',
-        result: 'Combined Multiplier = x10,950',
-        takeaway: 'Environmental mutations add inside the bracket (99 + 119 = 218), while Rainbow multiplies the total bracket sum by 50.'
-      },
-      {
-        title: 'Example 2: Stacking Gold Variant with Dawnbound (Sunflower Only)',
-        scenario: 'Calculating multiplier for Gold variant Sunflower with Dawnbound mutation.',
-        inputValues: { 'Variant': 'Gold (x20)', 'Mutation': 'Dawnbound (x150)' },
-        calculation: 'Variant (Gold x20) × Bracket [1 + (Dawnbound: 150−1 = 149)] = 20 × 150 = x3,000.',
-        result: 'Combined Multiplier = x3,000',
-        takeaway: 'Dawnbound provides a +149 bracket term, making it the highest single environmental mutation for Sunflowers.'
+        title: 'Rainbow Variant with Shocked & Celestial Bracket',
+        scenario: 'Combining the Rainbow variant with Shocked and Celestial environmental mutations using Grow a Garden bracket stacking.',
+        inputValues: {
+          'Variant': 'Rainbow (×50)',
+          'Environmental Mutations': 'Shocked (×100) + Celestial (×120)'
+        },
+        calculation: 'Each environmental mutation contributes (Multiplier − 1): Shocked (+99) + Celestial (+119) = 218 sum terms. EnvBracket = max(1, 1 + 218) = ×219; CombinedMultiplier = 50 × 219 = ×10,950.',
+        result: '×10,950 Combined Multiplier (Rainbow ×50 × EnvBracket ×219)',
+        takeaway: 'Environmental mutations add inside the bracket rather than multiplying one another, while your chosen Variant multiplies the entire sum.'
       }
     ];
   }
@@ -5624,60 +5524,45 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
   if (slug === 'grow-a-garden-egg-hatching-calculator') {
     return [
       {
-        title: 'Example 1: Bug Egg Hatching for Dragonfly (1.0% Rate)',
-        scenario: 'A player wants a Dragonfly from Bug Eggs (1.0% hatch rate) and needs 50% and 90% cumulative confidence thresholds.',
-        inputValues: { 'Egg': 'Bug Egg (50,000,000 Sheckles)', 'Pet': 'Dragonfly (1.0%)' },
-        calculation: '50% chance = Ceil(Ln(1−0.50) / Ln(1−0.01)) = 69 eggs. 90% chance = Ceil(Ln(1−0.90) / Ln(0.99)) = 230 eggs. Expected average (1/p) = 100 eggs.',
-        result: '69 eggs for 50%, 230 eggs for 90%, expected 100 eggs',
-        takeaway: 'To reach a 50% cumulative chance at a 1% Dragonfly, you need 69 Bug Eggs (3.45 Billion Sheckles).'
-      },
-      {
-        title: 'Example 2: Legendary Egg Hatching for Turtle (2.13% Rate)',
-        scenario: 'A player wants a Turtle from Legendary Eggs (2.13% hatch rate).',
-        inputValues: { 'Egg': 'Legendary Egg (3,000,000 Sheckles)', 'Pet': 'Turtle (2.13%)' },
-        calculation: '50% chance = Ceil(Ln(1−0.50) / Ln(1−0.0213)) = 33 eggs.',
-        result: '33 eggs for 50% chance (99,000,000 Sheckles)',
-        takeaway: 'Hatching 33 Legendary Eggs gives a >50% probability of obtaining at least one Turtle.'
+        title: 'Bug Egg Hatch Thresholds for Dragonfly (1.0%)',
+        scenario: 'Budgeting Bug Eggs (50,000,000 Sheckles each) to reach 50% and 90% cumulative odds for a 1.0% Dragonfly.',
+        inputValues: {
+          'Egg Type': 'Bug Egg (50,000,000 Sheckles · 8 hours)',
+          'Target Pet': 'Dragonfly (1.0% / 1 in 100)'
+        },
+        calculation: '50% threshold = ceil(ln(1 − 0.50) / ln(1 − 0.01)) = 69 eggs (3,450,000,000 Sheckles); 90% threshold = ceil(ln(1 − 0.90) / ln(0.99)) = 230 eggs (11,500,000,000 Sheckles); Expected mean = round(1 / 0.01) = 100 eggs (5,000,000,000 Sheckles).',
+        result: '69 Eggs for 50% · 230 Eggs for 90% · 100 Expected Average',
+        takeaway: 'Even though 1% averages 100 Bug Eggs, you reach a 50% chance at 69 hatches and need 230 hatches for 90% certainty.'
       }
     ];
   }
   if (slug === 'grow-a-garden-trade-calculator') {
     return [
       {
-        title: 'Example 1: Gold Carrot & Rare Pet for Legendary Cow',
-        scenario: 'Offering Gold Carrot (174,400 Sheckles) + Orange Tabby (600,000 Sheckles) = 774,400 Sheckles, receiving a Cow (800,000 Sheckles).',
-        inputValues: { 'Your Offer': '774,400 Sheckles', 'Their Offer': '800,000 Sheckles' },
-        calculation: 'Value Difference = 800,000 − 774,400 = +25,600 Sheckles (+3.3%). Their offer is higher than your offer.',
-        result: 'Win (Big W for You!)',
-        takeaway: 'Since 800,000 Sheckles is >1.05x of 774,400 Sheckles (or higher value), this trade is a net win for you.'
-      },
-      {
-        title: 'Example 2: Equal Sheckle Value Trade',
-        scenario: 'Offering items worth 50,000,000 Sheckles and receiving items worth 50,000,000 Sheckles.',
-        inputValues: { 'Your Offer': '50,000,000 Sheckles', 'Their Offer': '50,000,000 Sheckles' },
-        calculation: 'Value Difference = 0 Sheckles. Their total is within ±5% of your total.',
-        result: 'Fair Trade (Balanced)',
-        takeaway: 'Equal value trades are evaluated as Fair Trade.'
+        title: 'Gold Carrot + Orange Tabby vs Legendary Cow (±5% Matrix)',
+        scenario: 'Evaluating the default offer of Gold Carrot (174,400 Sheckles) plus Orange Tabby (600,000 Sheckles) against a Cow (800,000 Sheckles).',
+        inputValues: {
+          'Your Offer': 'Gold Carrot (174,400) + Orange Tabby (600,000) = 774,400 Sheckles',
+          'Their Offer': 'Legendary Pet Cow = 800,000 Sheckles'
+        },
+        calculation: 'Difference = 800,000 − 774,400 = +25,600 Sheckles (+3.3%). Fair bounds span [774,400 × 0.95 = 735,680] to [774,400 × 1.05 = 813,120]; because 800,000 sits inside that ±5% band, the status resolves to Fair Trade.',
+        result: 'Fair Trade (Balanced) · +25,600 Sheckles (+3.3%)',
+        takeaway: 'Any counteroffer within ±5% (between 735,680 and 813,120 Sheckles here) counts as Fair; exceeding 813,120 triggers a Win verdict.'
       }
     ];
   }
   if (slug === 'grow-a-garden-stock-timer') {
     return [
       {
-        title: 'Example 1: Tracking Seed & Gear Shop Restock Boundaries',
-        scenario: 'Monitoring Seed Shop and Gear Shop restocks on the 5-minute clock boundary (:00, :05, :10, :15, etc.).',
-        inputValues: { 'Cycle': '5 minutes', 'Current Time': '8:02:15 AM' },
-        calculation: 'Remaining time = 300 seconds − (135 seconds) = 165 seconds (2m 45s). Next restock at 8:05:00 AM.',
-        result: 'Restock in 02m 45s',
-        takeaway: 'Seed and Gear shops refresh every 5 minutes on the dot.'
-      },
-      {
-        title: 'Example 2: Tracking Pet Egg Shop Restock Boundary',
-        scenario: 'Monitoring Pet Egg Shop restocks on the 30-minute clock boundary (:00, :30).',
-        inputValues: { 'Cycle': '30 minutes', 'Current Time': '8:12:00 AM' },
-        calculation: 'Remaining time = 1800 seconds − (720 seconds) = 1080 seconds (18m 00s). Next restock at 8:30:00 AM.',
-        result: 'Restock in 18m 00s',
-        takeaway: 'Head to the Pet Egg Shop 30 seconds before the 30-minute mark to claim fresh eggs.'
+        title: 'Seed Shop (5m) vs Pet Egg Shop (30m) at 8:02:15 AM',
+        scenario: 'Checking Seed Shop and Pet Egg Shop countdowns at 2 minutes and 15 seconds past the top of the hour.',
+        inputValues: {
+          'Current Clock': '8:02:15 AM (135 seconds into hour)',
+          'Shop Cycles': 'Seed/Gear = 5m (300s) · Pet Egg = 30m (1,800s)'
+        },
+        calculation: 'Seed/Gear remaining = 300 − (135 % 300) = 165s = 02m 45s (45% elapsed, restocks 8:05:00 AM); Pet Egg remaining = 1,800 − (135 % 1,800) = 1,665s = 27m 45s (8% elapsed, restocks 8:30:00 AM).',
+        result: 'Seed & Gear: 02m 45s (8:05:00 AM) · Pet Egg: 27m 45s (8:30:00 AM)',
+        takeaway: 'Cards shift to an emerald highlight with 30 seconds left so you can reach the Pet Egg or Seed stall right on the boundary.'
       }
     ];
   }
@@ -10457,6 +10342,1028 @@ export function getToolWorkedExamples(tool: ToolItem): ToolWorkedExample[] {
         calculation: 'Verina casts Outro Skill granting +15% All-Type Deepen and activates Rejuvenating Glow (+15% team ATK for 30s). Mortefi swaps in, casts Resonance Liberation, and triggers Outro Skill granting +38% Heavy Attack Deepen to incoming Jiyan while activating Moonlit Clouds (+22.5% ATK to next unit). Total buffs on Jiyan: +37.5% ATK, +15% All Deepen, and +38% Heavy Attack Deepen. Multiplicative damage factor: (1 + 0.375) × (1 + 0.15) × (1 + 0.38) = 2.18× burst damage.',
         result: '2.18× Total Burst Damage Multiplier · Seamless 3-Character Concerto Rotation',
         takeaway: 'Concerto Outro Deepens multiply total damage directly, making specialized buffers like Mortefi far stronger than generic stat sticks.'
+      }
+    ];
+  }
+
+  if (slug === 'crk-team-builder') {
+    return [
+      {
+        title: 'Awakened Dark Cacao, Burning Spice, Wind Archer, Mystic Flour & Snapdragon Arena Squad',
+        scenario: 'Evaluating Team Combat Power, adjusted Attack, and role coverage with three maxed Epic Treasures.',
+        inputValues: {
+          '5-Cookie Lineup': 'Dark Cacao (112k), Burning Spice (118k), Wind Archer (115k), Mystic Flour (119k), Snapdragon (82k)',
+          'Equipped Treasures': 'Sleepy Jelly Watch (+9% ATK, 25.4% CD), Old Pilgrim\'s Scroll (+59.7% ATK), Dreamy Conductor\'s Whistle (+15% ATK)'
+        },
+        calculation: 'Raw Power sums 112,000 + 118,000 + 115,000 + 119,000 + 82,000 = 546,000, while raw ATK sums 32,000 + 34,500 + 38,500 + 22,000 + 13,500 = 140,500. Treasure ATK% adds 9 + 59.7 + 15 = +83.7% (1.837× multiplier), yielding round(546,000 × 1.837) = 1,003,002 Team Combat Power and 258,099 adjusted ATK with 25.4% Treasure CD.',
+        result: '1,003,002 Team Combat Power · 258,099 Adjusted ATK · 25.4% Watch CD · Balanced Meta Squad',
+        takeaway: 'Combining Scroll, Watch, and Whistle scales a 546k raw roster above 1.0M effective combat power while maintaining 2 Front tanks, 1 Middle DPS, and 2 Rear supports.'
+      }
+    ];
+  }
+
+  if (slug === 'crk-topping-optimizer') {
+    return [
+      {
+        title: '5-Piece Swift Chocolate Arena Cooldown & Effective HP Check',
+        scenario: 'Testing whether a full M Swift Chocolate set with +12.5% CD and +24.0% DMG Resist substats meets 2s and 3s Arena skill starts.',
+        inputValues: {
+          'Topping Set': '5× Swift Chocolate (+20% Main + 3% Set Bonus)',
+          'Treasure': 'Sleepy Jelly Watch (+25.4% CD)',
+          'Substats & Base': '+12.5% CD · +24.0% DMG Resist · 35,000 DEF · 220,000 HP'
+        },
+        calculation: 'Total Cooldown = 20 + 3 + 12.5 + 25.4 = 60.9%, clearing every 3-second start (24.1%) and the 2-second 13s-skill breakpoint (45.5%). DEF mitigation equals 35,000 / (35,000 + 3,000) = 92.1%. Combined damage factor = (1 − 0.24) × (3,000 / 38,000) = 0.06 (94.0% total reduction), giving round(220,000 / 0.06) = 3,666,667 Effective HP.',
+        result: '60.9% Total Cooldown (Meets 2s & 3s Starts) · 94.0% Combined Reduction · 3,666,667 EHP',
+        takeaway: 'Stacking 24%+ DMG Resist substats on Swift Chocolate lets Arena controllers fire on a 2-second opener without collapsing to early burst.'
+      }
+    ];
+  }
+
+  if (slug === 'crk-production-chain-planner') {
+    return [
+      {
+        title: 'Mixed Bakery & Woodshop Queue with +10% Gnome Lab Speed',
+        scenario: 'Calculating queue duration, Trade Gold, and recursive raw ingredients for a multi-building order.',
+        inputValues: {
+          'Craft Queue': '10× Roll Cake Wood, 5× Biscuit, 2× Sweet Bread, 1× Spooky Muffin',
+          'Research Speed Bonus': '+10% Sugar Gnome Research Lab'
+        },
+        calculation: 'Base craft seconds total (10 × 30) + (5 × 300) + (2 × 900) + (1 × 1,800) = 5,400s. Applying the +10% speed reduction (0.9×) cuts queue time to 4,860s (1h 21m 0s). Gold value totals (10 × 30) + (5 × 240) + (2 × 720) + (1 × 1,450) = 4,390 Gold. Unfolding recipes requires 10 Roll Cake Wood, 5×2 + 2×7 + 1×7 = 31 Sugar Cubes, and 5×2 + 2×4 + 1×10 = 28 Jelly Beans.',
+        result: '1h 21m 0s Craft Time · +4,390 Gold · 10 Wood, 31 Sugar Cubes, 28 Jelly Beans Needed',
+        takeaway: 'One Spooky Muffin alone consumes 7 Sugar Cubes and 10 Jelly Beans through its Sweet Bread and Jelly Jam sub-crafts, so stock raw materials first.'
+      }
+    ];
+  }
+
+  if (slug === 'crk-upgrade-planner') {
+    return [
+      {
+        title: 'Leveling a Magic Cookie from Lv 1/0★ to Lv 90 / Skill 90 / 5★',
+        scenario: 'Budgeting total EXP Star Jellies, tiered Magic Skill Powders, Gold, and Soulstones for a new meta carry.',
+        inputValues: {
+          'Cookie & Skill Range': 'Level 1 → 90 · Skill Level 1 → 90 (Magic)',
+          'Star Promotion': '0★ → 5★'
+        },
+        calculation: 'Summing floor(1,200 × 1.075^l) for levels 1..89 requires 10,719,717 EXP (ceil(10,719,717 / 3,200) = 3,350 Lv 4 EXP Jellies) and 8,039,788 Gold. Skill Lv 1→90 needs 320 Regular (Lv 1–20), 942 Refined (Lv 21–40), and 5,196 Pristine Powders (Lv 41–89) plus 89 × 18,000 = 1,602,000 Gold. Total Gold = 9,641,788, and 0★→5★ promotion sums 20 + 30 + 50 + 70 + 100 = 270 Soulstones.',
+        result: '3,350 Lv 4 Jellies · 320/942/5,196 Powders · 9,641,788 Gold · 270 Soulstones',
+        takeaway: 'Skill upgrades past Level 40 shift entirely to Pristine Powders, making Daily Bounties the biggest bottleneck for building Lv 90 carries.'
+      }
+    ];
+  }
+
+  if (slug === 'afkj-daily-boss-planner') {
+    return [
+      {
+        title: 'Necrodrakon Endless Meta Readiness Check at Resonance 240',
+        scenario: 'Evaluating account progression tier and selecting a Dream Realm lineup for Necrodrakon.',
+        inputValues: {
+          'Target Boss': 'Necrodrakon (Dream Realm)',
+          'Account Resonance': 'Lv 240',
+          'Mythic+ (+10 EX Weapons)': 'Unlocked (ON)'
+        },
+        calculation: 'Base progression index multiplies 240 × 1.6 = 384. Enabling key Mythic+ (+10 EX) weapons applies the 1.45× multiplier: round(384 × 1.45) = 557 index points, clearing the 380 threshold for the Endless / Top Leaderboard Bracket using Phraesto, Elijah & Lailah, Smokey & Meerky, Senea / Marilee, and Reinier / Sonja with Starshard or Tidesurge Spell.',
+        result: '557 Progression Index · Endless / Top Leaderboard Bracket · Starshard / Tidesurge Spell',
+        takeaway: 'Unlocking +10 Exclusive Weapons on core carries elevates a Lv 240 account by 45% in readiness compared to raw Resonance levels alone.'
+      }
+    ];
+  }
+
+  if (slug === 'afkj-ascension-planner') {
+    return [
+      {
+        title: 'Promoting an S-Level Wilder from Epic to Supreme+',
+        scenario: 'Calculating duplicate Soul Sigils and Wilder Acorns needed to take a newly pulled banner copy to Supreme+.',
+        inputValues: {
+          'Hero Type & Faction': 'S-Level · Wilder',
+          'Ascension Path': 'Epic (Base) → Supreme+'
+        },
+        calculation: 'S-Level heroes start at Epic (1 cumulative copy, 0 Acorns). Reaching Supreme+ requires 8 cumulative copies and 350 cumulative Acorns (50 at Legendary, 100 at Mythic, 200 at Supreme, and 0 at Supreme+). Subtracting base Epic leaves 8 − 1 = 7 additional copies and 350 − 0 = 350 Wilder or Omni-Acorns, unlocking Hero Focus, +1–+25 Exclusive Equipment, and Enhance Force.',
+        result: '7 Additional Copies Needed (8 Total) · 350 Wilder / Omni-Acorns · Enhance Force Unlocked',
+        takeaway: 'Plan your Acorn stash around the 200-Acorn Supreme gate—Mythic+ requires only 150 Acorns, while the final push to Supreme demands 200 more.'
+      }
+    ];
+  }
+
+  if (slug === 'afkj-resource-planner') {
+    return [
+      {
+        title: 'Closing the Lv 181 to Lv 240 Hero Essence Wall',
+        scenario: 'Projecting total Dust, Gold estimate, and real-time days needed to finish the base 240 Resonance cap.',
+        inputValues: {
+          'Resonance Range': 'Lv 181 → Lv 240 (+59 Levels)',
+          'AFK Income': '38 Dust/hr · 3 Instant AFK Claims/day'
+        },
+        calculation: 'Steps 181–199 (19 × 800 = 15,200) plus steps 200–239 (40 × 1,200 = 48,000) sum to 63,200 Hero Essence (~14.8M Gold across 59 levels). Daily income adds 38 × 24 (912 passive) + 3 × 76 (228 Instant AFK) + 800 Emporium Gold Dust + 200 Daily Quests = 2,140 Dust/day. Dividing 63,200 / 2,140 rounds up to ceil(29.53) = 30 days.',
+        result: '63,200 Hero Essence · 2,140 Dust/Day · ~30 Days to Lv 240 · ~14.8M Pre-240 Gold',
+        takeaway: 'Buying the 800 daily Emporium Essence contributes over a third of your daily income here, shaving more than two weeks off the Lv 240 climb.'
+      }
+    ];
+  }
+
+  if (slug === 'afkj-summon-planner') {
+    return [
+      {
+        title: 'All-Hero Recruitment Budget with 10-Pull Diamond Discount',
+        scenario: 'Checking guaranteed S-Level Wishlist drops from saved Diamonds, Invite Letters, and existing pity.',
+        inputValues: {
+          'Banner': 'All-Hero Recruitment (60 Hard Pity)',
+          'Reserves & Pity': '27,000 Diamonds (10-pull discount) · 30 Invite Letters · 18 / 60 Pity'
+        },
+        calculation: 'Spending 27,000 Diamonds in 2,700-Diamond 10-pulls yields 10 × 10 = 100 summons, plus 30 Invite Letters = 130 total summons. Since 130 ≥ (60 − 18 = 42 pulls to pity), hard pity is reached (100% chance of ≥1 S-Level), and total guaranteed drops equal floor((130 + 18) / 60) = 2 S-Level copies.',
+        result: '130 Total Pulls · Hard Pity Reached · 2 Guaranteed S-Level Copies (100% Odds)',
+        takeaway: 'Always pull in batches of 2,700 Diamonds on All-Hero Recruitment to stretch 27,000 Diamonds into 100 pulls instead of 90 singles.'
+      }
+    ];
+  }
+
+  if (slug === 'afkj-team-builder') {
+    return [
+      {
+        title: '3-Wilder + Graveborn + Celestial Synergistic 5v5 Grid Squad',
+        scenario: 'Evaluating faction synergy math and Resonance-scaled power for the default Eironn & Lily May lineup.',
+        inputValues: {
+          'Deployed Heroes': 'Lily May, Eironn, Ulmus (Wilder) + Thoran (Graveborn) + Elijah & Lailah (Celestial)',
+          'Account Scale': 'Resonance Lv 240 · Supreme+ (+15 EX · 2.0×)'
+        },
+        calculation: '3 Wilders plus 1 Celestial wildcard reach a 4-Wilder effective count (+18% ATK & HP), and deploying 1 Celestial adds +1% ATK & HP for +19% total synergy. Each hero estimates at round(12,000 × (240 / 100)^1.85 × 2.0) = 121,228 power. Scaling 5 heroes by 1.19 yields round(5 × 121,228 × 1.19) = 721,307 Estimated Team Power.',
+        result: '~721,307 Estimated Team Power · +19% ATK & HP (18% Faction + 1% Cele/Hypo)',
+        takeaway: 'Slotting Elijah & Lailah into a 3-Wilder core simultaneously bridges you from the +10% 3-hero tier up to the +18% 4-hero bracket plus +1% bonus.'
+      }
+    ];
+  }
+
+  if (slug === 'afkj-season-tracker') {
+    return [
+      {
+        title: 'Tracking Friday 16:30 UTC Daily & Weekly Resets in Season 8',
+        scenario: 'Checking remaining time before Daily Quest reset and Monday Supreme Arena tally at 16:30:00 UTC on a Friday.',
+        inputValues: {
+          'Current UTC Clock': 'Friday 16:30:00 UTC',
+          'Active Season & Level': 'Veil of Memories (Season 8) · Season Resonance Lv 320'
+        },
+        calculation: 'Daily Reset triggers at the upcoming 00:00 UTC (8 hours 30 minutes - 1 hour = 07h 30m 00s remaining). Weekly Reset triggers at Monday 00:00 UTC (Friday UTC day 5 gives (8 − 5) mod 7 = 3 calendar boundary days ahead: Saturday 00:00, Sunday 00:00, Monday 00:00), leaving exactly 2d 07h 30m 00s on the Weekly & Supreme Arena timer.',
+        result: 'Daily Reset: 07h 30m 00s · Weekly Reset: 2d 07h 30m 00s · Season 8 Lv 320 Tracked',
+        takeaway: 'Align Honor Duel runs, Guild Chest claims, and Supreme Arena attacks before Monday 00:00 UTC while keeping daily Dream Realm tries before 00:00 UTC.'
+      }
+    ];
+  }
+
+  if (slug === 'scrap-value-quota-survival-optimization-calculator') {
+    return [
+      {
+        title: 'Day 3 Early Sale With Radar Booster Store Budget ($130 Quota)',
+        scenario: 'Evaluating how much ship scrap to sell at 1 Day Remaining (77% rate) to cover a $130 starter quota plus a $60 Radar Booster.',
+        inputValues: {
+          'Quota & Fulfilled': '$130 Quota · $0 Fulfilled',
+          'Ship Scrap & Day': '$250 Ship Scrap · 1 Day Left (77% Rate)',
+          'Store Equipment Budget': '1× Radar Booster ($60)'
+        },
+        calculation: 'Total cash needed today adds remaining quota and item budget: $130 + $60 = $190. Dividing by the 77% Day-3 buying rate yields ceil($190 / 0.77) = $247 in scrap to sell today. Selling $247 pays floor($247 × 0.77) = $190 cash, leaving $250 − $247 = $3 surplus scrap, generating floor(($190 − $130) / 5 + 1 × 15) = $27 overtime bonus, and projecting round($130 + 100 + (130 / 16)^1.12) = $240 for the next quota.',
+        result: 'Sell $247 Scrap · $190 Cash · $3 Kept · +$27 Overtime · ~$240 Next Quota',
+        takeaway: 'Wait until Deadline Day (100% rate) unless buying an item on sale today, because selling early sacrifices 23% of your gross scrap value.'
+      }
+    ];
+  }
+
+  if (slug === 'lethal-company-quota-margin-matrix') {
+    return [
+      {
+        title: 'Deadline Day Holdback & Overtime Split ($1,200 Quota, $1,850 Ship)',
+        scenario: 'Deciding how much scrap to turn in on Deadline Day vs hold on the ship when carrying $1,850 in total ship scrap.',
+        inputValues: {
+          'Quota & Fulfilled': '$1,200 Current Quota · $0 Fulfilled',
+          'Ship Scrap & Day': '$1,850 Total Ship Scrap · Deadline Day (0 Days Left · 100%)'
+        },
+        calculation: 'At 100% Deadline Day pricing, Scrap Needed = ceil($1,200 / 1.00) = $1,200, leaving $1,850 − $1,200 = $650 Scrap Holdback for the next cycle. Profit Margin compares potential value to quota: round(($1,850 − $1,200) / $1,200 × 100) = +54%. Liquidating the entire $1,850 pile on Deadline Day yields an Overtime Bonus of floor(($1,850 − $1,200) / 5 + 15) = $145.',
+        result: 'Sell $1,200 Min · Hold Back $650 Scrap · +54% Margin · $145 Max Overtime',
+        takeaway: 'Stashing the $650 surplus on the ship preserves $650 toward the next quota rather than converting it into only $145 in overtime credits.'
+      }
+    ];
+  }
+
+  if (slug === 'lethal-company-monster-danger-rating') {
+    return [
+      {
+        title: 'Offense Midday Foggy Landing Threat Assessment',
+        scenario: 'Measuring spawn power caps and combined danger rating for a 12:00 PM Foggy expedition to Offense.',
+        inputValues: {
+          Moon: 'Offense',
+          'Time & Weather': '12:00 PM (1.0×) · Foggy (1.4×)'
+        },
+        calculation: 'Offense hosts three database entities: Coil-Head (Power 1), Eyeless Dog (Power 2), and Thumper (Power 3), totaling 6 power pips × 12 = 72 Base Danger. Scaling against the 60-point baseline with Foggy (1.4×) and 12:00 PM (1.0×) gives min(100, round((72 / 60) × 100 × 1.4 × 1.0 / 2)) = 84% Threat Score alongside caps of 6 Indoor Power and 8 Outdoor Power.',
+        result: '84% Threat Score · 6 Indoor / 8 Outdoor Power Cap · 2 Indoor / 1 Outdoor Entities',
+        takeaway: 'Even at noon, Foggy weather hides Eyeless Dogs and Forest hazards outside while Thumpers punish blind hallway rushes inside.'
+      }
+    ];
+  }
+
+  if (slug === 'lethal-company-store-budget-planner') {
+    return [
+      {
+        title: '20% Terminal Sale Squad Loadout on a $350 Credit Budget',
+        scenario: 'Pricing the standard six-item starter crew kit when daily terminal discounts sit at 20% off.',
+        inputValues: {
+          'Crew & Credits': '4 Players · $350 Available Credits · 20% Sale Discount',
+          'Cart Quantities': '2× Pro-Flashlight, 2× Walkie-talkie, 1× Shovel, 1× Radar Booster'
+        },
+        calculation: 'Using floor(BasePrice × 0.80), unit prices drop to $20 per Pro-Flashlight ($25), $9 per Walkie-talkie ($12), $24 per Shovel ($30), and $48 per Radar Booster ($60). Total cart cost equals (2 × $20) + (2 × $9) + $24 + $48 = $130, leaving $350 − $130 = $220 credits unspent and adding 2(5) + 2(0) + 5 + 5 = 20 lbs of equipment weight.',
+        result: '$130 Total Cost · $220 Credits Remaining · 6 Items · 20 lbs Weight',
+        takeaway: 'Walkie-talkies add 0 lbs regardless of quantity, whereas heavy single-slot tools like Lockpickers (16 lbs) and Jetpacks (52 lbs) sharply reduce loot sprint stamina.'
+      }
+    ];
+  }
+
+  if (slug === 'lethal-company-ship-upgrade-roi') {
+    return [
+      {
+        title: 'Teleporter + Signal Translator Break-Even at 2 Deaths Per Quota',
+        scenario: 'Calculating payback speed and 6-quota net return for buying the Teleporter ($375) and Signal Translator ($255) before Tier 3 moons.',
+        inputValues: {
+          'Selected Upgrades': 'Teleporter ($375) + Signal Translator ($255)',
+          'Run Profile': '$1,200 Avg Scrap/Quota · 2 Crew Deaths/Quota · 6-Quota Horizon'
+        },
+        calculation: 'Total capital cost is $375 + $255 = $630. Teleporter body retrieval saves 2 × $20 = $40, Signal Translator adds $40 × (2 / 2) = $40 corpse mitigation ($80 total corpse savings), and 45s + 60s = 105s saved converts at round(105 × 0.75) = $79 scrap value, yielding $159 gain per quota. Break-even is $630 / $159 = 4.0 Quotas, with 6-quota net profit of ($159 × 6) − $630 = +$324.',
+        result: '$630 Cost · $159/Quota Gain · 4.0 Quotas Break-Even · +$324 6-Quota ROI',
+        takeaway: 'Grabbing the Standard Teleporter plus Signal Translator early saves both $20 body penalties and crew loot lost to Mimics or Jesters.'
+      }
+    ];
+  }
+
+  if (slug === 'lethal-company-spooktube-revenue-calculator') {
+    return [
+      {
+        title: '3-Monster Synergy Reel Recovered on Day+1 With 60% Penalty',
+        scenario: 'Simulating views and shop revenue when a camera films Snail, Eye Guy, and Flicker before being dropped and retrieved the next day.',
+        inputValues: {
+          'Filmed Monsters': 'Snail (1,200) + Eye Guy (3,500) + Flicker (9,500)',
+          'Actions & Props': 'Intro/Outro (+1,200), Scream (+1,800), 2 Ragdolls (+4,400), 1 Death (+4,500), Reporter Mic (+2,000)',
+          'Camera & Target': 'Retrieved Day+1 (40% Credited) · Quota 1 (3,000 Views)'
+        },
+        calculation: 'Three unique monsters trigger the 1.35× synergy multiplier: round((1,200 + 3,500 + 9,500) × 1.35) = 19,170 monster views. Adding 1,200 + 1,800 + 4,400 + 4,500 + 2,000 = 13,900 action and prop views produces 33,070 raw views. Applying the Day+1 recovery 40% multiplier yields round(33,070 × 0.40) = 13,228 views and round(13,228 × 0.012) = $159 ad revenue.',
+        result: '13,228 Credited Views · $159 Ad Revenue · +10,228 Above Q1 (3k)',
+        takeaway: 'Even a brutal 60% camera-loss penalty clears Quota 1 comfortably as long as you film three distinct creatures and retrieve the dropped camera tomorrow.'
+      }
+    ];
+  }
+
+  if (slug === 'mogo-sticker-tracker') {
+    return [
+      {
+        title: 'Evaluating 700★ Gold Safe Vault Readiness & 21-Set Album Completion',
+        scenario: 'Checking whether an endgame duplicate stack of regular and Gold stickers reaches the 700★ Gold Safe Vault.',
+        inputValues: {
+          'Regular Duplicates': '45× 1★, 32× 2★, 24× 3★, 8× 4★, 3× 5★',
+          'Gold Duplicates (2× Value)': '2× 4★ Gold, 1× 5★ Gold',
+          'Owned Stickers': '132 / 189 Across 21 Sets (6 Complete Sets)'
+        },
+        calculation: 'Regular duplicates contribute (45×1) + (32×2) + (24×3) + (8×4) + (3×5) = 228 stars. Gold duplicates double their star value, adding (2×8) + (1×10) = 26 stars for 254 total Vault Stars—meaning 700 − 254 = 446 more stars are needed for the 700★ Gold Safe Vault. Meanwhile, 132 / 189 stickers tracks at 70% album completion.',
+        result: '254 / 700★ Gold Safe Ready (446★ Short) · 70% Album (6/21 Sets Complete)',
+        takeaway: 'Do not cash in the 250★ Orange Vault prematurely if you are saving toward the 700★ Gold Safe during an upcoming Sticker Boom.'
+      }
+    ];
+  }
+
+  if (slug === 'mogo-trade-matching') {
+    return [
+      {
+        title: 'Trading Three 4★ Regular Cards for One Active Blitz 5★ Gold',
+        scenario: 'Verifying vault star parity before sending a multi-card offer for a featured 5★ Golden Blitz sticker.',
+        inputValues: {
+          'Your Offer': '3× 4★ Regular Stickers',
+          'Requested Sticker': '1× 5★ Golden Blitz Sticker'
+        },
+        calculation: 'Your three 4★ regular cards equal 3 × 4 × 1 = 12 vault stars. Because Gold stickers count double in the duplicate vault, one 5★ Gold card equals 1 × 5 × 2 = 10 vault stars. Dividing 12 / 10 produces a 1.20× ratio, inside the 0.80×–1.50× Balanced Community Star Ratio band while spending 3 of your 5 daily regular sends.',
+        result: '12★ Offered vs 10★ Requested · 1.20× Ratio (Balanced Community Star Ratio)',
+        takeaway: 'Use Safe Exchange on your final offered card so a stranger cannot walk away after receiving your first two lower-value gift stickers.'
+      }
+    ];
+  }
+
+  if (slug === 'mogo-free-dice-links') {
+    return [
+      {
+        title: 'Daily 5-Channel Official Scopely Reward Check-In',
+        scenario: 'Logging daily dice link claims cleanly across Scopely’s five verified distribution sources after hitting Net Worth Level 15.',
+        inputValues: {
+          'Account Gate': 'Net Worth Level 15+ Unlocked',
+          'Sources Checked Today': '3 of 5 Social Channels (Facebook mply.io, Instagram @monopolygo, X @MonopolyGO) + Shop Gift Remaining'
+        },
+        calculation: 'Marking Facebook, Instagram, and X records 3 / 5 (60%) official sources checked for the day; redeeming three active ~25-dice Scopely links adds ~75 bonus rolls before ticking off the Scopely Support FAQ page and the in-game 8-hour Shop Gift + Daily Quick Wins.',
+        result: '3/5 Official Sources Logged (60%) · ~75 Social Link Dice + In-Game Freebies',
+        takeaway: 'Claiming from official Scopely handles prevents expired redirects and protects your account from fraudulent third-party login forms.'
+      }
+    ];
+  }
+
+  if (slug === 'mogo-event-timers') {
+    return [
+      {
+        title: 'Converting US Eastern Daylight Reset Time (EDT) Into Friday UTC Countdowns',
+        scenario: 'Checking exact time left until the Daily Quick Wins reset and Monday Weekly bar at Friday 10:30:00 UTC during US Daylight Saving Time.',
+        inputValues: {
+          'Current UTC Clock': 'Friday 10:30:00 UTC',
+          'Eastern Time Mode': 'US EDT Active (Daylight Saving Time · 13:00 UTC Reset)'
+        },
+        calculation: 'Because America/New_York observes EDT, the 9:00 AM Eastern Daily Quick Wins reset lands at 13:00 UTC, leaving 13:00 − 10:30 = 02h 30m 00s until today’s reset. Looking ahead to Monday 13:00 UTC (3 calendar days after Friday 10:30 UTC) leaves 3d 02h 30m 00s on the Weekly Quick Wins reset timer.',
+        result: 'Daily Reset (13:00 UTC EDT): 02h 30m 00s · Weekly Reset: 3d 02h 30m 00s',
+        takeaway: 'Complete all three Daily Quick Wins before 13:00 UTC (EDT) or 14:00 UTC (EST) so you never lose progress toward Monday’s Purple Pack.'
+      }
+    ];
+  }
+
+  if (slug === 'mogo-shield-finder') {
+    return [
+      {
+        title: 'Refilling 2 Missing Shields vs Paying Unshielded Landmark Repairs',
+        scenario: 'Evaluating dice needed to restore full 5-shield coverage alongside the Shutdown repair bill on a $1.20B landmark stage.',
+        inputValues: {
+          'Shield State': '3 Active Shields · 5 Max Capacity',
+          'Cash & Landmark': '$12.5B Unspent Cash · $1.20B Next Landmark Upgrade'
+        },
+        calculation: 'With 5 − 3 = 2 missing shields on a classic 40-tile board (4 shield spaces, ~10% hit chance), refilling at 1× averages 2 × 10 = ~20 rolls. Meanwhile, any unshielded Shutdown hit on a $1.20B landmark triggers a 50% rebuild penalty of $1.20B × 0.50 = $0.60B, while the $12.5B cash reserve stays exposed to Bank Heists regardless of shields.',
+        result: '2 Missing Shields · ~20 Rolls to Refill (1×) · $0.60B Shutdown Repair Exposure',
+        takeaway: 'Drop to a 1× multiplier while refilling missing shields or hold cash on an empty board so attackers cannot damage half-built landmarks.'
+      }
+    ];
+  }
+
+  if (slug === 'mogo-upgrade-cost-planner') {
+    return [
+      {
+        title: 'Board 120 Full-Clear Cost With 30% Builder’s Bash Discount',
+        scenario: 'Planning whether your cash pool covers all 25 upgrades when the cheapest opening landmark on Board 120 costs $0.85B.',
+        inputValues: {
+          'Board & 1st Upgrade': 'Board 120 · $0.85B Opening Upgrade Cost',
+          'Flash Event': 'Builder’s Bash Active (−30% Discount)'
+        },
+        calculation: 'Base board total applies the 112× multiplier: $0.85B × 112 = $95.20B standard (and $0.85B × 115 = $97.75B safe buffer). Applying the −30% Builder’s Bash cuts total cash required to $95.20B × 0.70 = $66.64B standard ($68.42B safe buffer), saving $95.20B − $66.64B = $28.56B.',
+        result: '$66.64B Bash Clear ($68.42B Safe Buffer) · $28.56B Cash Saved (−30%)',
+        takeaway: 'Wait until you hold at least the discounted 115× safe buffer during Builder’s Bash so you finish all 25 upgrades in one sitting.'
+      }
+    ];
+  }
+
+  if (slug === 'sk-damage-calc') {
+    return [
+      {
+        title: 'Backline Solo DPS Raid Burst With Lethal + Crit + 30% Shred',
+        scenario: 'Evaluating final burst damage for a 5,500 ATK backline carry firing a 250% skill into a 2,400 DEF boss with 30% Defense Shred.',
+        inputValues: {
+          'Attacker & Buffs': '5,500 Base ATK · Backline Solo (+100%) · +50% Team ATK Buff',
+          'Skill & Modifiers': '250% Skill Multiplier · Critical Hit (150% DMG) · Lethal Attack (+30%)',
+          'Target Defense': '2,400 Enemy DEF · 30% Defense Shred (Ignore DEF Off)'
+        },
+        calculation: 'Effective ATK equals 5,500 × 2.00 × 1.50 = 16,500, and multiplying by 250% produces 41,250 raw skill damage. Shredding 30% off 2,400 DEF leaves 1,680 Effective DEF, giving a defense factor of 1000 / (1000 + 1680) = 0.3731 (63% mitigated), or 15,392 non-crit damage. Applying 150% Crit and 1.30× Lethal outputs round(41,250 × (1000 / 2680) × 1.50 × 1.30) = 30,014 final damage.',
+        result: '30,014 Final Burst Damage · 15,392 Non-Crit · 63% Defense Mitigation',
+        takeaway: 'Stacking backline formation ATK with Defense Shred multiplies damage cleanly even against 2,400-DEF endgame bosses.'
+      }
+    ];
+  }
+
+  if (slug === 'sk-gear-manager') {
+    return [
+      {
+        title: 'Evaluating a +10 Mythic Dragon Slayer Weapon With 4 Offensive Substats',
+        scenario: 'Scoring a Weapon Slot 1 Mythic Dragon Slayer piece refined to +10 with Crit Rate, Lethal, ATK %, and Speed.',
+        inputValues: {
+          'Slot, Grade & Set': 'Weapon Slot 1 · Mythic · Dragon Slayer (+10 Refinement)',
+          'Four Substats': 'Crit Rate 5.5%, Lethal 5.2%, Attack 7.2%, Speed 4'
+        },
+        calculation: 'Because all four rolls match Weapon offensive priorities, each scores 25 × (Value / 6.0): 22.92 + 21.67 + 30.00 + 16.67 = 91.25. Multiplying by the Mythic 1.2× grade factor gives 109.5, capped at 100 / 100 (LOCK GEAR: GOD-ROLL PIECE), while salvage value equals floor(95,000 × (1 + 10 × 0.15)) = 237,500 Gold.',
+        result: '100 / 100 Score · LOCK GEAR: GOD-ROLL PIECE · 237,500 Gold Salvage',
+        takeaway: 'Keep and push four-stat offensive Mythic weapons to +15 rather than dismantling them for gold.'
+      }
+    ];
+  }
+
+  if (slug === 'sk-team-builder') {
+    return [
+      {
+        title: 'Balanced 5-Slot Raid & Arena Lineup (POS 1 to POS 5)',
+        scenario: 'Filling all five squad positions with frontline protection, healing sustain, and backline offensive buffers.',
+        inputValues: {
+          'POS 1 & POS 2 (Front)': 'Rudy (Defense · Light) + Evan (Defense · Light)',
+          'POS 3 (Support)': 'Karin (Support · Light)',
+          'POS 4 & POS 5 (Back)': 'Eileene (Universal · Fire) + Dellons (Offense · Dark)'
+        },
+        calculation: 'Assigning Rudy and Evan in POS 1–2 establishes dual frontline Defense mitigation, Karin in POS 3 secures team healing and revives, and pairing Eileene with Dellons in POS 4–5 stacks Fire/Dark offensive pressure across all five squad slots without leaving backline carries exposed.',
+        result: '5/5 Slots Filled · 2 Defense + 1 Support + 1 Universal + 1 Offense',
+        takeaway: 'Keep at least one Defense anchor and Karin’s Support revive active before doubling up on squishy Offense heroes.'
+      }
+    ];
+  }
+
+  if (slug === 'sk-ruby-calc') {
+    return [
+      {
+        title: '30-Day 100-Pity Reserve Plan at Master Arena + Monthly Pass',
+        scenario: 'Checking how fast a 4,000-ruby balance reaches 100 guaranteed banner pulls (10,000 rubies) while farming 10 Lv 30 fodders and 2 key refills daily.',
+        inputValues: {
+          'Starting Balance & Tier': '4,000 Rubies · Master Arena (900/wk) · 400 Guild Raid/wk',
+          'Daily Routine': '10 Lv 30 Fodders (+20/day) · 2 Key Refills (−100/day) · Monthly Pass (+100/day)'
+        },
+        calculation: 'Net daily earnings equal 60 (missions) + 20 (fodder) + 100 (pass) − 100 (key refills) = +80 Rubies/day, while weekly rewards total 900 + 400 + 300 = +1,600 Rubies/week (~309 Rubies/day combined). Over 30 days, projected savings reach floor(4,000 + (80 × 30) + (1,600 × 30 / 7)) = 13,257 Rubies (132 pulls), bridging the 6,000-ruby deficit to 100 pity in ceil(6,000 / (80 + 1600 / 7)) = 20 days.',
+        result: '13,257 Rubies in 30 Days (132 Pulls) · Reaches 10,000-Ruby Pity in 20 Days',
+        takeaway: 'Running 2 daily key refills remains sustainable once Master Arena, Monthly Pass, and daily Lv 30 fodder leveling are active.'
+      }
+    ];
+  }
+
+  if (slug === 'sk-shop-optimizer') {
+    return [
+      {
+        title: 'Benchmarking the $9.99 Newcomer Adventure Pass Against Raw Rubies',
+        scenario: 'Converting tickets, keys, gold, and reforge stones into ruby equivalents to test whether the $9.99 pass beats raw ruby top-ups.',
+        inputValues: {
+          'Pack Price & Rubies': '$9.99 USD · 1,200 Direct Rubies · 10 Summon Tickets',
+          'Bonus Materials': '500 Adventure Keys · 3M Gold · 10 Reforge Stones'
+        },
+        calculation: 'Summing ruby equivalents gives 1,200 (direct) + (10 × 100 = 1,000 tickets) + (500 × 0.5 = 250 keys) + (3 × 120 = 360 gold) + (10 × 25 = 250 stones) = 3,060 Rubies ($30.60 baseline value at $1.00 / 100 rubies). Dividing $30.60 / $9.99 × 100 yields 306% Value (GOD TIER) at $9.99 / 22 summons = $0.45 per pull.',
+        result: '3,060 Ruby Value ($30.60) · 306% Efficiency (GOD TIER) · $0.45 / Summon',
+        takeaway: 'Multi-resource growth passes deliver over triple the efficiency of raw $49.99 ruby packs when you use all included keys and stones.'
+      }
+    ];
+  }
+
+  if (slug === 'sk-gacha-planner') {
+    return [
+      {
+        title: '5,000 Rubies + 15 Tickets Starting at 30 Pity on a 1.0% Banner',
+        scenario: 'Checking whether your current stash covers the 100-pull hard pity ceiling or how much extra ruby budget is still missing.',
+        inputValues: {
+          'Pity & Rate': '30 / 100 Current Pity · 1.0% Featured Rate-Up',
+          'Inventory': '5,000 Rubies (50 Pulls) + 15 Summon Tickets'
+        },
+        calculation: 'Total inventory gives 50 + 15 = 65 pulls, against 100 − 30 = 70 pulls left to hard pity—leaving a 5-pull shortfall equal to (70 − 15) × 100 = 5,500 Rubies needed after spending your 15 tickets (or 500 extra rubies beyond your 5,000 held). Naturally hitting 1.0% across 65 pulls scores round((1 − 0.99^65) × 100) = 48% unassisted odds.',
+        result: '65 / 70 Pulls Covered · 48% Natural Odds · 500 Extra Rubies to Guarantee',
+        takeaway: 'Farm just 500 more rubies before pulling so your 70th summon locks in the 100-pity guarantee regardless of RNG.'
+      }
+    ];
+  }
+
+  if (slug === 'starfield-ship-builder-calculator') {
+    return [
+      {
+        title: 'Pre-Flight Validation on a Class B Interceptor & Smuggler Build',
+        scenario: 'Checking mass, mobility, grav jump range, power balance, and landing gear rules on a balanced Class B vessel.',
+        inputValues: {
+          'Class & Power': 'Class B · 34 Reactor + Aneutronic Fusion R4 (+5) = 39 Power · Weapons 10/8/3',
+          'Engines & Cargo': '4× Class B Tier-2 Engines · 2× 750 Cargo + 1× Shielded Cargo (Payloads R2 +20%) · 7 Gears',
+          'Defense & Jump': 'Tier 3 Shield (1,150 HP) · 36 Grav Thrust · Astrodynamics R0'
+        },
+        calculation: 'Total module mass sums cockpit (80) + 3 habs (135) + reactor (85) + 4 engines (380) + cargo (335) + shield (90) + grav drive (72) + weapons (52.5) + 7 gears (105) = 1,335 Mass. Mobility solves clamp(0..100, round((12,600 / 1,335) × 11.9 − 47.5)) = 65; cargo reaches round((1,500 + 160) × 1.2) = 1,992 kg (160 shielded); jump reaches ((682.911 × 36^3) / 1,335)^(1/3) = 28.8 LY; gear thrust ceil(1,335 / 200) = 7/7 passes; power 39/39 passes.',
+        result: '1,335 Mass · 65 Mobility · 1,992 Cargo · 28.8 LY Jump · 7/7 Gears · 39/39 Power (~483,750 Cr)',
+        takeaway: 'Keep 7 landing gears on a 1,335-mass hull and trim W2 weapon pips so reactor power balances without red pre-flight warnings.'
+      }
+    ];
+  }
+
+  if (slug === 'starfield-outpost-supply-planner') {
+    return [
+      {
+        title: 'Bessel III-b Central Hub Fuel, Power & Link Cap Balance',
+        scenario: 'Evaluating Helium-3 balance, power demand, and link limits for one Inter-System fuel route plus two Intra-System resource links.',
+        inputValues: {
+          'Active Routes (3)': '1 Inter-System (Andraphon He-3 → Bessel) + 2 Intra-System (Bessel & Alpha Centauri)',
+          'Base Output & Skill': '180 He-3/hr Extractor Rate · Outpost Management Rank 3 (6-Link Cap)'
+        },
+        calculation: 'One Inter-System Cargo Link draws 20 power and burns ~75 He-3/hr, while two Intra-System links draw 2 × 5 = 10 power and 0 He-3. Net fuel leaves 180 − 75 = +105 He-3/hr surplus, total link power equals 30 units, hourly throughput totals (120 + 250 + 180) × 60 = 33,000 Mass/hr, and 3/6 links fit inside Rank 3 cap.',
+        result: '+105 He-3/hr Fuel Surplus · 30 Power Draw · 3/6 Link Cap · 33,000 Mass/hr',
+        takeaway: 'Adding a second Inter-System link brings demand to 150 He-3/hr, whereas a third pushes to 225/hr and stalls without another extractor.'
+      }
+    ];
+  }
+
+  if (slug === 'starfield-skill-tree-allocator') {
+    return [
+      {
+        title: 'Level 20 Tech Master + Combat Expert Tier-Gate Unlock Plan',
+        scenario: 'Mapping 20 skill points across Tech and Combat to clear the 12-point Master gate in Tech and 8-point Expert gate in Combat.',
+        inputValues: {
+          'Character Level': 'Level 20 (20 Skill Points)',
+          'Tech (12 Pts)': 'Boost Pack R4 + Piloting R4 + Security R4',
+          'Combat (8 Pts)': 'Ballistics R4 + Rifle Certification R4'
+        },
+        calculation: 'Allocating 4 + 4 + 4 = 12 points across Novice Tech skills satisfies Tier 2 Advanced (4 pts), Tier 3 Expert (8 pts), and Tier 4 Master (12 pts), unlocking Aneutronic Fusion for immediate investment at Level 21. Simultaneously, 4 points in Ballistics unlocks Advanced Rifle Certification, bringing Combat to 8 points and opening Expert Sniper Certification.',
+        result: '20/20 Points Allocated · Tech Master Tier (12/12) & Combat Expert Tier (8/8) Unlocked',
+        takeaway: 'Finish Novice and Advanced core ranks first so Master skills like Aneutronic Fusion and Starship Design unlock cleanly without wasted filler.'
+      }
+    ];
+  }
+
+  if (slug === 'starfield-planet-survey-checklist') {
+    return [
+      {
+        title: 'Jemison Mid-Survey Tracking & Vladimir Sall 2× Payout Estimate',
+        scenario: 'Tracking remaining fauna, flora, and trait scans on Jemison while pricing the completed Survey Slate with Commerce Rank 3.',
+        inputValues: {
+          'Planet & Commerce': 'Jemison (Alpha Centauri · 9,200 Base) · Commerce Rank 3 (+20%)',
+          'Checklist Scans': '6/9 Fauna · 5/8 Flora · 5/5 Minerals · 2/3 Traits'
+        },
+        calculation: 'Combined survey targets total 9 + 8 + 5 + 3 = 25 entries, with 6 + 5 + 5 + 2 = 18 scanned -> round((18 / 25) × 100) = 72% completion (including coastal ocean fauna). At 100%, Commerce Rank 3 pays round(9,200 × 1.20) = 11,040 Credits at Trade Authority and 11,040 × 2.0 = 22,080 Credits from Vladimir Sall.',
+        result: '72% Scanned (18/25) · 22,080 Cr Vladimir Payout vs 11,040 Cr Trade Authority',
+        takeaway: 'If Jemison land biomes read 100% while Fauna sits below 9/9, land at Coniferous Forest (Coast) to scan aquatic creatures offshore.'
+      }
+    ];
+  }
+
+  if (slug === 'starfield-weapon-mod-calculator') {
+    return [
+      {
+        title: 'Advanced Suppressed Va’ruun Inflictor Sneak Burst vs 250 Armor',
+        scenario: 'Simulating nominal damage, armor penetration, and 4.80× ranged sneak output for a modded Advanced Va’ruun Inflictor.',
+        inputValues: {
+          'Weapon & Mods': 'Advanced Va’ruun Inflictor (151 Base · 2.2×) · Semi (+20%) · High Powered (+15%) · Long Barrel (+5%) · Suppressor',
+          'Skills & Target': 'Rifle & Particle R4 (+60%) · AP R4 (50%) + AP Ammo (15%) · Stealth R4 + Concealment R4 vs 250 Armor'
+        },
+        calculation: 'Nominal single-shot damage equals round(151 × 2.2 × 1.20 × 1.15 × 1.05 × 1.60) = 770 DMG. Target armor drops to 250 × (1 − 0.50) × (1 − 0.15) = 106.25 Effective Armor -> 11% DR (688 mitigated normal hit). Concealment R4 (4.0×) × Stealth R4 suppressed (+20%) yields 4.80× ranged sneak multiplier -> round(688 × 4.80) = 3,302 Sneak DMG (573 burst DPS).',
+        result: '3,302 Sneak DMG (4.80×) · 688 Normal Hit · 11% Armor DR · 573 Burst DPS',
+        takeaway: 'Suppressed Particle rifles reach the full 4.80× ranged sneak ceiling while Armor Penetration R4 plus AP rounds cut 250 armor down to 106.'
+      }
+    ];
+  }
+
+  if (slug === 'starfield-crew-buff-calculator') {
+    return [
+      {
+        title: '4-Officer Constellation Fleet Crew Under Non-Stacking Skill Rules',
+        scenario: 'Assigning Sam Coe, Vasco, Omari Hassan, and Barrett on a Ship Command Rank 3 (6-slot) ship to see which buffs stack vs override.',
+        inputValues: {
+          'Capacity & Roster': 'Ship Command Rank 3 (6 Max Crew) · 4 Officers Assigned',
+          'Officers': 'Sam Coe + Vasco + Omari Hassan + Barrett'
+        },
+        calculation: 'Vasco provides +1 Reactor Power and +5% EM Damage, Sam Coe provides +1 Free Engine Pip, +30% Top Speed, and +10% Cargo, and Barrett adds +15% Particle Damage and +20% Repair Speed. Because Omari Hassan’s Shield Systems Rank 3 (+20% Capacity + 1 Free Shield Pip) outranks Vasco’s Rank 2 (+20% Capacity), non-stacking rules grant Omari’s full bonus without double-counting Vasco’s shield percentage.',
+        result: '4/6 Crew · +1 Reactor · +1 Engine · +1 Shield Pips · +30% Speed · +20% Shields · +15% Particle',
+        takeaway: 'Pair Vasco, Sam Coe, Omari Hassan, and Barrett before adding Andreja or Sarah Morgan so your first four slots lock in all three free power pips.'
+      }
+    ];
+  }
+
+  if (slug === 'type-soul-stat-planner') {
+    return [
+      {
+        title: 'Elite Grade 40 Kendo / 20 Speed Primary Master Build & Lockout Check',
+        scenario: 'Allocating the maximum 60-point Elite Grade budget into a classic Kendo Slayer split while testing the 40-point Master Lockout rule.',
+        inputValues: {
+          'Rank & Total Cap': 'Elite Grade (60 Max Skill Points)',
+          'Tree Allocations': 'Kendo: 40 · Speed: 20 · Hakuda: 0 · Kido: 0 · Medic: 0'
+        },
+        calculation: 'Total allocated points equal 40 + 20 = 60 / 60 PTS (0 remaining). Crossing 40 in Kendo unlocks Tier-1 Flowing Slash (10), Tier-2 Vertical Slash / Scythe Stance (25), and Tier-3 Suiju / Master Kendo (40) while triggering Primary Master Path lockout against 40+ skills in the other four trees; 20 Speed unlocks Quick Step (10 PTS).',
+        result: '60 / 60 PTS Allocated · Primary Master Kendo Locked · 40+ Kendo + 10+ Speed Unlocks',
+        takeaway: 'Push Kendo to 40 and Speed to 20 at Elite Grade for Master blade scaling, or split 30/30 if you want dual Tier-2 tools without Master lockouts.'
+      }
+    ];
+  }
+
+  if (slug === 'type-soul-grade-calculator') {
+    return [
+      {
+        title: 'Grade 3 Soul Reaper Roadmap to 60-Point Elite Grade',
+        scenario: 'Checking remaining Grips, Division Duties, Raid Wins, and Mission runs for a Grade 3 Shinigami pushing to Elite Grade.',
+        inputValues: {
+          'Race & Rank Span': 'Soul Reaper (Shinigami) · Grade 3 ➔ Elite Grade (12,000 EXP Target)',
+          'Completed Records': '10 Player Grips · 20 Division Duties · 2 Faction Raid Wins · 15 Board Missions'
+        },
+        calculation: 'Elite Grade requires 65 Grips, 100 Duties, 10 Raid Wins, and ceil(12,000 / 80) = 150 Board Missions (325 total tasks). Your completed totals sum 10 + 20 + 2 + 15 = 47, yielding round((47 / 325) × 100) = 14% overall progress with 55 Grips, 80 Duties, 8 Raid Wins, and ~135 Board Missions left.',
+        result: '14% Progress Complete · 55 Grips, 80 Duties, 8 Raids & ~135 Missions Remaining',
+        takeaway: 'Pair Karakura Town Raid victories with player grips so two promotion bottlenecks drop at the same time.'
+      }
+    ];
+  }
+
+  if (slug === 'type-soul-evolution-tracker') {
+    return [
+      {
+        title: 'Shinigami Bankai Three-Stage Progress Check',
+        scenario: 'Tracking partial Stage 1 world boss kills, Stage 2 PvP wins, and Stage 3 Spirit Boss readiness along the Bankai path.',
+        inputValues: {
+          'Path & Stage 1': 'Bankai (Soul Reaper) · 4/7 Bawabawa Kills · 35/50 Division Duties',
+          'Stage 2 & Stage 3': '14/26 Grips · 8/13 Raids · 3/7 Clan Wars · 12/26 Ranked · 0/1 Parry · 0/1 Boss'
+        },
+        calculation: 'Summing capped task progress across all listed Bankai steps gives 4 + 35 + 14 + 8 + 3 + 12 + 0 + 0 = 76 out of 131 listed task units, yielding round((76 / 131) × 100) = 58% completion (in-game, finishing just 3 more Bawabawa, 15 Duties, 12 Grips, 5 Raids, the Parry sequence, and the Stage 3 Boss finishes Bankai).',
+        result: '58% Tracker Completion · 5 More Raid Wins + 12 Grips Left on Raid Option A',
+        takeaway: 'Pick one Stage 2 PvP lane—13 Faction Raids, 7 Clan Wars, or 26 1v1 Ranked Wins—rather than grinding all three simultaneously.'
+      }
+    ];
+  }
+
+  if (slug === 'type-soul-raid-drop-checker') {
+    return [
+      {
+        title: '100-Chest Binomial Odds for True Hogyoku & Hogyoku Fragments',
+        scenario: 'Evaluating realistic Mythical and Legendary drop probabilities across a 100-chest Karakura Town or Clan War farm.',
+        inputValues: {
+          'Budget & Pool': '100 Raid Chests Opened · Karakura Town / Clan War Pool',
+          'Target Item Rates': 'True Hogyoku (0.1%) · Formless Manual (0.2%) · Hogyoku Fragment (0.5%) · Powered Shard (15%)'
+        },
+        calculation: 'Using cumulative binomial math 1 − (1 − p)^100, opening 100 chests produces 1 − 0.999^100 = 9.52% chance for True Hogyoku or Skill Box, 1 − 0.998^100 = 18.14% for Formless Manual, 1 − 0.995^100 = 39.42% for Hogyoku Fragment, and 100% for Powered Shard; reaching a 50% coin-flip on True Hogyoku takes round(ln(0.5) / ln(0.999)) = 693 chests.',
+        result: '9.52% True Hogyoku · 39.42% Hogyoku Fragment · 693 Chests for 50% Hogyoku Milestone',
+        takeaway: 'Run double-chest Clan Wars whenever chasing 0.1% drops so your chest volume reaches high probabilities twice as fast.'
+      }
+    ];
+  }
+
+  if (slug === 'type-soul-clan-buff-simulator') {
+    return [
+      {
+        title: '200 Mythical Reroll Odds vs 50-Spin Legendary Backup Check',
+        scenario: 'Comparing expected spin budgets to hit a 0.5% Mythical clan like Yamamoto or Zaraki versus settling on a 3.0% Legendary clan.',
+        inputValues: {
+          'Drop Rates': '0.5% Mythical (Yamamoto/Zaraki/Kurosaki) · 3.0% Legendary (Shihoin/Kuchiki/Unohana)',
+          'Reroll Budgets': '200 Rerolls (Mythical Mean) vs 50 Rerolls (Starter Stash)'
+        },
+        calculation: 'At 0.5% per roll, average spins equal 1 / 0.005 = 200, yet spinning 200 times yields only 1 − 0.995^200 = 63.3% odds of seeing any Mythical (Yamamoto: +20 HP, +20 Reiatsu, +10 Posture). Meanwhile, 50 rerolls at 3.0% Legendary odds give 1 − 0.97^50 = 78.2% odds of securing a clan like Shihoin (+15% Speed, 3rd Flash Step).',
+        result: '200 Avg Mythical Spins (63.3% Actual Odds at 200) · 78.2% Legendary Chance in 50 Spins',
+        takeaway: 'Lock in a strong Legendary clan like Shihoin or Unohana if you hold fewer than 150 rerolls instead of risking Common tier.'
+      }
+    ];
+  }
+
+  if (slug === 'type-soul-combo-gauge') {
+    return [
+      {
+        title: 'Three-Skill True Hitstun Kendo Guard Break Chain',
+        scenario: 'Testing whether the default Mortal Slash into Flowing Water into Split Gate string guarantees both True Hitstun and a 100-Posture Guard Break.',
+        inputValues: {
+          '3-Move Chain': '1. Mortal Slash (Kendo) ➔ 2. Flowing Water (Kendo) ➔ 3. Split Gate (Kendo)',
+          'Move Stats': '(45/30/15) + (60/35/20) + (75/50/25) [DMG / Posture / Reiatsu] · All True Stun'
+        },
+        calculation: 'Summing across the three skills outputs 45 + 60 + 75 = 180 HP DMG, 30 + 35 + 50 = 115 / 100 Posture Damage (crossing the 100-point Guard Break threshold), and 15 + 20 + 25 = 60 Reiatsu cost. Because every move flags True Stun (no escape roll frames), the string earns S+ (Guaranteed Guard Break).',
+        result: '180 HP DMG · 115 / 100 Posture (GUARD BREAK!) · 60 Reiatsu · S+ True Combo',
+        takeaway: 'Keep non-true-stun moves like Vertical Down out of core openers if you want S+ unrollable guard-break confirmation.'
+      }
+    ];
+  }
+
+  if (slug === 'zzz-drive-disc-optimizer') {
+    return [
+      {
+        title: 'Lv 60 Chaos Jazz + Freedom Blues Burn & Disorder Benchmark',
+        scenario: 'Evaluating a Fire Anomaly agent wearing 4-Pc Chaos Jazz and 2-Pc Freedom Blues against a neutral Lv 60 target (794 DEF).',
+        inputValues: {
+          'Sets & Reaction': '4-Pc Chaos Jazz + 2-Pc Freedom Blues · Burn (Fire, 1,000% ATK across 20 ticks)',
+          'Agent Stats': '850 Base ATK · +70% ATK · 24% PEN Ratio · 360 AP · +30% AM · +45% DMG Bonus'
+        },
+        calculation: 'Final ATK equals round(850 × 1.70) = 1,445, while 24% PEN lowers 794 target DEF to 603.44 -> DEF factor 794 / (794 + 603.44) = 56.8%. Multiplying 1,445 × 10.00 × (1 + 3.60) × 2.025 × 1.45 × 0.5682 yields ~110,893 full Burn damage and ~105,349 Disorder detonation (950% MV), earning SS (84/100).',
+        result: '1,445 ATK · 56.8% DEF Mult · ~110,893 Burn · ~105,349 Disorder · SS (84/100)',
+        takeaway: 'Detonating Burn early with an Electric Shock or Physical Assault cashes out ~105K Disorder burst without waiting 10 full seconds.'
+      }
+    ];
+  }
+
+  if (slug === 'zzz-polychrome-pity-calculator') {
+    return [
+      {
+        title: 'Exclusive Agent 16-Day Savings & Exact Markov Win Probability',
+        scenario: 'Checking pull odds on an Exclusive 50/50 banner from 30 pity across a 16-day patch window with Inter-Knot Membership and 1 Shiyu reset.',
+        inputValues: {
+          'Pity & Savings': '30 / 90 Agent Pity (50/50) · 5,400 Polychromes · 10 Encrypted Master Tapes',
+          '16-Day Income': 'Errands (+960) + Membership (+1,440) + 1 Shiyu (+720) + 2 Hollow Weekly (+320) + Events (+1,200)'
+        },
+        calculation: 'Total projected Polychromes sum 5,400 + 960 + 1,440 + 720 + 320 + 1,200 = 10,040, giving 10 + floor(10,040 / 160) = 72 total pulls against 180 − 30 = 150 worst-case pulls (78-pull / 12,480-Polychrome hard-pity gap). Stepping the exact Markov pity DP solver yields a 58.2% chance to secure the featured M0 Agent.',
+        result: '72 Projected Pulls (10,040 Poly Eqv.) · 58.2% Modeled Chance · 12,480 Poly Hard-Pity Deficit',
+        takeaway: 'Although 72 pulls push past the ~74 soft-pity threshold (total pity 102), you are still in 50/50 territory unless you save extra reserves.'
+      }
+    ];
+  }
+
+  if (slug === 'zzz-daze-stun-calculator') {
+    return [
+      {
+        title: 'Lv 60 Qingyi EX Special Daze & 230% Stun Multiplier Output',
+        scenario: 'Measuring casts required for Qingyi with Partition 6 Impact (+18%), 2-Pc Shockstar (+6%), and an +18% Impact W-Engine to stun a 3,200-Daze Boss.',
+        inputValues: {
+          'Agent & Impact Gear': 'Qingyi (136 Base Impact) · Disc 6 (+18%) · 2-Pc Shockstar (+6%) · W-Engine (+18%)',
+          'Skill & Stacks': 'EX Special (520% Daze MV) · 20 Subjugation Stacks · Boss Gauge (~3,200 Daze, 0% RES)'
+        },
+        calculation: 'Total Impact% (+42%) raises Effective Impact to round(136 × 1.42) = 193. Because 4-pc Shockstar (+20% Daze) does NOT apply to EX Specials, one EX cast inflicts round(193 × 5.20 × 1.00) = 1,004 Daze, breaking a 3,200 Boss gauge in ceil(3,200 / 1,004) = 4 casts while 20 Subjugation stacks lift Stun DMG Multiplier to 150% + 80% = 230% (2.30×).',
+        result: '193 Effective Impact · 1,004 Daze / EX Cast (~4 Casts to Stun) · 230% Stun Multiplier',
+        takeaway: 'Switch to Basic / Dash / Counter mode to verify how 4-piece Shockstar adds +20% Daze onto Qingyi’s Enchanted Blossom combos (880 Daze at 380% MV).'
+      }
+    ];
+  }
+
+  if (slug === 'zzz-bangboo-synergy-selector') {
+    return [
+      {
+        title: 'Activating Sharkboo on Ellen Joe, Von Lycaon & Soukaku',
+        scenario: 'Verifying attribute and faction counts for a classic Ice carry squad paired with S-Rank Sharkboo.',
+        inputValues: {
+          'Squad Lineup': 'Ellen Joe (Victoria · Ice) + Von Lycaon (Victoria · Ice) + Soukaku (Section 6 · Ice)',
+          'Selected Bangboo': 'Sharkboo (S-Rank · Ice · Requires 2+ Ice Agents)'
+        },
+        calculation: 'Counting attributes across the three slots yields 3 Ice Agents (Ellen, Lycaon, Soukaku) vs the required 2 Ice threshold, flagging Sharkboo’s Additional Ability as ACTIVE (+100% Bangboo Chain Attack Ice Anomaly Buildup). Simultaneously, Ellen + Lycaon satisfy 2 / 2 Victoria Housekeeping if you swap to Butler (+20% Energy).',
+        result: 'ACTIVE · 3 / 2 Ice Agents · +100% Chain Attack Ice Anomaly Buildup Unlocked',
+        takeaway: 'If your team swaps Soukaku for Nicole, Ellen + Lycaon still preserve 2 / 2 Ice for Sharkboo AND 2 / 2 Victoria Housekeeping for Butler.'
+      }
+    ];
+  }
+
+  if (slug === 'zzz-inter-knot-battery-planner') {
+    return [
+      {
+        title: 'Level 38 to Level 50 Progression Timeline With 8 Ether Batteries',
+        scenario: 'Projecting farming days and Routine Cleanup runs from Inter-Knot Lv 38 up to Lv 50 using daily Coff Cafe stamina.',
+        inputValues: {
+          'Level Span': 'Inter-Knot Lv 38 (118,900 EXP) ➔ Lv 50 (272,000 EXP)',
+          'Reserves & Pace': '180 Current Charge + 8 Ether Batteries (480 Charge) · Coff Cafe On (3,600 EXP/day)'
+        },
+        calculation: 'Target EXP gap equals 272,000 − 118,900 = 153,100 EXP. Available reserves hold 180 + (8 × 60) = 660 Charge = 6,600 EXP, leaving 146,500 EXP. Dividing by 3,600 EXP/day (2,400 natural + 600 Coff Cafe + 600 Errands) equals 40.7 days and yields 216 Routine Cleanup runs (60 Charge each).',
+        result: '~153,100 EXP Needed · ~40.7 Days · 216 Routine Cleanup Runs Before Lv 50',
+        takeaway: 'Wait until crossing Level 45–50 before burning your 8 Ether Batteries so every extra 60-charge clear yields top-tier S-Rank Drive Discs.'
+      }
+    ];
+  }
+
+  if (slug === 'zzz-w-engine-comparison-tool') {
+    return [
+      {
+        title: 'Deep Sea Visitor (R1) vs F2P Craftable Starlight Engine (R5)',
+        scenario: 'Comparing Ellen’s S-Rank Signature at R1 against an Overclock 5 Starlight Engine at Level 60.',
+        inputValues: {
+          'Engine A (R1)': 'Deep Sea Visitor (S-Rank Attack) · 713 Base ATK · 24.0% CRIT Rate · +35% Passive',
+          'Engine B (R5)': 'Starlight Engine (A-Rank Craftable) · 594 Base ATK · 25.0% ATK% · +19.2% Passive'
+        },
+        calculation: 'Power Index multiplies Level 60 Base ATK by (1 + Passive%): Deep Sea Visitor R1 scores round(713 × 1.35) = 963, while Starlight Engine R5 scores round(594 × 1.192) = 708. Dividing (963 − 708) / 708 × 100 yields a +36.0% effective index lead for Deep Sea Visitor R1.',
+        result: '+36.0% Deep Sea Visitor R1 Advantage (963 vs 708 Effective Power Index)',
+        takeaway: 'Starlight Engine R5 gives zero-Polychrome Attack coverage, whereas Deep Sea Visitor’s higher 713 Base ATK and 24% CRIT Rate shine on dedicated hypercarries.'
+      }
+    ];
+  }
+
+  if (slug === 'cm-village-calculator') {
+    return [
+      {
+        title: 'Village 100 (Royal Monkey) with -20% Village Mania Discount',
+        scenario: 'Saving enough coins to finish Village 100 in a single sitting during a 20% Village Mania discount.',
+        inputValues: {
+          'Target Village': 'Level 100 (Royal Monkey · Anchored Point)',
+          'Event Discount': '20% Village Mania (-20%)'
+        },
+        calculation: 'Verified Village 100 base total = 2,800,000,000 (2.80 Billion) coins; average per upgrade (1/25) = 2,800,000,000 / 25 = 112.00 Million; Next village (Lvl 101) log-interpolated between 2.8B and 23.8B = 2.92 Billion; Discounted build = round(2,800,000,000 × (1 − 0.20)) = 2.24 Billion coins.',
+        result: '2.24 Billion Discounted (2.80B Base · 112.00M Avg/Upgrade)',
+        takeaway: 'Waiting for a 20% discount saves 560 Million coins on Royal Monkey alone and prevents partial-build raid losses.'
+      }
+    ];
+  }
+
+  if (slug === 'cm-free-spin-links') {
+    return [
+      {
+        title: 'Daily 4-Source Official Claim Routine (Facebook, IG, X & In-Game)',
+        scenario: 'Checking Moon Active’s verified social accounts and in-game menu during a normal daily spin cycle.',
+        inputValues: {
+          'Official Socials Checked': 'Facebook (@coinmaster) + Instagram (@coinmasterofficial) + X (@CoinMasterGame)',
+          'In-Game Claim': 'Daily Calendar & Friend Gifts · 25 spins per social post'
+        },
+        calculation: 'Redeeming one 25-spin post across each of the three social channels (3 × 25 = 75 spins) plus a 25-spin in-game gift raises Sources Checked to 4 / 5 and yields 100 spins safely within the 48–72 hour link validity window.',
+        result: 'Sources Checked: 4 / 5 · 100 Free Spins Claimed',
+        takeaway: 'Check off each official Moon Active source after claiming on your Coin Master device so no daily 48–72 hour reward expires.'
+      }
+    ];
+  }
+
+  if (slug === 'cm-card-tracker') {
+    return [
+      {
+        title: 'Tracking #2 Statues Set Progress (6 of 9 Cards Owned)',
+        scenario: 'Logging collected Statues cards locally to see how many missing stickers remain before the next Set Blast.',
+        inputValues: {
+          'Card Set': '#2 · Statues (9 total cards)',
+          'Collected Cards': '6 owned (Sultan, Caveman Joe, Golden Emperor, Troy, Kangaroo, Walrus King)'
+        },
+        calculation: 'Set progress = round((6 / 9) × 100) = 67%; Missing slots = 9 − 6 = 3 cards (Neptune, Funky Totem, Water Girl); Global album total reads 6 / 558 cards owned and 0 / 62 sets done.',
+        result: '67% Complete (6 / 9 Cards Owned · 3 Missing)',
+        takeaway: 'Use the Incomplete filter and search bar to target your last 3 missing Statues cards for friend trades or Set Blast turn-ins.'
+      }
+    ];
+  }
+
+  if (slug === 'cm-event-planner') {
+    return [
+      {
+        title: 'Raid Madness Spin ROI + 50% Village Mania Build Pairing',
+        scenario: 'Pairing Lv 100 Foxy during Raid Madness for a 1,000-spin milestone and holding 10.00 Billion coins for -50% Village Mania.',
+        inputValues: {
+          'Raid Madness Milestone': '1,000 Reward Spins earned using 800 Spins Spent (x10+ multiplier + Foxy)',
+          'Village Coin Reserve': '10.00 Billion Base Cost during -50% Village Mania'
+        },
+        calculation: 'Spin ROI = (1,000 / 800) × 100 = 125% (+200 net spins gained); Building only under -50% Village Mania cuts the 10.00 Billion upgrade cost by 5.00 Billion coins.',
+        result: '125% Spin ROI (+200 Net Spins) · 5.00 Billion Coins Saved',
+        takeaway: 'Spinning only when Raid Madness or Attack Madness aligns with Foxy/Tiger and spending coins solely under Village Mania compounds progress.'
+      }
+    ];
+  }
+
+  if (slug === 'cm-pet-timer') {
+    return [
+      {
+        title: 'Level 100 Foxy Fed with Full 4-Hour Pet Treat',
+        scenario: 'Activating default Lv 100 Foxy with a Pet Treat right before a high-multiplier Raid Madness session.',
+        inputValues: {
+          'Selected Pet': 'Foxy (Master of Raids · Lv 100 / 400)',
+          'Activation': 'Pet Treat (Full 4 Hours · Daily Free READY)'
+        },
+        calculation: 'At Lv 100 anchor, Foxy grants +100% Raid Bonus (10,000,000 base raid × (1 + 1.00) = 20,000,000 coins). Food reservoir starts at 04:00:00 (100% · 240 mins) while the 24h Daily Free cooldown stays READY.',
+        result: '+100% Raid Bonus · 04:00:00 Active Buff (240 mins) · 20M Raid Payout',
+        takeaway: 'Hold 4-hour Pet Treats for 50+ spin bursts during Raid Madness and save the 15-minute Daily Free button for quick bonus windows.'
+      }
+    ];
+  }
+
+  if (slug === 'nightingale-realm-card-crafting-matrix') {
+    return [
+      {
+        title: 'Default Forest + Antiquarian Portal Pair on Balanced Difficulty',
+        scenario: 'Crafting 1 complete Forest + Antiquarian portal pair at an Enchanter’s Focus with Biome Card inclusion checked.',
+        inputValues: {
+          'Cards & Mode': 'Forest Biome Card + Antiquarian Card · Balanced',
+          'Batch Options': '1x Batch · Include Biome Card Checked'
+        },
+        calculation: 'Forest Biome Card (1 Paper, 1 Ink, 25 Dust) + Antiquarian Card (1 Paper, 1 Ink, 25 Dust) × 1 = 2 Paper, 2 Ink, and 50 Essence Dust, targeting Balanced GS 20+ for T2 Essence (Green) drops.',
+        result: '2× Paper · 2× Ink · 50 Essence Dust · Rec. GS 20+ (T2 Green)',
+        takeaway: 'Pre-craft Paper at your Saw Table and Ink at the Mortar Station in batches before farming T2 Antiquarian ruins.'
+      }
+    ];
+  }
+
+  if (slug === 'nightingale-minor-card-modifier-simulator') {
+    return [
+      {
+        title: 'Comparing Settler Estate Buffs Against Blood Moon Loot Risk',
+        scenario: 'Holding Settler active at your base Realmic Transmuter and previewing Blood Moon before playing a replacement card.',
+        inputValues: {
+          'Active Slot': 'Settler (Crafting · Paper + Ink + Essence Dust)',
+          'Compared Card': 'Blood Moon (Combat · Crimson Sky Haze)'
+        },
+        calculation: 'Playing Blood Moon immediately overwrites Settler’s estate building yield bonus and slower stamina recovery with higher rare enemy drop luck, decreased max HP, and slower health regen—leaving 1 active card until cleansed.',
+        result: 'Single-Slot Overwrite · Blood Red Moonlight · 1P/1I/10D to Cleanse',
+        takeaway: 'Keep Settler active inside your home Abeyance estate and save Blood Moon strictly for wild combat farming realms.'
+      }
+    ];
+  }
+
+  if (slug === 'nightingale-gear-score-tier-calculator') {
+    return [
+      {
+        title: 'Default 8-Slot Midgame Refined/Simple Mix With Main Hand Drawn',
+        scenario: 'Evaluating the default 8-slot setup across Main Hand and 7 Clothing slots to check Provisioner (GS 45+) readiness.',
+        inputValues: {
+          'Main & Outerwear': 'Main Hand 55 (T2/+1/1) · Hat 51 · Gear 55',
+          'Remaining Slots': 'Top 45 · Bottom 45 · Gloves 26 · Shoes 45 · Back 26'
+        },
+        calculation: 'Sum across 8 slots = 55 + 51 + 55 + 45 + 45 + 26 + 45 + 26 = 348. Average = round(348 ÷ 8) = GS 44 (sheathing Main Hand drops the total to 293 ÷ 8 = GS 37).',
+        result: 'GS 44 Equipped (1 GS shy of Provisioner GS 45+) · GS 37 Sheathed',
+        takeaway: 'Upgrading either T1 Gloves or Back to Refined T2 (+19 GS on one slot) lifts the 8-slot average straight past GS 46.'
+      }
+    ];
+  }
+
+  if (slug === 'nightingale-resource-stats-optimizer') {
+    return [
+      {
+        title: 'Max Movement Speed Build Preset Using Fabled Harpy Components',
+        scenario: 'Applying the Max Movement Speed Build preset on a Clothing/Armor Template with four distinct high-tier components.',
+        inputValues: {
+          'Template & Metals': 'Armor Template (60 Base Magick) · Sun Giant Ingot + Grendel Druid Wood',
+          'Hide & Bone': 'Fabled Harpy Hide (+15% Speed) + Fabled Harpy Bone (+10% Speed)'
+        },
+        calculation: 'Magick bonus sums +10% (Sun Giant) + +12% (Grendel Druid) = +22% → round(60 × 1.22) = 73 Magick Power; Speed = 15% + 10% = +25%; Crit = 15% + 12% = +27%; Stamina = +30 + 20 = +50 Stam; Fire Resist = 15%.',
+        result: '+25% Move Speed · 73 Magick (+22%) · +27% Crit · +50 Stam · 15% Fire Res',
+        takeaway: 'Pair Fabled Harpy Hide and Bone instead of duplicating identical hides so both speed and crit modifiers transfer cleanly.'
+      }
+    ];
+  }
+
+  if (slug === 'nightingale-essence-trader-planner') {
+    return [
+      {
+        title: 'Core Workstation Milestone Path + Down-Conversion Estimate',
+        scenario: 'Selecting the 4 default progression workstation/weapon milestones and extracting 100 higher-tier Essence at 25 yield/unit.',
+        inputValues: {
+          'Checked Branches': 'Simple Benches (25 T1) + Refined (180 T2) + Excellent (650 T3) + Ascended Weapons (1,800 T4)',
+          'Down-Conversion': '100 Higher Essence @ 25 Extract Yield/Unit'
+        },
+        calculation: 'Checked branch totals sum separately per tier (~25 T1, ~180 T2, ~650 T3, ~1,800 T4), while inventory down-conversion yields 100 × 25 = 2,500 lower-tier Essence or Dust.',
+        result: '~25 T1 · ~180 T2 · ~650 T3 · ~1,800 T4 · 2,500 Down-Converted Output',
+        takeaway: 'Prioritize Refined and Excellent Upgrade Benches before optional weapon schematics so Gear Score keeps unlocking higher Essence tiers.'
+      }
+    ];
+  }
+
+  if (slug === 'team-generator') {
+    return [
+      {
+        title: 'Example 1: Default 10-Player Roster Balanced into 2 Esports Squads',
+        scenario: 'A scrim organizer balances the default 10-player roster (ratings 5 to 9, sum 68 MMR) into two equal 5v5 competitive teams.',
+        inputValues: { 'Roster Size': '10 Players (Total Skill: 68 MMR, Avg: 6.8)', 'Number of Teams': '2', 'Balancing Mode': 'Skill Balanced' },
+        calculation: 'Players sorted descending [9, 8, 8, 7, 7, 7, 6, 6, 5, 5]. Greedy snake-draft places each player into the team with lowest current MMR. Team A receives 5 players summing to 34 MMR; Team B receives 5 players summing to 34 MMR. MMR difference = 0.',
+        result: 'Team A: 34 MMR · Team B: 34 MMR · Fairness Score: 100%',
+        takeaway: 'Greedy snake-drafting matches cumulative MMR perfectly while distributing high-rated duelists and support roles evenly across both rosters.'
+      }
+    ];
+  }
+
+  if (slug === 'tournament-bracket-generator') {
+    return [
+      {
+        title: 'Example 1: Default 8-Team Single Elimination Bracket Seeding',
+        scenario: 'An organizer sets up an 8-team single-elimination tournament for the default esports rosters (Cloud9, Fnatic, G2, Liquid, Sentinels, T1, DRX, Paper Rex).',
+        inputValues: { 'Participants': '8 Teams', 'Power of 2': '8 slots (3 Rounds)', 'Shuffle Seeding': 'Off' },
+        calculation: 'The standard seeding pairing generates order [1, 8, 4, 5, 2, 7, 3, 6]. Round 1 creates Match 1 (Cloud9 vs Paper Rex), Match 2 (Team Liquid vs Sentinels), Match 3 (Fnatic vs DRX), and Match 4 (G2 Esports vs T1). With 8 teams, exactly 7 total matches are played across 3 rounds.',
+        result: '3 Rounds · 7 Total Matches · 0 BYEs (Pure 8-team bracket)',
+        takeaway: 'Standard seed pairing keeps top seeds Seed 1 and Seed 2 on opposite halves of the bracket so they can only collide in the Grand Finals.'
+      }
+    ];
+  }
+
+  if (slug === 'gaming-decision-wheel') {
+    return [
+      {
+        title: 'Example 1: Default 8-Sector Battle Royale Drop Spot Wheel',
+        scenario: 'A squad spins the default 8 hot-drop options (Tilted Towers, Pochinki, Skull Town, Superstore, Fragment East, School, Hydro Dam, Salvation Point).',
+        inputValues: { 'Option Count': '8 POIs', 'Slice Weights': '1.0 each (Total: 8.0)', 'Mode': 'Standard Spin' },
+        calculation: 'Each sector occupies exactly (1.0 ÷ 8.0) × 360° = 45.0° of the wheel circumference. The initial probability for any individual landing zone is 1 ÷ 8 = 12.5%. Angular deceleration determines the resting pointer angle modulo 360°.',
+        result: '45.0° Arc per Sector · 12.5% Probability per Drop',
+        takeaway: 'Equal weighting ensures completely uniform landing probabilities, while elimination mode removes landed POIs from subsequent match spins.'
+      }
+    ];
+  }
+
+  if (slug === 'gaming-coin-flip-dice-roller') {
+    return [
+      {
+        title: 'Example 1: Default 3d6 Dice Pool with Zero Flat Modifier',
+        scenario: 'A tabletop RPG player rolls 3 standard six-sided dice using default settings to determine an ability score modifier.',
+        inputValues: { 'Selected Die': 'D6 (1 to 6)', 'Dice Count': '3', 'Modifier': '+0' },
+        calculation: 'Hardware crypto RNG yields three independent integers between 1 and 6, such as [4, 5, 6]. Total = 4 + 5 + 6 + 0 = 15. The theoretical minimum is 3, maximum is 18, and expected mean is 3 × 3.5 = 10.5.',
+        result: 'Rolls: [4, 5, 6] · Total: 15 · Deviation: +4.5 above 10.5 mean',
+        takeaway: 'Summing 3d6 creates a classic bell curve where middle sums (10 and 11, each 12.5%) occur far more frequently than extremes (3 or 18, each 0.46%).'
+      }
+    ];
+  }
+
+  if (slug === 'gaming-drop-spot-randomizer') {
+    return [
+      {
+        title: 'Example 1: Default Fortnite 12-POI Randomizer with Anti-Repeat Active',
+        scenario: 'A Fortnite battle royale squad rolls their match landing spot from the 12 default Chapter POIs with the No-Repeat toggle enabled.',
+        inputValues: { 'Game Preset': 'Fortnite (12 POIs)', 'No-Repeat Filter': 'Enabled', 'Last Picked': 'Tilted Towers' },
+        calculation: 'Initial pool contains 12 named locations (8.33% chance each). Because Tilted Towers was previously selected and No-Repeat is active, the pool filters out the prior pick, leaving 11 candidates. The random integer selector picks from 11 options (1 ÷ 11 = 9.09% each).',
+        result: '11 Active Candidates · 9.09% Selection Chance per Remaining POI',
+        takeaway: 'Anti-repeat prevents landing in the exact same territory in consecutive drops while maintaining strictly equal odds across all other POIs.'
+      }
+    ];
+  }
+
+  if (slug === 'ps99-diamond-grind-optimizer') {
+    return [
+      {
+        title: 'Example 1: Default Endgame Zone 224 AFK Farming Setup',
+        scenario: 'A player calculates diamond yields using default calculator settings: Zone 224, 15 Huge pets, Tier 8 potion, Fortune flag, and 3 meta enchants.',
+        inputValues: { 'Zone Tier': '224 (1,200,000 base gems/hr)', 'Huge Pets': '15 (+150,000 each = +2,250,000)', 'Enchants': 'Chest Mimic (+0.85), Super Magnet (+0.20), Diamond Gift Hunter (+0.60)', 'Flag & Potion': 'Fortune Flag (+1.0), Potion Tier 8 (+1.20)' },
+        calculation: 'Base gems with Huges = 1,200,000 + 2,250,000 = 3,450,000 gems/hr. Total multiplier = 1.0 + 0.85 + 0.20 + 0.60 + 1.0 + (8 × 0.15) = 4.85. Hourly gems = round(3,450,000 × 4.85) = 16,732,500. Daily (8h) = 133,860,000 gems. Weekly (7d) = 937,020,000 gems.',
+        result: '16,732,500 Gems / Hour · 133,860,000 Gems / Day · 937,020,000 Gems / Week',
+        takeaway: 'Stacking Huge pet count with Chest Mimic and high-tier Diamond potions delivers near 1 billion gems per week in passive endgame farming.'
+      }
+    ];
+  }
+
+  if (slug === 'crk-pity-planner') {
+    return [
+      {
+        title: 'Example 1: Default Featured Epic Banner Pity & Savings Budget',
+        scenario: 'A player targets the 100-pull hard pity on a Featured Epic banner with 18,000 Crystals, 15 Special Cutters, and 40 existing pulls on the banner.',
+        inputValues: { 'Banner': 'Featured Epic (100 Pity, 1.44% Rate)', 'Crystals': '18,000 (300/pull)', 'Cutters': '15 Special Cutters', 'Current Pity': '40 / 100' },
+        calculation: 'Pulls from Crystals = floor(18,000 ÷ 300) = 60 pulls. Total pulls available = 60 + 15 = 75 pulls. Remaining to hard pity = 100 - 40 = 60 pulls. Because 75 ≥ 60, the featured cookie is 100% guaranteed. Cumulative drop chance before hard pity = 1 - (1 - 0.0144)^75 = 66.4%. Projected Mileage Points = 75 × 20 = 1,500.',
+        result: 'Guaranteed Pity: Achieved (75 pulls available vs 60 needed) · 66.4% Early Pull Chance · 1,500 Mileage Points · 0 Days Needed',
+        takeaway: 'Having 18,000 Crystals and 15 Special Cutters at 40 pity comfortably guarantees the cookie with 15 surplus pulls left toward promotion.'
+      }
+    ];
+  }
+
+  if (slug === 'crk-event-timers') {
+    return [
+      {
+        title: 'Example 1: Default Stamina Jelly Cap Overflow & Daily Reset Countdown',
+        scenario: 'A player logs out with 42 out of 180 Stamina Jellies and sets an alarm to log back in before energy caps out.',
+        inputValues: { 'Current Stamina': '42 Jellies', 'Maximum Cap': '180 Jellies', 'Recharge Rate': '5.0 min / Jelly', 'Server Time': '00:00 KST Reset' },
+        calculation: 'Missing stamina = 180 - 42 = 138 jellies. Total minutes to full cap = 138 × 5 = 690 minutes. Converting to hours: floor(690 ÷ 60) = 11 hours, remainder 690 % 60 = 30 minutes. Full stamina timestamp is exactly 11h 30m from the current check.',
+        result: 'Full Cap in 11h 30m (690 minutes) · 138 Regenerated Jellies',
+        takeaway: 'Setting an alarm for 11 hours ensures your stamina never overflows while allowing you to stockpile tickets right before daily reset at 00:00 KST.'
+      }
+    ];
+  }
+
+  if (slug === 'gacha-gear-substat-optimizer') {
+    return [
+      {
+        title: 'Example 1: Default Wuthering Waves 4-Cost Echo Sub-Stat Evaluation',
+        scenario: 'A player evaluates a Level 25 Wuthering Waves Echo rolled with default DPS Crit sub-stats and checks gacha pity progress with 6,400 Astrite.',
+        inputValues: { 'Sub-Stats': 'Crit Rate 8.5%, Crit DMG 16.8%, ATK 8.4%, Flat ATK 40', 'Weights': '1.0, 1.0, 0.85, 0.4', 'Pity Inputs': '45 Pity, 6,400 Astrite, 5 Passes' },
+        calculation: 'Slot scores: Crit Rate (8.5 ÷ 10.5) × 1.0 × 25 = 20.24; Crit DMG (16.8 ÷ 21.0) × 1.0 × 25 = 20.00; ATK% (8.4 ÷ 11.6) × 0.85 × 25 = 15.39; Flat ATK (40 ÷ 60) × 0.4 × 25 = 6.67. Total score = 62.29 out of max possible 81.25. Build Score = round((62.29 ÷ 81.25) × 100) = 77% (S Tier). Pity pulls = floor(6,400 ÷ 160) + 5 = 45 pulls, reaching 90 total pulls (100% 5-star chance, 50% featured rate on 50/50).',
+        result: '77% Build Score (S Tier: Endgame Ready) · 45 Available Pulls (50% Featured 5-Star Chance)',
+        takeaway: 'A 77% score represents a solid endgame piece with double Crit; hold further tuning materials until other team slots are similarly equipped.'
       }
     ];
   }
@@ -17879,6 +18786,1250 @@ export function getToolDeepDive(tool: ToolItem): ToolDeepDive {
     };
   }
 
+  if (tool.id === 'crk-team-builder') {
+    return {
+      title: 'Cookie Run: Kingdom Squad Power & Treasure Synergy Guide',
+      summary: 'Combining Frontline, Middle, and Rear Cookies with ATK and Cooldown Treasures.',
+      paragraphs: [
+        'Winning high-tier Kingdom Arena matches, Crispia stages, and Guild Bosses in Cookie Run: Kingdom requires balancing frontline durability, piercing middle damage, and rear healing alongside optimal Treasure pairings. This team builder lets you slot five Beasts, Ancients, Legendaries, Super Epics, or safeguarded Specials across Front, Middle, and Rear positions while equipping three Treasures to project adjusted Team Combat Power, Total ATK, combined Cooldown reduction, and positional role balance.',
+        'Use the quick meta preset buttons to inspect proven Arena and Boss cores—such as Mystic Flour paired with Awakened Dark Cacao or Crème Brûlée melt squads—or filter the Cookie library by rarity and line placement to test replacements from your own roster. Checking missing tank or healer warnings before investing EXP Star Jellies ensures every new Treasure swap boosts team output without leaving your carries exposed.'
+      ],
+      keyPoints: [
+        'Five-Slot Positional Matrix: Tracks Front tanks, Middle DPS, and Rear healers or safeguarded Specials.',
+        'Additive Treasure ATK Scaling: Applies combined Scroll, Watch, and Whistle ATK bonuses directly to squad power.',
+        'Instant Meta Presets: Loads Arena burst, Ranged cleave, Guild shred, and Frost freeze templates.'
+      ]
+    };
+  }
+
+  if (tool.id === 'crk-topping-optimizer') {
+    return {
+      title: 'Cookie Run: Kingdom Topping Breakpoints & Effective HP Guide',
+      summary: 'Tuning 5-set Toppings, Jelly Watch Cooldown starts, and DEF plus DMG Resist survival.',
+      paragraphs: [
+        'Arena battles in Cookie Run: Kingdom are frequently decided during the opening two to three seconds, where hitting an exact Cooldown breakpoint allows crowd-control healers and burst carries to cast first. This topping optimizer combines your chosen five-piece Resonance M Topping set—Swift Chocolate, Solid Almond, Searing Raspberry, Juicy Apple Jelly, or Hard Walnut—with Jelly Watch Cooldown bonuses and five-slot substat rolls for Cooldown, DMG Resist, ATK, and CRIT%.',
+        'Adjust your Cookie Base DEF and Base HP alongside your substat sliders whenever you craft new Beascuits or roll Resonant Toppings for Arena, Beast-Yeast, or Guild Boss builds. The live benchmark cards check your total Cooldown against critical 2-second and 3-second Arena start thresholds while computing true multiplicative damage mitigation across Defense and DMG Resist to display real Effective HP.'
+      ],
+      keyPoints: [
+        'Exact 5-Set Bonuses: Models Swift Chocolate (+23% CD), Solid Almond (+25.5% DMG Resist), and Searing Raspberry (+55% ATK).',
+        'Arena Start Checks: Flags 17.5%, 22.3%, 24.1%, and 45.5% Cooldown thresholds automatically.',
+        'True Defense Formula: Evaluates DEF / (DEF + 3000) multiplicatively with capped DMG Resist.'
+      ]
+    };
+  }
+
+  if (tool.id === 'crk-production-chain-planner') {
+    return {
+      title: 'Cookie Run: Kingdom Crafting Queue & Material Throughput Guide',
+      summary: 'Forecasting Sugar Gnome Lab craft times, Gold trade value, and raw material demand.',
+      paragraphs: [
+        'Late-game Cookie Kingdom upgrades stall quickly when your Woodshop, Sugar Quarry, and Jelly Farm run dry under demanding Bear Jelly Train crates and Tree of Wishes orders. This production planner converts custom quantities of raw goods and advanced Bakery or Masonry crafts—from Roll Cake Wood and Biscuits up to Sweet Bread and Spooky Muffins—into exact queue durations, Gold returns, and unfolded base ingredient totals.',
+        'Set your Sugar Gnome Research Lab crafting speed slider to reflect current kingdom technology, then dial in pending Train or Tree of Wishes item quantities before starting overnight queues. By unfolding nested recipes such as Sweet Bread and Spooky Muffins back into total Roll Cake Wood, Sugar Cubes, and Jelly Beans needed, you avoid stalling mid-tier buildings and can reserve high-value Bakery outputs for double-gold Burning Time wishes.'
+      ],
+      keyPoints: [
+        'Recursive Recipe Unfolding: Translates intermediate Biscuits, Sweet Bread, and Jelly Jam into raw counts.',
+        'Gnome Lab Speed Scaling: Applies 0% to 30% crafting research speed reductions across queued items.',
+        'Trade Gold Valuation: Sums expected Gold payouts to prioritize profitable Tree of Wishes crafts.'
+      ]
+    };
+  }
+
+  if (tool.id === 'crk-upgrade-planner') {
+    return {
+      title: 'Cookie Run: Kingdom EXP Star Jelly & Skill Powder Budget Guide',
+      summary: 'Planning Level 1–100 EXP Jellies, tiered Class Powders, Gold, and Soulstones.',
+      paragraphs: [
+        'Building a newly pulled Beast, Ancient, or Awakened Cookie straight to endgame parity consumes millions of Gold alongside deep stockpiles of EXP Star Jellies and Daily Bounty Skill Powders. This upgrade planner lets you set current and target Cookie levels up to the Level 100 cap, select your Cookie Class Skill Powder type and skill target, and configure Star Promotion milestones from 0★ through 5★ to preview your exact material bill before spending resources.',
+        'Check these totals right before major banner updates or Hall of Ancient Heroes slot swaps so you know whether your inventory can finish both leveling and skill thresholds simultaneously. Separating Regular (Levels 1–20), Refined (21–40), and Pristine (41–100) Class Powders alongside converted Level 4 EXP Jelly counts keeps your Tropical Soda Islands, Tower of Sweet Chaos, and Bounty farming focused on the real bottleneck.'
+      ],
+      keyPoints: [
+        'Level 100 Exponential Curve: Converts cumulative EXP requirements into Lv 4 Star Jelly equivalents.',
+        'Three-Tier Powder Split: Separates Regular, Refined, and Pristine Skill Powders across Lv 1–100.',
+        'Gold & Soulstone Totals: Combines level-up Gold, 18,000/skill Gold, and 270 promotion Soulstones.'
+      ]
+    };
+  }
+
+  if (tool.id === 'afkj-daily-boss-planner') {
+    return {
+      title: 'AFK Journey Dream Realm & Primal Lord Boss Strategy Guide',
+      summary: 'Matching daily boss mechanics with Endless Meta comps, budget teams, and EX readiness.',
+      paragraphs: [
+        'Scoring Top 1% or Endless leaderboard rewards in AFK Journey Dream Realm directly fuels your account’s Tidal Essence, Temporal Essence, and Dream Fragment income for Mythic+ Exclusive Equipment. This daily boss planner catalogs all active Dream Realm targets—Necrodrakon, Snow Stomper, King Croaker, Crystal Beetle, and Skyclops—plus Primal Lord encounters, displaying Endless Meta and accessible standard five-hero comps alongside recommended Artifact Spells and tactical execution notes.',
+        'Select today’s rotating boss, then dial in your Account Base Resonance Level and whether key carries and supports have reached Mythic+ (+10 EX) to calculate your progression index and expected server bracket. Use this reference each reset before spending daily attempts so heroes like Phraesto, Elijah & Lailah, Odie, Marilee, and Smokey & Meerky counter each boss’s silence, bubble, or laser mechanics.'
+      ],
+      keyPoints: [
+        'Six Boss Playbooks: Covers Endless Meta and accessible F2P lineups for every Dream Realm and Primal Lord.',
+        'Artifact Spell Pairings: Highlights Starshard, Tidesurge, Evocation, and Crescent Spell priorities.',
+        'Resonance & EX Bracket Check: Evaluates +10 Exclusive Weapon impact toward Endless leaderboard tiers.'
+      ]
+    };
+  }
+
+  if (tool.id === 'afkj-ascension-planner') {
+    return {
+      title: 'AFK Journey Soul Sigil, Faction Acorn & Paragon Calculator Guide',
+      summary: 'Mapping exact duplicate copies and Acorn gates from Elite through Paragon 4.',
+      paragraphs: [
+        'Unlike traditional gacha systems, ascending heroes across Lightbearer, Mauler, Wilder, Graveborn, and Celestial/Hypogean rosters in AFK Journey combines strict duplicate Soul Sigil milestones with staggered Faction Acorn gates. This ascension calculator lets you choose S-Level or A-Level base rarity, faction, current tier, and desired target rank—from Elite all the way through Supreme+ and Paragon 1–4—to display exact remaining copies, Acorn totals, and combat skill unlocks including Hero Focus, Exclusive Equipment, and Enhance Force.',
+        'Consult this breakdown before spending Guild Coins, Arena Tokens, or Dream Store currency on Soul Sigils, especially when planning Mythic+ (+10 Exclusive Equipment), Supreme+ thresholds, or the 25-hero Paragon 1 requirement. Knowing upfront that four-faction S-Level heroes need 350 Acorns while Celestial/Hypogean units need 14 total copies and zero Acorns prevents stalled promotions mid-season.'
+      ],
+      keyPoints: [
+        'True Duplicate Curves: Tracks 8 S-Level, 64 A-Level, and 14 Celestial/Hypogean copies to Supreme+.',
+        'Exact Acorn Gates: Models 50/100/200 S-Level gates, 200 A-Level Supreme gate, and 0 for Paragon.',
+        'Power Spike Tracking: Flags Legendary+ Hero Focus, Mythic+ EX Weapons, and 25-hero Paragon unlock.'
+      ]
+    };
+  }
+
+  if (tool.id === 'afkj-resource-planner') {
+    return {
+      title: 'AFK Journey Hero Essence (Dust) Wall & Pacing Planner',
+      summary: 'Forecasting Resonance Hero Essence walls, Instant AFK gains, and Gold budgets.',
+      paragraphs: [
+        'Hero Essence—commonly called Purple Dust—is the primary progression bottleneck in AFK Journey between early AFK Stages and the Resonance Level 240 Synergy cap. This resource planner calculates prorated Essence costs across every individual level range (including mid-bracket stretches like 181 to 189) alongside your 24-hour passive AFK yield, daily Instant AFK claims, Emporium shop buys, and Daily Quests to estimate exact days to your target.',
+        'Update your current Resonance level, target milestone, hourly Essence rate from the AFK Progress screen, and planned daily Instant AFK claims whenever you push a new batch of AFK Stages. Comparing passive generation against the 1,000 fixed daily Dust from quests and the Emporium helps you decide when Diamond Instant AFK refreshes unlock your next level cap fastest.'
+      ],
+      keyPoints: [
+        'Granular Per-Level Proration: Tracks Dust across partial pre-240 pushes instead of returning zero between walls.',
+        'Resonance 240+ Synergy Model: Switches seamlessly to 3,000+ Essence per level past Lv 240.',
+        'Full Daily Income Accounting: Combines 24h AFK yield, 2h Instant claims, 800 Gold Shop Dust, and quests.'
+      ]
+    };
+  }
+
+  if (tool.id === 'afkj-summon-planner') {
+    return {
+      title: 'AFK Journey Recruitment Pity & Banner Currency Planner',
+      summary: 'Comparing All-Hero, Rate-Up, Epic Recruitment, and Stargaze Station pity math.',
+      paragraphs: [
+        'AFK Journey splits summoning across four distinct recruitment banners, each enforcing its own hard pity ceiling, consolidated S-Level rate, and allowed currency rules. This summon planner calculates your exact pull capacity and guaranteed S-Level copy count across All-Hero Recruitment (60 pity with 2,700-Diamond 10-pulls), Rate-Up (40 pity at 3,000 per 10-pull), Epic Recruitment (30 pity using Epic Invite Letters only), and Stargaze Station (40 pity using Stellar Crystals only).',
+        'Select the banner you plan to pull on, enter your current Diamonds, Invite Letters, Rate-Up Letters, Epic Letters, Stellar Crystals, and active pity counter before committing resources to a new seasonal hero. Seeing whether you cross hard pity guarantees—or fall short by just a few singles—helps protect your 10% All-Hero Diamond discount and ensures Rate-Up copies actually finish an ascension tier.'
+      ],
+      keyPoints: [
+        'Strict Banner Currencies: Locks out Diamonds automatically on Epic Recruitment and Stargaze Station.',
+        'True Pity Ceilings: Tracks 60-pull All-Hero, 40-pull Rate-Up/Stargaze, and 30-pull Epic hard pity.',
+        '10-Pull Discount Toggle: Models 2,700-Diamond 10-pulls on All-Hero versus 3,000 on Rate-Up.'
+      ]
+    };
+  }
+
+  if (tool.id === 'afkj-team-builder') {
+    return {
+      title: 'AFK Journey 5v5 Faction Synergy & Wildcard Team Builder',
+      summary: 'Balancing 32 meta heroes, Celestial/Hypogean wildcards, and Resonance power.',
+      paragraphs: [
+        'Building winning five-hero formations for AFK Stages, Legend Trials, and Supreme Arena in AFK Journey hinges on matching Lightbearer, Mauler, Wilder, and Graveborn factions to unlock +10% to +22% ATK and HP synergy bonuses. This interactive five-slot builder lets you draft from a 32-hero roster, pair an Artifact Spell, and slide your Account Resonance Level and Ascension tier to preview faction bonus tiers and scaled Team Power.',
+        'Swap Celestial or Hypogean heroes such as Elijah & Lailah, Phraesto, Reinier, Talene, or Scarlita into any lineup to see how their wildcard mechanic elevates your largest represented main faction while adding +1% bonus ATK and HP per unit. Checking faction synergy math before leveling secondary heroes guarantees you hit key 3+2 (+14%), 4-same (+18%), or 5-same (+22%) stat breakpoints.'
+      ],
+      keyPoints: [
+        'Accurate Faction Thresholds: Applies +10% (3), +14% (3+2), +18% (4), and +22% (5) ATK/HP buffs.',
+        'Celestial/Hypogean Wildcards: Counts toward your largest main faction plus +1% ATK/HP per unit.',
+        'Resonance & Tier Scaling: Estimates Team Power across Epic through Paragon 1–4 progression.'
+      ]
+    };
+  }
+
+  if (tool.id === 'afkj-season-tracker') {
+    return {
+      title: 'AFK Journey Live UTC Reset Clock & Season Progression Tracker',
+      summary: 'Monitoring 00:00 UTC daily resets, Monday weekly tallies, and Season Resonance.',
+      paragraphs: [
+        'Seasonal chapters in AFK Journey—such as Veil of Memories (Season 8), Crown of Ashes (Season 7), and Tower of Memory (Season 6)—layer dedicated Season Resonance levels, Season Magic Charms, and district Talent Trees over your base Lv 240 Resonating Hall. This live tracker displays exact real-time UTC countdowns to the 00:00 UTC Daily Reset and Monday 00:00 UTC Weekly Reset alongside seasonal chapter summaries and a Season Resonance level slider up to Lv 1,000.',
+        'Keep this reset clock open before logging off so you never miss daily Dream Realm entries, Emporium Dust purchases, or Monday Supreme Arena weekly tally cutoffs. Switching between seasonal summaries and updating your Season Resonance tracker also helps older and newer server districts plan Season Essence pushes cleanly across each four-month seasonal cycle.'
+      ],
+      keyPoints: [
+        'Live UTC Countdowns: Ticks every second to 00:00 UTC daily reset and Monday 00:00 UTC weekly reset.',
+        'Season Chapter Selector: Reviews Veil of Memories (S8), Crown of Ashes (S7), and Tower of Memory (S6).',
+        'Season Resonance Slider: Tracks seasonal levels from Lv 1 to 1,000 above the Lv 240 base cap.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lethal-company-quota-calculator' || tool.slug === 'scrap-value-quota-survival-optimization-calculator') {
+    return {
+      title: 'Lethal Company Scrap Value & Quota Optimization Guide',
+      summary: 'Balancing Company buying rates (30%–100%), store budgets, and ship scrap carry-over.',
+      paragraphs: [
+        'Missing a Company quota in Lethal Company ejects the entire crew into space, yet dumping every item on the counter prematurely wastes huge amounts of scrap value. Because the Company Building pays only 30% with three days left, 53% with two days left, and 77% with one day left before reaching 100% on Deadline Day, timing each sale matters as much as looting moons. Use this terminal planner whenever returning from orbit or sizing up a mid-cycle store run to decide the exact dollar amount to sell right now.',
+        'Enter your current Quota Target, any Credits Already Fulfilled, Total Unsold Ship Scrap, and Days Remaining, then toggle planned store purchases like Pro-Flashlights, Shovels, Radar Boosters, or a Teleporter. The readout divides remaining cash plus gear budget by today’s rate, preserves leftover scrap on the ship for the steeper next quota, and computes Deadline Overtime payouts.'
+      ],
+      keyPoints: [
+        'Exact Daily Rate Math: Models 30% (3d), 53% (2d), 77% (1d), and 100% (Deadline) payout curves.',
+        'Store Budget Integration: Includes planned equipment orders before calculating gross scrap needed.',
+        'Ship Scrap Retention: Separates exact quota turn-in from high-value loot kept for future cycles.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lethal-company-quota-margin-matrix' || tool.slug === 'lethal-company-quota-margin-matrix') {
+    return {
+      title: 'Lethal Company Profit Margin, Holdback & Overtime Guide',
+      summary: 'Evaluating minimum turn-in thresholds, ship reserves, and Deadline Day Overtime bonuses.',
+      paragraphs: [
+        'High-quota runs in Lethal Company break down when crews accidentally liquidate their entire ship hold for pennies on the dollar instead of banking surplus loot for the next cycle. Open this margin matrix before pulling the Company bell on Deadline Day or deciding whether a third moon trip is strictly necessary to survive. Comparing your ship inventory against the rising quota curve prevents both short-selling wipes and unnecessary overtime waste.',
+        'Input your Current Quota Target, Credits Already Sold, Total Ship Scrap Value, and Days Remaining (from 3 days left down to Deadline Day 0). The matrix calculates the minimum scrap required to hit quota at that day’s 30%, 53%, 77%, or 100% rate, isolates your leftover Ship Holdback reserve, measures overall margin percentage, and evaluates potential Deadline Overtime payouts.'
+      ],
+      keyPoints: [
+        'Carry-Over Holdback: Pinpoints exact scrap value to leave on the ship floor after clearing quota.',
+        'Overtime Bonus Check: Evaluates excess Deadline Day cash via floor((Excess / 5) + 15).',
+        'Risk Margin Readout: Flags negative rate-adjusted margins before landing at the Company.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lethal-company-monster-danger-rating' || tool.slug === 'lethal-company-monster-danger-rating') {
+    return {
+      title: 'Lethal Company Moon Power Caps & Threat Survival Guide',
+      summary: 'Reading Indoor/Outdoor spawn limits, weather multipliers, and entity counterplay.',
+      paragraphs: [
+        'Stepping off the ship onto Tier 2 or Tier 3 moons without knowing which lethal entities share that map’s spawn pool quickly turns profitable scrap runs into total crew wipes. Consult this threat analyzer in orbit whenever weighing a dangerous Eclipsed, Foggy, or Stormy landing against safer Clear moons like Assurance or Experimentation. It connects each creature’s spawn power footprint with specific kill requirements and audio or line-of-sight counterplay.',
+        'Choose your destination Moon (from Experimentation up to Titan and Artifice), set Time of Day between 12:00 PM and 9:00 PM, and toggle Weather Conditions (Clear, Stormy, Foggy, or Eclipsed). The tool displays Indoor and Outdoor power caps alongside an overall Threat Score scaled by weather and clock multipliers plus entity cards detailing Jester wind-ups, Bracken glances, Coil-Head freezes, and Nutcracker shotgun drops.'
+      ],
+      keyPoints: [
+        'Power Cap Reference: Lists Indoor and Outdoor spawn limits up to 20/20 on Artifice.',
+        'Time & Weather Scaling: Models up to 2.5× Eclipsed and 2.2× 9:00 PM hazard pressure.',
+        'Actionable Counterplay: Marks killable targets vs unkillable hazards across eight key monsters.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lethal-company-store-budget-planner' || tool.slug === 'lethal-company-store-budget-planner') {
+    return {
+      title: 'Lethal Company Terminal Discount & Crew Loadout Guide',
+      summary: 'Sizing terminal purchases across 0%–70% sales while managing item drop weight.',
+      paragraphs: [
+        'Every credit dumped into unnecessary terminal gear early in a quota cycle delays Teleporter unlocks and leaves crews strapped when an expensive Jetpack or Zap Gun goes on deep discount. Open this store planner right after quota turn-ins or whenever the terminal rolls a steep daily percentage discount before landing on a moon. Weighing price alongside carry weight stops heavy tools from wrecking your sprint stamina during late-day evacuations.',
+        'Enter your Available Credits and active Daily Terminal Sale Discount (from 0% up to 70% off), then dial quantities across eight core tools including Pro-Flashlights, Walkie-talkies, Shovels, Radar Boosters, Lockpickers, Extension Ladders, Zap Guns, and Jetpacks. Each unit automatically applies floored discount pricing, deducts from your remaining wallet, and totals total carry weight from 0 lb Walkie-talkies up to 52 lb Jetpacks.'
+      ],
+      keyPoints: [
+        'Floored Sale Math: Mirrors in-game terminal rounding across 0% to 70% daily discounts.',
+        'Carry Weight Audit: Prevents stamina overload by summing exact item weights in pounds.',
+        'Remaining Wallet Tracker: Ensures enough credits stay buffered for paid moons like Rend or Titan.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lethal-company-ship-upgrade-roi' || tool.slug === 'lethal-company-ship-upgrade-roi') {
+    return {
+      title: 'Lethal Company Ship Upgrade Payback & Survival ROI Guide',
+      summary: 'Weighing Teleporters, Signal Translator, Loud Horn, and Cruiser across multi-quota runs.',
+      paragraphs: [
+        'Spending early Company profits on flashy ship utilities like the Inverse Teleporter or Company Cruiser instead of a Standard Teleporter can trap squads without corpse recovery when scaling to Rend, Dine, and Titan. Run this ROI evaluator right after clearing Quota 1 or Quota 2 to see which terminal upgrades pay back fastest given your crew’s real survival rate. Turning saved seconds and prevented $20 body fines into concrete quota numbers takes guesswork out of ship spending.',
+        'Toggle any mix of the five permanent upgrades—Teleporter ($375), Inverse Teleporter ($425), Signal Translator ($255), Loud Horn ($100), and Company Cruiser ($400)—then adjust Average Scrap Per Quota, Expected Crew Deaths, and your Target Horizon from two to six quotas. The summary outputs combined purchase cost, per-quota corpse savings, time-efficiency credit value, and exact break-even quotas.'
+      ],
+      keyPoints: [
+        'Corpse Penalty Math: Credits $20 per recovered body plus mitigation value across utility tools.',
+        'Time-to-Scrap Model: Values every saved trip second at $0.75 per quota cycle.',
+        'Horizon Break-Even: Compares short two-quota sprints against long six-quota campaigns.'
+      ]
+    };
+  }
+
+  if (tool.id === 'lethal-company-spooktube-revenue-calculator' || tool.slug === 'lethal-company-spooktube-revenue-calculator') {
+    return {
+      title: 'Content Warning SpookTube Views & Ad-Revenue Planning Guide',
+      summary: 'Estimating 3-monster synergy tapes, camera loss penalties, and Quota 1–5 earnings.',
+      paragraphs: [
+        'Surviving the Old World in Content Warning still ends a run if your SpookTube upload falls short of the weekly Quota threshold or loses critical footage on a dropped camera. Test recordings with this revenue planner before blowing shop cash on expensive gadgets or risking a dangerous Day-3 dive just for extra views. Understanding how creature variety and filmed chaos stack helps teams hit huge view targets in fewer trips.',
+        'Pick your Quota Tier from Quota 1 (3,000 views) through Quota 5 (500,000 views), check off every creature filmed from Snail up to Harvester and Flicker, toggle player actions (Intro/Outro, Screams, Ragdoll falls, and filmed Deaths) alongside Shop Props (Reporter Mic, Shock Stick, Sound Player), and select Camera Extraction Status. The calculator applies the 1.35× three-monster synergy bonus, any 60% next-day recovery penalty, and converts views into $0.012 ad payouts.'
+      ],
+      keyPoints: [
+        'Three-Monster Synergy: Multiplies combined monster footage views by 1.35× once 3+ species appear.',
+        'Camera Recovery Penalty: Models 100% extraction, 40% Day+1 recovery, and 0% lost camera yields.',
+        'Quota Margin Check: Converts final credited views at $0.012 each against Quota 1–5 goals.'
+      ]
+    };
+  }
+
+  if (tool.id === 'mogo-sticker-tracker' || tool.slug === 'mogo-sticker-tracker') {
+    return {
+      title: 'Monopoly GO Album Progress & Duplicate Vault Planner',
+      summary: 'Tracking 189 album stickers, Gold 2× vault values, and 250★/450★/700★ chests.',
+      paragraphs: [
+        'Opening a duplicate Vault too early or accidentally feeding rare 4-star and 5-star cards into a low-tier chest slows down seasonal album completion more than missing dice rolls. Check this Monopoly GO album and vault tracker whenever duplicate stars pile up or ahead of a Sticker Boom flash event to verify whether your spare cards reach the 700★ Gold Safe. Tracking set counts alongside star totals shows at a glance how close your account sits to finishing all 21 sets.',
+        'Choose your Target Vault tier (250★ Orange, 450★ Blue, or 700★ Gold Safe), then enter your spare Regular (1★–5★) and Gold (4★–5★) duplicate counts alongside Stickers Owned across Sets 1–6, 7–12, and 13–21. Because Gold duplicates count double in the vault, the calculator automatically weights 4★ Golds at 8 stars and 5★ Golds at 10 stars while displaying remaining stars needed.'
+      ],
+      keyPoints: [
+        'Current Vault Tiers: Tracks exact progress toward 250★, 450★, and 700★ Gold Safe chests.',
+        'Double Gold Weighting: Automatically values duplicate 4★ Golds at 8★ and 5★ Golds at 10★.',
+        '21-Set Completion Bar: Totals collected cards across all 189 album slots and completed sets.'
+      ]
+    };
+  }
+
+  if (tool.id === 'mogo-trade-matching' || tool.slug === 'mogo-trade-matching') {
+    return {
+      title: 'Monopoly GO Safe Exchange Ratio & Trade Fairness Guide',
+      summary: 'Checking multi-card star parity, 2× Gold values, and daily send caps before trading.',
+      paragraphs: [
+        'Swapping duplicate 4-star and 5-star cards in community groups carries constant risk of overpaying stars or losing spare stickers to unverified trade partners. Open this exchange matcher right before locking in a Discord, Facebook, or Reddit sticker deal—especially during Golden Blitz windows when only two featured Gold stickers become tradeable. Seeing exact vault star parity keeps both sides aligned before consuming one of your five daily sends.',
+        'Select your Offered Sticker Rating, Card Quantity, and Gold toggle alongside the Requested Sticker Rating, Quantity, and Gold toggle, then verify your remaining daily regular sends and Golden Blitz sends. The calculator doubles Gold cards to 8★ or 10★, divides offered vault stars by requested vault stars, labels deals under 0.80× as Below Parity, 0.80×–1.50× as Balanced (~1:1), or over 1.50× as High Premium, and reminds you to trigger in-game Safe Exchange.'
+      ],
+      keyPoints: [
+        'Vault Parity Ratio: Flags below-parity (<0.80×), balanced (0.80×–1.50×), and high-premium (>1.50×) deals.',
+        'Separate Send Caps: Distinguishes your 5 regular daily sends from 5 Blitz-exclusive sends.',
+        'Safe Exchange Checklist: Enforces escrow toggle steps before gifting multi-card star packages.'
+      ]
+    };
+  }
+
+  if (tool.id === 'mogo-free-dice-links' || tool.slug === 'mogo-free-dice-links') {
+    return {
+      title: 'Monopoly GO Official Free Dice Sources & Claim Checklist',
+      summary: 'Checking verified Scopely channels safely without expired links or login scams.',
+      paragraphs: [
+        'Chasing third-party "free dice generator" pages wastes time on expired mply.io redirects or puts your Monopoly GO account at risk with fake verification forms. Use this interactive checklist daily after reaching Net Worth Level 15 whenever you want to sweep every official Scopely roll drop in one clean session. Grouping official developer channels alongside daily in-game timers keeps free dice income steady without chasing dead community links.',
+        'Work through the five verified reward channels—Scopely Official Facebook (`mply.io`), Instagram (`@monopolygo`), X (`@MonopolyGO`), Scopely Support FAQ, and the in-game 8-Hour Shop Gift plus Daily Quick Wins—marking each row complete as you claim it for the day. Each row explains typical 25–30 dice link behavior, 48–72 hour expiration windows, and single-claim account limits while tracking your daily completion counter out of five.'
+      ],
+      keyPoints: [
+        'Five Official Sources: Covers Scopely Facebook, Instagram, X, Support FAQ, and in-game Shop/Quick Wins.',
+        'Scam-Free Links: Routes straight to official developer handles with zero account logins required.',
+        'Daily Claim Tracker: Tracks checked sources out of five with Net Worth Level 15 redemption notes.'
+      ]
+    };
+  }
+
+  if (tool.id === 'mogo-event-timers' || tool.slug === 'mogo-event-timers') {
+    return {
+      title: 'Monopoly GO Quick Wins Reset Clock & Flash Event Guide',
+      summary: 'Tracking US Eastern DST daily/weekly reset countdowns and flash event synergy.',
+      paragraphs: [
+        'Missing a single Daily Quick Wins cutoff can break a seven-day streak and cost you the end-of-week Purple Sticker Pack when events wind down. Keep this live clock open whenever planning daily board logins, milestone pushes, or vault openings around US Daylight Saving Time transitions. Because Scopely anchors resets around US Eastern Time while rotating flash boosts dynamically, separating fixed reset timers from variable flash events keeps schedules honest and accurate.',
+        'Read the real-time Daily Quick Wins countdown and Weekly Monday reset clock, which automatically adjust between 13:00 UTC during US Eastern Daylight Time (EDT) and 14:00 UTC during Eastern Standard Time (EST) alongside your local time zone conversion. Below the live clock, review quick-reference strategy cards for High Roller, Wheel Boost, Sticker Boom, and Golden Blitz so you know which flash bonuses stack best.'
+      ],
+      keyPoints: [
+        'DST-Aware UTC Clock: Switches cleanly between 13:00 UTC (EDT) and 14:00 UTC (EST) resets.',
+        'Monday Weekly Bar: Counts down exact days, hours, and seconds to the weekly Quick Wins reset.',
+        'Flash Synergy Notes: Explains Wheel Boost, Sticker Boom, High Roller, and Blitz stacking without fake timers.'
+      ]
+    };
+  }
+
+  if (tool.id === 'mogo-shield-finder' || tool.slug === 'mogo-shield-finder') {
+    return {
+      title: 'Monopoly GO Shield Maintenance & Shutdown Repair Risk Guide',
+      summary: 'Evaluating 1× shield refill dice costs, 50% Shutdown repairs, and Bank Heist risk.',
+      paragraphs: [
+        'Logging off with partially upgraded landmarks and depleted shields invites repeated Shutdown hits that drain billions in repair costs when you return to finish the board. Check this defense calculator before ending a dice session or deciding whether to spend down unspent cash on a single landmark versus keeping an empty board. Quantifying shield refill dice against rebuild fees makes defensive board management much clearer.',
+        'Adjust your Current Active Shields (0–5), Max Shield Capacity (3, 4, or 5), Stored Cash in Billions, and Single Landmark Upgrade Cost. Using the standard 40-tile board odds with four shield tiles, the tool estimates roughly 10 rolls per missing shield at a 1× multiplier, calculates your 50% Shutdown repair penalty per damaged building, and highlights why large unspent cash pools stay vulnerable to Bank Heists regardless of shields.'
+      ],
+      keyPoints: [
+        '1× Refill Estimator: Projects ~10 rolls per missing shield based on four tiles across 40 spaces.',
+        '50% Rebuild Math: Shows exact billions charged per unshielded Shutdown repair hit.',
+        'Bank Heist Reminder: Separates landmark protection from unshielded cash exposure during raids.'
+      ]
+    };
+  }
+
+  if (tool.id === 'mogo-upgrade-cost-planner' || tool.slug === 'mogo-upgrade-cost-planner') {
+    return {
+      title: 'Monopoly GO Full-Board Upgrade & Builder’s Bash Cost Guide',
+      summary: 'Sizing total 25-upgrade board cash with 112×–115× multipliers and Builder’s Bash discounts.',
+      paragraphs: [
+        'Starting a new Monopoly GO board with half the required cash leaves your buildings exposed to Shutdown attacks overnight instead of clearing all 25 upgrades cleanly for bonus dice and Color Wheel spins. Run this upgrade cost planner whenever entering a fresh board or waiting on a Builder’s Bash flash event before touching any landmarks. Anchoring the estimate to your current board’s live first upgrade price adapts cleanly as Net Worth scales.',
+        'Enter your current Board Number, your Fresh Board’s Cheapest 1st Landmark Upgrade Cost in billions, and toggle Builder’s Bash with your active 10% to 50% discount tier. The planner multiplies your opening upgrade by 112× for the standard full-board estimate and 115× for a safe buffer, then displays exact discounted cash targets and total billions saved before you start building.'
+      ],
+      keyPoints: [
+        'Live 112× / 115× Scaling: Estimates all 25 upgrades reliably from your first cheapest building.',
+        'Builder’s Bash Savings: Applies 10%–50% flash discounts and reports exact billions saved.',
+        'Empty-Board Safety: Helps hold cash until one sitting clears all five landmarks completely.'
+      ]
+    };
+  }
+
+  if (tool.id === 'sk-damage-calc' || tool.slug === 'sk-damage-calc') {
+    return {
+      title: 'Seven Knights Re:BIRTH Skill Damage & Defense Shred Guide',
+      summary: 'Simulating formation ATK scaling, 1000-Defense mitigation, Critical DMG, and Lethal +30%.',
+      paragraphs: [
+        'Pushing higher raid scores or Guild Boss thresholds in Seven Knights Re:BIRTH often comes down to whether swapping a pure Attack buffer for a Defense Shred debuffer actually raises single-hit burst. Fire up this damage simulator whenever tuning Raid formations, testing Awakening skill percentages, or deciding between Critical Damage accessories and Penetration effects before investing gold into gear transfers.',
+        'Enter your hero’s Base ATK, Skill Multiplier percentage, Formation Buff (such as +100% Backline Solo DPS or +20% Frontline), and Team Passive ATK Buffs, then toggle Critical Hit with your Crit DMG percentage and Lethal Attack (+30% amp). Set Target Enemy Defense, Defense Shred percentage, or Ignore Defense to inspect non-crit vs full-burst damage after Seven Knights’ `1000 / (1000 + EffectiveDEF)` armor curve reduces raw power.'
+      ],
+      keyPoints: [
+        'Formation & Passive Buffs: Models Backline Solo (+100%) and squad ATK amplifiers multiplicatively.',
+        '1000-DEF Armor Curve: Applies `1000 / (1000 + EffectiveDEF)` minus Defense Shred or full Penetration.',
+        'Crit & Lethal Stacking: Separates baseline non-crit hits from Critical + 1.30× Lethal bursts.'
+      ]
+    };
+  }
+
+  if (tool.id === 'sk-gear-manager' || tool.slug === 'sk-gear-manager') {
+    return {
+      title: 'Seven Knights Re:BIRTH Gear Valuation & Reforge Guide',
+      summary: 'Scoring Weapon, Armor, and Accessory substats across Mythic through Rare tiers.',
+      paragraphs: [
+        'Inventory slots fill up rapidly during automated Dragon Raid and Dungeon farming, and blindly refining mismatched Mythic pieces burns scarce gold and Reforge Stones fast. Open this valuation engine right after a farming run whenever sorting fresh Weapon 1, Weapon 2, Armor 1, Armor 2, and Accessory drops to separate true keepers from instant dismantle gold.',
+        'Choose the exact Equipment Slot, Grade (Mythic down to Rare), Set Affinity (such as Dragon Slayer or Destruction), and Refinement Level (+0 to +15), then configure all four Substat types and roll values. The scoring rubric checks Weapon slots against offensive rolls (Crit Rate, Lethal, Attack %, Speed) and Armor or Accessory slots against defensive rolls (Counter, Block, Max HP %, Defense %), returning a 0–100 quality score, Keep/Reroll/Sell verdict, and salvage gold payout.'
+      ],
+      keyPoints: [
+        '5-Slot Role Scoring: Judges Weapons on offensive rolls and Armors/Accessories on defensive synergy.',
+        'Reforge Thresholds: Separates God-Roll keepers (88+) from Mythic/Legendary reroll candidates.',
+        'Salvage Gold Readout: Computes exact sell gold from grade base value plus +15% per refinement level.'
+      ]
+    };
+  }
+
+  if (tool.id === 'sk-team-builder' || tool.slug === 'sk-team-builder') {
+    return {
+      title: 'Seven Knights Re:BIRTH 5v5 Squad Positioning & Role Guide',
+      summary: 'Balancing frontline Defense, Support healing, and Offense carries across POS 1–5.',
+      paragraphs: [
+        'Drafting five top-tier heroes without balancing frontline durability, support cleanse or revive utility, and backline damage scaling causes Arena streaks and high-tier Raid waves to collapse within two turns. Use this interactive five-slot tactical planner whenever mapping a new PvE progression squad or restructuring your Arena roster around newly awakened pulls. Laying out POS 1 through POS 5 visually highlights missing archetypes before you pour rubies and enhancement fodder into the wrong unit.',
+        'Click any of the five squad cards (`POS 1` to `POS 5`) to pick from core Seven Knights heroes including Rudy, Evan, Karin, Eileene, Jave, Spike, Rachel, Dellons, Kris, and Lene with their Defense, Support, Universal, and Offense roles and elemental affinities clearly labeled, then clear or swap individual slots freely.'
+      ],
+      keyPoints: [
+        '5-Slot Draft Grid: Maps frontline anchors (`POS 1–2`) alongside Support (`POS 3`) and carries (`POS 4–5`).',
+        'Role Coverage Check: Ensures at least one Defense tank and Support healer stabilize high-level Raids.',
+        'One-Click Slot Swaps: Edit or clear any single position immediately while testing hero combinations.'
+      ]
+    };
+  }
+
+  if (tool.id === 'sk-ruby-calc' || tool.slug === 'sk-ruby-calc') {
+    return {
+      title: 'Seven Knights Re:BIRTH Ruby Economy & Pity Timeline Guide',
+      summary: 'Projecting fodder farming, Arena tiers, key refill costs, and days to 10,000-ruby pity.',
+      paragraphs: [
+        'Running daily Adventure Key refills while trying to save 10,000 rubies for a featured hero’s 100-pull hard pity requires knowing whether fodder leveling actually covers your stamina drain. Consult this economy planner whenever balancing extra farming keys against upcoming banner dates or pushing into higher weekly Arena tiers. Turning scattered daily and weekly rewards into a concrete countdown takes the guesswork out of ruby saving.',
+        'Enter your Current Rubies Balance, Weekly Arena Tier (from Silver/Bronze up to Grand Master’s 1,200 rubies), Weekly Guild Raid reward, Daily Lv 30 Fodder count (+2 rubies each), Daily Key Refills (−50 rubies each), Monthly Subscription toggle (+100/day), Target Pulls, and Planning Window. The forecast adds fixed 60/day daily and 300/week weekly mission payouts to report net daily income, projected balance, and days to pity.'
+      ],
+      keyPoints: [
+        'Fodder vs Key Balance: Weighs +2 rubies per Lv 30 fodder directly against −50 ruby key refills.',
+        'Full Weekly Income: Combines Arena rank tiers, Guild Raid rewards, and 300 weekly mission rubies.',
+        'Pity Countdown: Estimates exact calendar days until your ruby deficit hits zero for a 100-pull guarantee.'
+      ]
+    };
+  }
+
+  if (tool.id === 'sk-shop-optimizer' || tool.slug === 'sk-shop-optimizer') {
+    return {
+      title: 'Seven Knights Re:BIRTH Shop Bundle & Pack Value Guide',
+      summary: 'Benchmarking Summon Tickets, Keys, Gold, and Reforge Stones against raw ruby packs.',
+      paragraphs: [
+        'Event shop pop-ups pack wildly different mixes of Summon Tickets, Adventure Keys, Gold, and Reforge Stones behind tempting discount banners, making it easy to overpay on low-yield bundles. Check this value optimizer before buying any seasonal pass, newcomer package, or monthly ruby chest so every dollar goes toward progression power rather than an overpriced trap.',
+        'Select one of the four preset packs—Monthly Grand Summon, Newcomer Adventure Pass, Stamina Marathon, or Standard Raw Rubies—or edit Price ($ USD), Direct Rubies, Summon Tickets (100 ruby equiv), Adventure Keys (0.5 ruby equiv each), Gold Millions (120 ruby equiv each), and Reforge Stones (25 ruby equiv each). The evaluator outputs Total Ruby Equivalent, Value Ratio percentage (130% Modest up to 300%+ God Tier), and effective USD cost per summon.'
+      ],
+      keyPoints: [
+        'Unified Ruby Benchmark: Converts Tickets, Keys, Gold, and Reforge Stones into comparable ruby totals.',
+        'Value Tier Grading: Labels packs from Trap (<130%) and Modest (130%+) up to God Tier (300%+).',
+        'Custom Pack Editing: Modify any bundle field live to test newly released limited-time shop offers.'
+      ]
+    };
+  }
+
+  if (tool.id === 'sk-gacha-planner' || tool.slug === 'sk-gacha-planner') {
+    return {
+      title: 'Seven Knights Re:BIRTH 100-Pity Summon & Odds Guide',
+      summary: 'Tracking pity shortfall, binomial banner odds, and risk-free 10× test pulls.',
+      paragraphs: [
+        'Starting pulls on a limited Seven Knights Re:BIRTH banner at 20 or 30 pity without confirming whether your combined tickets and rubies actually reach the 100-pull ceiling risks stalling short when the banner expires. Run this summon planner ahead of banner launches or after collecting weekly Arena payouts to measure both your natural rate-up probability and exact pity coverage.',
+        'Input your Current Banner Pity (0 to 100), featured Rate-Up Probability (0.5% to 1.2%), Rubies Stored (converted at 100 rubies per pull), and Summon Tickets Held. The calculator displays total available summons, any ruby shortfall required to guarantee summon #100, binomial hit chance `1 - (1 - Rate)^Pulls`, and 50%/75%/90% pull milestones, alongside a sandbox Pull 10x RNG tester with its own independent simulated pity tracker.'
+      ],
+      keyPoints: [
+        '100-Pity Deficit Check: Converts rubies plus tickets against `100 - CurrentPity` to confirm guarantee.',
+        'Binomial Odds Model: Reports natural pull probability and 50%/75%/90% confidence thresholds.',
+        'Sandbox 10× Tester: Simulates Mythic, Legendary, Epic, and Rare drops without touching your budget.'
+      ]
+    };
+  }
+
+  if (tool.id === 'starfield-ship-builder-calculator' || tool.slug === 'starfield-ship-builder-calculator') {
+    return {
+      title: 'Starfield Ship Class, Mobility & Cargo Mass Planning Guide',
+      summary: 'Balancing Class A/B/C reactors, Mobility score, 30 LY jump range, and landing gear limits.',
+      paragraphs: [
+        'Adding extra cargo holds or Class C weapons at a staryard without watching mass-to-thrust ratios quickly drags Ship Mobility under 50 and triggers red landing gear or reactor warnings on exit. Open this Starfield ship CAD planner before spending hundreds of thousands of credits on Stroud-Eklund, Deimos, or Taiyo parts—or when adapting presets like Razorleaf, Star Eagle, and Kepler R to fit your Piloting rank.',
+        'Configure Ship Class (A, B, or C), Reactor Power plus Aneutronic Fusion (+5), Crew Cockpit, Habs, Engine Count and Tier (White Dwarf 3015 to heavy Class C thrusters), Standard and Shielded Cargo with Payloads rank, Shield Tier, Grav Thrust with Astrodynamics, Landing Gears, and W0–W2 Weapon Power. Live readouts track Mass, Mobility (0–100), Top Speed, 30 LY capped Jump Range, credit cost, and pre-flight validation.'
+      ],
+      keyPoints: [
+        'Exact Mobility & Jump Math: Evaluates Starfield’s thrust-to-mass curve and 30 LY grav jump ceiling.',
+        'Pre-Flight Validator: Flags insufficient landing gear (`ceil(Mass / 200)`), power, or Piloting rank.',
+        'Cargo & Contraband: Computes Payloads perk multipliers plus Shielded Cargo smuggling capacity.'
+      ]
+    };
+  }
+
+  if (tool.id === 'starfield-outpost-supply-planner' || tool.slug === 'starfield-outpost-supply-planner') {
+    return {
+      title: 'Starfield Outpost Supply Network & Helium-3 Fuel Guide',
+      summary: 'Auditing Intra-System vs Inter-System Cargo Links, power draw, and He-3 headroom.',
+      paragraphs: [
+        'Connecting multi-planet resource outposts into a central manufacturing hub stalls silently whenever Inter-System freighters outstrip local Helium-3 extraction or hit your outpost link limit. Map your logistics routes with this supply line planner before placing extra Cargo Links across Narion, Bessel, or Alpha Centauri. Verifying power budgets and hourly He-3 consumption keeps manufacturing storage full rather than troubleshooting empty pads hours later.',
+        'Add or remove supply routes, toggle each Cargo Link between free Intra-System (`5 power`, `0 He-3`) and Inter-System (`20 power`, `~75 He-3/hr` at 5 He-3 per flight), enter your Helium-3 Extractor Rate per hour, and set your Outpost Management skill rank (3 to 8 link capacity). The summary displays net hourly Helium-3 surplus or deficit, link power draw, cap compliance, and total cargo mass throughput.'
+      ],
+      keyPoints: [
+        'He-3 Fuel Budget: Balances hourly Helium-3 extraction against 75 He-3/hr per Inter-System link.',
+        'Power & Link Caps: Tracks 5 vs 20 power links inside Rank 0–4 Outpost Management slot limits.',
+        'Throughput Audit: Totals hourly transferred mass across Solid, Liquid, Gas, and Manufactured goods.'
+      ]
+    };
+  }
+
+  if (tool.id === 'starfield-skill-tree-allocator' || tool.slug === 'starfield-skill-tree-allocator') {
+    return {
+      title: 'Starfield 5-Tree Tier Gate & Build Progression Guide',
+      summary: 'Planning Physical, Social, Combat, Science, and Tech skill unlocks across 4–12 point tiers.',
+      paragraphs: [
+        'Spreading early Starfield level-up points thinly across all five skill trees delays critical Master perks like Starship Design Rank 4, Aneutronic Fusion, Armor Penetration, and Ship Command past Level 40. Use this build planner before committing early skill points or planning a New Game+ character specialization. Tracking tier unlocks cleanly lets you hit 4-point Advanced, 8-point Expert, and 12-point Master gates in as few levels as possible.',
+        'Set your Character Level budget slider, switch between Physical, Social, Combat, Science, and Tech category tabs, and click Ranks R1–R4 on key perks from Boost Pack Training and Piloting to Rifle Certification, Weapon Engineering, and Persuasion. Locked Advanced, Expert, and Master tiers stay clearly gated until category points meet 4, 8, and 12 requirements, automatically syncing minimum level as ranks grow.'
+      ],
+      keyPoints: [
+        'Authentic 4/8/12 Gating: Enforces Bethesda’s tier unlock thresholds independently in every tree.',
+        'Rank 1–4 Tooltips: Inspects exact perk bonuses from Novice openers to Master ship and combat unlocks.',
+        'Auto Level Budget: Keeps total allocated skill points synced with required character level.'
+      ]
+    };
+  }
+
+  if (tool.id === 'starfield-planet-survey-checklist' || tool.slug === 'starfield-planet-survey-checklist') {
+    return {
+      title: 'Starfield Planetary Survey Completion & Vladimir Payout Guide',
+      summary: 'Tracking Flora, Fauna, Minerals, Traits, coastal biomes, and 2× Eye slate payouts.',
+      paragraphs: [
+        'Getting stuck at 90% or 95% planet survey progress after hours of wandering across forests and craters usually means a hidden trait landmark or coastal marine creature is still unscanned. Open this checklist when surveying major Constellation targets like Jemison, Akila, Porrima II, Procyon III, Schrodinger III, or Bessel III-b to confirm what remains on each world and maximize Survey Slate resale credits.',
+        'Select a celestial body, update sliders for scanned Fauna, Flora, Inorganic Minerals, and Planetary Traits, toggle Botany and Zoology Rank 1+ (which drop scan counts from 8 down to 4 per species), and set your Commerce rank (0 to 4). Live counters compute survey completion percentage alongside exact Trade Authority versus Vladimir Sall 2.0× Eye credit payouts and coastal ocean-biome spawn reminders.'
+      ],
+      keyPoints: [
+        'Coastal Biome Fix: Explains landing at "(Coast)" tiles when terrestrial fauna shows 100%.',
+        'Botany & Zoology R1+: Reflects halved scan requirements (4 scans instead of 8 per organism).',
+        '2× Vladimir Pricing: Compares standard vendor value against Vladimir Sall’s double Eye payout.'
+      ]
+    };
+  }
+
+  if (tool.id === 'starfield-weapon-mod-calculator' || tool.slug === 'starfield-weapon-mod-calculator') {
+    return {
+      title: 'Starfield Weapon Modding, Armor DR & Ranged Sneak Guide',
+      summary: 'Modeling Advanced tier damage, AP penetration, and 4.80× suppressed sneak hits.',
+      paragraphs: [
+        'Choosing between Semi-Automatic and Full-Auto receivers, Depleted Uranium and Armor-Piercing rounds, or deciding whether a Va’ruun Inflictor beats a Hard Target sniper at a workbench requires understanding how Starfield stacks modifiers against enemy armor. Test full workbench loadouts in this modding calculator before spending rare Adhesive, Titanium, and Polymer resources on permanent receiver or barrel swaps.',
+        'Pick one of six weapons (Hard Target, Va’ruun Inflictor, Beowulf, Big Bang, Magpulse, or Urban Eagle), select Base through Advanced quality tier (weapons cap at Advanced rather than Superior), configure Receiver, High Powered internal, Long Barrel, Ammo type, and Suppressor, then set Combat, Armor Penetration, Stealth, and Concealment ranks against Target Armor. The readout models multiplicative armor reduction (`min(85%, Armor/1000)`) alongside crit damage and ranged sneak multipliers up to 4.80×.'
+      ],
+      keyPoints: [
+        '10-to-1 Armor Curve: Models multiplicative AP skill and ammo reduction capped at 85% DR.',
+        '4.80× Ranged Sneak Cap: Distinguishes ranged Concealment + Stealth bonuses from melee 10×.',
+        'Burst DPS & Alpha: Outputs nominal, mitigated, crit, sneak burst, and sustained DPS per second.'
+      ]
+    };
+  }
+
+  if (tool.id === 'starfield-crew-buff-calculator' || tool.slug === 'starfield-crew-buff-calculator') {
+    return {
+      title: 'Starfield Ship Crew Roster & Non-Stacking Skill Guide',
+      summary: 'Maximizing bonus reactor, engine, and shield pips across 3–8 Ship Command slots.',
+      paragraphs: [
+        'Hiring duplicate Shield Systems or Aneutronic Fusion specialists onto the same starship wastes precious crew slots because Starfield ignores lower duplicate officer ranks instead of adding them together. Assemble your roster with this crew buff planner before recruiting mercenaries at The Viewport, The Hitching Post, or Cydonia, or when deciding how high to invest in Social Ship Command.',
+        'Set your Ship Command Rank from Rank 0 (3 crew) up to Rank 4 (8 crew) and toggle named officers including Sam Coe, Vasco, Omari Hassan, Barrett, Sarah Morgan, Andreja, Gideon Aker, Marika Boros, and Andromeda Kepler. The evaluator applies strict non-stacking highest-rank rules per skill—showing exact bonus reactor, engine, and shield power pips, +30% speed, +20% shields, fuel discounts, and ship weapon boosts.'
+      ],
+      keyPoints: [
+        'Strict Non-Stacking Logic: Ensures duplicate officer skills never falsely double-count bonuses.',
+        '3 Free Power Pips: Highlights Sam Coe (+Engine), Vasco (+Reactor), and Omari Hassan (+Shield).',
+        'Recruit Location Guide: Shows exact hiring bars and credit costs for non-Constellation officers.'
+      ]
+    };
+  }
+
+  if (tool.id === 'type-soul-stat-planner' || tool.slug === 'type-soul-stat-planner') {
+    return {
+      title: 'Type Soul Stat Allocation, Thresholds & Hybrid Lockout Guide',
+      summary: 'Managing Grade caps (10–60 PTS), 10/25/40/50/60 skill unlocks, and 40-point Master lockouts.',
+      paragraphs: [
+        'Spending points carelessly while climbing through Type Soul ranks can accidentally lock out a second Master path or stall before crucial Tier-2 combo extenders, forcing expensive Blue Pill resets later. Use this planner whenever preparing an endgame Elite Grade build, checking early Grade 5 through Semi-Grade 1 progression milestones, or testing one-click meta splits like 40 Kendo / 20 Speed and 30 Kendo / 30 Speed.',
+        'Pick your current Player Grade (from 10 points at Grade 5 up to 60 points at Elite Grade), then slide or enter numeric allocations across Kendo, Hakuda, Speed, Kido, and Medic. Live panels track remaining points under your cap, unlock status across the 10, 25, 40, 50, and 60 breakpoints, and Primary Master Path lockouts whenever one stat reaches 40+.'
+      ],
+      keyPoints: [
+        'Hard Grade Caps: Enforces exact 10 to 60 skill point ceilings from Grade 5 up to Elite Grade.',
+        '40-Point Lockout Alert: Warns immediately when crossing 40 points blocks Master skills in all other trees.',
+        'Breakpoint Unlocks: Lists exact moves gained at 10, 25, 40, 50, and 60 points across all five trees.'
+      ]
+    };
+  }
+
+  if (tool.id === 'type-soul-grade-calculator' || tool.slug === 'type-soul-grade-calculator') {
+    return {
+      title: 'Type Soul Grade Progression, Grips & Duties Roadmap',
+      summary: 'Tracking Player Grips, Division Duties, Raid Wins, and 80-EXP Board Missions to Elite Grade.',
+      paragraphs: [
+        'Stalling out on Semi-Grade 1 or Grade 1 in Roblox Type Soul usually happens when one overlooked promotion requirement—like Player Grips or Faction Raid victories—lags behind your mission EXP. Open this progression calculator whenever switching between Soul Reaper, Arrancar, or Quincy slots, planning an Elite Grade push for the 60-point stat cap, or auditing which activity gives the fastest jump to your next rank.',
+        'Choose your character Race, select both Current Grade and Target Grade Milestone (from Grade 5 or Fishbone up through Elite Grade and Special Grade), and enter your completed Player Grips, Duties or Faction Quests, Faction Raid Wins, and Board Missions. The tracker computes overall completion percentage, converts EXP requirements into estimated 80-EXP Board Mission runs, and isolates exact remaining shortfalls across every prerequisite.'
+      ],
+      keyPoints: [
+        'Three Race Ladders: Supports Soul Reaper ranks, Arrancar Hollow forms, and Quincy Sternritter tiers.',
+        'Four-Stat Deficit Audit: Breaks down missing Grips, Duties, Raids, and estimated 80-EXP Missions.',
+        '60-Point Milestone Note: Highlights exact special prerequisites unlocked at Grade 2, Elite, and Special Grade.'
+      ]
+    };
+  }
+
+  if (tool.id === 'type-soul-evolution-tracker' || tool.slug === 'type-soul-evolution-tracker') {
+    return {
+      title: 'Type Soul Bankai, Resurrección & Voltstanding Stage Guide',
+      summary: 'Tracking Stage 1 world tasks, Stage 2 PvP win tracks, and Stage 3 Spirit Boss tactics.',
+      paragraphs: [
+        'Unlocking Bankai, Resurrección, or Voltstanding in Roblox Type Soul stretches across three demanding stages where losing track of counts or rushing your Stage 3 inner spirit duel wastes hours of grinding. Keep this evolution tracker open from the moment you hit Grade 2 and Elite prerequisites until your pinnacle form awakens so every boss kill, player grip, and raid win stays organized.',
+        'Pick your faction’s Evolution Path (Bankai, Resurrección, or Voltstanding) and update step counters with the -1, +1, +5, or Complete buttons across Stage 1 world tasks (Bawabawa kills, Hueco Mundo Obelisks, or Wandenreich gliding rings), Stage 2 PvP milestones (26 Grips plus 13 Raids, 7 Clan Wars, or 26 Ranked wins, plus the parry check), and Stage 3 Spirit Boss corner-pillar tactics.'
+      ],
+      keyPoints: [
+        'All Three Pinnacles: Dedicated checklists for Soul Reaper Bankai, Arrancar Resurrección, and Quincy Voltstanding.',
+        'Stage 2 Option Clarity: Separates the three Stage 2 PvP tracks (13 Raids, 7 Clan Wars, or 26 Ranked Wins).',
+        'Verified Boss Tactics: Includes corner-pillar AI positioning and Cero-bait strategies for Stage 3.'
+      ]
+    };
+  }
+
+  if (tool.id === 'type-soul-raid-drop-checker' || tool.slug === 'type-soul-raid-drop-checker') {
+    return {
+      title: 'Type Soul Raid Chest Drop Rates & Binomial Odds Guide',
+      summary: 'Evaluating 0.05%–35% raid loot odds for True Hogyoku, Skill Boxes, and Formless Manuals.',
+      paragraphs: [
+        'Chasing a 0.1% True Hogyoku or Skill Box in Roblox Type Soul without knowing cumulative drop probabilities makes dry streaks feel endless and hides how many chests a real grind requires. Run this drop checker before committing to weekend Karakura Town raids, Soul Society runs, or scheduled Clan Wars so your faction sets realistic chest budgets instead of quitting too early.',
+        'Select your Raid Activity (Karakura Town, Soul Society, Hueco Mundo, or double-loot Clan Wars) and slide your Raid Chests Budget from 1 up to 200 opened chests. Every loot card calculates exact cumulative binomial odds (`1 - (1 - p)^n`) and 50% median targets across all eight drops—from 0.05% Horizon Essence and 0.1% True Hogyoku up to 15% Powered Shards—alongside a live RNG chest simulator.'
+      ],
+      keyPoints: [
+        'True Binomial Odds: Computes exact cumulative drop percentages from 1 up to 200 opened chests.',
+        '50% Median Benchmarks: Tracks expected chest milestones like ~693 chests for 0.1% True Hogyoku.',
+        'Live RNG Roll Tester: Lets you simulate opening your chosen chest budget to see real variance.'
+      ]
+    };
+  }
+
+  if (tool.id === 'type-soul-clan-buff-simulator' || tool.slug === 'type-soul-clan-buff-simulator') {
+    return {
+      title: 'Type Soul Clan Rarity, Stat Buffs & Reroll Simulator',
+      summary: 'Comparing 0.5% Mythical and 3.0% Legendary clans across HP, Reiatsu, Posture, and passives.',
+      paragraphs: [
+        'Burning every Clan Reroll chasing a 0.5% Mythical clan without checking what top 3.0% Legendary options deliver often leaves Type Soul accounts stuck on a zero-bonus Common Clan. Open this simulator before redeeming active game codes or spending Shop rerolls so you know which clan stat pools and signature combat passives justify stopping early for your chosen race and weapon build.',
+        'Filter the 21-clan catalog by Race (All, Soul Reaper, Arrancar, or Quincy), click any clan card to inspect its exact bonus HP, Reiatsu, Posture, best stat build, and special combat passive (like Yamamoto burn immunity, Zaraki sub-40% poise, or Shihoin’s 3rd Flash Step), or press Spin Clan Reroll to test real 0.5% Mythical, 3.0% Legendary, 10.0% Rare, and 86.5% Common drop odds.'
+      ],
+      keyPoints: [
+        'Verified Roll Weights: Simulates 0.5% Mythical, 3.0% Legendary, 10.0% Rare, and 86.5% Common odds.',
+        'Race Pool Filtering: Previews Soul Reaper, Arrancar, and Quincy clan buffs and best matching stat trees.',
+        'Zero-Cost Reroll Testing: Tracks spin count without risking live in-game Clan Rerolls.'
+      ]
+    };
+  }
+
+  if (tool.id === 'type-soul-combo-gauge' || tool.slug === 'type-soul-combo-gauge') {
+    return {
+      title: 'Type Soul Combo Builder, Posture Guard Break & Hitstun Guide',
+      summary: 'Testing up to 6-move chains for 100-Posture Guard Breaks and unescapable True Hitstun.',
+      paragraphs: [
+        'Dropping an enemy out of hitstun mid-string or running dry on Reiatsu right before shattering their block costs close 1v1 Ranked matches and Karakura clan raid duels in Roblox Type Soul. Load this interactive combo gauge whenever labbing a new Kendo, Hakuda, Speed, Kido, or Shikai loadout to verify whether your skill sequence breaks guard cleanly without leaving rollable Flash Step escape frames.',
+        'Click abilities from the 16-move skill movepool to chain up to six attacks in exact execution order—or tap any slotted card to remove and adjust moves—while tracking cumulative HP Damage, 100-point Posture Damage Guard Break confirmation, total Reiatsu Cost across your spiritual pool, and True Hitstun continuity across S+, A+, A, and B reliability ratings before testing live.'
+      ],
+      keyPoints: [
+        '100-Posture Guard Break: Flags the exact move sequence that crosses 100 cumulative Posture Damage.',
+        'True Hitstun Check: Separates unescapable combos (S+ / A+) from rollable gaps like Kido casts.',
+        'Reiatsu Cost Audit: Sums energy drain across 1–6 moves so late extensions never fizzle mid-string.'
+      ]
+    };
+  }
+
+  if (tool.id === 'zzz-drive-disc-optimizer' || tool.slug === 'zzz-drive-disc-optimizer') {
+    return {
+      title: 'Zenless Zone Zero Drive Disc Sets, AP Scaling & Disorder Guide',
+      summary: 'Modeling Lv 60 DEF/PEN Ratio mitigation, Anomaly triggers, Disorder bursts, and CRIT ratios.',
+      paragraphs: [
+        'Deciding between a +30% Attribute DMG or +24% PEN Ratio Disc 5, or weighing 4-piece Chaos Jazz against Freedom Blues on Anomaly carries, directly shapes your Shiyu Defense Critical Node clear speed in Zenless Zone Zero. Use this optimizer before spending Tuning Calibrators or Hi-Fi Master Copies at Bardic Needle to benchmark both Anomaly/Disorder and CRIT Drive Disc builds.',
+        'Choose an Anomaly & Disorder or Direct CRIT/Attack focus, select your Attribute Anomaly reaction and 4-Piece + 2-Piece combinations across 17 Drive Disc sets, then dial Base ATK, ATK%, PEN Ratio, Anomaly Proficiency, Anomaly Mastery, CRIT Rate/DMG, and DMG%. The dashboard computes Lv 60 DEF mitigation (794 base DEF), full Anomaly proc damage, estimated Disorder burst, and a 0–100 benchmark score.'
+      ],
+      keyPoints: [
+        '17 Drive Disc Sets: Inspects 2-piece and 4-piece passives from Chaos Jazz through Shadow Harmony.',
+        'Real Lv 60 DEF & PEN Math: Applies 794 / (794 + EffectiveDEF) with Partition 5 PEN Ratio scaling.',
+        'Anomaly & Disorder Split: Outputs full proc damage alongside 450% + 50% remaining DoT Disorder burst.'
+      ]
+    };
+  }
+
+  if (tool.id === 'zzz-polychrome-pity-calculator' || tool.slug === 'zzz-polychrome-pity-calculator') {
+    return {
+      title: 'Zenless Zone Zero Polychrome, Pity & Markov Pull Odds Guide',
+      summary: 'Forecasting Exclusive 90-pity, W-Engine 80-pity, and free Bangboo Boopon guarantees.',
+      paragraphs: [
+        'Guessing whether your Polychromes and upcoming patch dailies cover both a 50/50 loss and a featured Agent—or leave enough leftover Encrypted Master Tapes afterward for their Signature W-Engine—often leaves accounts stranded at 70 pity as a limited channel expires. Check this pull planner before wishing on any Exclusive Agent, W-Engine, or Bangboo banner in Zenless Zone Zero.',
+        'Choose Exclusive Agent (90 hard pity, 50/50), W-Engine (80 hard pity, 75/25), or Bangboo (80 hard pity free Boopons), enter Current Pity Count, 50/50 Guarantee status, saved Polychromes, Encrypted Master Tapes, Target Objective (M0, M1, or M0 + Signature), and banner Days Remaining, then toggle Inter-Knot Membership, City Fund, Shiyu Defense resets, Hollow Zero bounties, and patch Events for exact Markov DP odds.'
+      ],
+      keyPoints: [
+        'Exact Markov DP Solver: Models soft pity ramps (~74 Agent / ~65 W-Engine) plus M0 + Signature sequential pulls.',
+        'Full Patch Income Model: Combines Daily Errands, Membership, City Fund, Shiyu resets, and Hollow Zero.',
+        'Separate Boopon Channel: Tracks 100% target Bangboo guarantees using free Boopons without Polychrome confusion.'
+      ]
+    };
+  }
+
+  if (tool.id === 'zzz-daze-stun-calculator' || tool.slug === 'zzz-daze-stun-calculator') {
+    return {
+      title: 'Zenless Zone Zero Impact, Daze Buildup & Stun Multiplier Guide',
+      summary: 'Calculating casts to stun, Shockstar 4-Pc rules, and Qingyi/Lycaon Stun DMG Multipliers.',
+      paragraphs: [
+        'Optimizing stun rotations in Shiyu Defense and Deadly Assault determines whether your Attack or Anomaly hypercarry triggers an extra full Chain Attack burst before the stage timer expires. Load this stun calculator whenever gearing Qingyi, Von Lycaon, Koleda, or Anby to measure how Disc 6 Impact, Shockstar Disco sets, and W-Engine passives shorten casts needed to stun.',
+        'Select a Stun Agent (showing Lv 60 Core F Base Impact), toggle Partition 6 Impact (+18%), 2-piece and 4-piece Shockstar Disco, W-Engine Impact%, Extra Daze Bonus%, and Attack Type (EX Special vs Basic/Dash/Counter), tune Daze Motion Value%, Boss RES%, and Qingyi Subjugation stacks, and pick Boss (~3,200) or Elite (~1,600) gauges to view Effective Impact, casts to stun, and up to 230% Stun Multiplier.'
+      ],
+      keyPoints: [
+        'Accurate Shockstar 4-Pc Rule: Applies +20% Daze solely to Basic/Dash/Counter casts, never EX Specials.',
+        'Lv 60 Core F Baselines: Models verified Impact bases for Qingyi (136), Lycaon (137), Koleda (134), and Anby (136).',
+        '230% Vulnerability Scaling: Tracks Qingyi Subjugation (+80%) and Lycaon (+35%) above the 150% stunned baseline.'
+      ]
+    };
+  }
+
+  if (tool.id === 'zzz-bangboo-synergy-selector' || tool.slug === 'zzz-bangboo-synergy-selector') {
+    return {
+      title: 'Zenless Zone Zero Bangboo Faction & Attribute Synergy Guide',
+      summary: 'Checking 3-agent squad matches across 16 S-Rank and A-Rank Bangboos before spending Boopons.',
+      paragraphs: [
+        'Spending hard-earned S-Rank Boopon pity on a Bangboo whose Additional Ability stays locked because your three-agent squad lacks its required faction, attribute, or specialty wastes one of the strongest free combat boosts in Zenless Zone Zero. Check this synergy selector whenever assembling a new Shiyu Defense trio or swapping supports between Disorder and hypercarry comps.',
+        'Pick all three squad slots from the 28-agent roster across Victoria Housekeeping, Section 6, Criminal Investigation, Belobog Heavy Industries, Cunning Hares, Sons of Calydon, and Stars of Lyra, then select any of 16 S-Rank and A-Rank Bangboos—including Sharkboo, Resonaboo, Butler, Officer Cui, Agent Gulliver, Red Moccus, Snap, and Avocaboo—to verify exact ACTIVE or INACTIVE Additional Ability triggers, Chain Attack scaling, Energy recovery, and skill cooldown utility.'
+      ],
+      keyPoints: [
+        '28 Agents × 16 Bangboos: Covers Victoria Housekeeping, Section 6, Criminal Investigation, Calydon, and Stars of Lyra.',
+        'Exact Passive Thresholds: Distinguishes 2+ Attribute triggers (Sharkboo) from 2+ Faction rules (Butler, Cui).',
+        'Active & Chain Skill Breakdown: Separates on-field active effects from Chain Attack anomaly or damage boosts.'
+      ]
+    };
+  }
+
+  if (tool.id === 'zzz-inter-knot-battery-planner' || tool.slug === 'zzz-inter-knot-battery-planner') {
+    return {
+      title: 'Zenless Zone Zero Inter-Knot Level & Battery Charge Planner',
+      summary: 'Converting 240 daily charge, Coff Cafe (+60), and Ether Batteries at 10 EXP per Battery.',
+      paragraphs: [
+        'Knowing how many days remain until Inter-Knot Level 40, 45, or 50 helps you hoard Ether Batteries for maximum S-Rank Drive Disc drops instead of burning them in lower-efficiency tiers right before a Proxy Rank-Up trial. Open this planner whenever targeting a higher Agent level cap or checking how quickly daily Coff Cafe stamina closes an EXP gap.',
+        'Enter your Current Level (1–59) and Target Level (up to 60), adjust Current Battery Charge (0–240) and stored Ether Batteries (60 Charge = 600 EXP each), toggle daily Coff Cafe (+60 Charge), and select Routine Cleanup (60 Battery) or Combat Simulation, Expert Challenge, and Dennies (40 Battery) to calculate cumulative Proxy EXP needed, remaining days at 3,600 EXP/day, and total stage farm runs remaining.'
+      ],
+      keyPoints: [
+        '1 Charge = 10 EXP Conversion: Combines 240 natural Battery, +60 Coff Cafe, and +600 Daily Errands.',
+        'Ether Battery Reserves: Quantifies exact EXP and run count gained from hoarding 60-charge capsules.',
+        'Level 50 Benchmark Notes: Highlights Lv 50 as the gateway to Lv 60 Agents and guaranteed gold Disc drops.'
+      ]
+    };
+  }
+
+  if (tool.id === 'zzz-w-engine-comparison-tool' || tool.slug === 'zzz-w-engine-comparison-tool') {
+    return {
+      title: 'Zenless Zone Zero W-Engine Comparison & Overclock R5 Guide',
+      summary: 'Weighing Lv 60 Base ATK, secondary stats, and R1 S-Rank Signatures against R5 F2P A-Ranks.',
+      paragraphs: [
+        'Deciding whether to risk up to 160 Encrypted Master Tapes on a 75/25 W-Engine banner instead of saving pulls for the next limited S-Rank Agent depends on how close craftable R5 alternatives perform in combat. Load this side-by-side matrix before pulling on a W-Engine channel or crafting duplicate A-Rank engines at Box Galaxy on Sixth Street.',
+        'Choose Engine A (Primary) and Engine B (Competitor) across eight S-Rank Signatures, Battle Pass options, and F2P Craftables (Deep Sea Visitor, The Brimstone, Starlight Engine, Sharpened Stinger, Electro-Lip Gloss, Weeping Gemini, The Restrained, and Demara Battery Mark II), toggle R1 versus R5 Overclock ranks, and inspect Level 60 Base ATK, secondary CRIT/ATK stats, conditional combat passive effects, and your effective Power Index percentage lead.'
+      ],
+      keyPoints: [
+        'R1 vs R5 Overclock Toggle: Tests maxed F2P craftables like Starlight Engine R5 against R1 Signatures.',
+        'Level 60 Stat Breakdown: Compares 684–713 S-Rank Base ATK against 594 A-Rank Base ATK and substats.',
+        'Effective Power Index: Summarizes Base ATK plus passive percentage advantage in one side-by-side metric.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cm-village-calculator' || tool.slug === 'cm-village-calculator') {
+    return {
+      title: 'Coin Master Village Costs, Log Scaling & Village Mania Guide',
+      summary: 'Estimating exact 25-upgrade build costs from Village 1 to 550+ with -20% to -65% discounts.',
+      paragraphs: [
+        'Starting a high-level Coin Master village mid-session without enough saved coins leaves half-built buildings vulnerable to opponent attacks, Viking hammers, and expensive repair loops. Open this village cost planner before touching a single star upgrade so you know the full 25-upgrade coin total required to clear your next board cleanly in one sitting.',
+        'Jump straight to milestone benchmarks (1, 50, 100, 150, 200, 300, 400, 500) or enter any Target Village Level from 1 to 1000, then toggle a Village Mania discount (-20%, -30%, -50%, or -65%). The calculator pulls fifteen verified community cost tables (including 2.80 Billion at Level 100 Royal Monkey and 104.20 Billion at Level 200 Ice Hockey), log-interpolates intermediate levels, displays your exact average cost per upgrade out of 25, and previews your next village price.'
+      ],
+      keyPoints: [
+        '15 Verified Anchors + Log Scaling: Exact milestone data from 3.10M (Lv 1) to 620.70T (Lv 500) and smooth estimates between.',
+        'Village Mania Presets: Instantly applies -20%, -30%, -50%, and -65% event discounts to your target board.',
+        '1/25 Per-Upgrade Split: Shows average star cost alongside your immediate next village price.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cm-free-spin-links' || tool.slug === 'cm-free-spin-links') {
+    return {
+      title: 'Official Coin Master Free Spins Checklist & Claim Safety Guide',
+      summary: 'Tracking Moon Active’s verified social channels safely inside the 48–72 hour redemption window.',
+      paragraphs: [
+        'Chasing third-party spin link aggregators packed with expired redirect URLs or fake human-verification popups wastes daily claim windows and risks your Coin Master account security. Use this daily check-in hub whenever grabbing free morning or evening spins so you go straight to Moon Active’s official social posts on the mobile device where the game is installed.',
+        'Work down the five verified sources—Official Coin Master Facebook (@coinmaster), Instagram (@coinmasterofficial), X (@CoinMasterGame), the Moon Active Support Help Center, and your In-Game Daily Calendar & Friend Gifts—opening each official channel and ticking its Check-In box. The top tracker counts Sources Checked from 0 / 5 to 5 / 5 while keeping links safely isolated from password-phishing sites inside the 48–72 hour expiration window.'
+      ],
+      keyPoints: [
+        '5 Official Channels Only: Direct links to @coinmaster, @coinmasterofficial, @CoinMasterGame, Support, and in-game gifts.',
+        'Zero Scraped URLs or Logins: Never asks for Facebook passwords, emails, or survey verification.',
+        'Daily 0/5 Check-In Counter: Lets you log which Moon Active reward posts you already claimed today.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cm-card-tracker' || tool.slug === 'cm-card-tracker') {
+    return {
+      title: 'Coin Master 62-Set Card Album Tracker & Trade Gap Finder',
+      summary: 'Logging 558 permanent cards locally to target missing stickers before Set Blast events.',
+      paragraphs: [
+        'Losing track of which rare cards you already own across more than sixty permanent collections causes missed friend trades and accidental gold card swaps before a Set Blast bonus kicks in. Load this album checklist whenever opening Magical Chests, coordinating daily friend sends, or deciding which missing stickers to prioritize during limited Gold Card Trade windows.',
+        'Use the search bar to look up any of the 62 permanent sets (from Pets, Statues, Beasts, and Alice up through Space Travel, Sherlock, and Musketeers) or search verified rare card names like Cheshire Cat, Santa, and Nessie. Filter by All, Incomplete, or Completed, click individual card slots out of 9 to save progress automatically in localStorage, and monitor your global Cards Owned out of 558.'
+      ],
+      keyPoints: [
+        'All 62 Permanent Sets (558 Cards): Covers every 9-card collection with automatic local browser saving.',
+        'Instant Completion Filter: Isolates Completed or Incomplete albums and calculates exact percentage progress per set.',
+        'Rare Card Keyword Search: Quickly locates specific rare stickers across mid- and late-village sets.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cm-event-planner' || tool.slug === 'cm-event-planner') {
+    return {
+      title: 'Coin Master Event Rotation, Bet Multiplier & Pet Pairing Guide',
+      summary: 'Aligning Village Mania, Raid Madness, Attack Madness, Set Blast, and Viking Quest with pets.',
+      paragraphs: [
+        'Spinning high multipliers during empty dead hours or spending billions on villages outside a discount event drains your Coin Master bankroll twice as fast with minimal milestone return. Open this event strategy reference whenever deciding whether to burn saved spins on an active banner, hold coins for an upcoming build window, or cash in duplicate Gold Cards.',
+        'Review the six rotating event archetypes—Village Mania (20%–65% build discounts), Raid Madness, Attack Madness, Set Blast (+30% to +100% card completion rewards), Viking Quest coin wheels, and Gold Card Trade windows—alongside four tactical rules covering x10+ spin bet timing, Foxy versus Tiger pet pairing, one-sitting village clears, and why Moon Active rotates schedules dynamically by player tier rather than running a single global clock.'
+      ],
+      keyPoints: [
+        '6 Core Event Archetypes: Explains exact payout mechanics for Village Mania, Raid/Attack Madness, Set Blast, Viking Quest, and Gold Trades.',
+        'Pet & Multiplier Pairing: Matches Foxy to Raid events and Tiger to Attack windows when pushing x10+ bets.',
+        'Honest Rotation Notice: Clarifies player-tier dynamic scheduling instead of showing fake countdown timers.'
+      ]
+    };
+  }
+
+  if (tool.id === 'cm-pet-timer' || tool.slug === 'cm-pet-timer') {
+    return {
+      title: 'Coin Master Pet Bonus Scaling, 4h Food & 24h Cooldown Timer',
+      summary: 'Tracking Foxy, Tiger, and Rhino level bonuses alongside live treat and Daily Free timers.',
+      paragraphs: [
+        'Forgetting when your Foxy or Tiger treat expires—or mistakenly activating Rhino expecting extra attack coins when it only blocks incoming village hits—costs massive payouts during x10+ Raid Madness and Attack Madness streaks. Launch this live companion timer right when feeding a Pet Treat or using your Daily Free 15-minute boost so every active spin window stays protected.',
+        'Switch between Foxy (max Lv 400, up to +119% Raid Bonus), Tiger (max Lv 300, up to +417% Attack Bonus), and Rhino (max Lv 200, up to 70% shield-down block chance), dial each pet’s current Pet Upgrade Level slider to read its exact interpolated milestone bonus, then trigger Pet Treat (4h), Custom 1h Check, or Daily Free (15m buff plus a persisted 24h cooldown tracker).'
+      ],
+      keyPoints: [
+        'Verified Level Caps & Anchors: Models Foxy (400), Tiger (300), and Rhino (200) across community-confirmed milestones.',
+        'Persistent Live Countdowns: Saves both the 4-hour food expiration and 24-hour Daily Free cooldown in localStorage.',
+        'Rhino Defense Clarification: Flags that Rhino boosts attack block probability (10%–70%) rather than coin loot.'
+      ]
+    };
+  }
+
+  if (tool.id === 'grow-a-garden-crop-value-calculator' || tool.slug === 'grow-a-garden-crop-value-calculator') {
+    return {
+      title: 'Grow a Garden Crop Value, Weight Scaling & Mutation Bracket Guide',
+      summary: 'Computing exact Sheckle payouts from Base Value, quadratic weight, Variants, and additive mutations.',
+      paragraphs: [
+        'Guessing whether a heavy mutated harvest is worth selling right away or holding for player-to-player swaps leaves millions of Sheckles on the table in Roblox Grow a Garden. Run this crop appraiser whenever pulling Gold, Rainbow, or Ember harvests out of your plot so you know the exact sell value before hitting the merchant stall or quoting a trade price.',
+        'Pick one of ten verified Crop Presets (Carrot through Dragon Fruit) or switch to Custom Crop with any Base Value and Base Weight, enter Actual Weight in kg, Friend Boost %, and Quantity, select one Variant, and check multiple environmental mutations (with Wet + Chilled automatically fusing into Frozen ×10). The output separates quadratic weight scaling, additive bracket terms, and exact total Sheckles.'
+      ],
+      keyPoints: [
+        'Quadratic Weight Scaling: Applies max(ActualWeight / BaseWeight, 0.95)² so doubling weight quadruples value.',
+        'Auto Wet + Chilled Fusion: Automatically merges Wet (×2) and Chilled (×2) into Frozen (×10) before bracket summing.',
+        'Custom Crop & Mutation Support: Lets you test unlisted event plants and brand-new multipliers instantly.'
+      ]
+    };
+  }
+
+  if (tool.id === 'grow-a-garden-mutation-calculator' || tool.slug === 'grow-a-garden-mutation-calculator') {
+    return {
+      title: 'Grow a Garden Variant & Environmental Mutation Stacking Guide',
+      summary: 'Visualizing written-out Variant × [1 + Σ(Env − 1)] bracket math for stacked harvests.',
+      paragraphs: [
+        'Mistaking additive environmental mutations for multiplicative multipliers leads to wildly inflated price expectations when planning weather-farmed crops in Roblox Grow a Garden. Open this standalone stacking sandbox before waiting for Thunderstorms, Meteor Showers, or Blood Moons so you see exactly how each new trait adds onto your total multiplier.',
+        'Select one Crop Variant (from None ×1 and Silver ×5 up to Gold ×20, Rainbow, Diamond, or Jelly ×50, or Ember ×60), then toggle any mix of 23 environmental traits—including Wet (×2), Chilled (×2), automatic Frozen fusion (×10), Shocked (×100), Celestial (×120), Voidtouched (×135), and Sunflower-only Dawnbound (×150)—or add Custom Mutations by name and numeric value to inspect every written-out (Multiplier − 1) bracket term and your combined total crop multiplier.'
+      ],
+      keyPoints: [
+        'Written-Out Bracket Math: Displays every active (Multiplier − 1) term inside Variant × [1 + Σ(Env − 1)].',
+        'Wet + Chilled Auto-Merge: Enforces the in-game Frozen (×10) fusion rule when both are selected.',
+        '23 Official Traits + Custom Adder: Covers Silver through Ember variants and Dawnbound up to ×150.'
+      ]
+    };
+  }
+
+  if (tool.id === 'grow-a-garden-egg-hatching-calculator' || tool.slug === 'grow-a-garden-egg-hatching-calculator') {
+    return {
+      title: 'Grow a Garden Egg Hatch Odds, Confidence Counts & Budget Guide',
+      summary: 'Calculating 1-in-N odds, 50%/90% thresholds, expected hatches, and Sheckle costs across 7 eggs.',
+      paragraphs: [
+        'Spending billions of Sheckles chasing a 1% Dragonfly or Tiger without knowing how many hatches 50% or 90% probability actually demands quickly drains your farm savings in Roblox Grow a Garden. Check this probability planner whenever deciding between Legendary, Mythical, Bug, or Jungle Eggs at the Pet Egg Shop before committing to a multi-hour hatch grind.',
+        'Select any of seven shop eggs—Common (50k), Uncommon (150k), Rare (600k), Legendary (3M), Mythical (8M), Bug (50M), or Jungle Egg (60M)—to inspect its complete pet loot table and hatch duration timer, then click any target pet row in the loot table to compute its exact 1-in-N drop odds, 50% confidence eggs, 90% confidence eggs, expected mean hatches (1/p), and total Sheckle savings budget required upfront.'
+      ],
+      keyPoints: [
+        '7 Full Egg Loot Tables: Includes prices, hatch durations, and exact pet percentages from Common to Jungle Egg.',
+        '50% & 90% Logarithmic Bounds: Uses ceil(ln(1 − Target) / ln(1 − p)) instead of naive averages alone.',
+        'Instant Sheckle Budgets: Multiplies required egg counts by shop cost for quick savings goals.'
+      ]
+    };
+  }
+
+  if (tool.id === 'grow-a-garden-trade-calculator' || tool.slug === 'grow-a-garden-trade-calculator') {
+    return {
+      title: 'Grow a Garden WFL Trade Evaluator & ±5% Fairness Threshold Guide',
+      summary: 'Comparing Your Offer vs Their Offer Sheckle totals with Win, Fair, and Loss verdicts.',
+      paragraphs: [
+        'Accepting multi-item crop and pet swaps by gut instinct makes it easy to overpay when mutated harvests carry huge Sheckle appraisals in Roblox Grow a Garden. Load this side-by-side WFL evaluator before locking in any server trade so both sides’ item totals, net Sheckle difference, and percentage gap stay transparent in real time.',
+        'Add or remove any number of crops, pets, or gear items with custom labels and Sheckle prices under Your Offer (left) and Their Offer (right), then read the live Trade Evaluation Verdict banner across the top. The evaluator checks whether Their Total lands inside the ±5% balanced band around Your Total (Fair Trade), exceeds +5% (Win / Big W), or falls below −5% (Loss / Big L).'
+      ],
+      keyPoints: [
+        'Strict ±5% Fairness Band: Treats 95%–105% of Your Offer as Fair, >105% as Win, and <95% as Loss.',
+        'Multi-Item Bundle Lists: Lets you stack crops, mutated harvests, and pets freely on either side.',
+        'Exact Sheckle & % Delta: Displays both net Sheckle gain/loss and percentage spread live.'
+      ]
+    };
+  }
+
+  if (tool.id === 'grow-a-garden-stock-timer' || tool.slug === 'grow-a-garden-stock-timer') {
+    return {
+      title: 'Grow a Garden Seed, Gear & Pet Egg Shop Restock Timer Guide',
+      summary: 'Syncing live 5-minute and 30-minute clock countdowns across all three village stalls.',
+      paragraphs: [
+        'Checking the Seed Shop or Pet Egg stall seconds after inventory flips means missing limited prismatic seeds or rare Bug and Jungle Eggs for another five to thirty minutes in Roblox Grow a Garden. Keep this live restock dashboard open on a second monitor or phone screen whenever grinding harvests so you always arrive at each shop boundary ahead of the crowd.',
+        'The tracker reads your device local clock every second to synchronize three independent village stalls—Seed Shop (5-minute cycle), Gear & Tools Shop (5-minute cycle), and Pet Egg Shop (30-minute cycle)—showing exact minute-and-second countdowns, live elapsed cycle progress bars, upcoming target local clock timestamps, and an emerald border pulse during the final 30 seconds before each scheduled server restock flip.'
+      ],
+      keyPoints: [
+        'Synchronized Clock Boundaries: Locks Seed & Gear Shops to :00/:05/:10 marks and Pet Egg Shop to :00/:30.',
+        '30-Second Emerald Alert: Highlights cards in green during the last 30 seconds so you never miss stock flips.',
+        'Live Progress & Target Time: Shows exact local restock timestamp alongside elapsed cycle percentage.'
+      ]
+    };
+  }
+
+  if (tool.id === 'nightingale-realm-card-crafting-matrix' || tool.slug === 'nightingale-realm-card-crafting-matrix') {
+    return {
+      title: 'Nightingale Realm Card Crafting & Portal Gear Score Planning',
+      summary: 'Matching Biome Cards, Major Cards, and difficulty thresholds with exact Enchanter’s Focus costs.',
+      paragraphs: [
+        'Walking up to a Fae Portal without enough Paper, Ink, or Essence Dust forces an extra trip back to your Saw Table and Mortar Station while biome hazards wait on the other side. Use this Nightingale Realm Card Crafting Matrix whenever planning Story, Wild, or Ascended expeditions so you know both your combat readiness and complete crafting shopping list before inscribing at an Enchanter’s Focus.',
+        'Pick one Biome Card (Forest, Swamp, or Desert) to inspect weather conditions, status hazards, and signature apex drops, then pair it with any Major Card from Abeyance through Hunt or Ascended across Explorer, Balanced, Champion, or Nightmare difficulty. Adjusting the batch counter and the Biome Card toggle updates exact Paper or Coated/Foil Paper, Ink or Vibrant/Lustrous Ink, Essence Dust, and recommended Gear Score gates.'
+      ],
+      keyPoints: [
+        'Paired Portal Math: Sums Biome Card + Major Card materials per batch or isolates Major Card rerolls.',
+        'Four Difficulty Scales: Updates target Gear Score across Explorer, Balanced, Champion, and Nightmare.',
+        'Ascended Material Swap: Switches standard Paper/Ink/Dust to Coated or Foil Paper and Vibrant or Lustrous Ink.'
+      ]
+    };
+  }
+
+  if (tool.id === 'nightingale-minor-card-modifier-simulator' || tool.slug === 'nightingale-minor-card-modifier-simulator') {
+    return {
+      title: 'Realmic Transmuter Single-Slot Buff & Trade-Off Comparison',
+      summary: 'Evaluating Minor Card weather shifts, crafting bonuses, and combat penalties before overwriting.',
+      paragraphs: [
+        'Realmic Transmuters accept only one Minor Card per Nightingale realm instance at a time, so inserting a combat or weather card over a crafting buff immediately wipes your active setup unless you reset or craft another replacement. Check this simulator before climbing a Fae Tower or running workbenches at your home estate so you pick the cleanest modifier for your current session.',
+        'Filter all eighteen cards across Crafting, Harvesting, Combat, Mobility, and Environment, pick your active slot card, and choose a second candidate side-by-side to compare craft recipes, positive yields, debuff penalties, transmuted weather states, and realm lighting—from Trickster drop swaps and Settler refining bonuses to Blood Moon rare loot odds and the 1x Paper, 1x Ink, 10x Dust Cleansing reset recipe.'
+      ],
+      keyPoints: [
+        'Zero-Stack Preview: Highlights how every newly played Minor Card overwrites the active Realmic Transmuter slot.',
+        'Side-by-Side Trade-Offs: Compares combat risk cards against safe crafting or harvesting modifiers.',
+        'Atmosphere & Cleanse Cost: Tracks storm/lighting shifts and Cleansing Card material cost.'
+      ]
+    };
+  }
+
+  if (tool.id === 'nightingale-gear-score-tier-calculator' || tool.slug === 'nightingale-gear-score-tier-calculator') {
+    return {
+      title: 'Realms Rebuilt 8-Slot Gear Score & Portal Gate Calculator',
+      summary: 'Averaging Main Hand and seven Clothing slots across Upgrade Bench steps and Infusions.',
+      paragraphs: [
+        'Missing a Story, Provisioner, or Hunt portal threshold by two Gear Score points usually comes down to one under-tiered glove or pack slot quietly dragging down your entire average in Nightingale Realms Rebuilt. Open this Gear Score Tier Calculator before spending Upgrade Bench materials so you upgrade the single clothing piece or held tool that moves your average fastest.',
+        'Set material tier (Simple T1 through Ascended T4–T5), Upgrade Bench steps (+0 to +3 at 6 GS each), and applied Infusions (0 to 3 at 4 GS each) across your active Main Hand and seven Clothing slots—Hat, Gear, Top, Bottom, Gloves, Shoes, and Back. Toggle Main-Hand sheathing to verify why holstering drops that slot to zero and inspect which progression gates unlock.'
+      ],
+      keyPoints: [
+        'Exact 8-Slot Average: Weighs Main Hand plus seven Clothing slots while excluding off-hand Umbrellas or Lanterns.',
+        'Holster Check Toggle: Demonstrates why sheathing your active tool drops total Gear Score mid-inspection.',
+        'Realm Gate Checklist: Compares your rounded average against Abeyance (10+) up to Ascended Apex (120+).'
+      ]
+    };
+  }
+
+  if (tool.id === 'nightingale-resource-stats-optimizer' || tool.slug === 'nightingale-resource-stats-optimizer') {
+    return {
+      title: 'Material Heritage Stat Transfer & Non-Stacking Optimizer',
+      summary: 'Mixing unique Ingots, Woods, Hides, and Bones across Melee, Ranged, and Armor templates.',
+      paragraphs: [
+        'Repeating the exact same rare hide or ingot across multiple sub-slots of one crafted item wastes scarce Nightingale endgame drops because percentage bonuses apply only once per unique material. Test your component combinations in this Resource Inherent Stats Optimizer before committing Fabled Sun Giant, Pursuit, Humbaba, or Harpy parts at any refined crafting station.',
+        'Choose Melee Weapon, Ranged Firearm, or Clothing/Armor base templates—or apply one of four archetype presets covering Ranged Crit, Tank Resist, Magick Stamina, and Max Movement Speed—then pick distinct Metal Ingot, Wood Lumber, Hide/Leather, and Bone inputs from each tier. Live output cards add percentage modifiers onto template base numbers alongside Crit Damage, Movement Speed, Bonus Max Health, Bonus Max Stamina, and Injury, Fire, and Poison resistances across custom crafts.'
+      ],
+      keyPoints: [
+        'Four Unique Component Slots: Tests distinct Ingot, Wood, Leather, and Bone heritage combinations.',
+        'Build Archetype Presets: One-click loadouts for Ranged Crit, Tank Resist, Magick Stamina, and +25% Move Speed.',
+        'Non-Stacking Guardrail: Helps avoid wasting duplicate endgame drops inside a single craft.'
+      ]
+    };
+  }
+
+  if (tool.id === 'nightingale-essence-trader-planner' || tool.slug === 'nightingale-essence-trader-planner') {
+    return {
+      title: 'Realms Rebuilt Essence Progression & Extraction Planner',
+      summary: 'Budgeting T1–T4 Essence unlocks across crafting benches, weapons, and down-conversion.',
+      paragraphs: [
+        'Unlocking every optional schematic too early in Nightingale Realms Rebuilt leaves players short of Blue Tier 3 Essence right when Excellent Upgrade Benches and Hunt Realm Cards become critical for Gear Score progress. Plan your Progression Tab unlocks here before spending hard-earned Yellow, Green, Blue, or Purple Essence so core workstations never stall behind luxury recipes.',
+        'Filter the fifteen blueprint branches by progression stage—Abeyance (T1), Sylvan and Antiquarian (T2), Provisioner, Gloom, and Hunt (T3), or Ascended and The Watch (T4)—or search by keyword to toggle priority workbenches, firearms, clothing sets, and Realm Cards. Your separate per-tier Essence budgets update live alongside a one-way Down-Conversion calculator multiplying Higher Essence used by your extraction yield per unit into lower tiers or Dust.'
+      ],
+      keyPoints: [
+        'Four-Tier Essence Budgets: Separates Yellow T1, Green T2, Blue T3, and Purple T4 unlock estimates.',
+        'Branch & Keyword Filter: Quickly isolates mandatory Crafting Benches from optional weapon trees.',
+        'One-Way Extraction Math: Calculates lower-tier Essence or Dust output when salvaging higher Essence downward.'
+      ]
+    };
+  }
+
+  if (tool.id === 'robux-tax-calculator' || tool.slug === 'robux-tax-calculator') {
+    return {
+      title: 'Roblox 30% Marketplace Tax & Reverse Listing Price Calculator',
+      summary: 'Computing exact floored 70% creator Robux and minimum buyer prices for target payouts.',
+      paragraphs: [
+        'Setting a Roblox gamepass, developer product, or UGC catalog listing price without accounting for whole-number floor rounding easily costs creators extra Robux per sale or leaves group payout targets short by one Robux. Run your numbers through this Robux Tax Calculator whenever pricing new passes, limited shirts, or donation buttons so every buyer purchase clears the exact net balance you expect.',
+        'Toggle between forward Setting Price mode and reverse Target Net mode, tap quick presets from 100 to 50,000 R$ or type any custom Robux figure, and inspect three breakdowns side-by-side: your 70% Net Creator Robux paired with its $0.0038/R$ DevEx USD equivalent, the 30% Roblox marketplace cut retained by the platform, and the ceiling-verified buyer price guaranteeing your floored target.'
+      ],
+      keyPoints: [
+        'Forward & Reverse Modes: Converts gross listing price to net payout or solves minimum price for exact net Robux.',
+        'Floor-Verified Math: Prevents 1-Robux rounding shortfalls like pricing at 1,428 R$ instead of 1,429 R$.',
+        'Instant DevEx Preview: Displays estimated USD cashout value beside your 70% net proceeds.'
+      ]
+    };
+  }
+
+  if (tool.id === 'roblox-devex-calculator' || tool.slug === 'roblox-devex-calculator') {
+    return {
+      title: 'Roblox Developer Exchange (DevEx) Cashout & Fee Estimator',
+      summary: 'Converting Earned Robux at $0.0038/R$ with eligibility checks, tax withholding, and Tipalti fees.',
+      paragraphs: [
+        'Turning accumulated Roblox experience revenue into bank wires or PayPal payouts requires clearing the 30,000 Earned Robux gate and subtracting Tipalti transfer deductions before budgeting team revenue splits or studio operating expenses. Use this Roblox DevEx Calculator ahead of every monthly Developer Exchange submission so you know exact USD cashouts and any remaining Robux shortfall before filing paperwork.',
+        'Tap any official cashout tier from 30,000 to 50,000,000 R$ or enter your clean Earned Robux balance—excluding purchased Robux, gift cards, or Limited trading—then supply your estimated W-9 or W-8BEN tax withholding percentage. The calculator verifies DevEx eligibility, multiplies Earned Robux by the official $0.0038/R$ rate for Gross USD, and deducts withholdings plus the $2.50 Tipalti wire fee for estimated take-home pay.'
+      ],
+      keyPoints: [
+        '30,000 R$ Eligibility Gate: Flags exact Robux shortfall below $114.00 minimum or confirms DevEx readiness.',
+        'Official $0.0038/R$ Exchange: Matches the $380 per 100,000 Earned Robux Developer Exchange rate.',
+        'Withholding & Tipalti Netting: Subtracts estimated tax percent and $2.50 transfer fee from Gross USD.'
+      ]
+    };
+  }
+
+  if (tool.id === 'blox-fruits-xp-calculator' || tool.slug === 'blox-fruits-xp-calculator') {
+    return {
+      title: 'Blox Fruits Level EXP, Stat Points & Sea Grinding Calculator',
+      summary: 'Summing per-level polynomial EXP up to Level 2,800 with 2x EXP and Awakened Buddha pacing.',
+      paragraphs: [
+        'Knowing how much experience and grinding time separate your current level from Second Sea, Third Sea, or max cap lets Blox Fruits players time 20-minute 2x EXP codes cleanly and decide whether to switch into Awakened Buddha before starting long boss loops. Open this XP Calculator whenever planning sea transitions or budgeting stat points for Melee, Defense, and your primary damage style.',
+        'Drag the Current Level and Target Goal sliders up to the Level 2,800 EXP cap or click quick Sea milestone buttons, then toggle 2x EXP codes or gamepass and Awakened Buddha buffs. The calculator sums exact per-level experience (round(2 × L^2.3 + 84)), counts +3 Stat Points per gained level, identifies sea locations, and estimates rough grinding hours from 20 levels/hour scaled by active boosts.'
+      ],
+      keyPoints: [
+        'Exact Polynomial EXP Sum: Adds round(2 × L^2.3 + 84) across every level up to the 2,800 EXP cap.',
+        'Sea Transition Milestones: Tracks Level 700 (Second Sea) and Level 1,500 (Third Sea) plus 3 Stat Points/level.',
+        'Buffed Pace Comparison: Scales rough 20 levels/hr baseline by 2× EXP boosts and 1.4× Buddha speed.'
+      ]
+    };
+  }
+
+  if (tool.id === 'roblox-gamepass-revenue-calculator' || tool.slug === 'roblox-gamepass-revenue-calculator') {
+    return {
+      title: 'Roblox Gamepass Revenue, Conversion & DevEx Projection Model',
+      summary: 'Forecasting unit-floored creator Robux, visitor conversion rate, and annual USD revenue.',
+      paragraphs: [
+        'Comparing whether a 199 R$ starter pass, 450 R$ VIP pass, or higher-tier gamepass generates stronger studio revenue requires factoring in Roblox’s per-purchase floor rounding alongside realistic player conversion rates before publishing new monetization tiers. Open this Roblox Gamepass Revenue Calculator when pricing passes prior to launch or modeling how daily visit growth translates into recurring monthly and yearly studio payouts.',
+        'Enter your Gamepass Price in Robux, Estimated Monthly Sales volume, and average Daily Game Visits across your active experience to compute net Robux per single sale (floor(Price × 0.70)), Monthly Net Creator Robux after the 30% platform cut, 30-day visitor purchase Conversion Rate, Monthly DevEx USD payout at $0.0038/R$, and projected 12-month Annual DevEx cashout income for long-term studio budgeting.'
+      ],
+      keyPoints: [
+        'Per-Sale Floor Accuracy: Floors the 30% marketplace cut on each unit sold before scaling monthly sales.',
+        '30-Day Conversion Rate: Divides monthly pass purchases by Daily Visits × 30 to benchmark store performance.',
+        'Monthly & Annual DevEx: Converts net creator Robux directly into 1-month and 12-month USD projections.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-circle-generator' || tool.slug === 'minecraft-circle-generator') {
+    return {
+      title: 'Minecraft Circle Generator & Voxel Ring Blueprint Builder',
+      summary: 'Rasterizing discrete block circles, hollow rings, and filled discs with pixel-perfect coordinate precision.',
+      paragraphs: [
+        'Building curved architecture in Minecraft is notoriously difficult because blocks are discrete voxels placed on a three-dimensional Cartesian grid. Builders tackling medieval castle watchtowers, Nether transport hubs, lighthouse observatories, or underground biospheric domes require accurate rasterized templates to avoid lopsided circles, uneven arcs, or misaligned corners.',
+        'This tool converts smooth mathematical radii into pixel-perfect block layouts across customizable widths and heights. Setting an odd diameter such as twenty-one produces a distinct single-block anchor ideal for vertical beacon beams and central spiral staircases, whereas even diameters establish symmetric two-by-two corridors suited for double iron doors and twin minecart tracks.',
+        'Toggle between thin outline borders to count exterior perimeter blocks or filled disc modes to budget floor paving materials before quarrying stone in survival worlds.'
+      ],
+      keyPoints: [
+        'Odd vs Even Diameters: Odd diameters feature a 1-block center; even diameters center on a 2×2 block core.',
+        'Thin vs Thick Outlines: Thin mode includes orthogonal edge blocks; thick mode fills corner diagonals.',
+        'Blueprint & Vector Export: Download SVG vector schematics or inspect block coordinates with pan and zoom.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-nether-portal-calculator' || tool.slug === 'minecraft-nether-portal-calculator') {
+    return {
+      title: 'Minecraft Nether Portal Calculator & 3D Linking Guide',
+      summary: 'Accurately converting 8:1 Overworld and Nether coordinates to prevent portal crosstalk and linking collisions.',
+      paragraphs: [
+        'Navigating between the Overworld and the Nether is the foundation of high-speed Minecraft transit, yet players frequently encounter confusing portal crosstalk where returning through an obsidian gate dumps them into underground caverns or distant oceans hundreds of blocks from home.',
+        'Because the Nether scales horizontal travel by an eight-to-one ratio along the X and Z axes, a single miscalculated block placement in the Nether equates to an eight-block displacement in the Overworld. This calculator eliminates accidental linkages by converting exact coordinate pairs and computing three-dimensional Euclidean distances to verify whether nearby portals fall within the game engine’s 128-block search radius.',
+        'Enter your F3 coordinates to plot safe Nether highway waypoints, link rooftop bedrock farms, and establish permanent two-way connections across survival worlds.'
+      ],
+      keyPoints: [
+        '8:1 Horizontal Scaling: Scales X and Z coordinates by 8 while keeping vertical Y elevation 1:1.',
+        'Floor Division Precision: Accurately floors negative coordinates to prevent 8-to-16 block displacement errors.',
+        '3D Distance Conflict Analysis: Flags secondary portals within 1,024 Overworld blocks that risk cross-linking.'
+      ]
+    };
+  }
+
+  if (tool.id === 'minecraft-xp-calculator' || tool.slug === 'minecraft-xp-calculator') {
+    return {
+      title: 'Minecraft Experience (XP) & Level Progression Calculator',
+      summary: 'Modeling vanilla piecewise experience formulas, mob farm kill quotas, and optimal enchanting thresholds.',
+      paragraphs: [
+        'Minecraft experience points do not follow a linear progression; each successive level requires substantially more raw experience orbs than the last. Survival players preparing for maximum enchantment table rolls at level thirty, combining high-tier enchanted books on anvils, or repairing mending gear need exact numerical breakdowns to manage mob farm grinding sessions efficiently.',
+        'This calculator translates current and target levels into exact raw experience points using the vanilla Java and Bedrock piecewise polynomial formulas. By accounting for existing level progress percentages, the tool reveals precisely how many Enderman kills, Blaze drops, or Bottles o Enchanting are necessary to reach your milestone.',
+        'Avoid unnecessary anvil penalties and eliminate wasted grinding time by enchanting immediately at level thirty rather than stockpiling levels.'
+      ],
+      keyPoints: [
+        'Piecewise Quadratic Math: Implements official 0–16, 17–31, and 32+ vanilla experience formulas.',
+        'Progress Bar Offsetting: Multiplies current level progress by the level’s specific cost for exact remaining XP.',
+        'Mob Farm Equivalents: Calculates required Endermen (5 XP), Blazes (10 XP), and Bottles o Enchanting (7 XP).'
+      ]
+    };
+  }
+
+  if (tool.id === 'team-generator' || tool.slug === 'team-generator') {
+    return {
+      title: 'Esports Team Generator & MMR Skill Balancer',
+      summary: 'Balancing competitive custom lobbies and tournament scrims using greedy snake-draft heuristics and MMR variance minimization.',
+      paragraphs: [
+        'Organizing custom matches and tournament scrims across competitive esports titles like Valorant, Counter-Strike 2, and Overwatch frequently breaks down due to mismatched skill ratings and unbalanced team compositions. Casual pickup groups and community tournament hosts need an impartial, automated method to distribute players into balanced squads without accusations of favoritism or stack bias.',
+        'This generator accepts customized player rosters with skill ratings from one to ten alongside designated tactical roles including DPS, Tank, Support, and In-Game Leader. Utilizing a greedy snake-draft heuristic, the algorithm sorts the talent pool and dynamically slots players into squads with the lowest cumulative rating to achieve equalized average MMR across both sides.',
+        'Export clean roster text directly into Discord, flip tiebreaker coins, and verify matchup fairness scores instantly before launching your lobby.'
+      ],
+      keyPoints: [
+        'Greedy Snake-Draft Balancing: Slots sorted talent sequentially into the team with the lowest current MMR.',
+        'Matchup Fairness Rating: Evaluates percentage deviation between highest and lowest team skill totals.',
+        'Bulk Import & Discord Export: Quickly import participant rosters from text and export clean formatted squads.'
+      ]
+    };
+  }
+
+  if (tool.id === 'tournament-bracket-generator' || tool.slug === 'tournament-bracket-generator') {
+    return {
+      title: 'Esports Tournament Bracket & Seed Generator',
+      summary: 'Generating power-of-two single elimination tournament brackets with standard seed pairing and automated BYE allocation.',
+      paragraphs: [
+        'Running competitive gaming tournaments, scrim events, and local LAN playoffs requires robust bracket structures that reward superior regular-season or qualifier performance while preventing premature match eliminations among top-seeded contenders. Organizers handling four to sixty-four teams in titles like Valorant, Rocket League, or fighting games need clear, automated single-elimination seeds.',
+        'This generator builds standard power-of-two bracket layouts utilizing official seed pairing algorithms where Seed 1 faces Seed N and Seed 2 faces Seed N minus 1. In uneven brackets with odd team counts, the tool automatically calculates required BYEs and allocates them strictly to top-ranked rosters, guaranteeing lower seeds never receive unearned playoff advantages.',
+        'Track round progression, mark match winners dynamically, print clean tournament trees, and export formatted match schedules for players.'
+      ],
+      keyPoints: [
+        'Power-of-Two Expansion: Scales brackets up to 64 slots with recursive [1, N, ...] seed pairing.',
+        'Top-Seed BYE Protection: Awards first-round BYEs strictly to top seeds to eliminate unearned advantages.',
+        'Dynamic Match Progression: Click matchup winners to advance teams across quarterfinals, semifinals, and finals.'
+      ]
+    };
+  }
+
+  if (tool.id === 'gaming-decision-wheel' || tool.slug === 'gaming-decision-wheel') {
+    return {
+      title: 'Gaming Decision Wheel & Random Drop Spot Picker',
+      summary: 'Simulating physics-based angular deceleration, custom sector weighting, and elimination mode for gaming decisions.',
+      paragraphs: [
+        'Battle royale squads, variety livestreamers, and casual party groups frequently spend valuable gaming time debating landing spots, weapon loadout restrictions, or what multiplayer game to play next. When friend groups cannot reach consensus or content creators want unpredictable gameplay challenges, a physics-modeled spinning wheel provides instant, unbiased resolution for every player in the lobby.',
+        'This decision wheel simulates natural rotational inertia, angular velocity, and frictional deceleration to land deterministically on custom or preset options. Slices can be assigned custom relative weights to fine-tune landing odds, and optional elimination mode automatically removes selected sectors after each spin to cycle through choices without repeats.',
+        'Spin for battle royale drops in Warzone and Fortnite, select random hero classes, or randomize interactive stream forfeit challenges with satisfying audio ticks.'
+      ],
+      keyPoints: [
+        'Physics Rotational Engine: Models initial impulse velocity and exponential friction for authentic spins.',
+        'Weighted Probability Arcs: Slices occupy canvas degrees proportional to their custom assigned weights.',
+        'Elimination Mode: Automatically removes landed options after each spin to prevent duplicate results.'
+      ]
+    };
+  }
+
+  if (tool.id === 'gaming-coin-flip-dice-roller' || tool.slug === 'gaming-coin-flip-dice-roller') {
+    return {
+      title: 'RPG Polyhedral Dice Roller & Probabilities',
+      summary: 'Generating hardware-cryptographic polyhedral dice rolls, multi-dice sum distributions, and coin streak analytics.',
+      paragraphs: [
+        'Tabletop roleplaying games, tabletop skirmishes, and tactical board games depend on rigorous random number generation for skill checks, saving throws, and critical loot drops. Traditional web randomizers often rely on basic pseudorandom scripts that suffer from noticeable statistical clustering and predictable outcome streaks during extended gaming sessions.',
+        'This utility harnesses browser-native hardware cryptographic entropy through the Web Crypto API to deliver unbiased polyhedral dice rolls across D4, D6, D8, D10, D12, D20, and D100 dice. Players can roll multi-dice pools with custom flat modifiers, inspect full rolling histories, and analyze bell-curve distribution statistics to compare observed outcomes against theoretical dice averages.',
+        'Simulate D&D ability checks, flip fair decision coins with real-time streak counters, and execute high-stakes gaming wagers with complete mathematical transparency.'
+      ],
+      keyPoints: [
+        'Web Crypto API Entropy: Utilizes OS-level cryptographic entropy for mathematically unbiased discrete rolls.',
+        'Polyhedral Dice Pools: Roll multiple dice across standard RPG sides (D4 through D100) with flat modifiers.',
+        'Coin Flip Analytics: Tracks total flips, heads percentages, and current vs all-time longest streak records.'
+      ]
+    };
+  }
+
+  if (tool.id === 'gaming-drop-spot-randomizer' || tool.slug === 'gaming-drop-spot-randomizer') {
+    return {
+      title: 'Battle Royale Drop Spot & Loadout Randomizer',
+      summary: 'Randomizing battle royale landing coordinates across Fortnite, Apex Legends, and Warzone with anti-repetition filtering.',
+      paragraphs: [
+        'Landing at identical named locations every match leads to repetitive loot paths, predictable early engagements, and gameplay fatigue in fast-paced battle royale titles like Fortnite, Apex Legends, and Call of Duty Warzone. Squads seeking high-variance chaos or content creators completing spicy drop challenges need quick, impartial landing coordinates before jumping from the battle bus or dropship.',
+        'This randomizer selects high-tier points of interest across official map presets or custom user-submitted drop lists. An optional anti-repetition filter guarantees that the team never lands in the exact same territory back-to-back, evenly distributing squad drops across hot combat drops, contested central zones, and quiet perimeter complexes.',
+        'Spin for unexpected landing spots, discover unexplored map terrain, track complete roll history, and shake up competitive squad rotations with one click.'
+      ],
+      keyPoints: [
+        'Official Battle Royale Presets: Includes curated POI lists for Fortnite, Apex Legends, and Warzone maps.',
+        'Anti-Repeat State Filtering: Prevents consecutive duplicate drops by filtering out the prior match landing spot.',
+        'Custom Roster Support: Paste personalized drop locations, town names, or challenge rules for any title.'
+      ]
+    };
+  }
+
+  if (tool.id === 'ps99-diamond-grind-optimizer' || tool.slug === 'ps99-diamond-grind-optimizer') {
+    return {
+      title: 'Diamond/Gem Grind Optimizer',
+      summary: 'Modeling Pet Simulator 99 endgame diamond generation with Huge pet stacking, meta enchants, banners, and potion multipliers.',
+      paragraphs: [
+        'Diamonds serve as the primary trading currency in Pet Simulator 99, dictating how rapidly players can acquire Titanic pets, purchase exclusive enchants, and progress through trading plaza economies. Because gem yield scales through complex interactions between zone tiers, Huge pet team counts, active enchants, ground banners, and potion tiers, estimating actual diamond revenue without modeling leads to suboptimal loadouts.',
+        'This optimizer models hourly, daily, and weekly diamond yields based on your equipped setup. It accounts for base zone breakable values, additive Huge pet multipliers, and stacking bonuses from meta enchants including Chest Mimic, Super Magnet, and Diamond Gift Hunter alongside Fortune or Diamonds flags.',
+        'Tune potion tiers and playtime hours to project exact diamond income and maximize your AFK farming return.'
+      ],
+      keyPoints: [
+        'Base & Huge Pet Scaling: Models 1.2M base gems/hr in Zone 224 plus 150k gems/hr per equipped Huge pet.',
+        'Meta Enchant Multipliers: Stacks Chest Mimic (+85%), Super Magnet (+20%), and Diamond Gift Hunter (+60%).',
+        'Flag & Potion Boosts: Factors in Fortune (+100%) or Diamonds (+250%) flags with Tier 1–10 diamond potions.'
+      ]
+    };
+  }
+
+  if (tool.id === 'crk-pity-planner' || tool.slug === 'crk-pity-planner') {
+    return {
+      title: 'Cookie Run: Kingdom Gacha Pity & Gem Budget Planner',
+      summary: 'Modeling net gacha pull capacity, hard pity milestones, early pull odds, and Crystal savings timelines.',
+      paragraphs: [
+        'Cookie Run: Kingdom gacha banners feature distinct pity systems, varying currency costs, and milestone guarantees across standard featured Epic releases, Nether-Gacha Ancient debuts, and Beast cookie arrivals. Free-to-play kingdom builders and competitive arena contenders frequently must decide whether their current hoard of Crystals and Cookie Cutters is sufficient to guarantee a new meta-defining cookie or if saving through the next update cycle is the safer strategic play.',
+        'This calculator translates your stored Crystals, Special Cookie Cutters, and Standard Cutters into exact total pulls, comparing your inventory against hard pity thresholds such as the 100-pull Featured Banner guarantee or the 250-pull Nether-Gacha milestone. Entering your current banner pull counter reveals exact remaining pulls needed, your cumulative probability of pulling the featured cookie early, and projected Mileage Points.',
+        'Integrate your weekly Kingdom Arena tier rewards and daily quest yields to estimate precisely how many days of saving are required before your desired banner expires.'
+      ],
+      keyPoints: [
+        '100 & 250 Pull Milestones: Evaluates 100-pull Featured Epic and 250-pull Nether-Gacha hard guarantees.',
+        'Early Pull Probability: Calculates binomial cumulative odds for pulling featured cookies before hard pity.',
+        'Weekly Income Projections: Factors in Arena rank tallies, daily quests, and guild rewards to forecast days needed.'
+      ]
+    };
+  }
+
+  if (tool.id === 'crk-event-timers' || tool.slug === 'crk-event-timers') {
+    return {
+      title: 'Cookie Run: Kingdom Event Timers & Guild Battle Reset Clock',
+      summary: 'Tracking official 00:00 KST daily server resets, Stamina Jelly full-cap alarms, and Guild Battle boss tickets.',
+      paragraphs: [
+        'Managing daily stamina refills, kingdom production queues, and competitive guild schedules in Cookie Run: Kingdom requires precise coordination around the global server reset schedule. Players striving to maximize kingdom progression cannot afford to let their Stamina Jellies sit capped at maximum capacity, nor can competitive guilds afford members missing their three daily Guild Battle boss attempts against the Red Velvet Dragon, Avatar of Destiny, or Living Abyss.',
+        'This tool provides real-time countdown clocks synchronized directly to the official 00:00 KST daily server reset across Pure Vanilla, Hollyberry, and Dark Cacao servers. By inputting your current Stamina Jelly count and maximum storage cap, the calculator models your exact regeneration pace at five minutes per jelly, projecting the precise local time your energy will overflow.',
+        'Set timely replenishment alarms, monitor Guild Battle ticket distributions, and plan daily quest completions before server tallying locks weekly arena and guild trophy rewards.'
+      ],
+      keyPoints: [
+        '00:00 KST Synchronization: Live countdown to 15:00 UTC server reset for daily quests and ticket refreshes.',
+        'Stamina Jelly Overflow Alert: Converts missing energy into exact hours and minutes to prevent wasted regeneration.',
+        'Guild Battle Management: Tracks 3 daily boss battle tickets and Sunday season tally schedules.'
+      ]
+    };
+  }
+
+  if (tool.id === 'gacha-gear-substat-optimizer' || tool.slug === 'gacha-gear-substat-optimizer') {
+    return {
+      title: 'Echo / Drive Disc Sub-Stat Optimizer & Pity Tracker (2026)',
+      summary: 'Evaluating Wuthering Waves Echoes and ZZZ Drive Discs with weighted 100% Build Scores and pity tracking.',
+      paragraphs: [
+        'Endgame min-maxing in modern action RPGs like Wuthering Waves and Zenless Zone Zero hinges entirely on grinding high-efficiency Echoes and Drive Discs. Because echo tuning and disc modifications consume scarce enhancement materials, players frequently struggle to determine whether a newly tuned piece warrants further tuner investment or should be discarded as leveling fodder.',
+        'This dual optimizer evaluates equipment quality by comparing your active rolls against theoretical maximum sub-stat ceilings across four customizable slots. By applying archetype priority weights for Crit Rate, Crit DMG, ATK percentage, Energy Regen, and Anomaly Proficiency, the calculator generates an objective 100% Build Score and assigns standardized quality tiers ranging from Fodder to SSS-Tier God Rolls.',
+        'Simultaneously track your soft and hard gacha pity progress across Astrite and Polychrome budgets, factoring in 50/50 guarantee statuses to plan upcoming limited character banners with zero guesswork.'
+      ],
+      keyPoints: [
+        'Dual Game Architecture: Custom max-roll baselines for Wuthering Waves Echoes and ZZZ Drive Discs.',
+        'Weighted 100% Scoring: Calculates sub-stat perfection against archetype priorities to assign SSS to F grades.',
+        'Integrated Gacha Pity: Models Astrite and Polychrome requirements against soft and hard pity ceilings.'
+      ]
+    };
+  }
+
   const game = getGameById(tool.gameId);
   const category = getCategoryById(tool.categoryId);
   const gameName = game?.name || tool.gameId;
@@ -18355,6 +20506,16 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'helldivers-2-armor-tier-list' ||
     slug === 'roblox-limited-resale-split-calculator' ||
     slug === 'grow-a-garden-pet-age-weight-calculator' ||
+    slug === 'grow-a-garden-crop-value-calculator' ||
+    slug === 'grow-a-garden-mutation-calculator' ||
+    slug === 'grow-a-garden-egg-hatching-calculator' ||
+    slug === 'grow-a-garden-trade-calculator' ||
+    slug === 'grow-a-garden-stock-timer' ||
+    slug === 'cm-village-calculator' ||
+    slug === 'cm-free-spin-links' ||
+    slug === 'cm-card-tracker' ||
+    slug === 'cm-event-planner' ||
+    slug === 'cm-pet-timer' ||
     slug === 'monopoly-go-dice-goal-calculator' ||
     slug === 'esports-prize-pool-split-calculator' ||
     slug === 'pokemon-go-evolution-xp-planner' ||
@@ -18465,7 +20626,74 @@ export function getEnhancedToolFaqs(tool: ToolItem): EnhancedToolFaq[] {
     slug === 'wuwa-resonance-chain-calculator' ||
     slug === 'wuwa-ascension-material-calculator' ||
     slug === 'wuwa-shell-credit-optimizer' ||
-    slug === 'wuwa-sonata-synergy-builder'
+    slug === 'wuwa-sonata-synergy-builder' ||
+    slug === 'crk-team-builder' ||
+    slug === 'crk-topping-optimizer' ||
+    slug === 'crk-production-chain-planner' ||
+    slug === 'crk-upgrade-planner' ||
+    slug === 'afkj-daily-boss-planner' ||
+    slug === 'afkj-ascension-planner' ||
+    slug === 'afkj-resource-planner' ||
+    slug === 'afkj-summon-planner' ||
+    slug === 'afkj-team-builder' ||
+    slug === 'afkj-season-tracker' ||
+    slug === 'scrap-value-quota-survival-optimization-calculator' ||
+    slug === 'lethal-company-quota-margin-matrix' ||
+    slug === 'lethal-company-monster-danger-rating' ||
+    slug === 'lethal-company-store-budget-planner' ||
+    slug === 'lethal-company-ship-upgrade-roi' ||
+    slug === 'lethal-company-spooktube-revenue-calculator' ||
+    slug === 'mogo-sticker-tracker' ||
+    slug === 'mogo-trade-matching' ||
+    slug === 'mogo-free-dice-links' ||
+    slug === 'mogo-event-timers' ||
+    slug === 'mogo-shield-finder' ||
+    slug === 'mogo-upgrade-cost-planner' ||
+    slug === 'sk-damage-calc' ||
+    slug === 'sk-gear-manager' ||
+    slug === 'sk-team-builder' ||
+    slug === 'sk-ruby-calc' ||
+    slug === 'sk-shop-optimizer' ||
+    slug === 'sk-gacha-planner' ||
+    slug === 'starfield-ship-builder-calculator' ||
+    slug === 'starfield-outpost-supply-planner' ||
+    slug === 'starfield-skill-tree-allocator' ||
+    slug === 'starfield-planet-survey-checklist' ||
+    slug === 'starfield-weapon-mod-calculator' ||
+    slug === 'starfield-crew-buff-calculator' ||
+    slug === 'type-soul-stat-planner' ||
+    slug === 'type-soul-grade-calculator' ||
+    slug === 'type-soul-evolution-tracker' ||
+    slug === 'type-soul-raid-drop-checker' ||
+    slug === 'type-soul-clan-buff-simulator' ||
+    slug === 'type-soul-combo-gauge' ||
+    slug === 'zzz-drive-disc-optimizer' ||
+    slug === 'zzz-polychrome-pity-calculator' ||
+    slug === 'zzz-daze-stun-calculator' ||
+    slug === 'zzz-bangboo-synergy-selector' ||
+    slug === 'zzz-inter-knot-battery-planner' ||
+    slug === 'zzz-w-engine-comparison-tool' ||
+    slug === 'nightingale-realm-card-crafting-matrix' ||
+    slug === 'nightingale-minor-card-modifier-simulator' ||
+    slug === 'nightingale-gear-score-tier-calculator' ||
+    slug === 'nightingale-resource-stats-optimizer' ||
+    slug === 'nightingale-essence-trader-planner' ||
+    slug === 'robux-tax-calculator' ||
+    slug === 'roblox-devex-calculator' ||
+    slug === 'blox-fruits-xp-calculator' ||
+    slug === 'roblox-gamepass-revenue-calculator' ||
+    slug === 'minecraft-circle-generator' ||
+    slug === 'minecraft-nether-portal-calculator' ||
+    slug === 'minecraft-xp-calculator' ||
+    slug === 'team-generator' ||
+    slug === 'tournament-bracket-generator' ||
+    slug === 'gaming-decision-wheel' ||
+    slug === 'gaming-coin-flip-dice-roller' ||
+    slug === 'gaming-drop-spot-randomizer' ||
+    slug === 'ps99-diamond-grind-optimizer' ||
+    slug === 'crk-pity-planner' ||
+    slug === 'crk-event-timers' ||
+    slug === 'gacha-gear-substat-optimizer'
   ) {
     return existing.slice(0, 5);
   }

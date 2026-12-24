@@ -34,14 +34,15 @@ export const COIN_MASTER_TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Village Cost Scaling Benchmarks',
-      details: 'Coin Master village upgrade costs grow progressively from millions into billions and trillions across 500+ villages, with each village containing 5 items upgraded 5 stars (25 upgrades total).\n\nWorked Example 1: Village 100 (Royal Monkey) costs ~2.8 Billion coins total.\nWorked Example 2: Village 200 (Ice Hockey) costs ~104.2 Billion coins total. During a 20% Village Mania discount event, this drops to ~83.4 Billion.',
-      mathSnippet: 'AvgUpgradeCost = VillageTotal / 25'
+      title: 'Village Cost Scaling & Log Interpolation',
+      details: 'Every Coin Master village consists of 5 buildings upgraded 5 stars each (25 total upgrades). Verified milestone levels—from 3.10 Million at Village 1 up to 2.80 Billion at Village 100, 104.20 Billion at Village 200, and 620.70 Trillion at Village 500—anchor the cost curve, while intermediate villages between anchors are estimated via exponential log-interpolation and scaled by +3% per level above 500. Selecting a Village Mania discount (-20%, -30%, -50%, or -65%) multiplies the full village price by (1 - discountPct / 100), and dividing by 25 yields the average upgrade cost per star.',
+      mathSnippet: 'DiscountedCost = VillageCost * (1 - DiscountPct / 100)'
     },
     faqs: [
-      { question: 'What is the cheapest way to build a village?', answer: 'Wait for a "Village Mania" (20–65% discount) or "Village Master" (extra rewards) event before spending coins.' },
-      { question: 'How many items are in each village?', answer: 'Every village has 5 main items, each with 5 upgrade stars, totaling 25 items to complete the level.' },
-      { question: 'Should I build items one by one?', answer: 'No, it is safer to save enough coins to build the entire village at once to avoid repair costs from being attacked.' }
+      { question: 'How does the calculator estimate village levels between milestones?', answer: 'Fifteen verified anchor levels (such as Village 1, 10, 25, 50, 100, 150, 200, 250, 300, 400, and 500) return exact community cost tables, while levels in between are calculated using logarithmic interpolation.' },
+      { question: 'How many upgrades are required to finish one Coin Master village?', answer: 'Each village contains 5 items with 5 star tiers apiece, requiring 25 individual upgrades in total. Dividing the full village price by 25 gives your average cost per star.' },
+      { question: 'How much does Village Mania save when building a high-level village?', answer: 'Village Mania discounts range from 20% to 65% off build costs. At Village 100 (Royal Monkey, 2.80 Billion coins), a 20% discount reduces the full build to 2.24 Billion coins, while 50% cuts it to 1.40 Billion.' },
+      { question: 'Should I upgrade items gradually or complete the whole village in one session?', answer: 'Saving enough coins to buy all 25 upgrades in one sitting during Village Mania avoids leaving partially built targets exposed to opponent attacks and costly repair fees.' }
     ],
     proTips: [
       'Never leave a partially built village overnight to avoid being raided and losing coins on repairs.',
@@ -77,14 +78,15 @@ export const COIN_MASTER_TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'How Official Links Work',
-      details: 'Moon Active posts official reward links directly on Coin Master’s social media channels rather than via third-party APIs.\n\nExample 1: Daily social links typically grant 25–50 spins and expire within 48 to 72 hours.\nExample 2: Combo links may grant spins alongside coin bonuses during seasonal events.',
-      mathSnippet: 'Validity ≈ 48–72 hours per official link'
+      title: 'Official Moon Active Reward Claim Flow',
+      details: 'Moon Active distributes daily free spin and coin reward links directly across five official touchpoints—Coin Master’s verified Facebook page (@coinmaster), Instagram (@coinmasterofficial), X account (@CoinMasterGame), official Support Help Center, and in-game daily calendars and friend gifts. Each official social reward link typically carries 25 to 100 spins, expires roughly 48 to 72 hours after posting, and can only be redeemed once per Coin Master account without third-party scraping or login credentials.',
+      mathSnippet: 'RedeemableSources = CheckedChannels / 5 (48-72h link window)'
     },
     faqs: [
-      { question: 'Do free spin links expire?', answer: 'Yes, most Coin Master links expire within 48 to 72 hours.' },
-      { question: 'Can I use the same link twice?', answer: 'No, each link can only be claimed once per game account.' },
-      { question: 'Why does a link say "Invitation Expired"?', answer: 'This usually means the link has reached its time limit or you have already claimed it from another source.' }
+      { question: 'Why are external scraped link URLs omitted from this checklist?', answer: 'Rather than hosting expired or unverified redirect links, this directory routes you straight to Moon Active’s verified Facebook, Instagram, X, and Support channels alongside a 0/5 daily check-in counter.' },
+      { question: 'How long do official Coin Master free spin links stay active?', answer: 'Most daily reward links shared on Coin Master’s official social accounts remain redeemable for 48 to 72 hours before expiring.' },
+      { question: 'Why do I get an "Invitation Expired" or already-claimed notice?', answer: 'That message appears if a social post passed its 48–72 hour expiration window or if your account already claimed that same Moon Active reward link earlier.' },
+      { question: 'How can I tell if a Coin Master spin offer is legitimate or unsafe?', answer: 'Official Moon Active links open the Coin Master app immediately on your mobile device and never request your Facebook password, email login, or human-verification surveys.' }
     ],
     proTips: [
       'Open the links on the device where you have Coin Master installed for a seamless experience.',
@@ -120,14 +122,15 @@ export const COIN_MASTER_TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Collection Progress Math',
-      details: 'Completion percentage is calculated across 62 permanent collections (9 cards each, 558 total cards).\n\nWorked Example 1: Owning 6 out of 9 cards in the "Statues" set results in a 66.7% set completion score.\nWorked Example 2: Completing permanent card sets awards free spins, coins, and XP—scaling upward for higher-village sets and Set Blast events.',
-      mathSnippet: 'Progress% = (Owned / 9) * 100'
+      title: '62-Set Album & Completion Percentage Math',
+      details: 'Coin Master’s permanent card catalog spans 62 album sets containing 9 cards each, totaling 558 card slots. Each set’s progress percentage equals round((Owned / 9) × 100), while the global header tracks overall owned cards out of 558 and completed sets out of 62. Your selections save automatically to browser localStorage under key cm-owned-cards-v2, and quick filters isolate Completed or Incomplete sets alongside keyword searches across set titles and rare card names.',
+      mathSnippet: 'SetProgress% = round((OwnedInSet / 9) * 100)'
     },
     faqs: [
-      { question: 'What are Gold Cards?', answer: 'Gold cards are rare cards that can only be traded during special "Gold Trade" events.' },
-      { question: 'Which card sets give the most spins?', answer: 'Higher-village sets such as Alice, Sherlock, Oz, and later collections grant significantly larger spin rewards upon completion.' },
-      { question: 'Can I trade any card at any time?', answer: 'No, standard cards can be traded with friends (subject to daily send limits), while Gold cards require a specific Gold Card Trade event.' }
+      { question: 'How many total permanent card sets and cards does the tracker cover?', answer: 'The tracker covers all 62 permanent Coin Master collections at 9 cards per set, giving 558 total card slots saved automatically in your browser.' },
+      { question: 'Why do newer high-village sets display Card Slot placeholders alongside rare names?', answer: 'Early classic collections list all 9 confirmed card names, whereas newer sets highlight verified rare chase cards paired with numbered slots so you can still log every 9-card set accurately.' },
+      { question: 'When can duplicate Gold Cards be traded with other players?', answer: 'Standard white cards can be sent to friends daily within send limits, whereas Gold Cards are locked until Moon Active activates a temporary Gold Card Trade event featuring those specific cards.' },
+      { question: 'Does finishing a card set give extra spins during Set Blast?', answer: 'Yes. Claiming the 9th card of a set while a Set Blast event is active boosts the set completion spin, coin, and XP payout by roughly 30% to 100%.' }
     ],
     proTips: [
       'Join Facebook card trading groups to find players who have the duplicates you need.',
@@ -161,14 +164,15 @@ export const COIN_MASTER_TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Event ROI Calculation',
-      details: 'Different events have different Return on Investment (ROI). This guide helps you prioritize events that offer the highest spin-to-point ratios.\n\nWorked Example 1: In "Raid Madness", reaching a 1000-spin milestone might require 800 spins of betting, yielding a 125% ROI.\nWorked Example 2: During "Viking Quest", you spend coins instead of spins across stages for spin and card milestones.',
-      mathSnippet: 'Efficiency = RewardSpins / SpinsSpent'
+      title: 'Event Rotation & Spin Efficiency Method',
+      details: 'Because Moon Active rotates Coin Master events dynamically by player village tier, account progress, and region rather than on a single global clock, smart planning matches each live in-game banner to its optimal resource sink. You evaluate event Return on Investment by dividing milestone spin rewards by spins spent during Raid Madness or Attack Madness, reserve coin stashes for 20%–65% Village Mania build discounts, hold 9th-card claims for +30%–100% Set Blast payouts, and pair Foxy or Tiger before raising bet multipliers.',
+      mathSnippet: 'EventROI% = (RewardSpins / SpinsSpent) * 100'
     },
     faqs: [
-      { question: 'When does the next Village Mania start?', answer: 'Coin Master events rotate dynamically by player tier and village level rather than a single global timer. Check your in-game event banner for active schedules.' },
-      { question: 'Is Attack Master better than Raid Master?', answer: 'Raid Master is generally better for players with high-level pets (Foxy) as raid rewards are more consistent.' },
-      { question: 'What is the "Set Blast" event?', answer: 'Set Blast grants 30-100% extra rewards for completing any card set while the event is active.' }
+      { question: 'Why does Coin Master not have a single global countdown for every event?', answer: 'Moon Active tailors event rotations, durations, and milestone thresholds dynamically to each account’s village tier and region, so your live in-game event banner is always the authoritative clock.' },
+      { question: 'Which active pet pairs best with Raid Madness vs Attack Madness?', answer: 'Activate Foxy before spinning in Raid Madness to add a 4th dig spot and boost raid loot, and switch to Tiger during Attack Madness to multiply coin payouts on attacks.' },
+      { question: 'How should I combine Village Mania and Set Blast?', answer: 'Hold your coins for a 20%–65% Village Mania discount to clear complete villages cheaply, then open chests or claim your 9th card during Set Blast for +30% to +100% extra completion spins.' },
+      { question: 'What is Viking Quest used for compared to main spin events?', answer: 'Viking Quest lets you spend saved coins instead of spins across progressive wheel stages to earn large spin packs and guaranteed Gold or Joker cards.' }
     ],
     proTips: [
       'Save your spins until an event starts; spinning during "dead time" is inefficient.',
@@ -203,14 +207,15 @@ export const COIN_MASTER_TOOLS: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Pet Bonus & Level Caps',
-      details: 'Foxy scales up to Level 400 (+16% at Lv 1, +100% at Lv 100, and +119% at Lv 400 on raids). Tiger scales up to Level 300 (+60% at Lv 1, +300% at Lv 80, +417% at Lv 300 on attacks). Rhino scales up to Level 200 (10% at Lv 1 up to 70% attack block probability).\n\nWorked Example 1: A Level 100 Foxy grants +100%, doubling a 10 Million coin raid to 20 Million.\nWorked Example 2: A Level 80 Tiger grants +300%, turning a 1 Million coin attack into 4 Million.',
-      mathSnippet: 'FinalLoot = BaseLoot * (1 + PetBonus%)'
+      title: 'Pet Scaling Anchors & Food Cooldown Tracking',
+      details: 'Each Coin Master companion scales linearly between verified milestone anchors up to its own level cap: Foxy rises from +16% at Lv 1 to +100% at Lv 100 and +119% Raid Bonus at Lv 400; Tiger climbs from +60% at Lv 1 to +300% at Lv 80, +400% at Lv 200, and +417% Attack Bonus at Lv 300; and Rhino increases its shield-down Attack Block probability from 10% at Lv 1 to 60% at Lv 49 and 70% at Lv 200. Feeding a Pet Treat starts a 4-hour (14,400s) active timer, while Daily Free activates a 15-minute buff alongside a persisted 24-hour (86,400s) cooldown.',
+      mathSnippet: 'ActiveRaidOrAttack = BaseCoins * (1 + PetBonus%)'
     },
     faqs: [
-      { question: 'How long does pet food last?', answer: 'One pet food treat provides 4 hours of active bonus time.' },
-      { question: 'What is the free pet activation?', answer: 'Every 24 hours, you get one free activation that lasts for 15 minutes.' },
-      { question: 'Which pet is best for beginners?', answer: 'Foxy is the most versatile pet early on as raids consistently deliver large coin payouts.' }
+      { question: 'What are the maximum levels and top bonuses for Foxy, Tiger, and Rhino?', answer: 'Foxy caps at Level 400 (+119% Raid Bonus), Tiger caps at Level 300 (+417% Attack Bonus), and Rhino caps at Level 200 (70% chance to block an incoming attack when shields are down).' },
+      { question: 'Does Rhino multiply coin loot like Foxy and Tiger?', answer: 'No. Unlike Foxy (raids) and Tiger (attacks), Rhino grants a percentage chance—from 10% at Lv 1 to 70% at Lv 200—to prevent opponents from damaging your village when shields are gone.' },
+      { question: 'How long do Pet Treats and Daily Free activations last?', answer: 'A standard Pet Treat keeps your selected pet awake for 4 full hours (240 minutes), whereas the free daily activation runs for 15 minutes and starts a 24-hour cooldown.' },
+      { question: 'Do my countdown timers keep running if I close or refresh the browser?', answer: 'Yes. Both the active food expiration timestamp and the 24-hour Daily Free cooldown timestamp are stored in browser localStorage so your countdown stays accurate across reloads.' }
     ],
     proTips: [
       'Only feed Foxy when you have a significant amount of spins (50+) to ensure you get several raids.',

@@ -133,14 +133,27 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Standard Seed Pairing Formula',
-      details: 'Pairing formula pairs Seed N with Seed (TotalTeams + 1 - N) so top seeds meet in finals. Worked Examples: 1. 4 Teams: Seed 1 vs 4, Seed 2 vs 3. 2. 8 Teams: Seed 1 vs 8, 2 vs 7, 3 vs 6, 4 vs 5.',
-      mathSnippet: 'OpponentSeed = TotalTeams + 1 - TeamSeed'
+      title: 'Power-of-Two Seeding & Balanced Single Elimination Bracketing',
+      details: 'Single-elimination brackets require a total slot capacity equal to the smallest power of two greater than or equal to the participant count (e.g., 4, 8, 16, 32, or 64 slots). To generate standard tournament seeds, the algorithm constructs recursive pairings where Seed N meets Seed (TotalSlots + 1 - N). For an 8-team bracket, this produces the official sequence [1, 8, 4, 5, 2, 7, 3, 6], placing Seeds 1 and 2 in opposite halves of the bracket so they cannot clash until the finals. When participant counts are not exact powers of two, the bracket creates BYEs equal to TotalSlots minus ParticipantCount. BYEs are allocated strictly to top-ranked seeds in order (Seed 1 receives BYE 1, Seed 2 receives BYE 2), advancing them automatically to Round 2 without unearned lower-seed advantages. Total tournament matches equal ParticipantCount - 1.',
+      mathSnippet: 'TotalMatches = N - 1, Matchup = Seed_K vs Seed_(Power + 1 - K)'
     },
     faqs: [
-      { question: 'How many total matches are in a 16-team single elimination tournament?', answer: 'A 16-team single elimination tournament consists of exactly 15 matches (N - 1).' },
-      { question: 'What is "Seeding"?', answer: 'Seeding is the process of ranking participants based on past performance to ensure the best players don\'t eliminate each other in the very first round.' },
-      { question: 'How do BYEs work?', answer: 'If you have an odd number of teams (e.g. 7), the top seed(s) receive a "BYE", automatically advancing to the second round without playing a match.' }
+      {
+        question: 'How are BYEs distributed when the tournament has an uneven number of teams?',
+        answer: 'When the participant count is not a power of two, the bracket expands to the next power of two (e.g., 5 to 7 teams expand to 8 slots). The tool awards BYEs strictly to the highest seeds (Seed 1 vs BYE, Seed 2 vs BYE). Teams receiving a BYE advance automatically to Round 2, ensuring lower seeds never receive free passes.'
+      },
+      {
+        question: 'Why does Seed 1 play Seed 8 instead of Seed 2 in the first round?',
+        answer: 'Standard tournament seeding pairs top seeds against bottom seeds so high performance in qualifiers or regular season play is rewarded. By placing Seed 1 in the top quadrant and Seed 2 in the bottom quadrant, the two best teams can only meet if both successfully reach the Grand Finals.'
+      },
+      {
+        question: 'How many total matches and rounds are needed for a 16-team tournament?',
+        answer: 'A 16-team single-elimination tournament requires exactly 15 total matches (N - 1) played across 4 rounds: Round 1 (8 matches), Quarterfinals (4 matches), Semifinals (2 matches), and Grand Finals (1 match).'
+      },
+      {
+        question: 'Can I shuffle seeds randomly for casual scrim game nights?',
+        answer: 'Yes. Enabling the Shuffle Seeding toggle applies a Fisher-Yates randomization algorithm to your participant list before building the bracket, giving every player or team an equal chance at any tournament slot.'
+      }
     ],
     proTips: ['Double elimination brackets are recommended if tournament time permits to prevent early upsets from eliminating top contenders.'],
     relatedToolIds: ['team-generator', 'gaming-decision-wheel']
@@ -170,14 +183,27 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Cryptographic Uniform Randomness',
-      details: 'Uses Web Crypto API (crypto.getRandomValues) for mathematically unbiased uniform random integers. Worked Examples: 1. D20 Roll: (Rand(0..1) * 20) + 1. 2. 3D6: Sum of three independent D6 rolls, creating a bell curve centered at 10.5.',
-      mathSnippet: 'Roll = Floor((CryptoRandom / 2^32) * Sides) + 1'
+      title: 'Hardware Cryptographic Entropy & Polyhedral Sum Probability',
+      details: 'This tool generates random integers using the browser’s Web Crypto API (crypto.getRandomValues). A 32-bit unsigned integer array extracts hardware-derived cryptographic entropy, computing discrete random values within [Min, Max] via Min + (CryptoUint32 % (Max - Min + 1)). For polyhedral dice (D4, D6, D8, D10, D12, D20, D100), rolling N dice with S sides yields an expected theoretical mean of N × (S + 1) / 2. When rolling multiple dice (such as 3d6), the Central Limit Theorem forms a discrete binomial distribution centered at 10.5, where middle totals occur with significantly higher probability than peripheral extremes. Custom flat modifiers (+/- X) shift the distribution linearly without altering the underlying curve variance.',
+      mathSnippet: 'Roll = Min + (CryptoUint32 % (Max - Min + 1)), ExpectedMean = N * (Sides + 1) / 2 + Mod'
     },
     faqs: [
-      { question: 'What is the probability of rolling a Natural 20 on a D20?', answer: 'Exactly 1 in 20 (5.00%). With Advantage (best of 2 rolls), the chance increases to 9.75%.' },
-      { question: 'What is "Advantage" and "Disadvantage"?', answer: 'Advantage means rolling two dice and taking the highest; Disadvantage means taking the lowest. This mechanic is common in D&D 5e.' },
-      { question: 'Are these dice rigged?', answer: 'No. This tool uses browser-native cryptographic entropy sources which are significantly more random than standard Math.random() functions.' }
+      {
+        question: 'Why is cryptographic random generation superior to Math.random()?',
+        answer: 'Standard Math.random() relies on pseudorandom algorithms like Xoroshiro128+ that can exhibit subtle periodicity and clustering over large sample sizes. The Web Crypto API taps directly into operating system entropy pools (such as hardware thermal noise and CPU interrupts), guaranteeing uniform, cryptographically unbiased outcomes.'
+      },
+      {
+        question: 'What is the probability of rolling a Natural 20 on a D20?',
+        answer: 'On a standard D20 roll, each face has an exact 1 in 20 (5.0%) probability. If playing with Advantage (rolling two D20s and taking the higher result), the probability of rolling at least one Natural 20 increases to 1 - (19/20)² = 9.75%. With Disadvantage, the probability drops to (1/20)² = 0.25%.'
+      },
+      {
+        question: 'How does rolling 3d6 differ from rolling a single d20 in RPGs?',
+        answer: 'A single D20 has a flat uniform distribution where every integer from 1 to 20 has an equal 5% chance. Rolling 3d6 produces a bell curve with outcomes between 3 and 18; rolling a 10 or 11 has a 12.5% chance each, whereas rolling a 3 or 18 occurs only 0.46% of the time, making extreme results much rarer.'
+      },
+      {
+        question: 'Can I track consecutive coin flip streaks and roll history?',
+        answer: 'Yes. The coin flip tab features real-time streak tracking showing current heads or tails runs alongside your historical longest streaks, while the dice tab maintains a searchable log of all multi-dice rolls with individual die breakdowns.'
+      }
     ],
     proTips: ['Rolling 2d6 produces a pyramid distribution with 7 being the most probable outcome (16.67%).'],
     relatedToolIds: ['gaming-decision-wheel', 'team-generator']
@@ -206,14 +232,27 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Loot Weighting Randomizer',
-      details: 'Weights drops by Hot Drop, Medium Danger, or Safe Outer Edge depending on your squad playstyle preference. Worked Examples: 1. Hot Drop Focus: 80% chance for Tilted Towers / School / Fragment. 2. Balanced: Equal probability across all named POIs.',
-      mathSnippet: 'ChosenPOI = FilteredPOIs[CryptoRandom % FilteredPOIs.length]'
+      title: 'Uniform Point-of-Interest Selection & Anti-Repeat State Filtering',
+      details: 'The drop spot randomizer selects landing locations across battle royale maps using discrete uniform distribution. For an active point-of-interest (POI) pool of size N, each location has an initial selection probability of P = 1 / N. When the Anti-Repeat toggle is enabled and a prior location was recorded, the algorithm filters the active candidate array to exclude the last picked POI: AvailablePOIs = AllPOIs.filter(poi => poi !== LastPicked). The adjusted probability for each remaining location becomes P = 1 / (N - 1), while the previously chosen spot has a 0% chance on the consecutive roll. If custom POIs are entered, blank lines and whitespace are stripped prior to pool indexing.',
+      mathSnippet: 'P(POI) = NoRepeat ? 1 / (N - 1) : 1 / N'
     },
     faqs: [
-      { question: 'Can I filter out high-contest hot drops?', answer: 'Yes! Toggle the Hot Drop filter to only roll medium-danger and chill loot spots.' },
-      { question: 'Which games are supported?', answer: 'Currently supports Fortnite (Chapter 5), Apex Legends (all maps), and PUBG/Warzone generic locations.' },
-      { question: 'How do loadout challenges work?', answer: 'The randomizer picks a weapon class (e.g. Snipers only, No healing) to add an extra layer of difficulty to your match.' }
+      {
+        question: 'How does the No-Repeat filter prevent back-to-back duplicate drops?',
+        answer: 'When the No-Repeat filter is enabled, the randomizer temporarily removes the most recently landed POI from the available candidate list. This ensures your squad will never be sent to the exact same drop location two matches in a row while keeping selection odds completely uniform across all remaining spots.'
+      },
+      {
+        question: 'Which battle royale games and maps are included as presets?',
+        answer: 'The tool provides presets for Fortnite (featuring iconic POIs like Tilted Towers, Retail Row, and Pleasant Park), Apex Legends (covering World’s Edge and Storm Point favorites like Fragment and Lava Siphon), and Call of Duty Warzone (classic Verdansk locations like Superstore and Airport).'
+      },
+      {
+        question: 'Can I create a custom drop list for other multiplayer games?',
+        answer: 'Yes. Select the Custom preset and type or paste your own list of locations, town names, or challenge rules into the text area. The randomizer immediately indexes your custom lines and rolls from your personalized pool.'
+      },
+      {
+        question: 'Is the drop selection animation purely visual or does it alter results?',
+        answer: 'The rapid cycling animation is visual feedback that runs for approximately 14 visual cycles. The winning location is determined independently using secure random indexing upon spin completion and logged directly into your session drop history.'
+      }
     ],
     proTips: ['Pairing a random landing spot with a one-weapon class challenge makes casual group game nights hilarious.'],
     relatedToolIds: ['gaming-decision-wheel', 'fortnite-distance-calculator']
@@ -1497,18 +1536,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Diamond Farming Rate Formula',
-      details: 'Hourly Gems = (BaseZoneYield + (Huges * HugeBonus)) * (1 + EnchantsMult + FlagMult + PotionMult). A full meta setup yields 50M+ gems per 8h session.',
-      mathSnippet: 'HourlyYield = Math.round(BaseYield * (1 + Enchants + Flag + Potions))'
+      title: 'Endgame Diamond Farming Rate & Multiplier Stacking Model',
+      details: 'The Pet Simulator 99 diamond optimizer models hourly gem revenue by combining base zone yield, Huge pet team bonuses, and additive percentage multipliers. Base gem generation in endgame Zone 224 is set to 1,200,000 gems per hour. Each equipped Huge pet contributes an additional 150,000 gems/hr to the base pool: BaseTotal = 1,200,000 + (HugePetCount × 150,000). The total multiplier starts at 1.0 and aggregates active modifiers: Chest Mimic (+0.85), Super Magnet (+0.20), Diamond Gift Hunter (+0.60), active banners (Fortune Flag +1.0 or Diamonds Flag +2.5), and diamond potions (+0.15 per potion tier, e.g., Tier 8 = +1.20). Hourly yield is calculated as Math.round(BaseTotal × TotalMultiplier). Daily yield equals HourlyYield × HoursPerDay, and weekly yield is DailyYield × 7.',
+      mathSnippet: 'HourlyGems = round((Base + Huges * 150k) * (1 + Enchants + Flag + PotionTier * 0.15))'
     },
     faqs: [
       {
-        question: 'How many diamonds can you make per day in PS99?',
-        answer: 'A fully optimized endgame team running Chest Mimic, Super Magnet, and Diamond Flags can yield between 100M and 150M Diamonds per 24 hours of AFK farming.'
+        question: 'Which flag is more profitable: Diamonds Flag or Fortune Flag?',
+        answer: 'The Diamonds Flag provides a massive +250% (+2.5) boost to pure raw diamond drops, making it the top choice for pure gem generation. The Fortune Flag provides a +100% (+1.0) diamond boost alongside bonus coin and item drop rates, making it preferable when farming mastery breakables or secondary loot.'
       },
       {
-        question: 'Which flag is best for diamond farming?',
-        answer: 'The Diamonds Flag (+250% diamonds) provides the highest raw diamond gain, while the Fortune Flag is preferred if also farming item drops.'
+        question: 'Why is Super Magnet considered an essential diamond farming enchant?',
+        answer: 'Super Magnet adds a +20% (+0.20) multiplier while vacuuming all breakable diamonds and items directly to your character across the entire zone. Without Super Magnet, pets can suffer pathfinding delays and dropped gems can despawn before being collected during AFK farming.'
+      },
+      {
+        question: 'How much do Huge pets increase diamond farming yields?',
+        answer: 'Each equipped Huge pet adds approximately 150,000 base gems per hour before enchants, flags, and potions are applied. With 15 Huge pets and full meta multipliers (4.85x), Huge pets alone contribute over 10.9 million gems per hour to your total earnings.'
+      },
+      {
+        question: 'How do diamond potion tiers scale my hourly gem earnings?',
+        answer: 'Diamond potions increase your multiplier by +15% (+0.15) per tier level. Running a Tier 8 Diamond Potion adds a +120% (+1.20) boost to your base diamond pool. Combining Tier 8 or higher potions with active flags is necessary to break 15 million gems per hour in endgame zones.'
       }
     ],
     proTips: [
@@ -2446,26 +2493,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Echo & Drive Disc Build Score Formula',
-      details: 'Sub-Stat Efficiency = (Value / MaxRoll) * Weight. Slot Contribution = Efficiency * 25. Total Build Score = Sum(Slot Contributions) / Sum(Max Slot Contributions) * 100%. Grade thresholds: SSS Tier >= 90%, SS Tier >= 80%, S Tier >= 70%. Worked Examples: 1. Perfect Crit Roll: Value 10.5, Max 10.5, Weight 1.0. Efficiency = 100%. Contribution = 25. 2. Mid-Tier Roll: Value 7.5, Max 10.5, Weight 1.0. Efficiency = 71.4%. Contribution = 17.85.',
-      mathSnippet: 'SlotScore = (RollValue / MaxPossibleRoll) * Weight * 25\nFinalScorePct = (Sum(SlotScores) / MaxPossibleScore) * 100\nGrade = Score >= 90 ? "SSS" : Score >= 80 ? "SS" : Score >= 70 ? "S" : "F"'
+      title: 'Echo & Drive Disc Sub-Stat Efficiency & Pity Shortfall Model',
+      details: 'This tool assesses equipment perfection by measuring each sub-stat against its theoretical maximum roll and scaling it by archetype importance. For each slot, the roll ratio is computed as min(1.2, max(0, RollValue / MaxPossibleRoll)). Each slot contributes up to 25 base points weighted by user or preset priority: SlotScore = RollRatio * Weight * 25, with MaxSlotScore = 25 * Weight. The final Build Score percentage is round((Sum(SlotScores) / Sum(MaxSlotScores)) * 100). Grades are assigned as SSS Tier (≥90%), SS Tier (≥80%), S Tier (≥70%), A Tier (≥60%), B Tier (≥50%), and Fodder (<50%). For the gacha tracker, available pulls equal floor(Currency / PullCost) + Passes (where Wuthering Waves costs 160 Astrite with soft pity starting at 65 and hard pity at 80; Zenless Zone Zero costs 160 Polychrome with soft pity at 75 and hard pity at 90). Currency shortfall equals max(0, EffectivePityNeeded - TotalPullsAvailable) * PullCost.',
+      mathSnippet: 'BuildScore = round((Sum(SlotScore) / Sum(MaxScore)) * 100), Shortfall = max(0, PityNeeded - Pulls) * 160'
     },
     faqs: [
       {
-        question: 'How is the Echo & Drive Disc Build Score calculated?',
-        answer: 'Build Score measures your sub-stats against theoretical maximum single/multi rolls, multiplied by custom priority weightages for your character archetype.'
+        question: 'How does the Build Score evaluate Echoes and Drive Discs?',
+        answer: 'The calculator compares your rolled sub-stat values against the game’s theoretical maximum single-roll caps (e.g., 10.5% Crit Rate and 21.0% Crit DMG in Wuthering Waves; 4.8% Crit Rate and 9.6% Crit DMG in ZZZ). It multiplies each ratio by archetype priority weights to produce a composite score out of 100%.'
       },
       {
-        question: 'What is considered a "God Roll" piece in WuWa or ZZZ?',
-        answer: 'A piece with double Crit (Crit Rate & Crit DMG) alongside ATK% or Energy Regen/Anomaly Proficiency yielding a score >90% is graded as SSS Tier.'
+        question: 'What qualifies as an SSS-Tier or "God Roll" equipment piece?',
+        answer: 'An SSS-Tier rating requires a Build Score of 90% or higher. For DPS archetypes, this requires rolling double Crit (both Crit Rate and Crit DMG near maximum roll values) alongside high-tier ATK% or relevant Energy Regen rolls with zero wasted flat defensive stats.'
       },
       {
-        question: 'How does soft pity work in WuWa and ZZZ?',
-        answer: 'Soft pity increases 5-star drop rates significantly starting at pull 65 in Wuthering Waves (hard pity 80) and pull 75 in Zenless Zone Zero (hard pity 90).'
+        question: 'What are the soft and hard pity thresholds in Wuthering Waves and ZZZ?',
+        answer: 'In Wuthering Waves, soft pity begins around pull 65 with hard pity at 80 pulls (12,800 Astrite). In Zenless Zone Zero, soft pity begins at pull 75 with hard pity at 90 pulls (14,400 Polychrome). If you lose the initial 50/50, the next 5-star character is 100% guaranteed.'
       },
       {
-        question: 'Can I change the weights for sub-stats?',
-        answer: 'Yes! You can adjust the priority sliders to match your specific build needs (e.g., prioritizing Energy Regen for supports).'
+        question: 'Can I customize sub-stat weights for support or defense-scaling characters?',
+        answer: 'Yes. You can switch between built-in presets (such as DPS Crit, Anomaly/Proficiency, or Tank/Support) or manually adjust individual weight sliders from 0.0 to 1.0 to tailor evaluation to defense-scaling units like Taoqi or Anomaly agents like Jane Doe.'
       }
     ],
     proTips: [
@@ -2504,21 +2551,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Type Soul Grade Cap & Lockout Mechanics',
-      details: 'Total Skill Points = Min(Selected Grade Cap, Sum(Stat Allocations)). Single-stat investment >= 40 locks the Primary Master path and prevents reaching 40+ Master skills in all other trees. Worked Examples: 1. Elite Kendo: 60 points available. 40 Kendo (Master), 20 Speed. Result: Primary Master Kendo unlocked. 2. Grade 1 Hybrid: 50 points available. 25 Kendo, 25 Kido. Result: No Master path locked, balanced ability set.',
-      mathSnippet: 'Sum(Kendo + Hakuda + Speed + Kido + Medic) <= GradeMaxCap (Max 60 at Elite Grade)'
+      details: 'Your selected player Grade sets a hard ceiling on total skill points across Kendo, Hakuda, Speed, Kido, and Medic—rising from 10 points at Grade 5 up to 60 points at Elite Grade—so adding points to one tree shrinks the budget left for the others. Each tree unlocks milestones at 10, 25, 40, 50, and 60 points, and crossing 40 points in any single tree locks that path as your Primary Master Path and prevents you from reaching the 40-point Master tier in all four remaining trees.',
+      mathSnippet: 'Sum(Kendo + Hakuda + Speed + Kido + Medic) <= GradeMaxCap (10 to 60 PTS)'
     },
     faqs: [
       {
-        question: 'What is the max point cap in Roblox Type Soul?',
-        answer: 'Elite Grade provides the maximum cap of 60 skill points.'
+        question: 'What is the maximum skill point cap in Roblox Type Soul?',
+        answer: 'Elite Grade provides the highest total cap of 60 skill points across Kendo, Hakuda, Speed, Kido, and Medic, whereas Grade 5 starts at 10 points, Grade 2 gives 40, Grade 1 gives 50, and Semi-Grade 1 gives 55.'
       },
       {
-        question: 'How does the Hybrid Lockout Warning work?',
-        answer: 'Investing 40+ points into one stat locks that stat as your primary master path, preventing you from reaching 40+ master skills in any other tree.'
+        question: 'How does the 40-point Hybrid Lockout work?',
+        answer: 'Once any stat hits 40 or more points, that tree becomes your Primary Master Path (for example, 40 Kendo / 20 Speed), leaving at most 20 points at Elite Grade and blocking 40-point Master skills in any second tree.'
       },
       {
-        question: 'Can I reset my stats in Type Soul?',
-        answer: 'Yes, you can use a "Blue Pill" item to reset all your stat points or a "Red Pill" to reset your skill tree while keeping your stat points.'
+        question: 'When should I run a 30/30 or 25/25 split instead of 40/20?',
+        answer: 'Dual-hybrid builds like 30 Kendo / 30 Speed skip 40-point Master finishers such as Suiju or Ghost Step in favor of unlocking Tier-2 25-point combo tools like Vertical Slash and Strabismus in two trees.'
+      },
+      {
+        question: 'Can I reset allocated stat points or skill trees later?',
+        answer: 'Yes. Consuming a Blue Pill resets your stat distribution back to zero for the selected Grade cap, while a Red Pill refunds your unlocked skill tree nodes without wiping your stat allocation.'
       }
     ],
     proTips: [
@@ -2557,21 +2608,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Lethal Company Buying Rate & Overtime Formula',
-      details: 'Buying Rate: Day 1 (30%), Day 2 (53%), Day 3 (77%), Deadline Day (100%). Overtime Cash Bonus = (Excess Cash Sold) / 5 + (Days Left * 15). Worked Examples: 1. Target $500 Quota on Day 1 (30% rate): Need to sell $500 / 0.30 = $1,667 gross scrap. 2. Deadline Day (100% rate): Target $500 with $700 scrap. Sell $500, save $200 scrap on ship. 3. Overtime: Sell $600 on Target $500 (Deadline): Excess $100 -> Bonus = $100 / 5 = $20 cash.',
+      details: 'The Company pays 30% of scrap value with 3 days left, 53% with 2 days left, 77% with 1 day left, and 100% on Deadline Day (0 days left). Remaining cash needed combines unpaid quota plus any planned terminal item budget, then divides by the active buying rate (rounded up) to show the exact scrap to sell today while keeping leftover scrap safely on the ship. If actual cash sold exceeds the remaining quota, the overtime bonus equals excess cash divided by 5 plus $15 per remaining day, rounded down.',
       mathSnippet: 'ScrapNeededToday = Ceil((Quota - Fulfilled + ItemBudget) / BuyingRatePercentage)'
     },
     faqs: [
       {
-        question: 'When should you sell scrap in Lethal Company?',
-        answer: 'Always wait until 0 Days Left (Deadline Day) when the Company Building pays 100% full value.'
+        question: 'When should you sell scrap vs wait in Lethal Company?',
+        answer: 'Wait until Deadline Day (0 Days Left) whenever possible so the Company pays 100% value instead of 30% (Day 1), 53% (Day 2), or 77% (Day 3). Only sell early to afford critical survival gear or when clearing a small emergency gap.'
       },
       {
-        question: 'Should you sell all scrap or save leftover scrap?',
-        answer: 'Only sell enough scrap to meet your quota! Save all leftover scrap on your ship to get a massive head start on the next quota target.'
+        question: 'How does the Store Equipment Budget change scrap sales?',
+        answer: 'Any selected store items add their credit total directly onto your remaining quota cash requirement before dividing by today’s buying rate, ensuring the sale covers both the Company target and your gear order.'
       },
       {
-        question: 'How much does the Company penalty deduct per dead crew member?',
-        answer: 'The Company charges a $20 deduction per body left behind upon failing to recover deceased crew members.'
+        question: 'Should you sell extra scrap for Overtime or save it on the ship?',
+        answer: 'Holding excess scrap on the ship preserves 100% of its value for the next, steeper quota, whereas selling over quota pays only $1 in Overtime bonus per $5 of excess cash (plus $15 per day remaining).'
+      },
+      {
+        question: 'How much does the Company deduct per unrecovered crew member?',
+        answer: 'Leaving deceased crewmates behind on a moon triggers a $20 Company deduction per unrecovered body at the end of the round.'
       }
     ],
     proTips: [
@@ -2609,22 +2664,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Lethal Company Overtime Bonus Formula',
-      details: 'Overtime Bonus = Floor((Excess Scrap Sold) / 5) + (Days Remaining * 15). Worked Examples: 1. Selling $1,000 scrap on a $500 quota on Deadline Day (0 days left): Excess = $500. Bonus = Floor(500/5) + 0 = $100. 2. Selling $800 on a $600 quota on Day 2 (1 day left): Excess = $200. Bonus = Floor(200/5) + (1 * 15) = $40 + $15 = $55. 3. Exact Quota Met ($500 sold for $500 quota): Bonus = $0.',
-      mathSnippet: 'OvertimeBonus = Math.floor(Math.max(0, TotalSold - TargetQuota) / 5) + (DaysLeft * 15)'
+      title: 'Lethal Company Overtime Bonus & Holdback Formula',
+      details: 'Remaining quota needed (Quota minus already fulfilled credits) is divided by the selected day’s buying rate (0.30, 0.53, 0.77, or 1.00) and rounded up to determine the minimum scrap required to hit target. Any ship scrap above that threshold becomes your carry-over holdback reserve for the next cycle. On Deadline Day (100% rate), any scrap sold above remaining quota yields an Overtime Bonus equal to floor((ExcessSold / 5) + 15), while potential margin measures rate-adjusted ship scrap against the full quota.',
+      mathSnippet: 'OvertimeBonus = Math.floor((CurrentScrap - RemainingQuota) / 5 + 15)'
     },
     faqs: [
       {
-        question: 'When is the best time to sell scrap in Lethal Company?',
-        answer: 'Deadline Day (0 Days Left) pays 100% full company buying rate, maximizing total revenue.'
+        question: 'What Company buying rates does the Profit Margin Matrix use?',
+        answer: 'It evaluates the four Company payout tiers: 30% with 3 days remaining, 53% with 2 days remaining, 77% with 1 day remaining, and 100% on Deadline Day (0 days remaining).'
       },
       {
-        question: 'How is the overtime bonus calculated?',
-        answer: 'Overtime grants $1 for every $5 of excess scrap sold over the required quota target, plus $15 per remaining day.'
+        question: 'How does the Matrix calculate Overtime Bonus on Deadline Day?',
+        answer: 'When selling above your remaining quota at 0 days left (100% rate), the Overtime readout takes your excess credits above quota divided by 5, adds a flat $15, and rounds down.'
       },
       {
-        question: 'What is the Company buying rate schedule across days?',
-        answer: 'Buying rates scale from 30% on Day 1, 53% on Day 2, 77% on Day 3, up to 100% on Deadline Day.'
+        question: 'How is the Scrap Holdback recommendation calculated?',
+        answer: 'It subtracts the scrap needed to satisfy your remaining quota at today’s buying rate from your total ship scrap value, showing exactly how much can stay behind safely.'
+      },
+      {
+        question: 'What does a negative Profit Margin Percentage indicate?',
+        answer: 'A negative percentage means your total ship scrap multiplied by the active day’s buying rate is currently below the quota target, signaling you need more loot or must wait until Deadline Day.'
       }
     ],
     proTips: [
@@ -2662,22 +2721,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Moon Power Cap & Spawn Curve Math',
-      details: 'Each moon possesses an Indoor Power Cap and Outdoor Power Cap. Monsters spawn based on relative spawn weights until total power cost equals the cap. Worked Examples: 1. Experimentation Indoor Cap = 4: Spawns 1 Snare Flea (power 1) + 1 Hoarding Bug (power 1) + 1 Thumper (power 2) = 4 total power. 2. Titan Indoor Cap = 18: Can spawn Jester (power 3) + Coil-Head (power 1) + Bracken (power 3) simultaneously. 3. Artifice Outdoor Cap = 15: Spawns multiple Old Birds (power 3 each).',
-      mathSnippet: 'ActivePowerTotal = Sum(SpawnedMonsterPower) <= MoonMaxPowerCap'
+      title: 'Moon Power Cap & Danger Rating Formula',
+      details: 'Selecting a moon filters the eight-monster threat roster (`Jester`, `Bracken`, `Coil-Head`, `Eyeless Dog`, `Forest Keeper`, `Thumper`, `Nutcracker`, `Old Bird`) and displays that moon’s Indoor and Outdoor power caps (up to 20 Indoor / 20 Outdoor on Artifice). Each matching creature contributes 12 base danger points per power pip (`BaseDanger = Sum(PowerLevel × 12)`), which is scaled against a 60-point baseline by Weather (`Clear 1.0x`, `Stormy 1.2x`, `Foggy 1.4x`, `Eclipsed 2.5x`) and Time of Day (`12:00 PM 1.0x`, `3:00 PM 1.3x`, `6:00 PM 1.7x`, `9:00 PM 2.2x`), divided by 2, and capped at 100%.',
+      mathSnippet: 'DangerPercent = Min(100, Round((BaseDanger / 60) * 100 * WeatherMult * TimeMult / 2))'
     },
     faqs: [
       {
-        question: 'What does Eclipsed weather do in Lethal Company?',
-        answer: 'Eclipsed weather spawns outdoor monsters immediately at 8 AM instead of waiting until 1:00 PM, increasing outdoor hazard density.'
+        question: 'How do weather and time of day affect the Danger Rating?',
+        answer: 'Eclipsed weather applies a 2.5x multiplier (vs 1.4x Foggy, 1.2x Stormy, and 1.0x Clear), while late hours ramp from 1.0x at 12:00 PM up to 1.3x at 3:00 PM, 1.7x at 6:00 PM, and 2.2x at 9:00 PM.'
       },
       {
-        question: 'How do you survive a Jester winding up?',
-        answer: 'When a Jester starts winding its crank box, you have approximately 20–40 seconds to evacuate all crew members out of the facility immediately.'
+        question: 'Which moons have the highest power caps in this analyzer?',
+        answer: 'Artifice caps out at 20 Indoor and 20 Outdoor power, Titan holds 18 Indoor and 15 Outdoor, Rend sits at 10 Indoor and 8 Outdoor, and March features 6 Indoor and 12 Outdoor.'
       },
       {
-        question: 'Which Lethal Company moon has the highest indoor monster threat level?',
-        answer: 'Titan (cap 18) and Artifice (cap 30) have the highest power limits, resulting in rapid elite monster spawns.'
+        question: 'How should your crew handle a winding Jester or stalking Bracken?',
+        answer: 'Evacuate the building during the 40–60 second music-box wind-up before a Jester pops into skull mode, and glance at a Bracken for 1–2 seconds to force a retreat without staring 3+ seconds.'
+      },
+      {
+        question: 'Which threats in the database are killable vs unkillable?',
+        answer: 'Brackens, Eyeless Dogs, Thumpers, and Nutcrackers can be killed with shovels, stun grenades, zap guns, or shotguns, whereas Jesters, Coil-Heads, Forest Keepers, and Old Birds cannot be killed.'
       }
     ],
     proTips: [
@@ -2715,22 +2778,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Store Discount Calculation',
-      details: 'Discounted Price = Floor(BasePrice * (1 - DiscountPercentage / 100)). Worked Examples: 1. Jetpack ($700 base) at 50% discount: Price = Floor(700 * 0.50) = $350. 2. Pro-Flashlight ($25 base) at 70% discount: Price = Floor(25 * 0.30) = $7. 3. Full squad budget (4 Walkies @ $12 + 4 Pro-Flashlights @ $25 = $148) with 20% sale = Floor(148 * 0.80) = $118.',
+      title: 'Store Discount & Loadout Weight Formula',
+      details: 'When a terminal sale discount between 0% and 70% is set, each item’s unit cost is multiplied by (1 - Discount / 100) and rounded down with Math.floor. The planner sums discounted prices times chosen quantities across the eight equipment items (`Walkie-talkie`, `Pro-Flashlight`, `Shovel`, `Radar Booster`, `Lockpicker`, `Extension Ladder`, `Zap Gun`, `Jetpack`), subtracts the bill from your available credits, and adds per-item carry weights to show total drop weight.',
       mathSnippet: 'FinalCost = Sum(Math.floor(ItemBasePrice * (1 - Discount / 100)) * Quantity)'
     },
     faqs: [
       {
-        question: 'Do terminal store discounts change every day in Lethal Company?',
-        answer: 'Yes! Every landing day randomly applies discounts up to 70% off on random store items.'
+        question: 'How are terminal store discounts rounded in the planner?',
+        answer: 'Each item’s discounted price rounds down to a whole credit using Math.floor—for instance, a 20% sale drops a $12 Walkie-talkie to $9 and a $25 Pro-Flashlight to $20.'
       },
       {
-        question: 'What equipment is mandatory for Tier 3 moons (Titan, Rend, Dine)?',
-        answer: 'Pro-Flashlights, Walkie-talkies, and at least 1 Radar Booster or Zap Gun are essential for survival on Tier 3 moons.'
+        question: 'What are the equipment carry weights tracked in the loadout?',
+        answer: 'Walkie-talkies add 0 lbs, Zap Guns add 4 lbs, Pro-Flashlights, Shovels, and Radar Boosters add 5 lbs each, Extension Ladders add 8 lbs, Lockpickers add 16 lbs, and Jetpacks add 52 lbs.'
       },
       {
-        question: 'How much carry weight does store equipment add in Lethal Company?',
-        answer: 'Walkie-talkies add 0 lbs, Pro-Flashlights add 5 lbs, Shovels add 19 lbs, and Jetpacks add 52 lbs of equipment weight.'
+        question: 'What is the maximum terminal sale percentage you can test?',
+        answer: 'The discount slider covers 0% to 70% off in 5% increments, matching daily random terminal promotions on high-ticket tools like Jetpacks and Zap Guns.'
+      },
+      {
+        question: 'Which starter gear gives the best survival value on limited credits?',
+        answer: 'Pairing Pro-Flashlights ($25, 5 lbs), weightless Walkie-talkies ($12, 0 lbs), and a single Shovel ($30, 5 lbs) equips a crew cheaply while keeping stamina penalties low.'
       }
     ],
     proTips: [
@@ -2768,22 +2835,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Corpse Recovery Fee & ROI Math',
-      details: 'Company charges a $20 penalty fee for each dead player body not returned to ship. Teleporters save 100% of body penalty fees. Worked Examples: 1. Standard Teleporter ($375): Saving 2 crew bodies per quota ($40 savings per quota) breaks even after ~9.4 quotas. 2. Inverse Teleporter ($425): High risk/high reward fast entry into main facility. 3. Loud Horn ($100): Prevents 5 team wipes over a run, preserving $100s in carried scrap.',
-      mathSnippet: 'CorpseSavingsPerQuota = DeadPlayersPerQuota * 20 | BreakEvenQuotas = TotalUpgradeCost / QuotaSavings'
+      title: 'Ship Upgrade Payback & Time-Value Formula',
+      details: 'Total capital cost adds the prices of all selected ship upgrades (`Teleporter $375`, `Inverse Teleporter $425`, `Signal Translator $255`, `Loud Horn $100`, `Company Cruiser $400`). Each quota cycle yields corpse-recovery savings (`CrewDeaths × $20` for the Standard Teleporter plus death-scaled savings for other selected utilities) and efficiency value from saved seconds converted at `$0.75` per second (rounded). Dividing total upfront cost by per-quota gain yields the break-even quota count and net ROI across your chosen horizon.',
+      mathSnippet: 'QuotaGain = CorpseSavings + Math.round(SecondsSaved * 0.75) | BreakEvenQuotas = TotalCost / QuotaGain'
     },
     faqs: [
       {
-        question: 'Why is the Teleporter considered the #1 ship upgrade in Lethal Company?',
-        answer: 'The Standard Teleporter instantly recovers dead bodies back to the ship, completely eliminating the $20 corpse penalty fee charged by the Company.'
+        question: 'How does the Standard Teleporter generate direct credit savings?',
+        answer: 'Beaming deceased crewmates back to the ship avoids the Company’s $20 penalty per unrecovered body while recovering dropped flashlights and shovels.'
       },
       {
-        question: 'What is the limit on Signal Translator message length?',
-        answer: 'The Signal Translator broadcasts up to 9 characters directly to all player HUD screens.'
+        question: 'How does the ROI tool value time saved by upgrades like the Cruiser or Horn?',
+        answer: 'Every second saved per quota across selected upgrades is converted into extra scrap collection value at $0.75 per second, rounded to the nearest credit.'
       },
       {
-        question: 'Does the Inverse Teleporter drop your equipment when activated?',
-        answer: 'Yes! The Inverse Teleporter teleports you to a random interior facility location without any carried items or flashlights.'
+        question: 'Does the Inverse Teleporter carry equipment into the facility?',
+        answer: 'No—players teleported inside via the Inverse Teleporter drop all held items behind on the ship floor and arrive in a random interior room.'
+      },
+      {
+        question: 'How many characters can you transmit with the Signal Translator?',
+        answer: 'The Signal Translator lets the terminal operator flash short warnings up to 9 characters directly onto every crewmate’s HUD.'
       }
     ],
     proTips: [
@@ -2821,22 +2892,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'SpookTube View Generation Mechanics',
-      details: 'Total Views = (MonsterSpookViews + ActionViews + PropViews) * SynergyBonus * CameraMultiplier. Ad Revenue = Views * 0.012. Worked Examples: 1. Filming Harvester (15k views) + Player Scream (5k views) with active camera: Total = 20,000 views = $240 ad revenue. 2. Retrieving camera on Day+1: 50,000 raw views * 0.40 (60% penalty) = 20,000 views = $240 revenue. 3. Quota 1 target (3,000 views): Earned easily in 1 video.',
-      mathSnippet: 'FinalViews = Math.round((MonsterViews + PlayerActionViews + PropViews) * CameraStatusMultiplier)'
+      title: 'SpookTube View & Ad-Revenue Formula',
+      details: 'Monster views sum the base ratings of every selected creature (`Snail 1,200` up to `Flicker 9,500`) and multiply by `1.35x` (rounded) whenever three or more unique monsters are captured. Player actions (`+1,200` intro/outro, `+1,800` screams, `+2,200` per ragdoll, `+4,500` per filmed death) and shop props (`+2,000` Reporter Mic, `+3,500` Shock Stick, `+2,500` Sound Player) are added before applying the camera status multiplier (`100%` extracted, `40%` recovered Day+1, `0%` lost) and converting total views into shop ad revenue at `$0.012` per view.',
+      mathSnippet: 'CreditedViews = Math.round((MonsterViewsWithSynergy + ActionViews + PropViews) * CameraMultiplier)'
     },
     faqs: [
       {
-        question: 'What happens if you lose your camera in Content Warning?',
-        answer: 'If the camera is lost, 0 views are credited. If you retrieve the camera on the following day, views are credited with a 60% penalty multiplier.'
+        question: 'What bonus do you get for filming 3 or more unique monsters?',
+        answer: 'Capturing at least 3 distinct monsters in one tape applies a 1.35x viral synergy multiplier directly to your combined monster view subtotal.'
       },
       {
-        question: 'How do you get maximum views in Content Warning?',
-        answer: 'Film at least 3 different monster species, record player screams/ragdolls, and use the Reporter Mic or Shock Stick.'
+        question: 'How does losing or recovering a camera affect SpookTube views?',
+        answer: 'Extracting safely credits 100% of raw views, retrieving the broken camera on Day+1 applies a 60% penalty (40% credited), and leaving it lost permanently yields 0 views.'
       },
       {
-        question: 'Does filming multiple different monsters grant a synergy view bonus?',
-        answer: 'Yes! Filming 3 or more distinct entity species in a single recording unlocks a 1.5x to 2.0x viral synergy multiplier on total views.'
+        question: 'Which player chaos moments and props pay the highest bonus views?',
+        answer: 'Filmed crew deaths add +4,500 views each and ragdolls add +2,200 each, while the Shock Stick prop adds +3,500 views compared to +2,500 for the Sound Player and +2,000 for the Reporter Mic.'
+      },
+      {
+        question: 'How is SpookTube ad revenue converted from views?',
+        answer: 'Total credited views multiply by $0.012 and round to the nearest dollar to estimate your shop earnings against Quota 1 (3,000) through Quota 5 (500,000).'
       }
     ],
     proTips: [
@@ -2875,22 +2950,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Shipbuilder Dynamics & Mobility Math',
-      details: 'Mobility = Clamp(0..100, (EngineManeuveringThrust / TotalMass) * 11.9 - 47.5). Grav Jump Distance = Min(30, ((682.911 * GravThrust^3) / TotalMass)^(1/3) * AstrodynamicsMult). Required Landing Gear Thrust = Ceil(TotalMass / 200). Worked Examples: 1. 4x SA-4330 Engines (12,600 thrust) on 1,000 Mass: (12,600 / 1,000) * 11.9 - 47.5 = 102.4 -> 100 Mobility. 2. 36 Grav Thrust on 1,000 Mass = 30 LY max jump.',
-      mathSnippet: 'Mobility = Clamp(0, 100, (Thrust / Mass) * 11.9 - 47.5) | GearReq = Ceil(Mass / 200)'
+      title: 'Shipbuilder Dynamics & Mobility Formula',
+      details: 'Total ship mass sums cockpit, hab, reactor, engine, cargo hold, shield, grav drive, weapon power, and landing gear weights. Effective cargo adds standard and shielded hold capacity (160 per shielded module) times your Payloads multiplier (`1.0×` to `1.5×`). Mobility scales thrust-to-mass via `Clamp(0..100, Round((EngineThrust / Mass) × 11.9 - 47.5))`, grav jump range solves `Min(30, ((682.911 × GravThrust^3) / Mass)^(1/3) × AstrodynamicsMult)`, and minimum landing gears equal `Ceil(Mass / 200)`.',
+      mathSnippet: 'Mobility = Clamp(0, 100, Round((Thrust / Mass) * 11.9 - 47.5)) | GearReq = Ceil(Mass / 200)'
     },
     faqs: [
       {
         question: 'Which engines give the highest top speed in Starfield?',
-        answer: 'The White Dwarf 3015 Class A engines provide an innate top speed of 180 m/s (compared to the standard 150 m/s for Class A, 140 m/s for Class B, and 130 m/s for Class C).'
+        answer: 'White Dwarf 3015 Class A engines boost base ship top speed to 180 m/s compared to standard 150 m/s (Class A), 140 m/s (Class B), and 130 m/s (Class C) before Sam Coe or Engine Systems bonuses.'
       },
       {
-        question: 'What is the maximum Grav Jump range in Starfield?',
-        answer: '30 Light Years (LY) is the hard maximum travel distance per single grav jump in the settled systems. Any jump thrust beyond 30 LY does not increase jump range.'
+        question: 'How many landing gears do you need to pass pre-flight mass checks?',
+        answer: 'Starfield requires 1 unit of landing gear thrust per 200 ship mass (`ceil(TotalMass / 200)`), so a 1,335-mass Class B ship needs at least 7 landing gear thrust.'
       },
       {
-        question: 'Does ship color affect performance?',
-        answer: 'No, ship color and hab layout are purely cosmetic and do not affect mass, mobility, or combat stats.'
+        question: 'What is the maximum single Grav Jump range and reactor power bonus?',
+        answer: 'Grav jump distance hard-caps at 30.0 LY regardless of extra grav thrust or Astrodynamics rank, while Aneutronic Fusion Rank 4 adds +5 auxiliary reactor power on top of up to 40 factory reactor pips.'
+      },
+      {
+        question: 'How do Payloads and Shielded Cargo holds interact in this builder?',
+        answer: 'Payloads scales total cargo capacity by +10% to +50% across Ranks 1–4, while Shielded Cargo modules contribute 160 base smuggling capacity apiece alongside standard cargo.'
       }
     ],
     proTips: [
@@ -2928,22 +3007,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Inter-System Freighter Fuel Formula',
-      details: 'Each Inter-System Cargo Link consumes 5 He-3 per flight (~every 3 minutes). Total He-3 Demand/hr = InterSystemLinks * 75 He-3. Fuel Balance = He3_Extraction_Rate - Total_He3_Demand. Worked Examples: 1. Small Route: 2 Inter-System links. Demand = 2 * 75 = 150 He-3/hr. If extractor yields 180 He-3/hr, net balance is +30. 2. Large Hub: 6 Inter-System links. Demand = 6 * 75 = 450 He-3/hr. Requires high-yield extractors and gas storage.',
-      mathSnippet: 'NetHe3Balance = ExtractorRatePerHour - (ActiveLinks * 75)'
+      title: 'Inter-System Freighter Fuel & Power Formula',
+      details: 'Every Inter-System Cargo Link draws 20 outpost power and burns ~75 Helium-3 per hour (5 He-3 per freight flight across ~15 flights per hour), whereas Intra-System links draw 5 power and zero fuel. Subtracting `(InterSystemLinks × 75)` from your hourly He-3 extractor output flags positive fuel headroom or stall risk, while Outpost Management Rank scales link capacity from 3 (Rank 0) up to 8 links (Rank 4) and total hourly cargo mass sums every link’s `Mass/min × 60`.',
+      mathSnippet: 'He3Balance = ExtractorRatePerHour - (InterSystemLinks * 75)'
     },
     faqs: [
       {
-        question: 'Why do Cargo Links stop working in Starfield?',
-        answer: 'Inter-System Cargo Links stall if the fuel storage tank runs out of Helium-3, or if the incoming storage container on the destination outpost fills to 100% capacity.'
+        question: 'Why do Inter-System Cargo Links stall mid-run in Starfield?',
+        answer: 'Cargo ships halt whenever the dedicated Helium-3 fuel tank runs dry (5 He-3 per flight, ~75/hr est.) or when the destination incoming container hits 100% storage capacity.'
       },
       {
-        question: 'Where is the best outpost location in Starfield?',
-        answer: 'Bessel III-b in the Bessel System. Landing on the biome intersection of Mountain, Desert, and Hills lets you harvest Iron, Aluminum, Nickel, and Cobalt from one outpost with a 1:57 local-to-UT time ratio!'
+        question: 'How much outpost power do Intra-System vs Inter-System links require?',
+        answer: 'Standard Intra-System links cost 5 power each with zero fuel upkeep, whereas Inter-System Cargo Links cost 20 power each plus continuous Helium-3.'
       },
       {
-        question: 'Can I link outposts across different systems for free?',
-        answer: 'No, only Cargo Links within the same star system are free. Links between different systems (Inter-System) require a constant supply of Helium-3 at the source or destination link.'
+        question: 'How many Cargo Links can a single outpost support with Outpost Management?',
+        answer: 'The planner scales capacity from 3 links at Rank 0, 4 at Rank 1, 5 at Rank 2, and 6 at Rank 3 up to 8 active Cargo Links at Rank 4.'
+      },
+      {
+        question: 'Why is Bessel III-b a top destination hub for supply networks?',
+        answer: 'Landing on Bessel III-b’s Mountain/Desert/Hills seam harvests Iron, Aluminum, Cobalt, and Nickel together with a ~1:57 UT-to-local time dilation for fast container fills.'
       }
     ],
     proTips: [
@@ -2980,22 +3063,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Bethesda Tier Unlock Progression',
-      details: 'Skills are unlocked in tiers within each category: Tier 1 (Novice) requires 0 points; Tier 2 (Advanced) requires 4 points spent in that tree; Tier 3 (Expert) requires 8 points; Tier 4 (Master) requires 12 points. Worked Examples: 1. Combat Spec: Spending 4 points in Ballistics (Novice) unlocks Advanced tier (e.g., Rifle Certification). 2. Tech Master: Spending 12 points in Tech (Security 4, Piloting 4, Engines 4) unlocks Master tier (e.g., Starship Design 4).',
-      mathSnippet: 'IsUnlocked = PointsSpentInCategory >= TierRequirement'
+      title: 'Bethesda Skill Tier Unlock Progression',
+      details: 'Within each of the five trees (`Physical`, `Social`, `Combat`, `Science`, `Tech`), higher-tier perks stay locked until total points spent in that specific category meet the tier gate: Tier 1 Novice needs 0 points, Tier 2 Advanced needs 4 points, Tier 3 Expert needs 8 points, and Tier 4 Master needs 12 points. The allocator totals your invested ranks across all categories and automatically advances the Character Level budget whenever allocated ranks exceed your current level.',
+      mathSnippet: 'TierUnlocked = PointsInCategory >= (Tier === 1 ? 0 : Tier === 2 ? 4 : Tier === 3 ? 8 : 12)'
     },
     faqs: [
       {
-        question: 'What are the most essential early skills in Starfield?',
-        answer: 'Boost Pack Training (Rank 1 is mandatory to use jetpacks), Piloting (needed to fly Class B and C ships), Security (for picking lock vaults), and Weight Lifting (carrying capacity).'
+        question: 'How many points unlock Advanced, Expert, and Master skill tiers?',
+        answer: 'Tier 1 Novice is open at 0 points, Tier 2 Advanced unlocks at 4 points in that tree, Tier 3 Expert unlocks at 8 points, and Tier 4 Master unlocks at 12 points.'
       },
       {
-        question: 'Is there a level cap in Starfield?',
-        answer: 'No! Starfield has no level cap. You can eventually unlock all 82 skills and their 328 ranks by reaching level 328+.'
+        question: 'What happens if you allocate more skill ranks than your Level slider?',
+        answer: 'Because each level grants 1 skill point, the allocator automatically raises your Character Level budget to match your total allocated skill ranks.'
       },
       {
-        question: 'Do Background skills count toward tree tier requirements?',
-        answer: 'Yes, the 3 starting skills from your Character Background count as 1 point each toward their respective tree\'s tier progression.'
+        question: 'Is there a hard level cap in Starfield?',
+        answer: 'No—Starfield has no level cap, allowing players to unlock all 82 skills and every Rank 1–4 perk by continuing to level past 328.'
+      },
+      {
+        question: 'Which early skills give the strongest Tech and Combat progression?',
+        answer: 'Rank 1 Boost Pack Training enables jetpack travel, Piloting 3–4 unlocks Class B/C reactors, Starship Design opens experimental modules, and Armor Penetration ignores up to 50% target armor.'
       }
     ],
     proTips: [
@@ -3033,22 +3120,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Survey Slate Payout Mathematics',
-      details: 'Base Slate Value scales with planet gravity, atmosphere, trait count, and biological complexity. Vladimir Sall at The Eye pays a flat 2.0x bonus multiplier over standard vendors. Worked Examples: 1. Simple Moon: 3 Minerals, 0 Flora/Fauna. Base Value 600. Vladimir pays 1,200 Credits. 2. Lush Planet: 8 Fauna, 6 Flora, 5 Traits. Base Value 4,500. Vladimir pays 9,000 Credits.',
-      mathSnippet: 'VladimirPayout = BaseValue * (1 + CommercePerk) * 2.0'
+      title: 'Survey Completion & Vladimir Sall Payout Formula',
+      details: 'Survey completion percentage divides total scanned Fauna, Flora, Inorganic Minerals, and Planetary Traits by the celestial body’s combined target count (`round((Completed / Total) × 100)`). Standard vendor payouts multiply the slate’s base value (`4,500` on Bessel III-b up to `12,500` on Schrodinger III) by your Commerce rank multiplier (`1.0×` to `1.25×`), and Vladimir Sall at The Eye doubles that payout (`×2.0`).',
+      mathSnippet: 'VladimirPayout = Math.round(BaseSlateValue * CommerceMult) * 2'
     },
     faqs: [
       {
-        question: 'Why does my scanner say "Biome Complete (0%)" on Jemison?',
-        answer: 'You have scanned all land creatures in that biome! The remaining 0% refers to aquatic marine life in the ocean. Fly your ship to a biome bordering the water (marked "(Coast)") and walk to the coastline to scan fish in the water.'
+        question: 'Why can a planet say Biome Complete while Fauna stays stuck below 100%?',
+        answer: 'Land biomes only track terrestrial wildlife; remaining species live in oceans, so land at a "(Coast)" region and walk to the shoreline to scan aquatic fauna.'
       },
       {
-        question: 'Who buys Planet Survey Data slates for the most credits?',
-        answer: 'Vladimir Sall on The Eye space station pays exactly 2.0x (double) what any other vendor in the galaxy offers for completed 100% survey slates.'
+        question: 'How much extra does Vladimir Sall pay for 100% Survey Slates?',
+        answer: 'Selling completed survey data slates to Vladimir Sall aboard The Eye pays exactly 2.0× what Trade Authority or standard merchants offer, stacking with your Commerce skill.'
       },
       {
-        question: 'Can I find all traits from space using a scanner?',
-        answer: 'No, you must land on the planet and find "Unknown" map markers (Natural, Life Signs, or Geophysical) and scan the landmark to identify the trait.'
+        question: 'How do Botany and Zoology Rank 1 speed up planet surveys?',
+        answer: 'Unlocking Rank 1 in Botany and Zoology cuts the number of scans required to finish each plant or creature species in half—from 8 individual scans down to 4.'
+      },
+      {
+        question: 'Do barren moons like Bessel III-b generate profitable Survey Slates quickly?',
+        answer: 'Yes—Bessel III-b has zero flora or fauna, meaning you only scan 8 minerals and 1 trait for an instant 100% slate worth up to 11,250 Credits at The Eye with Commerce 4.'
       }
     ],
     proTips: [
@@ -3086,22 +3177,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Starfield Armor Mitigation & Sneak Multiplier Math',
-      details: 'DamageReduction = Min(0.85, EffectiveArmor / 1000), where EffectiveArmor stacks Armor Penetration perks and AP ammo multiplicatively. Ranged Concealment caps at 4.0x (up to 4.8x with Stealth Rank 4 + Suppressor; 10.0x applies only to Melee). Worked Example: 250 Armor with Rank 4 Armor Penetration (50%) = 125 Effective Armor -> 12.5% DR (87.5% damage dealt).',
-      mathSnippet: 'MitigatedDmg = RawDmg * (1 - Min(0.85, EffectiveArmor / 1000)) * SneakMult'
+      title: 'Armor Mitigation & Suppressed Sneak Multiplier Formula',
+      details: 'Nominal single-shot damage scales the base weapon by Quality Tier (`1.0×` Base up to `2.2×` Advanced), Receiver (`1.2×` Semi, `0.65×` Full-Auto, `0.9×` Burst), Internal (`1.15×` High Powered), Barrel (`1.05×` Long), and additive Weapon + Damage Type skill bonuses (`0%`–`60%`). Target armor drops multiplicatively via Armor Penetration rank (`0%`–`50%`) and AP (`15%`) or Depleted Uranium (`25%`) ammo, applying `DR = min(0.85, EffectiveArmor / 1000)` before multiplying by Concealment (`2.0×`–`4.0×`) and Stealth suppressed bonuses (`+5%` to `+20%`, max `4.80×`).',
+      mathSnippet: 'SneakDmg = Round(NominalDmg * (1 - Min(0.85, EffectiveArmor / 1000))) * Concealment * (1 + StealthSuppressed)'
     },
     faqs: [
       {
-        question: 'What is the highest single-shot damage weapon in Starfield?',
-        answer: 'An Advanced Hard Target or Magsniper with Long Barrel, High Powered receiver, and Penetrator/AP rounds hits the highest physical sniper per-shot damage, reaching up to 4.8× sneak damage when suppressed with maxed Stealth and Concealment.'
+        question: 'Why does ranged sneak damage max out at 4.80× instead of 10.0×?',
+        answer: 'In Starfield, the 10.0× multiplier from Concealment Rank 4 applies strictly to melee attacks; ranged weapons cap at 4.0× from Concealment multiplied by +20% Stealth (4.80×) when suppressed.'
       },
       {
-        question: 'Why is the Va\'ruun Inflictor considered the best rifle in Starfield?',
-        answer: 'The Va\'ruun Inflictor deals both Physical and Energy damage simultaneously as a Particle Beam weapon, so it double-dips into Particle Beams and Lasers skills alongside Rifle Certification.'
+        question: 'How do Armor Penetration and Depleted Uranium Rounds stack?',
+        answer: 'They reduce target armor multiplicatively—for example, Armor Penetration Rank 4 (-50%) plus Depleted Uranium rounds (-25%) cuts 250 enemy armor down to 94 effective armor (9% DR).'
       },
       {
-        question: 'Does the "Superior" quality tier exist for all weapons?',
-        answer: 'No, weapons only scale up to "Advanced" in the base game data, while Spacesuits, Helmets, and Packs can reach "Superior" quality tiers.'
+        question: 'Why does the Va\'ruun Inflictor scale with two combat damage skills?',
+        answer: 'Because the Va\'ruun Inflictor is a Particle Beam rifle, it qualifies for both Rifle Certification (+30%) and Particle Beams (+30%) for up to +60% additive skill damage.'
+      },
+      {
+        question: 'Does the Superior quality tier spawn on Starfield weapons?',
+        answer: 'No—base game weapons cap at Advanced quality (`~2.2×`), whereas Superior tier drops exclusively on Spacesuits, Helmets, and Boost Packs.'
       }
     ],
     proTips: [
@@ -3138,22 +3233,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Crew Skill Stacking Rules',
-      details: 'Crew skills do NOT stack with other crew members sharing the same skill (only the highest rank applies, e.g. Omari\'s Shield Systems 3 overrides Vasco\'s Rank 2, and Vasco/Andromeda Aneutronic Fusion stays +1 reactor power). However, crew skills DO stack with the player\'s personal skills. Worked Examples: 1. Shield Systems: Omari Hassan adds +20% shield capacity and +1 free green Shield power pip. 2. Reactor Max: Player Aneutronic Fusion R4 (+5) + Vasco (+1) = +6 bonus reactor power.',
-      mathSnippet: 'ActiveBuff = Max(CrewMemberSkillRanks) + PlayerPersonalSkillRank'
+      title: 'Non-Stacking Ship Crew Skill Rules',
+      details: 'Ship Command expands active crew slots from 3 (Rank 0) up to 8 (Rank 4). Unlike your personal perks—which always add on top—multiple officers sharing the same ship skill never stack with each other; only the highest assigned rank applies. For instance, Omari Hassan’s Shield Systems Rank 3 (`+20% Capacity` + 1 Free Shield Pip) overrides Vasco’s Rank 2 (`+20%`), and Vasco plus Andromeda Kepler still yield only +1 Reactor Power total.',
+      mathSnippet: 'EffectiveCrewBuff = Max(AssignedOfficerSkillRanks) + PlayerPersonalSkill'
     },
     faqs: [
       {
-        question: 'Do crew skills stack with each other in Starfield?',
-        answer: 'No. If you assign two crew members with Shield Systems (e.g. Omari Hassan with Rank 3 and Vasco with Rank 2), only the highest rank (Omari\'s Rank 3: +20% capacity & +1 free shield pip) takes effect.'
+        question: 'Do crew skills like Aneutronic Fusion or Shield Systems stack across officers?',
+        answer: 'No—when two officers share the same ship skill (such as Vasco and Andromeda Kepler on Aneutronic Fusion, or Omari and Vasco on Shield Systems), only the highest rank applies.'
       },
       {
-        question: 'How do you get 8 crew slots on a ship?',
-        answer: 'You need Rank 4 in the Ship Command skill (Social Tree), plus a ship build featuring sufficient crew stations (cockpit, control station habs, and weapons/shields).'
+        question: 'How do you unlock 8 crew slots on a Starfield ship?',
+        answer: 'Reach Rank 4 in Ship Command (Social tree) and equip enough Cockpit and Hab Crew Stations plus weapon/shield crew capacity slots to support 8 officers.'
       },
       {
-        question: 'Where can I hire generic crew members if I don\'t want companions?',
-        answer: 'Visit "The Viewport" in New Atlantis, "The Hitching Post" in Akila City, or "The Broken Spear" in Cydonia to hire named and procedural crew specialists like Omari Hassan, Marika Boros, or Andromeda Kepler.'
+        question: 'Which free officer combination maximizes bonus green power pips?',
+        answer: 'Assigning Sam Coe (+1 Engine Pip & +30% Top Speed), Vasco (+1 Reactor Pip), and Omari Hassan (+1 Shield Pip & +20% Capacity) grants three free power pips.'
+      },
+      {
+        question: 'Where can you recruit top non-Constellation specialists like Omari or Andromeda?',
+        answer: 'Hire Omari Hassan at The Hitching Post (Akila City), Gideon Aker and Marika Boros at The Viewport (New Atlantis), and Andromeda Kepler at The Broken Spear (Cydonia).'
       }
     ],
     proTips: [
@@ -3590,22 +3689,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Anomaly Proficiency & Disorder Math',
-      details: 'Anomaly Damage = BaseATK * (1 + AP / 100) * (1 + DMG%) * SkillMultiplier. Disorder triggers when a second Anomaly overwrites an existing one, detonating remaining DoT ticks with 1.65x multiplier. Worked Examples: 1. Jane Doe: Base 2,000 Atk, 400 AP. Damage = 2,000 * (1 + 400/100) = 10,000. 2. Disorder Detonation: Physical Assault (8k) overwritten by Burn. Disorder = 8,000 * 1.65 = 13,200.',
-      mathSnippet: 'DisorderDMG = AnomalyTriggerDMG * 1.65 | CRITMulti = 1 + (CR * CD)'
+      title: 'Anomaly Proficiency, Lv 60 DEF & Disorder Math',
+      details: 'Final ATK equals Base ATK scaled up by your total ATK% bonuses, and enemy defense mitigation against a Level 60 target (794 base DEF) divides 794 by 794 plus defense reduced by your PEN Ratio percentage. Full Anomaly trigger damage multiplies Final ATK by the chosen attribute’s total multiplier (such as 1,000% for Burn or 713% for Assault), your Anomaly Proficiency scalar (1 + AP / 100), the Level 60 anomaly multiplier (2.025), Elemental/All DMG Bonus, and the DEF factor, while Disorder models a 450% base hit plus half of any remaining DoT ticks.',
+      mathSnippet: 'AnomalyDMG = FinalATK * AttributeMV * (1 + AP/100) * 2.025 * (1 + DMG%) * DEFMult'
     },
     faqs: [
       {
-        question: 'What stats should I run on Partitions 4, 5, and 6 for an Anomaly Agent in ZZZ?',
-        answer: 'For Anomaly Agents (like Jane Doe or Burnice), run Anomaly Proficiency on Partition 4 (+92 AP), matching Elemental DMG Bonus on Partition 5 (+30%), and Anomaly Buildup Rate on Partition 6 (+30%).'
+        question: 'What Partition 4, 5, and 6 main stats should an Anomaly Agent equip?',
+        answer: 'Most Anomaly agents equip Anomaly Proficiency (+92 AP at S-Rank Lv 15) on Disc 4, matching Attribute DMG (+30%) or PEN Ratio (+24%) on Disc 5, and Anomaly Mastery (+30% AM) on Disc 6.'
       },
       {
-        question: 'How does Disorder reaction work in Zenless Zone Zero?',
-        answer: 'Disorder is triggered when you apply a different attribute Anomaly to a target currently afflicted by an Anomaly. It instantly cashes out all remaining DoT damage and deals an enormous burst of bonus damage.'
+        question: 'Why does Burn or Shock appear higher than Assault in a full-trigger estimate?',
+        answer: 'Assault deals 713% ATK instantly in one hit, whereas Burn (1,000% total across 20 ticks) and Shock or Corruption (1,250% total) spread damage over 10 seconds unless Disorder detonates the remaining ticks early.'
       },
       {
-        question: 'What is the "Anomaly Buildup Rate" cap?',
-        answer: 'There is no hard cap for Buildup Rate, but most agents aim for ~30% from Partition 6 to ensure consistent anomaly triggers within a single combo string.'
+        question: 'Can Attribute Anomaly triggers CRIT in Zenless Zone Zero?',
+        answer: 'Standard Anomaly triggers ignore CRIT Rate and CRIT DMG entirely and scale with Anomaly Proficiency instead, with Jane Doe’s Core Passive standing out by letting Physical Assault CRIT.'
+      },
+      {
+        question: 'How does PEN Ratio compare to Elemental DMG% on Disc 5?',
+        answer: 'When a character or Drive Disc 4-piece already stacks heavy DMG% and ATK%, a +24% PEN Ratio Disc 5 lowers the target’s effective 794 DEF and preserves full value on Anomaly and Disorder hits.'
       }
     ],
     proTips: [
@@ -3643,22 +3746,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'ZZZ Pity & Currency Math',
-      details: '1 Pull = 160 Polychromes. Agent hard pity is 90 (180 worst-case). W-Engine hard pity is 80 (160 worst-case with 75% win advantage). Bangboo channel requires Boopons with zero Polychrome cost. Worked Examples: 1. Fresh Account: 0 Pity. Needs 90 * 160 = 14,400 Polychromes for first S-Rank pity. 2. Guaranteed Pull: Already lost 50/50, at 70 pity. Needs (90 - 70) * 160 = 3,200 Polychromes.',
-      mathSnippet: 'TotalPulls = TapesHeld + Floor(ProjectedPolychromes / 160) | WorstCase = (IsGuaranteed ? 90 : 180) - CurrentPity'
+      title: 'ZZZ Pity, Income & Markov Odds Model',
+      details: 'For Exclusive Agent and W-Engine channels, projected Polychromes combine your current balance with daily Errands (60/day), optional Inter-Knot Membership (90/day), New Eridu City Fund (+680 Polychromes and 4 Tapes), weekly Hollow Zero cycles (160 per 7 days), Shiyu Defense resets (720 per cycle), events, and maintenance, then convert at 160 Polychromes per search plus held Master Tapes. A Markov state solver steps pull by pull across community soft-pity ramps (starting around pull 74 for Agents at 90 hard pity / 50-50, and pull 65 for W-Engines at 80 hard pity / 75-25), while Bangboo searches track free Boopons toward an 80-pull 100% target.',
+      mathSnippet: 'TotalPulls = Tapes + CityFundTapes + Floor(ProjectedPolychromes / 160)'
     },
     faqs: [
       {
-        question: 'Do Bangboos cost Polychromes in Zenless Zone Zero?',
-        answer: 'NO! Bangboos cannot be pulled with Polychromes or real money. They exclusively require Boopons, which are awarded 100% free through events, Hollow Zero, and progression.'
+        question: 'Do Bangboos ever cost Polychromes or Encrypted Master Tapes?',
+        answer: 'No. The Bangboo Channel accepts only free Boopons earned from Hollow Zero, events, and progression rewards, with an 80-pull hard pity and 100% guarantee for your chosen S-Rank Bangboo.'
       },
       {
-        question: 'What are the odds on the W-Engine channel in ZZZ?',
-        answer: 'The W-Engine channel has an 80-pull hard pity and a 75% chance to win the featured S-Rank W-Engine on your first 5-star roll. If you lose, the next S-Rank is 100% guaranteed.'
+        question: 'How do Exclusive Agent and W-Engine guarantees differ?',
+        answer: 'Exclusive Agent banners have a 0.6% base S-Rank rate, 90 hard pity, and 50/50 featured odds (180 worst case), whereas W-Engine banners have a 1.0% base rate, 80 hard pity, and 75/25 featured odds (160 worst case).'
       },
       {
-        question: 'Does pity carry over between different Agent banners?',
-        answer: 'Yes! Pity is shared across all Exclusive Agent banners and carries over to future rotations. If you are at 50 pity on the current banner, you will stay at 50 pity for the next one.'
+        question: 'What happens if I choose M0 Agent + Signature W-Engine as my goal?',
+        answer: 'The solver convolves every pull step where you finish pulling the featured Agent first and evaluates your remaining pulls on the W-Engine banner, up to a combined worst case of 340 pulls if neither banner holds a guarantee.'
+      },
+      {
+        question: 'Does pity carry over when a limited banner rotates?',
+        answer: 'Yes. Both your S-Rank pity counter and any active featured guarantee from losing a 50/50 or 75/25 carry over directly to the next banner of that same channel type.'
       }
     ],
     proTips: [
@@ -3696,22 +3803,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Stun Damage Multiplier Formula',
-      details: 'Base Stun Multiplier is 150%. Qingyi adds up to +80% via Subjugation stacks (total 230%). Lycaon adds +35% (total 185%). FinalDamage = UnstunnedDamage * (StunMultiplier / 100). Worked Examples: 1. Base Stun: 1,000 damage hits for 1,500 during stun. 2. Qingyi Max Stacks: 1,000 damage hits for 2,300 during stun (a 2.3x multiplier).',
-      mathSnippet: 'FinalImpact = BaseImpact * (1 + TotalImpactPct / 100) | StunMulti = 150 + AgentBonus'
+      title: 'Impact, Skill Daze & Stun Multiplier Formula',
+      details: 'Effective Impact scales your chosen Stun Agent’s Level 60 Core F Base Impact by all Impact% sources combined—Partition 6 (+18%), 2-piece Shockstar Disco (+6%), and your W-Engine secondary stat. Each skill cast converts Effective Impact into Daze by multiplying by the skill’s Daze Motion Value percentage, any applicable Daze% bonus (noting 4-piece Shockstar Disco’s +20% bonus counts only on Basic Attacks, Dash Attacks, and Dodge Counters, never EX Specials), and the target’s Daze resistance factor, then compares casts needed against enemy Daze gauges while adding Qingyi’s or Lycaon’s Stun DMG Multiplier bonuses onto the 150% stunned baseline.',
+      mathSnippet: 'Daze = FinalImpact * (SkillDazeMV% / 100) * (1 + DazeBonus%) * (1 - EnemyDazeRES%)'
     },
     faqs: [
       {
-        question: 'Why is Impact considered the most important stat for Stun Agents?',
-        answer: 'Impact directly dictates how much Daze every attack inflicts. Higher Impact fills the enemy Daze gauge faster, triggering Chain Attacks and opening damage vulnerability windows.'
+        question: 'Does 4-piece Shockstar Disco boost EX Special Daze in Zenless Zone Zero?',
+        answer: 'No. Only Basic Attacks, Dash Attacks, and Dodge Counters gain the +20% Daze bonus from 4-piece Shockstar Disco; EX Specials still benefit from the 2-piece +6% Impact bonus.'
       },
       {
-        question: 'How high can Qingyi push an enemy\'s Stun Damage Multiplier?',
-        answer: 'Qingyi can increase an enemy\'s Stun Damage Multiplier from the base 150% up to an astonishing 230% at 20 Subjugation stacks, boosting your hypercarry\'s burst damage by +80%!'
+        question: 'How high can Qingyi and Von Lycaon push the Stun Damage Multiplier?',
+        answer: 'Every stunned enemy starts at a 150% Stun DMG Multiplier. Von Lycaon raises it by +35% to 185%, while Qingyi adds +4% per Subjugation stack up to 20 stacks (+80%) for a 230% total multiplier.'
       },
       {
-        question: 'Do Chain Attacks consume energy?',
-        answer: 'No, Chain Attacks are free powerful strikes triggered automatically when a heavy attack hits a dazed enemy. They provide massive energy and anomaly buildup for the next agent.'
+        question: 'Which Partition 6 and Disc sets do Stun Agents run?',
+        answer: 'Equip an Impact% main stat (+18% at Lv 15) on Partition 6 alongside 2-piece Shockstar Disco (+6% Impact) so both Basic combos and EX Specials scale off a larger Impact base.'
+      },
+      {
+        question: 'How many Chain Attack prompts do stunned targets trigger?',
+        answer: 'Boss enemies trigger up to 3 Chain Attacks during a stun window, Elites trigger 2, and normal enemies trigger 1, giving your squad free burst and resource generation.'
       }
     ],
     proTips: [
@@ -3749,22 +3860,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Bangboo Synergy Activation Logic',
-      details: 'Each Bangboo\'s Additional Ability (B-Skill) activates only when your squad satisfies its required Faction (e.g. 2+ Victoria Housekeeping for Butler/Sharkboo, 2+ Criminal Investigation for Officer Cui) or Attribute (e.g. 2+ Ether for Resonaboo, 2+ Electric for Plugboo) or Specialty (e.g. 1+ Support for Avocaboo) count.',
-      mathSnippet: 'IsSynergyActive = MatchingMembers >= BangbooRequiredCount'
+      title: 'Bangboo Additional Ability Synergy Check',
+      details: 'Every three-agent squad tallies separate counts for Factions (such as Victoria Housekeeping, Criminal Investigation, Section 6, or Sons of Calydon), Attributes (Ice, Fire, Electric, Ether, Physical), and Specialties (Attack, Stun, Anomaly, Support, Defense). A Bangboo’s Additional Ability switches to ACTIVE only when your lineup hits its required threshold—most S-Rank and elemental A-Rank Bangboos require 2+ matching Attribute or Faction agents, whereas utility Bangboos like Avocaboo require 1+ Support agent.',
+      mathSnippet: 'IsSynergyActive = MatchingSquadMembers >= BangbooRequiredCount'
     },
     faqs: [
       {
-        question: 'Which Bangboo is best for an Ellen Joe and Lycaon team?',
-        answer: 'Sharkboo is the premier S-Rank offensive Bangboo for Ellen and Lycaon (2+ Ice), while S-Rank Butler (2+ Victoria Housekeeping) restores Energy directly to your active Agent.'
+        question: 'Should an Ellen Joe, Von Lycaon, and Soukaku squad pick Sharkboo or Butler?',
+        answer: 'With Ellen, Lycaon, and Soukaku, the squad hits both 3/2 Ice for Sharkboo (+100% Chain Attack Ice Anomaly Buildup) and 2/2 Victoria Housekeeping for Butler (+20% extra Energy restored), so pick Sharkboo for freeze/shatter pressure or Butler for tighter EX Special rotations.'
       },
       {
-        question: 'What does the S-Rank Butler Bangboo do?',
-        answer: 'Butler is an S-Rank Bangboo from Victoria Housekeeping whose active tea-serving skill restores Energy to the on-field Agent, gaining +20% extra Energy restored when paired with 2+ Victoria Housekeeping squadmates.'
+        question: 'Can a faction Bangboo accept matching attributes instead of faction members?',
+        answer: 'No. Faction Bangboos such as Officer Cui (2+ Criminal Investigation), Butler (2+ Victoria Housekeeping), Safety (2+ Belobog), and Red Moccus (2+ Sons of Calydon) check exact squad factions, while Sharkboo, Rocketboo, Plugboo, and Resonaboo check exact attributes.'
       },
       {
-        question: 'Is it better to have S-Rank Bangboos or maxed A-Ranks?',
-        answer: 'S-Rank Bangboos (like Resonaboo, Sharkboo, Butler, and Officer Cui) offer stronger base stats and signature utility, while A-Ranks like Avocaboo (+1 Support healing) or Cryboo are easy early-game fills until Boopons unlock your target S-Rank.'
+        question: 'Does Avocaboo trigger Bangboo Chain Attacks?',
+        answer: 'No. Avocaboo is a pure healing A-Rank utility Bangboo requiring at least 1 Support Agent to boost heal amounts by +20% and add +3 Active Skill charges, with no Chain Attack.'
+      },
+      {
+        question: 'Which Bangboo fits Disorder or mixed-attribute teams best?',
+        answer: 'Check whether at least two squadmates share a Faction (like Jane Doe + Seth or Qingyi for Officer Cui, or Miyabi + Yanagi for Agent Gulliver) or share a Support specialty so your Bangboo Additional Ability stays active.'
       }
     ],
     proTips: [
@@ -3803,21 +3918,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Inter-Knot EXP to Battery Conversion',
-      details: '1 Battery Charge consumed yields 10 Inter-Knot EXP. Daily Errands grant +600 EXP. Natural Battery Regen (240/day) = 2,400 EXP, and Coff Cafe (+60/day) = 600 EXP. Total steady daily EXP = 3,600 EXP/day. Consuming 1 Ether Battery (60 charge) grants 600 Inter-Knot EXP.',
-      mathSnippet: 'DailyEXP = 600 (Errands) + (240 * 10) + (60 * 10) = 3,600 EXP/day'
+      details: 'The planner looks up community-tracked cumulative Inter-Knot EXP between your Current Level and Target Level (interpolating intermediate steps between major checkpoints like ~272,000 EXP at Level 50 and ~1,554,800 EXP at Level 60). Every 1 Battery Charge spent equals 10 Inter-Knot EXP, so held Battery Charge plus Ether Batteries (60 Charge = 600 EXP each) reduce the remaining gap, which is then divided by your daily pace of 2,400 EXP from 240 natural charge, 600 EXP from Daily Errands, and an optional 600 EXP from Coff Cafe (+60 Charge).',
+      mathSnippet: 'Days = RemainingEXP / ((240 + CoffeeCharge) * 10 + 600 Errands)'
     },
     faqs: [
       {
-        question: 'Why should I drink coffee at Coff Cafe every single day in ZZZ?',
-        answer: 'Coff Cafe gives +60 free Battery Charge every day AND grants a bonus targeted drop boost on specific Combat Simulation or Expert Challenge materials.'
+        question: 'How much Inter-Knot EXP do you gain per Battery Charge in ZZZ?',
+        answer: 'Every 1 Battery Charge spent in Combat Simulation, Expert Challenge, or Routine Cleanup grants 10 Inter-Knot EXP—meaning a 60-charge Ether Battery equals 600 EXP.'
       },
       {
-        question: 'What level unlocks maximum gold Drive Disc drops in Routine Cleanup?',
-        answer: 'Inter-Knot Level 50 unlocks the highest difficulty tier in Routine Cleanup, guaranteeing 2 to 3 S-Rank (gold) Drive Discs per 60 Battery Charge spent.'
+        question: 'Why does drinking coffee at Coff Cafe matter so much for leveling?',
+        answer: 'Coff Cafe grants +60 free Battery Charge daily (+600 Inter-Knot EXP, lifting steady daily income from 3,000 to 3,600 EXP/day) while boosting material drops on targeted farm runs.'
       },
       {
-        question: 'What is the maximum Inter-Knot level?',
-        answer: 'The current cap is Level 60. After reaching Level 60, excess Inter-Knot EXP is converted into Denny currency.'
+        question: 'Which Inter-Knot level unlocks Level 60 Agents and guaranteed gold Drive Discs?',
+        answer: 'Inter-Knot Level 50 opens the final Proxy Rank-Up promotion cap for Level 60 Agents and W-Engines along with the top Routine Cleanup tier yielding 2 to 3 S-Rank Drive Discs per 60 Battery run.'
+      },
+      {
+        question: 'Do Story commissions or Notorious Hunts speed up the estimate?',
+        answer: 'Yes. Story/Exploration quests, Hollow Zero first-clears, Officer Mewmew medals, and your 3 free weekly Notorious Hunt clears award extra Inter-Knot EXP outside daily Battery regeneration.'
       }
     ],
     proTips: [
@@ -3855,22 +3974,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Effective Power Index Math',
-      details: 'PowerIndex = BaseATK * (1 + PassiveMultiplier / 100). Compares the difference between S-Rank high base attack and R5 A-Rank high passive percentages. Worked Examples: 1. Signature S-Rank: Base 700, +20% passive. Index = 840. 2. F2P A-Rank R5: Base 550, +40% passive. Index = 770. Difference = (840-770)/770 = 9% advantage for S-Rank.',
-      mathSnippet: 'DiffPct = ((PowerIndexA - PowerIndexB) / PowerIndexB) * 100'
+      title: 'Effective Power Index & Overclock Math',
+      details: 'Each Level 60 W-Engine is scored by multiplying its Level 60 Base ATK (such as 713 or 684 for S-Ranks versus 594 for A-Ranks) by one plus its selected R1 or R5 passive damage contribution percentage. Subtracting Engine B’s rounded Power Index from Engine A’s and dividing by Engine B’s score produces the percentage advantage shown at the bottom, letting you see how closely an Overclock R5 craftable A-Rank matches an R1 S-Rank signature.',
+      mathSnippet: 'PowerIndex = Round(BaseATK60 * (1 + PassivePct / 100)) | Diff% = ((IndexA - IndexB) / IndexB) * 100'
     },
     faqs: [
       {
-        question: 'Is pulling a Signature W-Engine worth it for F2P players in ZZZ?',
-        answer: 'In general, craftable A-Rank W-Engines at R5 (like Starlight Engine or Weeping Gemini) perform within 15–20% of R1 Signature S-Ranks, making new characters a much higher pull priority for F2P players.'
+        question: 'How close is Starlight Engine R5 to an R1 S-Rank Attack W-Engine?',
+        answer: 'At Level 60, craftable Starlight Engine R5 (594 Base ATK, +19.2% Quick Assist/Dodge Counter ATK) scores 708 Power Index compared to 963 on Deep Sea Visitor R1 (+36% gap) or 876 on The Brimstone R1 (+23.7% gap).'
       },
       {
-        question: 'How do you refine / modify W-Engines to R5 in ZZZ?',
-        answer: 'You can craft duplicate A-Rank W-Engines at the Gadget Store in Sixth Street using W-Engine Chips earned from weekly Notorious Hunts and dismantling unwanted engines.'
+        question: 'How do you overclock F2P craftable A-Rank W-Engines to R5?',
+        answer: 'Visit Box Galaxy on Sixth Street and craft duplicate copies of Starlight Engine or Weeping Gemini using W-Engine Chips earned from weekly Notorious Hunt bosses and engine recycling.'
       },
       {
-        question: 'Can I use a W-Engine on any agent?',
-        answer: 'You can equip any W-Engine, but the special passive ability only activates if the agent\'s specialty (e.g., Attack, Stun, Anomaly) matches the engine\'s specialty.'
+        question: 'Does the W-Engine passive work if Specialties do not match?',
+        answer: 'No. Any agent still receives the raw Level 60 Base ATK from an equipped W-Engine, but both the secondary stat passive condition and main passive effect require matching Specialties (Attack, Anomaly, or Stun).'
+      },
+      {
+        question: 'When does pulling a Signature W-Engine make more sense than saving for a new Agent?',
+        answer: 'New S-Rank Agents expand elemental and disorder coverage first; Signatures become worthwhile once your two Shiyu Defense squads are built and you want higher Base ATK plus CRIT Rate or AP substats.'
       }
     ],
     proTips: [
@@ -3908,22 +4031,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Type Soul Grade EXP & Grips Formula',
-      details: 'Progression requires meeting all individual thresholds (Grips, Duties, Raids, and EXP). Elite Grade unlocks 60 maximum stat points. Worked Examples: 1. Grade 3 -> Grade 2: Requires 15 Grips. Have 10. Shortfall: 5 Grips. 2. Semi-Elite -> Elite: Requires 60 Points total across all activities. Have 45. Shortfall: 15 Points.',
-      mathSnippet: 'ProgressPct = (CompletedPoints / TotalRequiredPoints) * 100'
+      title: 'Type Soul Grade EXP, Grips & Duties Math',
+      details: 'Selecting your Race (Soul Reaper, Arrancar, or Quincy) and Target Grade loads the exact EXP, Player Grips, Division Duties, and Faction Raid win thresholds for that rank—up to 12,000 EXP, 65 Grips, 100 Duties, and 10 Raids for Elite Grade. The calculator converts target EXP into estimated Mission Board runs by dividing by 80 EXP per mission (rounded up), caps each of your four progress counters at the target tier’s requirement, and divides completed items by total target items to show overall percentage and exact remaining shortfalls.',
+      mathSnippet: 'MissionsReq = Ceil(TargetEXP / 80) | Progress% = (SumCappedCompleted / TotalRequired) * 100'
     },
     faqs: [
       {
-        question: 'How many skill points do you get at Elite Grade in Type Soul?',
-        answer: 'Elite Grade grants the maximum cap of 60 skill points, allowing players to build 40/20 or 30/30 master hybrid setups.'
+        question: 'How many stat points does Elite Grade unlock in Type Soul?',
+        answer: 'Reaching Elite Grade (12,000 EXP, 65 Player Grips, 100 Duties, and 10 Raid Wins) unlocks the 60-point stat cap and full access to Bankai, Resurrección, or Voltstanding progression.'
       },
       {
-        question: 'Do Player Grips carry over between grades in Type Soul?',
-        answer: 'Yes, grips and raid completions accumulate on your profile and count toward subsequent grade promotions.'
+        question: 'What counts toward the 80-EXP Mission estimate vs Division Duties?',
+        answer: 'Board Missions clear EXP quickly at roughly 80 EXP per run (150 missions for 12,000 EXP), while Division Duties, Player Grips, and Faction Raid wins track separate promotion checkboxes.'
       },
       {
-        question: 'What is the fastest way to get Division EXP?',
-        answer: 'Completing Division Duties for your respective faction is the most efficient way to earn EXP; for Shinigami, Division 5 and 12 are highly recommended for speed.'
+        question: 'Do Player Grips and Raid Wins from earlier ranks still count toward Elite Grade?',
+        answer: 'Yes. Accumulated Grips, Division Duties, and Raid wins carry upward across promotion tiers, and this tracker shows exact remaining deficits for each category.'
+      },
+      {
+        question: 'Are progression requirements identical across Soul Reaper, Arrancar, and Quincy?',
+        answer: 'Early ranks differ by race—Arrancar moves through Fishbone, Menos Grande, Adjuchas, and Vasto Lorde before Grade 2—while Semi-Grade 1 through Elite Grade and Special Grade converge on the same Grips, Duty, and Raid milestones.'
       }
     ],
     proTips: [
@@ -3961,22 +4088,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Pinnacle Evolution Requirements',
-      details: 'Stage 1 requires 7 World Bosses or 80 Hollows. Stage 2 requires 26 Grips plus one victory pathway: 13 Faction Raids, 7 Clan Wars, or 26 1v1 Ranked Wins. Stage 3 requires 1v1 inner spirit defeat. Worked Examples: 1. Bankai Stage 2 (Raid path): Need 13 Raids and 26 Grips. 2. Ranked path: Need 26 1v1 Ranked wins and 26 Grips.',
-      mathSnippet: 'Stage2Status = (Grips >= 26) && (Raids >= 13 || ClanWars >= 7 || RankedWins >= 26)'
+      title: 'Stage 1, 2 & 3 Evolution Tracking Logic',
+      details: 'Each race path splits pinnacle unlocking into three sequential stages: Stage 1 world tasks (7 Bawabawa/Jawabawa kills or 80 Hollows and 50 Division Duties for Bankai; 3 Hueco Mundo Obelisks and 40 kills for Resurrección; 30 Gliding Rings and 50 quests for Voltstanding), Stage 2 PvP milestones (26 Player Grips plus one chosen track of 13 Faction Raids, 7 Clan Wars, or 26 1v1 Ranked Wins, plus the Hollow parry sequence for Bankai), and the Stage 3 1v1 inner spirit duel. Overall percentage sums your progress capped at each step total divided by every listed step target in that path.',
+      mathSnippet: 'OverallPct = Round((Sum(Min(StepCurrent, StepTotal)) / Sum(StepTotal)) * 100)'
     },
     faqs: [
       {
-        question: 'Do you lose Bankai progression if you die in Stage 2 of Type Soul?',
-        answer: 'Dying to NPC Hollows does not wipe your Stage 2 progress, but dying to enemy players can reset grips. Complete your grips in private servers or coordinated groups.'
+        question: 'Do you need all three of Raids, Clan Wars, and Ranked Wins in Stage 2?',
+        answer: 'No. In-game you need 26 Player Grips plus just ONE PvP track—either 13 Faction Raid wins, 7 Clan War wins, or 26 1v1 Ranked wins (plus the parry mini-game for Bankai), though you can mark whichever track you are pursuing.'
       },
       {
-        question: 'What is the best cheese for the Bankai Spirit Boss fight in Type Soul?',
-        answer: 'Back yourself against a corner pillar so the AI cannot flash-step behind you, and use high-stagger moves like Kendo Split Gate or Hakuda Brutal Stomp.'
+        question: 'What happens if I die while working through Stage 2?',
+        answer: 'NPC Hollow deaths generally preserve progress, whereas being gripped by rival players can wipe partial Stage 2 progress—so avoid unnecessary PvP deaths once your 26-grip grind starts.'
       },
       {
-        question: 'How do I reset my Shikai or Resurrección in Type Soul?',
-        answer: 'You can use a "Shikai Call" or "Res Reroll" item, often obtained from codes, raids, or the in-game shop, to reroll your specific elemental or ability type.'
+        question: 'How do you beat the Stage 3 Bankai Spirit Boss reliably?',
+        answer: 'Back against a corner pillar so the spirit AI struggles to Flash Step behind you, then punish openings with high-stagger moves like Kendo Split Gate or Hakuda Brutal Stomp.'
+      },
+      {
+        question: 'What if I am playing Arrancar or Quincy instead of Soul Reaper?',
+        answer: 'Switch the path selector at the top to Resurrección (3 Hueco Mundo cave obelisks, 40 kills, Stage 2 PvP, Cero bait mirror trial) or Voltstanding (30 Wandenreich gliding rings, 50 quests, Stage 2 PvP, ranged arrow trial).'
       }
     ],
     proTips: [
@@ -4014,22 +4145,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Cumulative Raid Drop Probability',
-      details: 'P(AtLeastOneDrop) = 1 - (1 - DropRate)^ChestsOpened. A 0.1% drop rate requires approximately 693 chests opened for a 50% cumulative chance. Worked Examples: 1. True Hogyoku (0.1%): In 100 chests, probability of at least one is 1 - (0.999)^100 = 9.5%. 2. Skill Box (0.1%): In 500 chests, probability is 1 - (0.999)^500 = 39.3%.',
-      mathSnippet: 'P(Success) = 1 - (1 - p)^n | Expected50PctRuns = Ln(0.5) / Ln(1 - p)'
+      title: 'Cumulative Binomial Raid Drop Probability',
+      details: 'Each reward chest rolls independently against every item’s drop rate (such as 0.1% for True Hogyoku and Skill Box, 0.2% for Formless Manual, 0.5% for Hogyoku Fragment, 1.0% for Cybernetic Box, and 15% for Powered Shard). To find the chance of pulling at least one copy across your chest budget, the checker raises the miss chance (1 − rate) to the number of chests opened and subtracts that from 100%, while dividing ln(0.5) by ln(1 − rate) yields the 50% median chest count.',
+      mathSnippet: 'P(AtLeastOne) = (1 - (1 - p)^Chests) * 100 | Median50% = Round(Ln(0.5) / Ln(1 - p))'
     },
     faqs: [
       {
-        question: 'What is the drop rate of True Hogyoku in Type Soul?',
-        answer: 'True Hogyoku has an estimated drop rate of 0.1% (1 in 1,000 chests) from standard Karakura Town and Faction Raids, with boosted odds during Clan Wars.'
+        question: 'How many raid chests do you need for a 50% chance at True Hogyoku?',
+        answer: 'At a 0.1% base drop rate per chest, reaching a 50% cumulative chance takes roughly 693 chests, while 100 chests gives a 9.52% chance and 25 chests gives 2.47%.'
       },
       {
-        question: 'What does a Skill Box do in Type Soul?',
-        answer: 'A Skill Box grants an exclusive combat ability outside standard skill trees (such as Ghost Step, Unsheathe, or specialized counters).'
+        question: 'Why does True Hogyoku stay rare while Hogyoku Fragments drop much sooner?',
+        answer: 'Hogyoku Fragments have a 0.5% rate (five times higher than True Hogyoku), reaching a 39.42% chance within 100 chests and 50% around 138 chests, whereas Horizon Essence sits even lower at 0.05%.'
       },
       {
-        question: 'Are drop rates higher in certain raids?',
-        answer: 'While base rates are consistent, Clan Wars typically offer more reward chests per victory, effectively increasing your chances of finding rare items per session.'
+        question: 'What does the chest simulation button test differently from the odds cards?',
+        answer: 'The probability cards show exact mathematical binomial odds for your chest slider, while clicking Simulate Opening Chests runs actual random rolls across all 8 pool items to illustrate variance.'
+      },
+      {
+        question: 'Why should players prioritize Clan Wars when chasing Mythical raid drops?',
+        answer: 'While per-chest item percentages match standard raids, Clan Wars award more chests per victory, letting you reach higher chest counts in fewer sessions.'
       }
     ],
     proTips: [
@@ -4067,22 +4202,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Clan Reroll Rarity Distribution',
-      details: 'Mythical (0.5%), Legendary (3.0%), Rare (10.0%), and Common (86.5%). Mythical clans grant unique signature abilities and the highest stat pools. Worked Examples: 1. Kurosaki Clan (0.5%): On average, requires 1 / 0.005 = 200 rerolls to hit. 2. Legendary Clan (3.0%): In 50 rerolls, probability of at least one is 1 - (0.97)^50 = 78.2%.',
-      mathSnippet: 'RerollsExpectedForMythical = 1 / 0.005 = 200 Spins'
+      title: 'Clan Reroll Rarity Weights & Stat Pools',
+      details: 'Each spin rolls a random number from 0 to 100 against Type Soul’s tier thresholds: 0.5% for Mythical clans (like Yamamoto, Zaraki, Kurosaki, Cifer, and Le Vaar), 3.0% for Legendary clans (up to 3.5 cumulative), 10.0% for Rare clans (up to 13.5 cumulative), and 86.5% for Common clans, filtered to your selected race pool. Clicking any clan profile displays its exact flat HP, Reiatsu, and Posture bonuses alongside signature combat traits and best matching stat trees.',
+      mathSnippet: '0.5% Mythical | 3.0% Legendary | 10.0% Rare | 86.5% Common (1/0.005 = 200 Avg Mythical Spins)'
     },
     faqs: [
       {
-        question: 'Which clan is best for a Kendo build in Type Soul?',
-        answer: 'Zaraki (+25% Posture, +15% Slash DMG, Berserker poise) is considered the undisputed king of pure Kendo builds, followed closely by Yamamoto and Kurosaki.'
+        question: 'How many rerolls does a Mythical clan take on average in Type Soul?',
+        answer: 'At a 0.5% roll rate, the mathematical expected average is 200 rerolls (1 / 0.005), though because spins have no pity, hitting 200 rolls yields a 63.3% cumulative chance rather than a guarantee.'
       },
       {
-        question: 'What does the Kurosaki clan give in Type Soul?',
-        answer: 'Kurosaki provides +15% Reiatsu, +10% HP, and unlocks Getsuga Tensho mode, providing unguardable black/red slashes.'
+        question: 'What exact stats do Zaraki, Yamamoto, and Kurosaki provide?',
+        answer: 'In Soul Reaper Mythicals, Yamamoto grants +20 HP, +20 Reiatsu, +10 Posture and burn immunity; Zaraki grants +15 Posture, +10 HP and sub-40% HP hyperarmor; Kurosaki gives +15 Reiatsu, +10 HP, +10 Posture and Getsuga Tensho.'
       },
       {
-        question: 'How do I get more Clan Rerolls?',
-        answer: 'You can earn Clan Rerolls by redeeming active game codes, winning raids, or purchasing them with Robux in the in-game shop.'
+        question: 'Which Legendary clans are worth stopping on if you are low on rerolls?',
+        answer: 'Shihoin (+15% Speed, 3rd Flash Step), Kuchiki (+10% Speed, bleed petals), and Unohana (+15 HP, out-of-combat regen) roll at 3.0% (6× easier than Mythicals, 78.2% odds in 50 rolls) and outperform Common clans hugely.'
+      },
+      {
+        question: 'Can Soul Reaper clans drop when rolling an Arrancar or Quincy?',
+        answer: 'No. Your character’s race restricts rolls to its matching faction pool plus Common Clan, which you can preview using the Race filter buttons before spinning.'
       }
     ],
     proTips: [
@@ -4120,22 +4259,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Posture Damage & Guard Break Math',
-      details: 'Enemy block breaks when cumulative Posture Damage reaches 100. Guard Break causes complete stagger and guarantees unparryable follow-up damage. Worked Examples: 1. Kendo Heavy: Split Gate (40 Posture) + Mortal Slash (35 Posture) + Gavel Strike (30 Posture). Total = 105. Result: Guard Break! 2. Speed Chain: Ghost Step -> Dash Attk -> Mortal Slash. Total Posture 45. Result: No Guard Break, but maintains True Stun.',
-      mathSnippet: 'IsGuardBreak = Sum(MovePostureDamage) >= 100'
+      title: 'Combo Damage, Posture Guard Break & Hitstun Logic',
+      details: 'Up to six selected skills from Kendo, Hakuda, Speed, Kido, and Shikai add up their individual HP Damage, Posture Damage, and Reiatsu Cost across the sequence. Once cumulative Posture Damage hits 100 or more, the target’s block shatters (Guard Break), while the True Stun check verifies whether every single skill in the chain lacks rollable escape windows—grading strings from B (Rollable) and A+ (True Hitstun) up to S+ (100+ Posture and 100% True Hitstun).',
+      mathSnippet: 'GuardBreak = Sum(PostureDMG) >= 100 | TrueCombo = EveryMove(isTrueStun)'
     },
     faqs: [
       {
-        question: 'What is a True Combo in Type Soul?',
-        answer: 'A True Combo consists of consecutive attacks where hitstun continuity prevents the opponent from using Flash Step, rolling, or parrying between hits.'
+        question: 'How much Posture Damage triggers a guaranteed Guard Break?',
+        answer: 'Blocking enemies break as soon as cumulative Posture Damage across your chain reaches 100 or higher—for example, Mortal Slash (30) + Flowing Water (35) + Split Gate (50) hits 115 Posture and guarantees a Guard Break.'
       },
       {
-        question: 'How do you guard break an opponent in Type Soul?',
-        answer: 'Inflict 100 Posture Damage with heavy moves (like Split Gate, Brutal Stomp, or Earth Splitter) while the opponent is holding their guard.'
+        question: 'What makes a chain drop from S+ (Guaranteed Guard Break) to A (Guard Break with Escape Windows)?',
+        answer: 'Including any non-true-hitstun move such as Vertical Down, Gavel Strike, or Kido projectiles leaves an escape roll frame between hits even if total Posture exceeds 100.'
       },
       {
-        question: 'What is "Reiatsu Pressure"?',
-        answer: 'Reiatsu Pressure is a mechanic where high-stat players can stun or slow lower-stat players by activating their spiritual aura, though this is often limited by grade differences.'
+        question: 'How many moves fit into one tested combo sequence?',
+        answer: 'The gauge lets you chain up to 6 abilities across Kendo, Hakuda, Speed, Kido, and Shikai and click any slotted card to remove or reorder tactics.'
+      },
+      {
+        question: 'Why track Reiatsu Cost alongside damage and posture?',
+        answer: 'High-damage extensions like Fire Dragon Roar (35 Reiatsu) or Earth Splitter (30 Reiatsu) quickly exhaust smaller spiritual energy pools mid-combo if chained back to back.'
       }
     ],
     proTips: [
@@ -4908,22 +5051,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Enchanter’s Focus Realm Card Costs',
-      details: 'Standard Biome and Major Realm Cards (Abeyance through Hunt) craft at an Enchanter’s Focus for 1x Paper, 1x Ink, and 25x Essence Dust per card. Opening a full portal consumes 1x Biome Card + 1x Major Card (2x Paper, 2x Ink, 50x Essence Dust total). Ascended variants require Coated/Foil Paper and Vibrant/Lustrous Ink.',
-      mathSnippet: 'PortalCost = BiomeCard + MajorCard (2 Paper, 2 Ink, 50 Dust)'
+      title: 'Enchanter’s Focus Realm Card & Difficulty Scaling Method',
+      details: 'Each standard Biome Card (Forest, Swamp, Desert) and standard Major Card (Abeyance through Hunt) costs Paper, Ink, and 25 Essence Dust at an Enchanter’s Focus. When Include Biome Card is checked, each portal pair sums both cards’ materials and multiplies by your batch count, while Ascended Major Cards swap to Coated or Foil Paper and Vibrant or Lustrous Ink with zero Dust on the Major Card itself. Recommended Gear Score thresholds step up dynamically across Explorer, Balanced, Champion, and Nightmare difficulties.',
+      mathSnippet: 'PortalCost = Batch × (BiomeCard + MajorCard)'
     },
     faqs: [
       {
-        question: 'What materials are required to craft Realm Cards in Nightingale?',
-        answer: 'Standard Biome and Major Realm Cards craft at an Enchanter’s Focus using 1x Paper, 1x Ink, and 25x Essence Dust. Higher Ascended or Eminent cards use Coated/Foil Paper and Vibrant/Lustrous Ink.'
+        question: 'What materials do standard Realm Cards vs Ascended Major Cards consume?',
+        answer: 'Standard Biome and Major cards (Abeyance through Hunt) use 1x Paper, 1x Ink, and 25x Essence Dust apiece—so a paired portal batch of 1 consumes 2x Paper, 2x Ink, and 50x Dust. Ascended Major Cards use Coated or Foil Paper and Vibrant or Lustrous Ink instead of standard Dust.'
       },
       {
-        question: 'How does difficulty scaling affect Gear Score targets?',
-        answer: 'Explorer, Balanced, Champion, and Nightmare modes adjust recommended Gear Score (for example, Antiquarian runs ~20 Balanced vs ~60 Nightmare; Hunt runs ~60 Balanced vs ~140 Nightmare).'
+        question: 'How do Explorer, Balanced, Champion, and Nightmare difficulties change Gear Score targets?',
+        answer: 'Raising difficulty pushes enemy scaling and required Gear Score upward on the same card. For instance, Antiquarian targets GS 7+ on Explorer, GS 20+ on Balanced, GS 40+ on Champion, and GS 60+ on Nightmare, while Gloom and Hunt scale from GS 37+ (Explorer) up to GS 140+ (Nightmare).'
       },
       {
-        question: 'Can I reuse Realm Cards?',
-        answer: 'No, Realm Cards are consumed upon opening a portal. Resetting or reopening a realm requires crafting a fresh pair of cards.'
+        question: 'Why does the planner include a Biome Card toggle in the batch calculator?',
+        answer: 'Opening a brand-new portal consumes both a Biome Card and a Major Card, whereas re-opening or resetting only one card lets you uncheck the Biome Card cost so your Paper, Ink, and Essence Dust totals reflect what you actually need to craft.'
+      },
+      {
+        question: 'Which Biome Card drops Pellucidic Ore vs Fabled Harpy and Humbaba materials?',
+        answer: 'Desert realms hold Pellucidic Ore, Sun Giant loot, and Pursuit gems under scorching heat hazards, while Swamp realms spawn Fabled Harpy, Humbaba, Jana, and Grendel Druid Wood drops alongside Poison Miasma and Disease hazards.'
       }
     ],
     proTips: [
@@ -4960,22 +5107,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Realmic Transmuter Single-Slot Mechanics',
-      details: 'A Realmic Transmuter holds one active Minor Card modifier per realm instance. Playing a new Minor Card overwrites the currently active card rather than stacking two cards together; playing a Cleansing Card (1x Paper, 1x Ink, 10x Essence Dust) clears all Minor Card effects.',
+      title: 'Realmic Transmuter Single-Slot Overwrite Method',
+      details: 'Every Realmic Transmuter holds only one active Minor Card modifier at a time for its realm instance rather than stacking multiple cards. Playing a new card completely replaces the active buffs, debuffs, weather effect, and lighting state with the newly inserted card, while playing a Cleansing Card (1x Paper, 1x Ink, 10x Essence Dust) resets the slot to the biome’s default rules.',
       mathSnippet: 'ActiveModifier = MostRecentCard (Cleansing clears slot)'
     },
     faqs: [
       {
-        question: 'Where do you play Minor Cards in Nightingale?',
-        answer: 'Minor Cards are played at Realmic Transmuters found at Fae Towers or at a crafted Remote Realmic Transmuter inside your base.'
+        question: 'Does playing a second Minor Card stack its buffs with the active card?',
+        answer: 'No—Realmic Transmuters hold strictly one Minor Card per realm at a time. Inserting a second card immediately overwrites the first card’s weather, lighting, buffs, and trade-offs.'
       },
       {
-        question: 'Does playing a new Minor Card override the existing card?',
-        answer: 'Yes, playing a new Minor Card at a Realmic Transmuter replaces the previously active realm modifier—Minor Cards do not stack.'
+        question: 'How do you wipe an unwanted Minor Card modifier from a realm?',
+        answer: 'Craft a Cleansing Card for 1x Paper, 1x Ink, and 10x Essence Dust at an Enchanter’s Focus and play it in the Realmic Transmuter to restore default biome weather and clear all active buffs and debuffs.'
       },
       {
-        question: 'How do you clear a Minor Card effect?',
-        answer: 'Craft and play a Cleansing Card (1x Paper, 1x Ink, 10x Essence Dust) at the Realmic Transmuter to remove all active modifiers.'
+        question: 'Which Minor Cards are safest for base crafting versus high-risk loot runs?',
+        answer: 'Settler, Industry, and Warlord focus on crafting yields and station augmentation at home estates with mild weather, whereas Blood Moon and Dragon’s Hoard raise rare drops or Fae Chest loot in exchange for reduced health regeneration or lower damage resistance.'
+      },
+      {
+        question: 'What is the trade-off of playing Trickster in a gathering realm?',
+        answer: 'Trickster grants strong jump height, injury resistance, enemy stagger, and physical strength, but cuts your damage dealt and scrambles resource drop tables so trees can yield meat and wildlife can drop ore.'
       }
     ],
     proTips: [
@@ -5013,21 +5164,25 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Realms Rebuilt 8-Slot Gear Score Average',
-      details: 'Equipped Gear Score averages 8 active slots: your held Main-Hand weapon/tool plus 7 Clothing slots (Hat, Gear, Top, Bottom, Gloves, Shoes, Back). Off-hand items such as Umbrellas or Lanterns do not count toward Gear Score. In Realms Rebuilt, fully upgraded endgame sets peak around GS ~135.',
-      mathSnippet: 'OverallGearScore = Round( Sum(MainHand + 7 Clothing Slots) / 8 )'
+      details: 'Each of the 8 counted equipment slots—your active Main Hand plus 7 Clothing slots (Hat, Gear, Top, Bottom, Gloves, Shoes, Back)—adds a material tier base (Simple 20, Refined 45, Excellent 75, Ascended 105) plus 6 GS per Upgrade Bench step (0 to 3) and 4 GS per Infusion slot (0 to 3). The calculator sums all 8 slots, treating a sheathed Main Hand as 0 GS, and rounds the 8-slot average to check portal benchmarks up to the ~135 endgame cap.',
+      mathSnippet: 'OverallGS = Round( Sum(MainHand + 7 Clothing Slots) / 8 )'
     },
     faqs: [
       {
-        question: 'Which slots count toward Gear Score in Nightingale?',
-        answer: 'Your active Main-Hand weapon/tool and 7 Clothing slots (Hat, Gear, Top, Bottom, Gloves, Shoes, Back) average together into your Gear Score. Off-hand items like Umbrellas do not count.'
+        question: 'Which 8 slots count toward Gear Score and why are Umbrellas excluded?',
+        answer: 'Nightingale averages your held Main-Hand weapon or tool together with 7 Clothing slots (Hat, Gear, Top, Bottom, Gloves, Shoes, and Back). Off-hand items such as Umbrellas and Lanterns are excluded from the 8-slot Gear Score calculation.'
       },
       {
-        question: 'What is the Gear Score cap in Realms Rebuilt?',
-        answer: 'Post-Realms Rebuilt, fully upgraded Tier 4–5 endgame sets with optimal materials and infusions top out around GS ~135–136.'
+        question: 'How much Gear Score do Upgrade Bench steps and Infusions add per item?',
+        answer: 'Under this Realms Rebuilt tier model, each Upgrade Bench rarity step (+0 through +3) adds 6 GS and each applied Infusion slot (0 through 3) adds 4 GS on top of the base tier score (Simple 20, Refined 45, Excellent 75, Ascended 105), peaking at 135 GS per fully maxed slot.'
       },
       {
-        question: 'Why does my Gear Score drop when I put away my weapon?',
-        answer: 'An empty/sheathed Main Hand contributes 0 to the 8-slot average, so always hold your highest-tier tool or weapon when checking Gear Score.'
+        question: 'Why does sheathing my Main-Hand weapon drop my average Gear Score?',
+        answer: 'When your Main Hand is holstered, that slot evaluates to 0 GS while still dividing across all 8 active slots—dropping a GS 44 mixed T2/T1 setup down to GS 37 until you draw your weapon or tool again.'
+      },
+      {
+        question: 'What average Gear Score milestones unlock each realm progression stage?',
+        answer: 'Balanced progression gates start at GS 10+ for Abeyance (T1), step through GS 25+ (Sylvan/Antiquarian), GS 35+ (Welkin/Astrolabe), GS 45+ (Provisioner), GS 55+ (Herbarium), and GS 70+ (Gloom/Hunt), and finish at GS 95+ for The Watch and GS 120+ for Ascended Apex runs.'
       }
     ],
     proTips: [
@@ -5064,22 +5219,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Material Heritage & Non-Stacking Rule',
-      details: 'Each unique material transfers its stat modifiers once per crafted item—using the same material twice on the same piece does not double its percentage bonus. Verified T4–T5 highlights include Pellucidic (+12–14% Melee Dmg, +15–17.5% Injury Resist), Fabled Sun Giant (+10% Magick, +30 Stamina, +15% Fire Resist), and Fabled Humbaba (+50–60 HP, +8–10% Melee Dmg, +15% Poison Resist).',
-      mathSnippet: 'ItemBonus = Sum(Unique Material Modifiers)'
+      title: 'Material Heritage Scaling & Non-Stacking Method',
+      details: 'You pick one Ingot, Wood, Leather, and Bone component and apply them to a base Melee (100 Melee, 50 Magick), Ranged (120 Ranged, 40 Magick, 30 Melee), or Armor (120 Health, 50 Stamina, 60 Magick) template. Percentage bonuses sum across your distinct materials and multiply the matching template base stats rounded to whole numbers, while flat Health, Stamina, Crit Damage, Movement Speed, and Resistance values add directly.',
+      mathSnippet: 'FinalStat = Round( TemplateBase × (1 + Sum(Unique Material %)/100) )'
     },
     faqs: [
       {
-        question: 'Do identical materials stack on the same item?',
-        answer: 'No! Nightingale only applies a given material’s stat percentages once per item, so mix distinct complementary metals, woods, hides, and bones across sub-components.'
+        question: 'Why must I avoid repeating identical materials on a single crafted piece?',
+        answer: 'Nightingale’s crafting heritage rule applies each specific material’s stat percentages only once per item—putting the exact same ingot or hide into multiple sub-slots of one item wastes those slots instead of stacking bonuses.'
       },
       {
-        question: 'Which material is best for Movement Speed?',
-        answer: 'Fabled Harpy materials (harvested from Harpies in Swamp/Ascended realms) are the premier choice for Movement Speed and Ranged builds.'
+        question: 'How do the Melee, Ranged, and Armor templates differ in the optimizer?',
+        answer: 'The Melee Weapon template starts from 100 Melee Damage and 50 Magick Power, the Ranged Firearm template starts from 120 Ranged Damage, 30 Melee, and 40 Magick, and the Clothing/Armor template uses 120 Health, 50 Stamina, and 60 Magick base values.'
       },
       {
-        question: 'What is Pellucidic Ingot used for?',
-        answer: 'Pellucidic Ingots (dropped/traded from Desert Sun Giants) grant strong Melee Damage, Injury Resistance, and Fire Resistance.'
+        question: 'Which endgame materials maximize Movement Speed versus Magick Power?',
+        answer: 'Combining Fabled Harpy Hide (+15% Move Speed, +15% Crit Dmg) with Fabled Harpy Bone (+10% Move Speed, +12% Crit Dmg) reaches +25% Movement Speed, while Fabled Sun Giant Ingot/Bone (+10% Magick, +30 Stam each) paired with Grendel Druid Wood (+12% Magick, +20 Stam) drives Magick builds.'
+      },
+      {
+        question: 'What is the difference between Pellucidic Ingot and Pursuit Ingot?',
+        answer: 'Pellucidic Ingot (harvested from Desert Sun Giant ore) boosts Melee Damage (+14%), Injury Resistance (+17.5%), and Fire Resistance (+12.5%), whereas Pursuit Ingot focuses purely on Ranged Damage (+15%) and Critical Damage (+15%) for firearm builds.'
       }
     ],
     proTips: [
@@ -5116,22 +5275,26 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Realms Rebuilt Essence Progression & Extraction',
-      details: 'In Realms Rebuilt, schematics unlock directly from the Progression tab using Tier 1 (Yellow), Tier 2 (Green), Tier 3 (Blue), and Tier 4 (Purple) Essence. Unlocking every node in the Tier 3 tree totals ~8,000+ T3 Essence, so prioritize core stations and gear first.',
-      mathSnippet: 'TotalTierBudget = Sum(Selected Branch Estimates)'
+      title: 'Progression Tree Budgeting & Down-Conversion Method',
+      details: 'In Realms Rebuilt, blueprints unlock directly from the Progression Tab rather than traveling between wild traders, so this planner sums the estimated costs of every checked node separately into Tier 1 Yellow, Tier 2 Green, Tier 3 Blue, and Tier 4 Purple totals. A separate down-conversion estimator multiplies your Higher Essence input by your chosen extraction yield per unit to preview lower-tier or Dust output.',
+      mathSnippet: 'TierBudget = Sum(Checked Nodes per Essence Tier)'
     },
     faqs: [
       {
-        question: 'Where do you earn Tier 1 through Tier 4 Essence in Realms Rebuilt?',
-        answer: 'T1 Yellow comes from Abeyance; T2 Green comes from Sylvan’s Cradle, Welkin’s Reach, Antiquarian, and Astrolabe; T3 Blue drops in Magwytch Marshes, Gloriana’s Tears, Hollowed Moor, Provisioner, Herbarium, Gloom, and Hunt; T4 Purple drops in Ascended realms and The Gauntlet / Apex Vaults.'
+        question: 'How does Realms Rebuilt Essence progression differ from old Realm Essence Traders?',
+        answer: 'Realms Rebuilt moved workstation, weapon, card, and augmentation blueprints into the Progression Tab unlocked directly with Yellow (T1), Green (T2), Blue (T3), and Purple (T4) Essence, replacing legacy runs to scattered wild Essence Traders.'
       },
       {
-        question: 'Can I convert lower-tier Essence into higher-tier Essence?',
-        answer: 'No. You can extract higher-tier Essences downward into lower tiers or Dust in your inventory, but you cannot upgrade lower Essence upward.'
+        question: 'Where do you farm T1, T2, T3, and T4 Essence?',
+        answer: 'T1 Yellow drops in Abeyance; T2 Green drops across Sylvan’s Cradle, Welkin’s Reach, Antiquarian, and Astrolabe; T3 Blue comes from Magwytch Marshes, Gloriana’s Tears, Hollowed Moor, Provisioner, Herbarium, Gloom, and Hunt; T4 Purple drops in The Watch, The Gauntlet, Ascended realms, and Apex Vaults.'
       },
       {
-        question: 'Should I unlock every schematic in Tier 2 and Tier 3 immediately?',
-        answer: 'No—prioritize crafting stations, upgrade benches, and your main weapon/clothing set first so you do not stall before reaching ~8,000+ T3 Essence.'
+        question: 'Can you convert spare T1 or T2 Essence upward into T3 or T4 Essence?',
+        answer: 'No. Extraction works strictly downward—you can break higher-tier Essence down into lower tiers or Essence Dust inside your inventory, which is why the planner includes a one-way Down-Conversion calculator.'
+      },
+      {
+        question: 'How much T3 Essence does full Tier 3 completion cost and what should I unlock first?',
+        answer: 'Unlocking every branch in Tier 3 requires roughly 8,000+ T3 Blue Essence overall, so check core Crafting and Upgrade Benches before optional weapons or Realm Cards to keep Gear Score climbing without stalling.'
       }
     ],
     proTips: [
@@ -5168,13 +5331,14 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Grow a Garden Crop Value Formula',
-      details: 'Value = round( BaseValue × max(Weight ÷ BaseWeight, 0.95)² × Variant × max(1, 1 + Σ(Env − 1)) × (1 + FriendBoost%) × Quantity ). Environmental mutations ADD inside the bracket. Worked Example: Carrot at 0.55 kg, Gold, Shocked + Frozen, no friend boost, qty 1 = 174,400 Sheckles.',
+      details: 'Crop sell value multiplies the preset or custom Base Value by a quadratic weight ratio squared with a 0.95 floor—max(ActualWeight / BaseWeight, 0.95)²—then scales by your single selected Variant multiplier (such as Gold ×20 or Rainbow ×50), the additive environmental bracket max(1, 1 + Σ(Env − 1)), your Friend Boost factor (1 + FriendBoost% / 100), and Quantity, rounded to the nearest Sheckle. Selecting both Wet (×2) and Chilled (×2) automatically fuses them into Frozen (×10) before summing.',
       mathSnippet: 'Value = round( BaseValue * Math.pow(Math.max(Weight / BaseWeight, 0.95), 2) * Variant * Math.max(1, 1 + sum(Env - 1)) * (1 + FriendBoost) * Qty )'
     },
     faqs: [
-      { question: 'How does weight scaling affect crop value?', answer: 'Weight scaling uses a quadratic ratio (Weight ÷ BaseWeight)². A crop with double the base weight (e.g. 0.55kg vs 0.275kg) gets a 4.00× weight multiplier.' },
-      { question: 'What happens when Wet and Chilled are both selected?', answer: 'Wet (×2) and Chilled (×2) fuse into Frozen (×10). Frozen adds +9 into the environmental mutation sum and Wet/Chilled are ignored.' },
-      { question: 'Do environmental mutations multiply each other?', answer: 'No. Environmental mutations add inside the bracket sum Σ(Env − 1). For example, Shocked (×100) + Frozen (×10) = 1 + 99 + 9 = ×109.' }
+      { question: 'How does quadratic weight scaling change crop Sheckle value?', answer: 'The weight multiplier equals max(ActualWeight / BaseWeight, 0.95) squared. Doubling a Carrot from 0.275 kg to 0.55 kg gives 2.0² = 4.0000× value, while tiny crops floor at 0.95² = 0.9025×.' },
+      { question: 'What happens when Wet and Chilled are both selected on one crop?', answer: 'Wet (×2) and Chilled (×2) automatically merge into Frozen (×10, contributing +9 to the bracket) instead of stacking separately.' },
+      { question: 'Why do environmental mutations add instead of multiplying each other?', answer: 'Environmental traits sum inside 1 + Σ(Env − 1), so Shocked (×100, term +99) and Frozen (×10, term +9) form a ×109 bracket rather than multiplying to ×1,000, while your Variant multiplies the whole bracket.' },
+      { question: 'Can I calculate unlisted crops or custom server mutations?', answer: 'Yes. Select Custom Crop to enter any Base Value and Base Weight in kg, and use the Custom Mutation form to add unlisted multipliers directly into the environmental bracket.' }
     ],
     proTips: ['Gold variant (×20) combined with high-tier mutations like Shocked (×100) and Celestial (×120) produces exponential Sheckle returns.'],
     relatedToolIds: ['grow-a-garden-mutation-calculator', 'grow-a-garden-egg-hatching-calculator', 'grow-a-garden-trade-calculator', 'grow-a-garden-stock-timer']
@@ -5206,12 +5370,14 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Environmental Mutation Bracket Math',
-      details: 'Combined Multiplier = Variant × max(1, 1 + Σ(Env − 1)). Worked Example: Rainbow (×50) + Shocked (×100) + Celestial (×120) = 50 × [1 + (100−1) + (120−1)] = 50 × 219 = ×10,950.',
+      details: 'Only one Crop Variant applies multiplicatively (None ×1, Silver ×5, Gold ×20, Rainbow/Diamond/Jelly ×50, or Ember ×60), whereas every active environmental mutation contributes (Multiplier − 1) into an additive bracket: EnvBracket = max(1, 1 + Σ(Env − 1)). Multiplying Variant × EnvBracket yields the total multiplier, and selecting both Wet and Chilled fuses them cleanly into Frozen (×10, +9 term).',
       mathSnippet: 'CombinedMultiplier = Variant * Math.max(1, 1 + sum(Env - 1))'
     },
     faqs: [
-      { question: 'Why do environmental mutations add instead of multiplying?', answer: 'In Roblox Grow a Garden, environmental mutations add inside a bracket term 1 + Σ(Env − 1) to prevent infinite multiplicative runaway, while variants multiply the entire bracket.' },
-      { question: 'Can I add custom mutations?', answer: 'Yes! Type the custom mutation name and multiplier into the Custom Mutation tool input to test unlisted mutations.' }
+      { question: 'How do Variants stack with environmental mutations in Grow a Garden?', answer: 'Your chosen Variant—such as Gold (×20), Rainbow (×50), or Ember (×60)—multiplies the entire additive environmental bracket 1 + Σ(Env − 1), making Variant selection the strongest single lever.' },
+      { question: 'Which environmental mutations give the biggest bracket boost?', answer: 'Top traits include Dawnbound (×150, Sunflower only, +149 term), Voidtouched (×135, +134), Disco and Meteoric (×125, +124), Celestial and Galactic (×120, +119), and Shocked (×100, +99).' },
+      { question: 'What happens if I toggle both Wet and Chilled mutations at once?', answer: 'Just like in-game, Wet (×2) and Chilled (×2) fuse into Frozen (×10), contributing +9 inside the bracket instead of counting Wet and Chilled separately.' },
+      { question: 'Can I test brand-new event mutations with the Custom Mutation adder?', answer: 'Yes. Enter any mutation name and multiplier in the custom adder to include its (Multiplier − 1) term inside the written-out bracket calculation.' }
     ],
     proTips: ['Rainbow (×50) and Ember (×60) variants yield the highest base multiplier before environmental mutation brackets are applied.'],
     relatedToolIds: ['grow-a-garden-crop-value-calculator', 'grow-a-garden-egg-hatching-calculator', 'grow-a-garden-trade-calculator', 'grow-a-garden-stock-timer']
@@ -5243,13 +5409,15 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'Logarithmic Cumulative Probability Formula',
-      details: 'Eggs = Ceil( Ln(1 − Target) / Ln(1 − p) ). Expected Eggs = 1 / p. Worked Examples: 1. Bug Egg ➔ Dragonfly (1%): 69 eggs for 50%, 230 eggs for 90%, expected 100. 2. Legendary Egg ➔ Turtle (2.13%): 33 eggs for 50%.',
+      title: 'Logarithmic Cumulative Hatch Probability Formula',
+      details: 'Each egg hatch in Grow a Garden is an independent Bernoulli trial with pet drop probability p = ChancePercent / 100. Because hitting at least one target pet follows 1 − (1 − p)^N ≥ Target, the tool computes exact 50% and 90% confidence egg counts as ceil(ln(1 − Target) / ln(1 − p)), estimates expected average hatches as round(1 / p), and multiplies each count by the egg’s Sheckle price across Common, Uncommon, Rare, Legendary, Mythical, Bug, and Jungle Eggs.',
       mathSnippet: 'RequiredEggs = Math.ceil( Math.log(1 - TargetProbability) / Math.log(1 - (ChancePercent / 100)) )'
     },
     faqs: [
-      { question: 'How many Bug Eggs do I need for a 50% chance at a Dragonfly?', answer: 'With a 1% hatch rate, you need 69 Bug Eggs for a 50% chance, 230 Bug Eggs for a 90% chance, and an average expected count of 100 eggs.' },
-      { question: 'How many Legendary Eggs do I need for a Turtle?', answer: 'With a 2.13% hatch rate, you need 33 Legendary Eggs for a 50% chance and 107 eggs for a 90% chance.' }
+      { question: 'How many Bug Eggs are needed for a Dragonfly (1% chance)?', answer: 'At 1.0% per hatch (1 in 100), you need 69 Bug Eggs (3.45 Billion Sheckles) for 50% cumulative confidence, 230 Bug Eggs (11.50 Billion Sheckles) for 90% confidence, and 100 eggs on average.' },
+      { question: 'Which seven Grow a Garden eggs and prices are included?', answer: 'The loot tables cover Common (50k), Uncommon (150k), Rare (600k), Legendary (3M), Mythical (8M), Bug (50M), and Jungle Eggs (60M) with exact pet rates and hatch durations.' },
+      { question: 'Why is 50% confidence (69 eggs at 1%) lower than the 100-egg average?', answer: 'The 100-egg figure is the statistical mean (1 / p), whereas cumulative binomial odds cross 50% after 69 independent attempts because repeated trials leave a 0.99^69 ≈ 49.98% miss chance.' },
+      { question: 'How many Legendary Eggs do I need for a Polar Bear or Turtle (2.13%)?', answer: 'Both Polar Bear and Turtle sit at 2.13% (1 in 47), requiring 33 Legendary Eggs (99 Million Sheckles) for a 50% chance and 107 eggs (321 Million Sheckles) for 90% confidence.' }
     ],
     proTips: ['Hatching in bulk during luck events significantly lowers the total Sheckles needed for rare Legendary and Bug Egg pets.'],
     relatedToolIds: ['grow-a-garden-crop-value-calculator', 'grow-a-garden-mutation-calculator', 'grow-a-garden-trade-calculator', 'grow-a-garden-stock-timer']
@@ -5281,13 +5449,15 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
       ]
     },
     formulaExplained: {
-      title: 'WFL Trade Evaluation Matrix',
-      details: 'If Their Total is within ±5% of Your Total ➔ Fair Trade. If Their Total > Your Total * 1.05 ➔ Win. If Their Total < Your Total * 0.95 ➔ Loss.',
+      title: 'WFL Trade Evaluation Matrix (±5% Band)',
+      details: 'The trade evaluator sums all non-negative Sheckle values added to Your Offer and Their Offer, computes Value Difference = TheirTotal − YourTotal and Percentage Difference = (Diff / YourTotal) × 100, and compares TheirTotal against a ±5% fairness band around YourTotal. Trades inside [YourTotal × 0.95, YourTotal × 1.05] return Fair Trade (Balanced); offers strictly above 1.05 × YourTotal return Win (Big W for You!); and offers strictly below 0.95 × YourTotal return Loss (Big L for You).',
       mathSnippet: 'Status = TheirTotal >= YourTotal * 0.95 && TheirTotal <= YourTotal * 1.05 ? "Fair" : TheirTotal > YourTotal * 1.05 ? "Win" : "Loss"'
     },
     faqs: [
-      { question: 'What is considered a Fair trade in Grow a Garden?', answer: 'A trade where the received offer value is within ±5% of your offer value is considered Fair.' },
-      { question: 'Can I type custom Sheckle values?', answer: 'Yes! All item values are customizable so you can evaluate any crop variant, pet, or gear item.' }
+      { question: 'What percentage range counts as Fair Trade vs Win or Loss?', answer: 'If Their Total sits between 95% and 105% of Your Total (±5%), the verdict is Fair Trade (Balanced). Strictly above +5% triggers Win, and strictly below -5% triggers Loss.' },
+      { question: 'Why does the default 774,400 vs 800,000 trade show Fair even though +25,600 is positive?', answer: 'A +25,600 Sheckle gain on 774,400 equals +3.3%, which stays within the ±5% Fair band (up to 813,120 Sheckles) rather than exceeding the >5% Win threshold.' },
+      { question: 'Can I add multiple mutated crops, pets, and custom values on each side?', answer: 'Yes. Add or remove any number of items with custom names and Sheckle amounts on both Your Offer and Their Offer to check multi-item bundle trades.' },
+      { question: 'Where should I get Sheckle prices for mutated or heavy crops before trading?', answer: 'Compute exact weight-scaled and mutated Sheckle values in the Grow a Garden Crop Value Calculator first, then enter those numbers here.' }
     ],
     proTips: ['Always use the Crop Value Calculator to find exact Sheckle values for variant crops before entering them into trades!'],
     relatedToolIds: ['grow-a-garden-crop-value-calculator', 'grow-a-garden-mutation-calculator', 'grow-a-garden-egg-hatching-calculator', 'grow-a-garden-stock-timer']
@@ -5319,12 +5489,14 @@ export const EXTRA_TOOLS_PART_3: ToolItem[] = [
     },
     formulaExplained: {
       title: 'Clock Boundary Restock Synchronization',
-      details: 'Seed and Gear shops refresh at every 5-minute clock interval (:00, :05, :10, etc.). Pet Egg shop refreshes at every 30-minute interval (:00, :30).',
+      details: 'Each second, the timer converts your current minute and second into total seconds elapsed within the hour (CurrentMinutes × 60 + CurrentSeconds), takes modulo CycleSeconds (300 seconds for 5-minute shops, 1,800 seconds for the 30-minute Pet Egg Shop), and subtracts from CycleSeconds to find RemainingSeconds, elapsed progress %, and the exact next restock timestamp aligned to :00, :05, :10 or :00, :30 boundaries.',
       mathSnippet: 'RemainingSeconds = CycleSeconds - (CurrentSecondsInHour % CycleSeconds)'
     },
     faqs: [
-      { question: 'When does the Seed Shop restock in Grow a Garden?', answer: 'The Seed Shop restocks every 5 minutes on the clock (e.g. 1:00, 1:05, 1:10, 1:15, etc.).' },
-      { question: 'When does the Pet Egg Shop restock?', answer: 'The Pet Egg Shop restocks every 30 minutes on the clock (e.g. 1:00, 1:30, 2:00, 2:30, etc.).' }
+      { question: 'How often do Seed, Gear, and Pet Egg Shops restock in Grow a Garden?', answer: 'Both the Seed Shop and Gear & Tools Shop refresh every 5 minutes on exact 5-minute clock marks (:00, :05, :10, etc.), whereas the Pet Egg Shop refreshes every 30 minutes (:00 and :30).' },
+      { question: 'What happens when a shop countdown reaches 30 seconds remaining?', answer: 'Once RemainingSeconds drops to 30 seconds or fewer, the shop card switches to an emerald border and pulsing green countdown so you can teleport to the stall before stock flips.' },
+      { question: 'Does the timer rely on an external server or my local system clock?', answer: 'It reads your device’s real-time local clock every second and computes modulo boundaries, so keeping your device time auto-synced keeps the target timestamp exact.' },
+      { question: 'Why is 30 seconds before :00 or :30 the best time to camp the Pet Egg Shop?', answer: 'High-rarity eggs like Bug and Jungle Eggs appear on 30-minute boundaries, so arriving just before the emerald 30-second window ensures you never miss a full half-hour rotation.' }
     ],
     proTips: ['Head to the Pet Egg Shop 30 seconds before the 30-minute restock mark so you can grab high-tier eggs immediately!'],
     relatedToolIds: ['grow-a-garden-crop-value-calculator', 'grow-a-garden-mutation-calculator', 'grow-a-garden-egg-hatching-calculator', 'grow-a-garden-trade-calculator']
