@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -145,6 +147,48 @@ export default function Dota2HubPage({ onNavigate }: Dota2HubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Dota 2"
+          paragraphs={[
+            'Dota 2 rewards deep mechanical precision across draft matchups, armor-mitigated effective HP scaling, neutral camp timing windows, and gold-management decisions from minute zero into late-game high-ground sieges. Because physical damage mitigation follows the standard 0.06 armor factor while heroes begin with 25% base magic resistance that stacks multiplicatively, carries and offlaners constantly calculate whether extra armor, magic resistance, or raw health provides better survivability. Before the bounty runes spawn, captains also evaluate lane counter-picks, six-slot item progressions, and Primary Attribute growth curves.',
+            "During active matches, supports and cores track overlapping map timers around Roshan's 8-to-11-minute respawn window, 5-minute Aegis expirations, Observer and Sentry ward durations, and minute-mark creep stacking and lane pull timings. Economically, separating reliable gold earned from hero kills or Roshan from unreliable gold spent on death protects critical late-game Buyback reserves—calculated directly from hero level and total net worth—while comeback gold formulas shift momentum after streak kills. Outside live queues, ranked grinders also calculate exact MMR needed for Medal promotions and practice creep-kill last-hit timings across opening waves.",
+          ]}
+          guideItems={[
+            {
+              goal: 'Check how many net wins you need for your next Ranked Medal or Immortal milestone:',
+              toolName: 'Dota 2 MMR & Rank Calculator',
+              path: '/tools/dota2-mmr-rank-calculator',
+            },
+            {
+              goal: 'Find optimal lane and teamfight counter-picks against enemy drafts:',
+              toolName: 'Dota 2 Hero Counter Picker',
+              path: '/tools/dota2-hero-counter-picker',
+            },
+            {
+              goal: 'Calculate physical armor EHP, magic resistance stacking, and spell burst damage:',
+              toolName: 'Dota 2 Damage & Armor Calculator',
+              path: '/tools/dota2-damage-calculator',
+            },
+            {
+              goal: 'Compute exact late-game Buyback gold cost, cooldown, and reliable gold safety:',
+              toolName: 'Dota 2 Buyback Cost & Cooldown Calculator',
+              path: '/tools/dota2-buyback-calculator',
+            },
+            {
+              goal: 'Track 5-minute Aegis expiry and Roshan minimum-to-maximum respawn windows live:',
+              toolName: 'Dota 2 Roshan & Aegis Timer',
+              path: '/tools/dota2-roshan-timer',
+            },
+            {
+              goal: 'Plan six-slot Strength, Agility, Intelligence, or Universal hero item progressions:',
+              toolName: 'Dota 2 Item Build Planner',
+              path: '/tools/dota2-item-build-planner',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -165,6 +209,12 @@ export default function Dota2HubPage({ onNavigate }: Dota2HubPageProps) {
             {dota2Tools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={dota2Tools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

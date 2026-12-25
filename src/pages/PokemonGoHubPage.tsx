@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import SEOHead from '../components/SEOHead';
 import { PokeballIcon } from '../components/GameIcons';
 import AdLayout from '../components/ads/AdLayout';
@@ -126,6 +128,48 @@ export default function PokemonGoHubPage({ onNavigate }: PokemonGoHubPageProps) 
           </div>
         </div>
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Pokémon GO"
+          paragraphs={[
+            'Every catch, raid battle, and GO Battle League matchup in Pokémon GO is calculated from species base stats, 0–15 Individual Values (Attack, Defense, and HP), and a level-indexed Combat Power Multiplier (CPM) running from Level 1 to Level 50 (plus Level 51 Best Buddy boost). Because CP weights Attack far more heavily than Defense or Stamina, a top raid attacker looks completely different from an optimal Great League (1500 CP) or Ultra League (2500 CP) contender, where lower Attack often fits extra half-level power-ups and higher overall bulk.',
+            'Trainers rely on these calculators before investing scarce Stardust, Candy, and Candy XL: previewing post-evolution CP so a wild catch does not cross 1500 or 2500 CP, ranking PvP stat products against wild, weather, or raid IV floors, totaling Stardust and XL Candy costs across power-up steps, and checking Tier 5 or Mega raid time-to-win (TTW). Planning Lucky Egg evolution batches and friendship trade Stardust discounts keeps resources focused on true keepers.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Rank a catch by stat product for Great League (1500 CP) or Ultra League (2500 CP):',
+              toolName: 'Pokémon GO PvP IV & Stat Product Calculator',
+              path: '/tools/pokemon-go-pvp-calculator',
+            },
+            {
+              goal: 'Preview post-evolution CP before evolving so you stay under a league cap:',
+              toolName: 'Pokémon GO Evolution CP Calculator',
+              path: '/tools/pokemon-go-evolution-cp-calculator',
+            },
+            {
+              goal: 'Total the Stardust, Candy, and XL Candy needed to reach Level 40 or 50:',
+              toolName: 'Pokémon GO Power-Up Cost & Step Matrix',
+              path: '/tools/pokemon-go-power-up-cost-calculator',
+            },
+            {
+              goal: 'Verify exact Attack, Defense, and HP IVs from CP, HP, and power-up stardust:',
+              toolName: 'Pokémon GO IV Calculator & Appraisal Evaluator',
+              path: '/tools/pokemon-go-iv-calculator',
+            },
+            {
+              goal: 'Estimate raid boss DPS, minimum trainers required, and time-to-win (TTW):',
+              toolName: 'Pokémon GO Raid Boss Damage & TTW Calculator',
+              path: '/tools/pokemon-go-raid-damage-calculator',
+            },
+            {
+              goal: 'Plan mass-evolution XP totals inside a 30-minute Lucky Egg session:',
+              toolName: 'Pokémon GO Evolution XP Planner',
+              path: '/tools/pokemon-go-evolution-xp-planner',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Filter Bar */}
         <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
           <div className="relative flex-1 max-w-lg">
@@ -161,6 +205,12 @@ export default function PokemonGoHubPage({ onNavigate }: PokemonGoHubPageProps) 
             ))}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={pokemonGoTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Tools Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

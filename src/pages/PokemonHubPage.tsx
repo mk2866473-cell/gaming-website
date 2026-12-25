@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -120,6 +122,48 @@ export default function PokemonHubPage({ onNavigate }: PokemonHubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Pokémon"
+          paragraphs={[
+            "Mainline Pokémon RPGs combine deep deterministic battle mechanics with patient breeding, capture optimization, and shiny-hunting probability math across Generations 5 through 9. When encountering rare legendaries or Paradox species, trainers maximize modified catch values by lowering target health cleanly to 1 HP, inflicting Sleep or Freeze (for a 2.5× catch bonus over Paralysis's 1.5×), and picking situational Poké Balls—such as Turn 1 Quick Balls (5×), cave or nighttime Dusk Balls (3×), late-turn Timer Balls (up to 4×), or weight-adjusted Heavy Balls—so rare Apriballs are never wasted.",
+            'For competitive teambuilding in VGC doubles and singles ladders, players calculate exact Level 50 or Level 100 stat totals from species Base Stats, 0–31 IVs, 0–252 EV spreads, and +10%/−10% Natures, verify OHKO and 2HKO damage rolls against bulky defensive cores, and audit six-Pokémon team coverage across all 18 elemental types to spot glaring Ground, Fairy, or Steel weaknesses. Dedicated hunters also calculate Shiny Charm, Masuda Method, and Mass Outbreak shiny odds alongside EXP Candy or Rare Candy level-up training schedules before ranked tournaments.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Calculate exact Poké Ball capture odds using Gen 5–9 HP, status, and weight formulas:',
+              toolName: 'Pokémon Catch Rate Calculator',
+              path: '/tools/pokemon-catch-rate-calculator',
+            },
+            {
+              goal: 'Simulate competitive attack damage rolls, STAB, crits, weather, and Tera multipliers:',
+              toolName: 'Pokémon Damage Calculator',
+              path: '/tools/pokemon-damage-calculator',
+            },
+            {
+              goal: 'Compute final HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed from IVs, EVs, and Nature:',
+              toolName: 'Pokémon Stat Calculator',
+              path: '/tools/pokemon-stat-calculator',
+            },
+            {
+              goal: 'Check offensive coverage and defensive shared weaknesses across your full six-mon squad:',
+              toolName: 'Pokémon Team Type Coverage Checker',
+              path: '/tools/pokemon-team-type-coverage-checker',
+            },
+            {
+              goal: 'Track optimal 252/252/4 EV training spreads and Pokérus or Power Item defeat counts:',
+              toolName: 'Pokémon EV Calculator',
+              path: '/tools/pokemon-ev-calculator',
+            },
+            {
+              goal: 'Estimate shiny encounter probabilities across Masuda Method, Shiny Charm, and Outbreaks:',
+              toolName: 'Pokémon Shiny Odds Calculator',
+              path: '/tools/pokemon-shiny-odds-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -140,6 +184,12 @@ export default function PokemonHubPage({ onNavigate }: PokemonHubPageProps) {
             {pokemonTools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={pokemonTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Pokémon Tools Grid */}
         <div className="space-y-4">

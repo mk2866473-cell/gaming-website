@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -159,6 +160,12 @@ export default function DeviceTestersHubPage({ onNavigate }: DeviceTestersHubPag
             {deviceTools.length === 1 ? 'tool' : 'tools'} (17 free tools)
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={deviceTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

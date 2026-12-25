@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -144,6 +146,48 @@ export default function LolHubPage({ onNavigate }: LolHubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="League of Legends"
+          paragraphs={[
+            "League of Legends combines strict item-stat math, jungle tempo timers, and ranked ladder progression across every Summoner's Rift match. In-game, players constantly weigh armor and magic penetration orders, negative resistance breakpoints, and Ability Haste diminishing-returns curves (cooldown = base × 100 / (100 + AH)), alongside movement speed soft caps above 415 and 490 MS. Outside fights, winning lane and securing neutral objectives depends on tracking Baron Nashor, Dragon, Rift Herald, and camp respawn windows, timing enemy Flash or Teleport cooldowns down to the second with Cosmic Insight and Ionian Boots offsets, and measuring CS gold efficiency against minion wave spawn totals.",
+            'Between matches, players plan ranked climbs and account economy just as carefully. Whether you are mapping LP gains and losses across Iron through Challenger, checking Master-tier decay buffers, timing rolling 24-hour dodge penalties, or calculating Blue Essence shard disenchant values and Battle Pass milestones, clean numbers eliminate guesswork. Before spending money on skins, checking the six NA Riot Points (RP) bundle tiers also ensures you pay the lowest USD cost with minimal leftover RP.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Find the cheapest NA RP bundle combination for a skin or custom budget:',
+              toolName: 'League of Legends RP to USD Converter',
+              path: '/tools/lol-rp-to-usd-converter',
+            },
+            {
+              goal: 'Project LP gains, rank promotions, and games needed across tiers:',
+              toolName: 'League of Legends LP Calculator',
+              path: '/tools/lol-lp-calculator',
+            },
+            {
+              goal: 'Calculate post-mitigation burst damage, penetration order, and effective HP:',
+              toolName: 'League of Legends Damage & Effective HP Calculator',
+              path: '/tools/lol-damage-calculator',
+            },
+            {
+              goal: 'Convert Ability Haste stacks into real spell cooldowns and DPS uptime:',
+              toolName: 'League of Legends Ability Haste Calculator',
+              path: '/tools/lol-ability-haste-calculator',
+            },
+            {
+              goal: 'Track five enemy Flash, Teleport, and Ignite timers with Cosmic Insight offsets:',
+              toolName: 'League of Legends Summoner Spell Timer',
+              path: '/tools/lol-summoner-spell-timer',
+            },
+            {
+              goal: 'Plan champion shard disenchants and Blue Essence needed for unlocks:',
+              toolName: 'League of Legends Blue Essence Planner',
+              path: '/tools/lol-blue-essence-planner',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -164,6 +208,12 @@ export default function LolHubPage({ onNavigate }: LolHubPageProps) {
             {lolTools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={lolTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

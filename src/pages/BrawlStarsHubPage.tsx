@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -143,6 +145,48 @@ export default function BrawlStarsHubPage({ onNavigate }: BrawlStarsHubPageProps
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Brawl Stars"
+          paragraphs={[
+            'Brawl Stars rewards smart roster resource planning, Ranked draft knowledge, and precise +10% per-level stat math across every 3v3 competitive mode and Showdown lobby. Because upgrading any Brawler from Power Level 1 to Power Level 11 scales base HP and attack damage uniformly to 2.0×—while unlocking essential Gadgets, Gears, Star Powers, and game-changing Hypercharges—players constantly budget scarce Coins and Power Points to prioritize meta carry picks and versatile all-rounders instead of spreading hard-earned upgrades too thin across dozens of unlocked Brawlers. Careful progression planning saves thousands of Coins each season.',
+            'In competitive Ranked drafting and high-trophy pushes, matchup knowledge decides matches well before the spawn countdown ends: teams check lane counters, compare reload speeds, movement speeds, super charge rates, and attack ranges side by side, and assemble balanced three-Brawler synergies for Gem Grab, Brawl Ball, Heist, Knockout, and Hot Zone. Grinders also calculate consecutive win-streak trophy bonuses, seasonal Trophy Box reset thresholds, and Bronze I to Gold III Mastery point targets, while careful spenders evaluate Coin-per-Gem efficiency across Hypercharge bundles, Brawl Pass tiers, and daily shop offers.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Calculate exact Coins and Power Points needed to level Brawlers from Power 1 to 11:',
+              toolName: 'Brawl Stars Upgrade Calculator',
+              path: '/tools/brawl-stars-upgrade-calculator',
+            },
+            {
+              goal: 'Find strong Ranked draft answers against enemy picks by mode and lane matchup:',
+              toolName: 'Brawl Stars Brawler Counter Picker',
+              path: '/tools/brawl-stars-brawler-counter-picker',
+            },
+            {
+              goal: 'Prioritize which Brawlers to unlock Hypercharges for first with Gold and Gem budgets:',
+              toolName: 'Brawl Stars Hypercharge Planner & Priority Guide',
+              path: '/tools/brawl-stars-hypercharge-planner',
+            },
+            {
+              goal: 'Map trophy gain schedules, seasonal reset impacts, and Rank 50 / Max Tier grinds:',
+              toolName: 'Brawl Stars Trophy Planner & Rank Grind Calculator',
+              path: '/tools/brawl-stars-trophy-planner',
+            },
+            {
+              goal: 'Estimate total wins needed to push Mastery tracks from Bronze I up to Gold III:',
+              toolName: 'Brawl Stars Mastery Calculator',
+              path: '/tools/brawl-stars-mastery-calculator',
+            },
+            {
+              goal: 'Compare Coin-per-Gem efficiency across Hypercharge bundles, Brawl Pass, and shop offers:',
+              toolName: 'Brawl Stars Gem Calculator & Value Guide',
+              path: '/tools/brawl-stars-gem-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -163,6 +207,12 @@ export default function BrawlStarsHubPage({ onNavigate }: BrawlStarsHubPageProps
             {brawlStarsTools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={brawlStarsTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

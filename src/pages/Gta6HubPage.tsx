@@ -9,6 +9,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { TOOLS } from '../data/gamesAndTools';
 import { getGameIcon } from '../components/GameIcons';
 import HubCodesBanner from '../components/HubCodesBanner';
@@ -112,6 +114,29 @@ export default function Gta6HubPage({ onNavigate }: Gta6HubPageProps) {
           </div>
         </div>
       </div>
+
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Grand Theft Auto VI"
+        paragraphs={[
+          'Grand Theft Auto VI brings players back to Leonida and Vice City, where completionists, sandbox explorers, and achievement hunters carefully separate clean story-mode saves from chaotic free-roam cheat sessions. Unlike classic titles where every button code works from minute one, GTA 6 locks its 61 cheat codes behind finishing the main storyline and clearing specific unlock challenges across PS5 and Xbox Series X|S. Because activating a cheat immediately disables saving, trophies, and achievements for that active session, players verify exact unlock requirements before testing any vehicle spawn or wanted-level code.',
+          'Inputting codes also works differently across Leonida: players open the in-game phone using Up on the D-pad, hold L1 or LB alongside R1 or RB, and enter shared platform D-pad sequences—making accurate filtering between verified codes, unconfirmed entries, and undiscovered unlocks essential for avoiding wasted reloads. Keeping track of checked codes and clean manual save slots lets Vice City players experiment safely with weather shifts, fast vehicles, and sandbox chaos without jeopardizing 100% completion progress.',
+        ]}
+        guideItems={[
+          {
+            goal: 'Search all 61 GTA 6 cheats, check post-story unlock challenges, and copy PS5 or Xbox D-pad inputs:',
+            toolName: 'GTA 6 Cheat Code Finder',
+            path: '/tools/gta-6-cheat-code-finder',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={gta6Tools}
+        onNavigate={onNavigate}
+      />
 
       {/* Search & Tool Directory */}
       <div className="space-y-4">

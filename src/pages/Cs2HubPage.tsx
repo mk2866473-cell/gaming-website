@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -151,6 +153,48 @@ export default function Cs2HubPage({ onNavigate }: Cs2HubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Counter-Strike 2"
+          paragraphs={[
+            'Counter-Strike 2 blends crisp mechanical consistency with strict MR12 round-economy rules and console-driven configuration tuning. Because CS2 runs on Source 2 with sub-tick input handling and a fixed 0.022° horizontal yaw multiplier (m_yaw), players migrating from Valorant, Apex Legends, or Call of Duty regularly convert sensitivity, compare physical cm/360 mouse turn distances, check pro eDPI benchmarks, and adjust 16:9 versus 4:3 stretched aspect-ratio FOV scaling before stepping into Premier or Faceit matches.',
+            "Inside competitive MR12 halves, racing to 12 round wins leaves very little room for sloppy buys: teams constantly weigh $1,400–$3,400 loss-bonus steps, eco resets, weapon armor-penetration damage formulas across distance drop-offs, and the 40-second C4 bomb timer against 10-second or 5-second defuse-kit windows. On the customization side, CS2's updated 44-character crosshair share codes, 25 crosshair cl_ console variables, Follow Recoil toggles, viewmodel offsets, jump-throw and sub-tick utility bind scripts, and noclip grenade-practice configs let players build clean autoexec.cfg setups in seconds. Beyond live matches, traders and ranked grinders track Premier Rating promotion streaks alongside 10-skin Trade-Up Contract float targets and rarity outcome probabilities.",
+          ]}
+          guideItems={[
+            {
+              goal: 'Generate valid 44-character CS2 crosshair share codes and autoexec console lines:',
+              toolName: 'CS2 Crosshair Builder & Code Generator',
+              path: '/tools/cs2-crosshair-builder',
+            },
+            {
+              goal: 'Convert sensitivity 1:1 from Valorant, Apex Legends, or Call of Duty:',
+              toolName: 'CS2 Sensitivity Converter',
+              path: '/tools/cs2-sensitivity-converter',
+            },
+            {
+              goal: 'Check your exact eDPI and physical cm/360 mouse turn distance:',
+              toolName: 'CS2 eDPI & cm/360 Calculator',
+              path: '/tools/cs2-edpi-calculator',
+            },
+            {
+              goal: 'Plan MR12 round buys, loss-streak cash, and eco thresholds:',
+              toolName: 'CS2 Economy & Buy Planner (MR12 Simulator)',
+              path: '/tools/cs2-economy-planner',
+            },
+            {
+              goal: 'Create ready-to-paste grenade, quick-buy, and utility console binds:',
+              toolName: 'CS2 Bind Generator',
+              path: '/tools/cs2-bind-generator',
+            },
+            {
+              goal: 'Calculate 10-skin Trade-Up Contract output floats and rarity drop odds:',
+              toolName: 'CS2 Trade-Up Float & Odds Calculator',
+              path: '/tools/cs2-trade-up-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -171,6 +215,12 @@ export default function Cs2HubPage({ onNavigate }: Cs2HubPageProps) {
             {cs2Tools.length === 1 ? 'tool' : 'tools'} (17 free tools)
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={cs2Tools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

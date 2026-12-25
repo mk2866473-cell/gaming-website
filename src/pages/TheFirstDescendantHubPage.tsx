@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -142,6 +144,48 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="The First Descendant"
+          paragraphs={[
+            'The First Descendant revolves around capacity-constrained module optimization, Ultimate Reactor mounting multipliers, and Colossus Void Intercept boss breakpoints across Hard Mode and Daily Invasions. Because Energy Activators raise module capacity from 50 to 70 while each Crystallization Catalyst halves matching socket polarity costs, Descendants plan full socket polarity layouts before committing rare catalysts to favorite guns or characters. Knowing when to stack base Skill Power Boost (for high-multiplier skills like Lepic Overkill) versus flat Skill Power Modifier (for Bunny pulse ticks) drives meaningful DPS gains across endgame builds.',
+            'To clear late-game Void Intercept bosses like Gluttony and Death Stalker cleanly, players farm 160% Ultimate Reactor weapon-mounting rolls, pair 2-piece and 4-piece External Component sets, check Elemental Weakness and Resistance matrices, and grapple yellow weakpoints to freeze Colossus frenzy bars for ten full seconds. Outside Void Intercept arenas, grinders trace Amorphous Material and Void Shard drop chains, time 07:00 UTC Daily Invasion resets, and optimize Echo Swamp or Sterile Land missions for millions of Gold and Kuiper Shards every single hour.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Optimize module capacity, Catalyst polarities, crit stats, and sustained Weapon DPS:',
+              toolName: 'Descendant Module Capacity & Weapon DPS Calculator',
+              path: '/tools/tfd-weapon-dps-calculator',
+            },
+            {
+              goal: 'Model Skill Power, Skill Power Modifier, and 160% Reactor mounting multipliers for bosses:',
+              toolName: 'Descendant Skill Damage Simulator',
+              path: '/tools/tfd-skill-damage-simulator',
+            },
+            {
+              goal: 'Check Reactor God-Roll sub-stats and optimization conditions for your main Descendant:',
+              toolName: 'Reactor Perfect-Roll & Sub-Stat Tier Checker',
+              path: '/tools/tfd-reactor-checker',
+            },
+            {
+              goal: 'Look up Colossus elemental weaknesses, firearm attribute vulnerabilities, and frenzy mechanics:',
+              toolName: 'Colossus Void Intercept Boss Weakness Matrix',
+              path: '/tools/tfd-colossus-weakness-calculator',
+            },
+            {
+              goal: 'Trace Amorphous Material drop patterns, Outpost infiltration odds, and Void Shard costs:',
+              toolName: 'Amorphous Material Drop & Void Shard Tracker',
+              path: '/tools/tfd-amorphous-tracker',
+            },
+            {
+              goal: 'Compare External Component 4-piece bonuses and plan Gold, Kuiper, and Invasion farms:',
+              toolName: 'External Component Set Bonus Optimizer',
+              path: '/tools/tfd-component-optimizer',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Category Filter Controls */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-3">
@@ -175,6 +219,12 @@ export default function TheFirstDescendantHubPage({ onNavigate }: TheFirstDescen
             ))}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={tfdTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Tools Grid with Desktop Sidebar Ad Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

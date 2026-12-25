@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -145,6 +147,48 @@ export default function PubgMobileHubPage({ onNavigate }: PubgMobileHubPageProps
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="PUBG Mobile & BGMI"
+          paragraphs={[
+            'PUBG Mobile and Battlegrounds Mobile India (BGMI) revolve around recoil stability, scope-level sensitivity tuning, weapon damage breakpoints, and long-term upgrade planning. Because both titles share an identical five-group slider architecture—Free Look, Camera, ADS, Gyroscope, and ADS Gyroscope—players switching phones, toggling Always-On gyroscope, or hopping between mobile touch controls and official PC emulators constantly adjust 1–300% touch and 1–400% gyro values. Even switching a 6x scope down to 3x for mid-range M416 or SCAR-L sprays demands balanced red-dot, 3x, and sniper scaling to keep crosshairs steady.',
+            'Inside ranked Erangel and Miramar lobbies, combat math matters just as much as aim: players compare helmet and vest mitigation, shots-to-kill, and millisecond TTK across ARs, SMGs, and bolt-action rifles while tracking K/D ratios and RP gains toward Ace or Conqueror tiers. Outside matches, spenders plan Unknown Cash (UC) budgets using real pack bonus tiers, calculate exact Material and Paint requirements for upgradable Gun Lab Mythic finishes, and test Lucky Spin drop odds before committing UC. You can also generate Unicode nicknames and clan tags ready for rename cards.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Generate a complete 5-group touch and gyroscope profile calibrated to your device:',
+              toolName: 'PUBG Mobile & BGMI Sensitivity Generator',
+              path: '/tools/pubg-mobile-sensitivity-generator',
+            },
+            {
+              goal: 'Transfer your existing sensitivity layout cleanly onto a new phone or tablet:',
+              toolName: 'PUBG Mobile & BGMI Sensitivity Converter',
+              path: '/tools/pubg-mobile-sensitivity-converter',
+            },
+            {
+              goal: 'Compare helmet and vest shots-to-kill, bullet damage, and TTK across loadouts:',
+              toolName: 'PUBG Mobile & BGMI Damage & TTK Calculator',
+              path: '/tools/pubg-mobile-damage-calculator',
+            },
+            {
+              goal: 'Find the cheapest UC pack combinations and check bonus Unknown Cash per dollar:',
+              toolName: 'PUBG Mobile & BGMI UC Pack Optimizer',
+              path: '/tools/pubg-mobile-uc-pack-optimizer',
+            },
+            {
+              goal: 'Calculate total Materials, Paint, and UC needed for upgradable Gun Lab skins:',
+              toolName: 'PUBG Mobile & BGMI Gun Lab Calculator',
+              path: '/tools/pubg-mobile-gun-lab-calculator',
+            },
+            {
+              goal: 'Plan daily matches and RP gains required to reach Ace, Ace Dominator, or Conqueror:',
+              toolName: 'PUBG Mobile & BGMI Rank Points Planner',
+              path: '/tools/pubg-mobile-rank-points-planner',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -165,6 +209,12 @@ export default function PubgMobileHubPage({ onNavigate }: PubgMobileHubPageProps
             {pubgTools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={pubgTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

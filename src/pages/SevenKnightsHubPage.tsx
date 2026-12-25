@@ -9,6 +9,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { TOOLS } from '../data/gamesAndTools';
 import { SkIcon } from '../components/GameIcons';
 import HubCodesBanner from '../components/HubCodesBanner';
@@ -92,6 +94,54 @@ export default function SevenKnightsHubPage({ onNavigate }: SevenKnightsHubPageP
           </div>
         </div>
       </div>
+
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Seven Knights Re:BIRTH"
+        paragraphs={[
+          'Seven Knights Re:BIRTH tests strategists across tactical 5v5 Arena formation bonuses, raid boss damage optimization, and disciplined Ruby summon budgeting. Because choosing a Back 1 / Front 4 Sniper Formation (+100% Backline Attack) versus a Balanced 2 / 3 defensive setup directly changes both survivability around frontline guardians like Rudy and burst damage windows for backline DPS carries, commanders verify Total Attack, Skill Damage %, Critical Damage, and defense-shredding armor penetration math before committing enhancement stones or skill powerups ahead of competitive Guild Raid and Arena PvP climbs.',
+          'Gear valuation and Ruby economy planning carry just as much weight for steady long-term account progress. Veterans evaluate mythical weapon and armor substat rolls—deciding rapidly whether to upgrade, salvage, or sell new drops—while calculating daily Ruby farming income from Adventure fodder leveling, Infinite Tower floor clears, and mission rewards against Shop bundle efficiency and the 80-summon featured banner pity guarantee (0.8% base pull rate). Together, these six Seven Knights Re:BIRTH calculators keep gear inventory lean, Ruby spending optimal, and Arena squads battle-ready.',
+        ]}
+        guideItems={[
+          {
+            goal: 'Model Total Attack, Crit Damage, Skill %, and defense penetration against raid bosses:',
+            toolName: 'Seven Knights Re:BIRTH Damage Output Calculator',
+            path: '/tools/sk-damage-calc',
+          },
+          {
+            goal: 'Score equipment substats and set bonuses to decide whether drops are keepers or fodder:',
+            toolName: 'Seven Knights Re:BIRTH Gear Sell/Keep Valuation Tool',
+            path: '/tools/sk-gear-manager',
+          },
+          {
+            goal: 'Configure Back 1 / Front 4 Sniper or Balanced 2 / 3 formations and 5v5 Arena synergies:',
+            toolName: 'Seven Knights Re:BIRTH 5v5 Team Builder',
+            path: '/tools/sk-team-builder',
+          },
+          {
+            goal: 'Track daily fodder Ruby farming income and balance shop spending against summon savings:',
+            toolName: 'Seven Knights Re:BIRTH Ruby Efficiency Calculator',
+            path: '/tools/sk-ruby-calc',
+          },
+          {
+            goal: 'Compare Ruby packs, starter bundles, and growth chests by true value efficiency:',
+            toolName: 'Seven Knights Re:BIRTH Shop Value Optimizer',
+            path: '/tools/sk-shop-optimizer',
+          },
+          {
+            goal: 'Plan Ruby summon budgets and pull probabilities up to the 80-summon banner guarantee:',
+            toolName: 'Seven Knights Re:BIRTH Gacha Summon Planner',
+            path: '/tools/sk-gacha-planner',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={skTools}
+        onNavigate={onNavigate}
+      />
 
       {/* Search & Tool Directory */}
       <div className="space-y-4">

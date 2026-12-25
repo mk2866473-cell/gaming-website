@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -143,6 +145,48 @@ export default function ApexHubPage({ onNavigate }: ApexHubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Apex Legends"
+          paragraphs={[
+            'Apex Legends combines high-speed movement mechanics, multi-tier armor scaling, and sustained tracking gunfights where small statistical edges decide engagements. Built on a modified Source engine with a 0.022° horizontal yaw scale, Apex lets players moving from Counter-Strike 2, Valorant, Fortnite, or Call of Duty match hipfire cm/360 turn distances and per-optic ADS multipliers across varied FOV settings. Movement specialists also drill frame-tight superglide inputs at 60–240 FPS while checking how Legend classes—Assault, Skirmisher, Recon, Controller, and Support—complement overall squad team utility.',
+            'During ranked matches, squads constantly evaluate weapon TTK, headshot scaling, and full magazine damage against 150–225 Effective HP across White, Blue, Purple/Gold, and Red Evo Shields, factoring in Fortified (−15% damage) mitigation and Helmet headshot reductions. Players also track closing Ring timers and storm tick damage, plan Replicator crafting schedules, build balanced trios, and calculate net Ranked Points (RP) after tier entry costs, kills, assists, and placement multipliers. Beyond live drops, long-time collectors track their 500-pack Heirloom Shard pity counter and compare percentile rank distributions across seasonal ranked splits.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Compare weapon TTK, DPS, and mag damage against White through Red Evo Shields:',
+              toolName: 'Apex Legends Weapon TTK & DPS Calculator',
+              path: '/tools/apex-weapon-ttk-calculator',
+            },
+            {
+              goal: 'Convert hipfire and per-optic ADS sensitivity cleanly from CS2, Valorant, Fortnite, or CoD:',
+              toolName: 'Apex Legends Sensitivity Converter',
+              path: '/tools/apex-sensitivity-converter',
+            },
+            {
+              goal: 'Calculate net Ranked Points from entry costs, placement, and eliminations across tiers:',
+              toolName: 'Apex Legends Ranked Points (RP) Calculator',
+              path: '/tools/apex-ranked-points-calculator',
+            },
+            {
+              goal: 'Track your cumulative Apex Pack openings and remaining distance to the 500-pack Heirloom pity:',
+              toolName: 'Apex Legends Pack & Heirloom Pity Calculator',
+              path: '/tools/apex-pack-heirloom-calculator',
+            },
+            {
+              goal: 'Check ring close countdowns, storm damage per tick, and Evo Shield EHP breakpoints:',
+              toolName: 'Apex Legends Ring Timer & Zone Damage Guide',
+              path: '/tools/apex-ring-timer',
+            },
+            {
+              goal: 'Practice frame-exact jump-plus-crouch superglide timing at your monitor refresh rate:',
+              toolName: 'Apex Legends Superglide Trainer & Timing Tester',
+              path: '/tools/apex-superglide-trainer',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -163,6 +207,12 @@ export default function ApexHubPage({ onNavigate }: ApexHubPageProps) {
             {apexTools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={apexTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

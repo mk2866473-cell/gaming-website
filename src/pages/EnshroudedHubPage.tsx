@@ -27,6 +27,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { TOOLS } from '../data/gamesAndTools';
 import { EnshroudedIcon } from '../components/GameIcons';
 
@@ -139,6 +141,48 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
         </div>
       </div>
 
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Enshrouded"
+        paragraphs={[
+          'Enshrouded blends detailed voxel base engineering across Embervale with Flame Altar zone progression, furniture-driven Rested stamina bonuses, and a 59-point circular Skill Tree. Because venturing safely into deadly Red Shroud valleys across Revelwood, the Nomad Highlands, and the Kindlewastes desert requires leveling your Flame Altar with Sparks, regional monster drops, and Elixir Well boss heads, builders carefully calculate exact upgrade costs alongside expanding 160x160 meter territory boundaries before planning multi-story stone castles or crafting workshops using mined building blocks across distinct biomes.',
+          'Inside your settlement, placing unique Comfort furniture pieces (from Palm Beds and Hearths to Carved Tables and Bear Rugs) extends your +50% Stamina Regeneration Rested Buff from a 5-minute enclosed roof baseline by one full minute per Comfort point. For combat and world traversal, Flameborn combine Level 35 leveling rewards (34 points) with all 25 Shroud Root clears (+25 permanent bonus points) to plan multi-branch attribute builds, unlock every Survivor NPC crafting station recipe, and upgrade Gliders toward the fast 25 m/s Ghost Glider before gliding across distant mountain peaks.',
+        ]}
+        guideItems={[
+          {
+            goal: 'Check exact Sparks, regional sacrifice items, and boss heads needed for Flame Altar Levels 1–6:',
+            toolName: 'Flame Altar Upgrade Cost Calculator',
+            path: '/tools/enshrouded-flame-altar-calculator',
+          },
+          {
+            goal: 'Calculate exact Stone, Hardwood, Limestone, or Shroud Wood totals for custom base builds:',
+            toolName: 'Building Block & Material Requirements Tool',
+            path: '/tools/enshrouded-building-block-calculator',
+          },
+          {
+            goal: 'Maximize your Rested Buff timer by planning non-stacking furniture Comfort scores:',
+            toolName: 'Comfort Level & Rested Buff Timer',
+            path: '/tools/enshrouded-comfort-buff-timer',
+          },
+          {
+            goal: 'Test all 59 Skill Points from Level 35 and Shroud Roots across Warrior, Ranger, and Mage nodes:',
+            toolName: 'Skill Tree Simulator & Attribute Points Planner',
+            path: '/tools/enshrouded-skill-tree-planner',
+          },
+          {
+            goal: 'Search Survivor NPC unlock quests and station recipes for Blacksmith, Alchemist, and Carpenter:',
+            toolName: 'Survivor NPC Unlock & Recipe Finder',
+            path: '/tools/enshrouded-survivor-recipe-finder',
+          },
+          {
+            goal: 'Compare glider airspeed, stamina drain, and Shroud Spores needed up to the Ghost Glider:',
+            toolName: 'Glider & Grappling Hook Tier Upgrader',
+            path: '/tools/enshrouded-glider-grapple-upgrader',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
       {/* Filter and Search Bar */}
       <div className="bg-[rgba(12,18,46,0.9)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -177,6 +221,12 @@ export default function EnshroudedHubPage({ onNavigate }: EnshroudedHubPageProps
           </div>
         </div>
       </div>
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={enshroudedTools}
+        onNavigate={onNavigate}
+      />
 
       {/* Tools Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

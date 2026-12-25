@@ -25,6 +25,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { TOOLS } from '../data/gamesAndTools';
 import { CrkIcon } from '../components/GameIcons';
 import HubCodesBanner from '../components/HubCodesBanner';
@@ -160,6 +162,48 @@ export default function CrkHubPage({ onNavigate }: CrkHubPageProps) {
         </div>
       </div>
 
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Cookie Run: Kingdom"
+        paragraphs={[
+          'Cookie Run: Kingdom combines five-cookie Kingdom Arena synergy tuning with deep Beascuit and Topping substat math alongside multi-stage kingdom production chains. Reaching key 2-second or 3-second Arena opening skill cycles around Mystic Flour, Golden Cheese, Elder Faerie, or Crème Brûlée requires hitting strict Swift Chocolate Cooldown thresholds (such as 24.1% Cooldown paired with the Squishy Jelly Watch treasure) or stacking Solid Almond Damage Resist and Searing Raspberry ATK substats so Beast, Ancient, and Super Epic cookies survive early enemy burst damage volleys cleanly.',
+          'Outside Arena climbs and Guild Boss battles against Red Velvet Dragon, Living Abyss, or Avatar of Destiny, kingdom builders calculate roughly 12.8 million EXP (around 20,000 Level 4 Star Jellies) to push a main carry from Level 1 to Level 80, balance Sugar Quarry, Smithy, and Bakery production chains for Bear Jelly Train and Tree of Wishes orders, and budget 75,000 Crystals for 250-pull Nether-Gacha or Featured banner hard pity guarantees. These six Cookie Run: Kingdom calculators streamline every Arena team comp, topping substat roll, and production bottleneck.',
+        ]}
+        guideItems={[
+          {
+            goal: 'Build 5-Cookie Arena, Alliance, and Guild Boss teams around Treasure and role synergies:',
+            toolName: 'Cookie Run: Kingdom Team Builder & Meta Comp Simulator',
+            path: '/tools/crk-team-builder',
+          },
+          {
+            goal: 'Hit 24.1% Cooldown starts, Damage Resist benchmarks, and optimal 5-piece Topping set bonuses:',
+            toolName: 'Cookie Run: Kingdom Topping Set & Sub-stat Optimizer',
+            path: '/tools/crk-topping-optimizer',
+          },
+          {
+            goal: 'Balance Smithy, Bakery, and Workshop material timers for Bear Jelly Train and Wish orders:',
+            toolName: 'Cookie Run: Kingdom Production Chain & Trade Planner',
+            path: '/tools/crk-production-chain-planner',
+          },
+          {
+            goal: 'Calculate Star Jellies, Skill Powders, and Magic Candy materials up to Level 80:',
+            toolName: 'Cookie Run: Kingdom Cookie EXP & Skill Upgrade Planner',
+            path: '/tools/crk-upgrade-planner',
+          },
+          {
+            goal: 'Budget Crystals and Special Cookie Cutters toward 250-pull Featured and Nether-Gacha pity:',
+            toolName: 'Cookie Run: Kingdom Gacha Pity & Gem Budget Planner',
+            path: '/tools/crk-pity-planner',
+          },
+          {
+            goal: 'Track Kingdom Arena tally resets, Guild Battle cycles, and Town Square event schedules:',
+            toolName: 'Cookie Run: Kingdom Guild Battle & Event Reset Timers',
+            path: '/tools/crk-event-timers',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
       {/* Filter and Search Bar */}
       <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -219,6 +263,12 @@ export default function CrkHubPage({ onNavigate }: CrkHubPageProps) {
           </div>
         </div>
       </div>
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={crkTools}
+        onNavigate={onNavigate}
+      />
 
       {/* Tools Grid */}
       <div>

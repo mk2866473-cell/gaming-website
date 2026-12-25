@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { TOOLS, ToolItem } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { getGameIcon } from '../components/GameIcons';
@@ -121,6 +123,48 @@ export default function FortniteHubPage({ onNavigate }: FortniteHubPageProps) {
           </div>
         </div>
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Fortnite"
+          paragraphs={[
+            'Fortnite matches and seasonal Battle Pass grinds turn on narrow numeric margins across Battle Royale, Zero Build, Ranked, and Creative. Over a season, players checking whether daily quests, weekly milestones, Story quests, and Creative playtime XP caps will carry them to Level 100 or Level 200 Super Styles need concrete pacing targets measured against the fixed 80,000 XP-per-level curve and the exact days remaining before downtime.',
+            'Inside live matches, consistency begins with mechanical tuning and combat math. Players cross-training from Valorant, CS2, Overwatch 2, or Apex Legends want identical 360-degree turn distances instead of guessing mouse sliders, while fighters choosing between shotguns, SMGs, and assault rifles compare true DPS, headshot multipliers, first-shot bloom reset delays, reload downtime, and time-to-kill rather than inventory rarity colors. Endgame survival depends just as heavily on knowing fatal fall-damage tile heights, building material HP pools, storm tick DPS versus Medkit heal windows, reboot card expiration timers, glider rotation speeds, and Storm Surge damage thresholds before moving across late zones.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Check daily XP targets to finish Level 100 or Level 200 before the season ends:',
+              toolName: 'Fortnite Battle Pass Pacing Calculator',
+              path: '/tools/fortnite-battle-pass-calculator',
+            },
+            {
+              goal: 'Match your exact mouse turn distance from Valorant, CS2, OW2, or Apex:',
+              toolName: 'Fortnite Sensitivity Converter',
+              path: '/tools/fortnite-sensitivity-converter',
+            },
+            {
+              goal: 'Benchmark your DPI and in-game slider against competitive pro eDPI ranges:',
+              toolName: 'Fortnite eDPI & Pro Sensitivity Calculator',
+              path: '/tools/fortnite-edpi-calculator',
+            },
+            {
+              goal: 'Compare weapon DPS, headshot bursts, and time-to-kill across rarities:',
+              toolName: 'Fortnite Weapon DPS & TTK Comparison',
+              path: '/tools/fortnite-weapon-dps-calculator',
+            },
+            {
+              goal: 'Verify exact build tile heights before taking fatal fall damage:',
+              toolName: 'Fortnite Fall Damage & Tile Height Calculator',
+              path: '/tools/fortnite-fall-damage-calculator',
+            },
+            {
+              goal: 'Time Medkit ticks against late-zone storm damage and tanking windows:',
+              toolName: 'Fortnite Storm Phase DPS & Medkit Timer',
+              path: '/tools/fortnite-storm-survival-timer',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Category Filter Pills */}
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
@@ -137,6 +181,12 @@ export default function FortniteHubPage({ onNavigate }: FortniteHubPageProps) {
             </button>
           ))}
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={fortniteTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Fortnite Tools Grid */}
         <div>

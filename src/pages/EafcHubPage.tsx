@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -149,6 +151,48 @@ export default function EafcHubPage({ onNavigate }: EafcHubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="EA FC"
+          paragraphs={[
+            'EA Sports FC Ultimate Team blends squad-building puzzle math, SBC fodder optimization, and Weekend League win planning into every promo cycle. Because EA FC 27 enforces a strict 0–33 team chemistry cap across 11 starting-XI slots with zero stat penalties at 0 chemistry, club managers carefully balance club, nation, and league link thresholds alongside ICON, Hero, Hall of FUT, and manager nationality bonuses to unlock maximum Chemistry Style stat boosts without forcing low-rated starter cards onto the pitch.',
+            'Whenever expensive Squad Building Challenges drop, players test the cheapest combinations of 83–90 OVR fodder cards to clear exact team rating requirements without overpaying coins on the transfer market. Across competitive gameplay, managers compare card PlayStyles+, weak-foot stars, and Hunter or Shadow stat boosts head-to-head, look up 1-to-5-star Skill Move controller inputs, track multi-step Evolution upgrade objectives and attribute caps, and calculate Champions Finals point targets alongside Division Rivals win rates. Store spenders and seasonal grinders also map weekly Season Pass XP milestones and compare FC Points pack costs across every store tier.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Test starting-XI club, nation, league, ICON, Hero, and manager links up to 33/33:',
+              toolName: 'EA FC Chemistry Calculator',
+              path: '/tools/eafc-chemistry-calculator',
+            },
+            {
+              goal: 'Find the optimal Chemistry Style boost for pace, shooting, defending, or dribbling:',
+              toolName: 'EA FC Chemistry Style Picker',
+              path: '/tools/eafc-chemistry-style-picker',
+            },
+            {
+              goal: 'Solve the cheapest fodder OVR combinations to pass exact SBC squad rating checks:',
+              toolName: 'EA FC SBC Squad Rating Calculator',
+              path: '/tools/eafc-sbc-squad-rating-calculator',
+            },
+            {
+              goal: 'Track Champions Finals wins, points rewards, and Division Rivals qualification pace:',
+              toolName: 'EA FC Champions Planner',
+              path: '/tools/eafc-champions-planner',
+            },
+            {
+              goal: 'Compare two Ultimate Team cards side-by-side with Chemistry Style boosts applied:',
+              toolName: 'EA FC Player Comparison',
+              path: '/tools/eafc-player-comparison',
+            },
+            {
+              goal: 'Plan Evolution upgrade chains, FC Points pack spend, and Season Pass XP targets:',
+              toolName: 'EA FC Evolution Tracker',
+              path: '/tools/eafc-evolution-tracker',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -169,6 +213,12 @@ export default function EafcHubPage({ onNavigate }: EafcHubPageProps) {
             {eafcTools.length === 1 ? 'tool' : 'tools'} (13 free tools)
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={eafcTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

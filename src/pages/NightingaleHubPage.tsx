@@ -21,6 +21,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { TOOLS } from '../data/gamesAndTools';
 import { NightingaleIcon } from '../components/GameIcons';
 
@@ -162,6 +164,49 @@ export default function NightingaleHubPage({ onNavigate }: NightingaleHubPagePro
           </div>
         </div>
       </div>
+
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Nightingale"
+        paragraphs={[
+          'Nightingale blends Victorian gaslamp survival with modular Realm Card portal crafting, Realmic Transmuter weather modifiers, and stat-driven Material Heritage smithing across the Fae Realms. Every portal expedition pairs a Biome Card (Forest, Swamp, or Desert) with a Major Card like Abeyance, Antiquarian, Provisioner, Hunt, or Ascended Vaults to set enemy power scaling, Fabled boss spawns, and unlockable crafting schematics. Players also time Minor Realm Cards at Transmuters to stack +50% to +100% ore yields, lower sprint stamina drain, or reshape gravity while harvesting high-tier realm nodes.',
+          'Equipment progression revolves around raising average Gear Score across all 9 equipped gear slots—including Coat, Hat, Boots, Cape, Mainhand, Offhand, and Charm—through workbench upgrades and Infusion slots so Realmwalkers clear higher Ascended tier gates cleanly. At crafting benches, Material Heritage determines item power: selecting Sun Giant Ingots for +25% Critical Damage, Titan Ingots for raw Physical Damage, or Carnute Hide for specialized armor stats outperforms generic metals, while Essence Trader route planning ensures enough Tier 1 to Tier 3 Essence dust for every blueprint.',
+        ]}
+        guideItems={[
+          {
+            goal: 'Combine Biome and Major Realm Cards to unlock target difficulty tiers and portal modifiers:',
+            toolName: 'Realm Card Crafting Matrix',
+            path: '/tools/nightingale-realm-card-crafting-matrix',
+          },
+          {
+            goal: 'Simulate Minor Realm Card harvest buffs, weather shifts, and Realmic Transmuter trade-offs:',
+            toolName: 'Minor Card Modifier Simulator',
+            path: '/tools/nightingale-minor-card-modifier-simulator',
+          },
+          {
+            goal: 'Calculate your 9-slot average Gear Score, workbench upgrade tiers, and Infusion boosts:',
+            toolName: 'Gear Score Tier & Leveling Calculator',
+            path: '/tools/nightingale-gear-score-tier-calculator',
+          },
+          {
+            goal: 'Compare Sun Giant, Titan, Automaton, and Hide Material Heritage bonuses before crafting gear:',
+            toolName: 'Resource Inherent Stats Optimizer',
+            path: '/tools/nightingale-resource-stats-optimizer',
+          },
+          {
+            goal: 'Look up Realm Trader inventories and budget T1–T3 Essence currency for schematics:',
+            toolName: 'Essence Trader Inventory & Currency Planner',
+            path: '/tools/nightingale-essence-trader-planner',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={nightingaleTools}
+        onNavigate={onNavigate}
+      />
 
       {/* Tools Grid */}
       <div className="space-y-4">

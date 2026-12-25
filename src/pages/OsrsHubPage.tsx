@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -144,6 +146,48 @@ export default function OsrsHubPage({ onNavigate }: OsrsHubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Old School RuneScape"
+          paragraphs={[
+            "Old School RuneScape runs on exact 0.6-second server game ticks, an exponential 1–99 skill XP curve (where Level 92's 6,517,253 XP marks the true halfway point to Level 99's 13,034,431 XP), and deterministic combat and drop probability math. Because training a skill to 99 or 200M XP can take tens or hundreds of hours, players plan action counts, resource batches, and hourly XP rates upfront across Herblore potions, Construction oak or mahogany builds, Runecrafting altars, Wintertodt firemaking crates, Prayer bone offerings, and timed Farming or Birdhouse runs.",
+            "In PvM and bossing, gear upgrades turn on exact effective-level max-hit rolls and attack-tick DPS rather than raw Attack bonuses alone. Comparing two weapon setups across Melee, Ranged, and Magic against a boss's actual Defence and style resistances reveals true time-to-kill gains before buying expensive gear on the Grand Exchange—where every sale above 50 gp also incurs the 2% GE tax (capped at 5,000,000 gp). Players hunting Slayer points, Quest Cape skill prerequisites, Raids purple chances, or pet drops use binomial probability (1 − (1 − p)^N) to set realistic killcount expectations.",
+          ]}
+          guideItems={[
+            {
+              goal: 'Calculate exact actions and hours needed to reach Level 99 or target XP across 23 skills:',
+              toolName: 'OSRS Skill XP Calculator',
+              path: '/tools/osrs-skill-xp-calculator',
+            },
+            {
+              goal: 'Model accurate Melee, Ranged, or Magic DPS and TTK against boss Defence stats:',
+              toolName: 'OSRS DPS Calculator',
+              path: '/tools/osrs-dps-calculator',
+            },
+            {
+              goal: 'Compare two gear loadouts head-to-head for real DPS and kill-time upgrades:',
+              toolName: 'OSRS DPS Comparison Tool',
+              path: '/tools/osrs-dps-comparison',
+            },
+            {
+              goal: 'Check cumulative drop odds and dry-streak probabilities for any boss rate:',
+              toolName: 'OSRS Drop Rate Calculator',
+              path: '/tools/osrs-drop-rate-calculator',
+            },
+            {
+              goal: 'Audit all skill levels and prerequisite chains needed for any Quest Cape goal:',
+              toolName: 'OSRS Quest Requirements Checker',
+              path: '/tools/osrs-quest-requirements-checker',
+            },
+            {
+              goal: 'Calculate net gold after the 2% Grand Exchange tax and 5M gp sale cap:',
+              toolName: 'OSRS Grand Exchange Tax Calculator',
+              path: '/tools/osrs-ge-tax-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -164,6 +208,12 @@ export default function OsrsHubPage({ onNavigate }: OsrsHubPageProps) {
             {osrsTools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={osrsTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic OSRS Tools Grid */}
         <div className="space-y-4">

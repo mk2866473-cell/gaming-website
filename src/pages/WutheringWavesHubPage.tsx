@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -146,6 +148,48 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Wuthering Waves"
+          paragraphs={[
+            'Wuthering Waves challenges Rovers to optimize fast Concerto team rotations, five-substat Echo tuning rolls, and tightly budgeted Astrite Convene pulls across Tower of Adversity and Whimpering Wastes resets. Because endgame builds standardize around a 12-Cost 4-3-3-1-1 Echo setup (pairing one 4-Cost Overlord Crit piece with two 3-Cost Elemental DMG Echoes and two 1-Cost ATK% pieces) to unlock full 5-piece Sonata Effects, players carefully score Crit Rate, Crit DMG, Energy Regen, and Skill Bonus substats before spending scarce Sealed Tubes and Advanced Tuners on uncertain Echoes.',
+            'On the Convene side, Wuthering Waves stands out with a 100% guaranteed Weapon Event banner at 80 hard pity with zero 50/50 loss, plus up to two Afterglow Coral Sequence Waveband purchases (270 Corals each) in the exchange store. Players calculate exact Astrite incomes toward S0R1 or S2 DPS breakpoints, weigh Outro Deepen multiplicative buffs across three-character teams, and stop support Resonators at Level 80 with Forte Level 8 to conserve millions of Shell Credits and thousands of daily Waveplates for main carries across patches.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Score Echo substat rolls and track God-Roll Crit Value efficiency before tuning:',
+              toolName: 'Echo Tuning Sub-Stat Evaluator',
+              path: '/tools/wuwa-echo-tuning-evaluator',
+            },
+            {
+              goal: 'Plan Astrite savings, 80-pull weapon guarantees, and featured Resonator Convene pity:',
+              toolName: 'Pity Pull & Astrite Farming Planner',
+              path: '/tools/wuwa-pity-pull-planner',
+            },
+            {
+              goal: 'Calculate S0 through S6 Sequence Waveband damage spikes and Afterglow Coral value:',
+              toolName: 'Resonance Chain (Dupe) Damage Multiplier',
+              path: '/tools/wuwa-resonance-chain-calculator',
+            },
+            {
+              goal: 'Compare full Resonator skill, Liberation, and Outro Deepen damage across team rotations:',
+              toolName: 'Wuthering Waves Damage Calculator',
+              path: '/tools/wuwa-damage-calculator',
+            },
+            {
+              goal: 'Budget Shell Credits, Forgery Domains, and Waveplates up to Level 80 or Level 90:',
+              toolName: 'Character Ascension Material Calculator',
+              path: '/tools/wuwa-ascension-material-calculator',
+            },
+            {
+              goal: 'Build three-Resonator Concerto rotations and activate synergistic 5-piece Sonata Effects:',
+              toolName: 'Team Rotation & Sonata Effect Synergy Builder',
+              path: '/tools/wuwa-sonata-synergy-builder',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Category Filter Section */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -184,6 +228,12 @@ export default function WutheringWavesHubPage({ onNavigate }: WutheringWavesHubP
             ))}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={wuwaTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Tools Grid */}
         <div className="space-y-4">

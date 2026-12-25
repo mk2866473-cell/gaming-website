@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { TOOLS, ToolItem } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { getGameIcon } from '../components/GameIcons';
@@ -128,6 +130,48 @@ export default function RobloxHubPage({ onNavigate }: RobloxHubPageProps) {
           </div>
         </div>
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Roblox"
+          paragraphs={[
+            'Roblox combines two distinct math ecosystems on a single platform: creator and marketplace economics governed by fixed platform fees, and progression-heavy experience economies led by Blox Fruits and Pet Simulator. Developers pricing gamepasses, classic clothing, UGC accessories, or studio team splits must account for the standard 30% Marketplace fee deducted from every Robux sale, as well as strict Developer Exchange (DevEx) minimums and cashout rates ($0.0038 per earned Robux) before promising group payouts or forecasting real-world revenue.',
+            'On the player side, Blox Fruits progression and trading turn on exact XP thresholds up to level 2600, optimal stat allocation across Melee, Defense, Sword, Gun, and Blox Fruit points, Beli trade fairness under the 40% value-difference cap, and lengthy Fragment grinds for raids, fruit awakenings, Fighting Styles, and Race V4 trials. These utilities also help players test Limited item resale splits, convert studio Stud distances into real meters, check Pet Simulator fusion odds, calculate Premium engagement payouts, and validate offers before spending Robux or accepting an in-game swap.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Calculate net Robux kept after the 30% Marketplace deduction:',
+              toolName: 'Robux Tax Calculator',
+              path: '/tools/robux-tax-calculator',
+            },
+            {
+              goal: 'Convert earned Robux into estimated USD payouts at the DevEx rate:',
+              toolName: 'Roblox DevEx Calculator',
+              path: '/tools/roblox-devex-calculator',
+            },
+            {
+              goal: 'Check whether a fruit swap passes the 40% Beli rule and favors your inventory:',
+              toolName: 'Blox Fruits Trading Calculator',
+              path: '/tools/blox-fruits-trading-calculator',
+            },
+            {
+              goal: 'Balance stat points across Melee, Defense, and Fruit or Sword builds:',
+              toolName: 'Blox Fruits Stat Calculator',
+              path: '/tools/blox-fruits-stat-calculator',
+            },
+            {
+              goal: 'Estimate quest runs and grind time required for your next level cap:',
+              toolName: 'Blox Fruits Level & XP Calculator',
+              path: '/tools/blox-fruits-xp-calculator',
+            },
+            {
+              goal: 'Split studio group percentages and gamepass payouts cleanly:',
+              toolName: 'Roblox Group Payout Calculator',
+              path: '/tools/roblox-group-payout-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Category Filter Pills */}
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
@@ -144,6 +188,12 @@ export default function RobloxHubPage({ onNavigate }: RobloxHubPageProps) {
             </button>
           ))}
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={robloxTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Roblox Tools Grid */}
         <div>

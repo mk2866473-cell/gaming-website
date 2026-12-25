@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -149,6 +151,48 @@ export default function CodHubPage({ onNavigate }: CodHubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Call of Duty"
+          paragraphs={[
+            'Call of Duty titles—spanning Black Ops 7, Modern Warfare 4, Multiplayer, Zombies, and Warzone—share an underlying 0.0066° mouse yaw scale and fast-paced weapon TTK thresholds that reward dialing in settings before dropping into a lobby. Players switching from Valorant, CS2, or Apex Legends convert hipfire sensitivity to preserve identical cm/360 muscle memory, match relative ADS zoom scaling across optics using Monitor Distance Coefficient math, verify mouse eDPI, and run iterative PSA Sensitivity Finder brackets when changing mousepads or upgrading from 800 to 1600 DPI.',
+            'In Multiplayer and Warzone gunfights, comparing raw damage per shot, fire rate, headshot multipliers, and up to three armor plates reveals real shots-to-kill and millisecond TTK differences across distance drop-offs, while FOV sliders alter perceived visual recoil and peripheral awareness. Outside combat, seasonal grinders track XP and Prestige leveling paces with Double XP tokens, Battle Pass token completion timelines, Win Rate and K/D targets, and the cheapest CoD Points (CP) bundle mixes for store blueprints. Zombies players also plan Pack-a-Punch weapon tiers, Perk-a-Cola cost scaling, and Aetherium Essence or Salvage budgets before pushing high-round extractions.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Match your cm/360 mouse turn distance from Valorant, CS2, or Apex Legends:',
+              toolName: 'Call of Duty Sensitivity Converter',
+              path: '/tools/cod-sensitivity-converter',
+            },
+            {
+              goal: 'Dial in scoped zoom sensitivity multipliers using Monitor Distance Coefficient:',
+              toolName: 'Call of Duty ADS Sensitivity Calculator',
+              path: '/tools/cod-ads-sensitivity-calculator',
+            },
+            {
+              goal: 'Compare weapon shots-to-kill and millisecond TTK against Warzone armor plates:',
+              toolName: 'Call of Duty TTK & Shots-to-Kill Calculator',
+              path: '/tools/cod-ttk-calculator',
+            },
+            {
+              goal: 'Plan Double XP usage and match volume to hit Prestige Master goals:',
+              toolName: 'Call of Duty XP & Prestige Planner',
+              path: '/tools/cod-xp-prestige-planner',
+            },
+            {
+              goal: 'Total Pack-a-Punch, Perk-a-Cola, and Armor Wall costs for Zombies runs:',
+              toolName: 'Call of Duty Zombies Upgrade Cost Planner',
+              path: '/tools/cod-zombies-upgrade-planner',
+            },
+            {
+              goal: 'Find the lowest-cost CoD Points (CP) bundle combination for shop skins:',
+              toolName: 'Call of Duty Points (CP) Calculator',
+              path: '/tools/cod-points-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -169,6 +213,12 @@ export default function CodHubPage({ onNavigate }: CodHubPageProps) {
             {codTools.length === 1 ? 'tool' : 'tools'} (15 free tools)
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={codTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

@@ -17,6 +17,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import { getGameIcon } from '../components/GameIcons';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 
 interface HelldiversHubPageProps {
   onNavigate: (path: string) => void;
@@ -169,6 +171,58 @@ export default function HelldiversHubPage({ onNavigate }: HelldiversHubPageProps
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Hub Intro & Tool Selection Guide */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        <HubIntroAndGuide
+          gameName="Helldivers 2"
+          paragraphs={[
+            'Helldivers 2 pits four-player squads against escalating Terminid swarms, Automaton armor columns, and Illuminate threats where Armor Penetration (AP) rules dictate every loadout choice. Because enemy limbs and chassis carry armor ratings from 1 to 6—dealing 0% ricochet damage if weapon AP falls short, 50% white-hitmarker damage when matched, and 100% full red-hitmarker damage when exceeding target armor—divers carefully match primary weapons, support stratagems, and weakspot aim against Chargers, Bile Titans, Hulks, and Factory Striders while managing horizontal recoil patterns and Light, Medium, or Heavy armor passives.',
+            'Between galactic campaigns, Helldivers optimize logistics around strict resource inventory caps of 250 Warbond Medals, 50,000 Requisition Slips, and tiered Common, Rare, and Super Uranium Samples needed for Super Destroyer Ship Module upgrades. Free-to-play divers also map Trivial difficulty Point-of-Interest loops to farm Super Credits toward new Warbonds without spending real money, time Stratagem call-in cooldowns around mission modifiers, and track hourly enemy decay rates during live Major Order planet liberations so completed three-mission squad operations deliver maximum galactic war liberation impact across active frontlines.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Check enemy armor ratings, weakspot multipliers, and weapon Armor Penetration matchups:',
+              toolName: 'Helldivers 2 Enemy Weakness & Counter Matrix Calculator',
+              path: '/tools/helldivers-2-enemy-weakness-calculator',
+            },
+            {
+              goal: 'Calculate exact shots-to-kill and TTK breakpoints against Terminid and Automaton targets:',
+              toolName: 'Helldivers 2 Time to Kill (TTK) Calculator',
+              path: '/tools/helldivers-2-ttk-calculator',
+            },
+            {
+              goal: 'Compare armor ratings, speed, stamina regen, and passives like Democracy Protects:',
+              toolName: 'Helldivers 2 Armor Comparison & Passive Tier List Tool',
+              path: '/tools/helldivers-2-armor-tier-list',
+            },
+            {
+              goal: 'Plan Common, Rare, and Super Sample farming runs for your next Ship Module upgrades:',
+              toolName: 'Helldivers 2 Sample Calculator & Farm Optimizer',
+              path: '/tools/helldivers-2-sample-calculator',
+            },
+            {
+              goal: 'Estimate Super Credits per hour across Difficulty 1 POI routes for Warbond unlocks:',
+              toolName: 'Helldivers 2 Super Credits Farm Calculator & Optimizer',
+              path: '/tools/helldivers-2-super-credits-calculator',
+            },
+            {
+              goal: 'Inspect bullet spread, kick patterns, and recoil compensation across primary weapons:',
+              toolName: 'Helldivers 2 Recoil Pattern Visualizer & Control Guide',
+              path: '/tools/helldivers-2-recoil-visualizer',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+      </div>
+
+      {/* Popular Tools Section */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        <PopularToolsSection
+          tools={helldiversTools}
+          onNavigate={onNavigate}
+        />
       </div>
 
       {/* Main 2-Column Content Layout */}

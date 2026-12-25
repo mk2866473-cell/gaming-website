@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -145,6 +147,48 @@ export default function ValorantHubPage({ onNavigate }: ValorantHubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Valorant"
+          paragraphs={[
+            "Valorant rewards tactical precision in three interlocking areas: mouse-to-screen consistency, round-by-round credit economy, and weapon damage breakpoints against armor tiers. Aim-conscious players moving from CS2, Apex Legends, or Overwatch 2 convert sensitivity using Valorant's exact 0.07° yaw constant so 360-degree turn distances stay identical, while benchmarking pro-range eDPI and tuning custom crosshair import codes across Primary, ADS, and Sniper profiles before queuing into ranked lobbies.",
+            'During a 24-round competitive match, teams constantly calculate full-buy, force-buy, and eco-round credit floors (1,900–3,400 loss streaks), track 7-to-9-point Agent Ultimate economies, and judge live 45-second Spike plant timers against 7-second full defuses or 3.5-second half-defuse checkpoints. Weapon duels also hinge on exact shield absorption math across Light Armor, Heavy Armor, and Regen Shield rules at close, medium, and long range. Outside live queues, players map Ranked Rating (RR) climbs toward Radiant, calculate 5,000-AP Account Level milestones for Level 20 Competitive eligibility, budget Kingdom Credits and Radianite Points, and solve the cheapest US USD or EUR Valorant Points (VP) pack combinations—especially when discounting up to six personal Night Market skin offers.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Price skin bundles and Night Market discounts in USD or EUR with minimal leftover VP:',
+              toolName: 'Valorant VP to USD Converter',
+              path: '/tools/valorant-vp-to-usd-converter',
+            },
+            {
+              goal: 'Convert sensitivity cleanly between Valorant, CS2, Overwatch 2, and Apex:',
+              toolName: 'Valorant Sensitivity Converter',
+              path: '/tools/valorant-sensitivity-converter',
+            },
+            {
+              goal: 'Design custom reticles on a live canvas and export official P/A/S import codes:',
+              toolName: 'Valorant Crosshair Builder & Code Generator',
+              path: '/tools/valorant-crosshair-builder',
+            },
+            {
+              goal: 'Simulate 5-player team credits, loss bonuses, and full-buy thresholds:',
+              toolName: 'Valorant Economy & Buy Planner',
+              path: '/tools/valorant-economy-planner',
+            },
+            {
+              goal: 'Check weapon shots-to-kill and damage absorption across Light, Heavy, and Regen shields:',
+              toolName: 'Valorant Damage & Shield Calculator',
+              path: '/tools/valorant-damage-calculator',
+            },
+            {
+              goal: 'Project Ranked Rating (RR) gains and matches needed for your next rank tier:',
+              toolName: 'Valorant RR Calculator',
+              path: '/tools/valorant-rr-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -165,6 +209,12 @@ export default function ValorantHubPage({ onNavigate }: ValorantHubPageProps) {
             {valorantTools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={valorantTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

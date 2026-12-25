@@ -9,6 +9,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { COIN_MASTER_TOOLS } from '../data/coinMasterData';
 import { CmIcon } from '../components/GameIcons';
 import HubCodesBanner from '../components/HubCodesBanner';
@@ -86,6 +88,49 @@ export default function CoinMasterHubPage({ onNavigate }: CoinMasterHubPageProps
           </div>
         </div>
       </div>
+
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Coin Master"
+        paragraphs={[
+          'Coin Master progression hinges on timing Village builds, Pet feeds, and stacked Coin savings around rotating multiplier events rather than spending coins immediately after every spin session. Because building costs scale exponentially across 5 buildings and 5 star tiers per village—while leaving unbuilt coins exposed risks massive Foxy-boosted Raids—savvy players hoard coins safely until a 20% Village Master discount drops, completing entire villages in one burst and banking daily Moon Active free spin links (worth 25 to 50 spins before 48-hour expiry) toward Attack Madness or Raid Madness milestones.',
+          'Pet selection and card album chasing matter just as much at higher villages. Activating Foxy during high-bet Raid streaks unlocks the 4th dig spot for up to 108% bonus payout, whereas swapping to Tiger maximizes shield-piercing Attack loot and Rhino blocks incoming village hits. Meanwhile, checking Rare Gold and Viking chest card odds lets players target missing Boom Village or Candy Land album stickers during Set Blast and Golden Card Trade windows instead of burning billions of coins blindly.',
+        ]}
+        guideItems={[
+          {
+            goal: 'Calculate exact 5-building village completion costs with 20% Village Master discounts:',
+            toolName: 'Village Cost Calculator',
+            path: '/tools/cm-village-calculator',
+          },
+          {
+            goal: 'Claim verified daily Moon Active social free spin links and track rewards before expiry:',
+            toolName: 'Free Spin Links & Daily Rewards',
+            path: '/tools/cm-free-spin-links',
+          },
+          {
+            goal: 'Track missing album sets, rare Gold card drops, and optimal chest tiers:',
+            toolName: 'Card Set Tracker & Missing Cards',
+            path: '/tools/cm-card-tracker',
+          },
+          {
+            goal: 'Synchronize Raid Madness, Attack Madness, Set Blast, and Village Master event schedules:',
+            toolName: 'Event Timer & Strategy Planner',
+            path: '/tools/cm-event-planner',
+          },
+          {
+            goal: 'Manage 4-hour Foxy, Tiger, and Rhino feeding windows plus Pet XP food reserves:',
+            toolName: 'Pet Food Timer & Cooldown Tracker',
+            path: '/tools/cm-pet-timer',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={COIN_MASTER_TOOLS}
+        onNavigate={onNavigate}
+      />
 
       {/* Search & Tool Directory */}
       <div className="space-y-4">

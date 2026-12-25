@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import SEOHead from '../components/SEOHead';
 import { PalSphereIcon } from '../components/GameIcons';
 import AdLayout from '../components/ads/AdLayout';
@@ -126,6 +128,48 @@ export default function PalworldHubPage({ onNavigate }: PalworldHubPageProps) {
           </div>
         </div>
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Palworld"
+          paragraphs={[
+            'Palworld mid- and late-game optimization revolves around breeding trees, genetic IV talent rolls, and automated base output rather than random wild captures alone. Each Pal species carries a hidden CombiRank integer, and pairing two parents averages their CombiRanks to pick the closest child species—allowing breeders to chain early-game catches into Anubis, Lyleen, or Shadowbeak through predictable multi-step routes. At the same time, locking in four ideal Passive Skills like Legend, Musclehead, Ferocious, or Artisan while preserving high 0–30% Individual Values requires pairing clean parent trait pools so random mutations do not dilute hatch odds.',
+            'Outside the Breeding Farm, smooth base production depends on Work Suitability ranks (upgraded to Rank 5 through 4-star Pal Condensation), work-speed stacking, Egg Incubation temperature modifiers, ranch drop yields, and Sanity (SAN) versus nutrition consumption across mining, kindling, and handiwork crews. Testing exact breeding pairs, sphere capture odds with Lifmunk Effigy bonuses, active skill damage multipliers, technology point budgets, and Pal Soul upgrade costs before baking cakes eliminates wasted materials.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Check the exact child Pal produced by pairing any two parents via CombiRank:',
+              toolName: 'Palworld Breeding Calculator',
+              path: '/tools/palworld-breeding-calculator',
+            },
+            {
+              goal: 'Work backward from a target Pal to find all valid parent combinations:',
+              toolName: 'Palworld Reverse Breeding Calculator',
+              path: '/tools/palworld-reverse-breeding-calculator',
+            },
+            {
+              goal: 'Appraise HP, Attack, and Defense Individual Values (IVs) before spending Pal Souls:',
+              toolName: 'Palworld IV & Genetic Talent Calculator',
+              path: '/tools/palworld-iv-calculator',
+            },
+            {
+              goal: 'Calculate total Pals needed for 1-star through 4-star Rank 5 Work Suitability:',
+              toolName: 'Palworld Condensation & Star Rank Calculator',
+              path: '/tools/palworld-condensation-calculator',
+            },
+            {
+              goal: 'Model capture probability by sphere tier, target HP, Lifmunk Effigy rank, and status:',
+              toolName: 'Palworld Capture Chance & Sphere Calculator',
+              path: '/tools/palworld-capture-calculator',
+            },
+            {
+              goal: 'Compare 2+2 versus 4+0 trait inheritance odds when breeding 4-passive Pals:',
+              toolName: 'Palworld Passive Inheritance Odds Calculator',
+              path: '/tools/palworld-passive-inheritance-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Filter Bar */}
         <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
           <div className="relative flex-1 max-w-lg">
@@ -161,6 +205,12 @@ export default function PalworldHubPage({ onNavigate }: PalworldHubPageProps) {
             ))}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={palworldTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Tools Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -120,6 +122,48 @@ export default function HsrHubPage({ onNavigate }: HsrHubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Honkai: Star Rail"
+          paragraphs={[
+            'Honkai: Star Rail blends turn-based Action Value speed tuning, critical-hit damage scaling, and tightly budgeted Stellar Jade Warp planning across Memory of Chaos, Pure Fiction, and Apocalyptic Shadow cycles. Because every Star Rail Special Pass costs 160 Stellar Jade, Trailblazers track separate pity counters across Character Event Warps (0.6% base rate, soft pity at warp 74, hard pity at 90 with a 50/50 split) and Light Cone Event Warps (0.8% base, soft pity at 66, hard pity at 80 with 75/25 featured odds) to secure must-have E0S1 carries.',
+            'Once new characters join your roster, endgame optimization shifts rapidly toward Action Value (AV) turn order and Relic substat efficiency. Players tune Speed boots and Harmony buffs to cross key 134, 143, or 160 Speed breakpoints—squeezing extra turns inside zero-cycle or low-cycle clears—while scoring Head, Hands, Body, Feet, Planar Sphere, and Link Rope pieces by weighted Crit Rate, Crit DMG, ATK%, or Break Effect rolls and comparing Light Cone, Trace, and team buff damage multipliers before entering Forgotten Hall endgame stages each patch.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Check exact probability of pulling a featured 5-star character or Light Cone with saved warps:',
+              toolName: 'Honkai: Star Rail Pity & Warp Calculator',
+              path: '/tools/honkai-star-rail-pity-calculator',
+            },
+            {
+              goal: 'Test real 50/50 and 75/25 banner outcomes risk-free with interactive 10-pull simulations:',
+              toolName: 'Honkai: Star Rail Warp Simulator',
+              path: '/tools/honkai-star-rail-warp-simulator',
+            },
+            {
+              goal: 'Project total Stellar Jade income from dailies, Express Pass, Nameless Honor, and endgame modes:',
+              toolName: 'Honkai: Star Rail Stellar Jade Planner',
+              path: '/tools/honkai-star-rail-stellar-jade-planner',
+            },
+            {
+              goal: 'Calculate Action Value turn order and hit 134 or 160 Speed cycle breakpoints:',
+              toolName: 'Honkai: Star Rail Speed & Action Value Calculator',
+              path: '/tools/honkai-star-rail-speed-calculator',
+            },
+            {
+              goal: 'Evaluate Relic and Planar Ornament substat roll quality across DPS and support builds:',
+              toolName: 'Honkai: Star Rail Relic Scorer',
+              path: '/tools/honkai-star-rail-relic-scorer',
+            },
+            {
+              goal: 'Compare skill, Ultimate, Follow-Up, and Break damage totals across team compositions:',
+              toolName: 'Honkai: Star Rail Damage Calculator',
+              path: '/tools/honkai-star-rail-damage-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -140,6 +184,12 @@ export default function HsrHubPage({ onNavigate }: HsrHubPageProps) {
             {hsrTools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={hsrTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Honkai: Star Rail Tools Grid */}
         <div className="space-y-4">

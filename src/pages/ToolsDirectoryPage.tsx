@@ -4,12 +4,13 @@
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { Search, ArrowUpDown } from 'lucide-react';
+import { Search, ArrowRight } from 'lucide-react';
 import { TOOLS, GAMES, CATEGORIES, ToolItem, getGameById, getGamePath } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
 import BrandLogo from '../components/BrandLogo';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
+import { getGameIcon } from '../components/GameIcons';
 
 interface ToolsDirectoryPageProps {
   onNavigate: (path: string) => void;
@@ -80,6 +81,48 @@ export default function ToolsDirectoryPage({ onNavigate }: ToolsDirectoryPagePro
       return a.name.localeCompare(b.name);
     });
   }, [searchQuery, selectedGame, selectedCategory, sortBy]);
+
+  const groupedTools = useMemo(() => {
+    const groups = new Map<string, ToolItem[]>();
+    for (const tool of filteredTools) {
+      const list = groups.get(tool.gameId);
+      if (list) list.push(tool);
+      else groups.set(tool.gameId, [tool]);
+    }
+
+    const gameIndexMap = new Map<string, number>();
+    GAMES.forEach((g, idx) => gameIndexMap.set(g.id, idx));
+
+    const nonGameTitles: Record<string, string> = {
+      'pc-tools': 'PC & Hardware Tools',
+      'device-testers': 'Device & Input Testers',
+      'creator-tools': 'Creator & Craft Tools',
+    };
+
+    const entries = Array.from(groups.entries()).map(([gameId, tools]) => {
+      const game = getGameById(gameId);
+      const title = game?.name || nonGameTitles[gameId] || gameId;
+      const hubPath = getGamePath(gameId);
+      const sortedTools = [...tools].sort((a, b) => a.name.localeCompare(b.name));
+      return {
+        gameId,
+        title,
+        hubPath,
+        tools: sortedTools,
+        order: gameIndexMap.has(gameId) ? gameIndexMap.get(gameId)! : GAMES.length + 100,
+      };
+    });
+
+    entries.sort((a, b) => {
+      if (sortBy === 'name') {
+        return a.title.localeCompare(b.title);
+      }
+      if (a.order !== b.order) return a.order - b.order;
+      return a.title.localeCompare(b.title);
+    });
+
+    return entries;
+  }, [filteredTools, sortBy]);
 
   const breadcrumbs = [
     { name: 'All Tools', path: '/tools' }
@@ -202,16 +245,61 @@ export default function ToolsDirectoryPage({ onNavigate }: ToolsDirectoryPagePro
           </div>
         </div>
 
-        {/* Tools Results Grid */}
-        {filteredTools.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredTools.map((tool) => (
-              <ToolCard
-                key={tool.id}
-                tool={tool}
-                onSelectTool={(slug) => onNavigate(`/tools/${slug}`)}
-                onNavigateToGame={(gameSlug) => onNavigate(getGamePath(gameSlug))}
-              />
+        {/* Tools Results Grouped by Game */}
+        {groupedTools.length > 0 ? (
+          <div className="space-y-10">
+            {groupedTools.map((group) => (
+              <section key={group.gameId} className="space-y-4">
+                <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-[var(--border)]">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                      {getGameIcon(group.gameId, 'w-4 h-4')}
+                    </div>
+                    <h2 className="text-lg sm:text-xl font-bold text-[var(--text)] tracking-tight truncate">
+                      <a
+                        href={group.hubPath}
+                        onClick={(e) => {
+                          if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                            e.preventDefault();
+                            onNavigate(group.hubPath);
+                          }
+                        }}
+                        className="hover:text-[var(--primary-light)] transition-colors no-underline inline-flex items-center gap-2"
+                      >
+                        <span>{group.title}</span>
+                        <span className="text-xs font-mono font-normal text-[var(--muted)]">
+                          ({group.tools.length})
+                        </span>
+                      </a>
+                    </h2>
+                  </div>
+
+                  <a
+                    href={group.hubPath}
+                    onClick={(e) => {
+                      if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                        e.preventDefault();
+                        onNavigate(group.hubPath);
+                      }
+                    }}
+                    className="text-xs font-semibold text-[var(--primary-light)] hover:text-[var(--accent)] transition-colors inline-flex items-center gap-1 shrink-0 no-underline"
+                  >
+                    <span>View Hub</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {group.tools.map((tool) => (
+                    <ToolCard
+                      key={tool.id}
+                      tool={tool}
+                      onSelectTool={(slug) => onNavigate(`/tools/${slug}`)}
+                      onNavigateToGame={(gameSlug) => onNavigate(getGamePath(gameSlug))}
+                    />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         ) : (

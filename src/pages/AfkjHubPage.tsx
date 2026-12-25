@@ -26,6 +26,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { TOOLS } from '../data/gamesAndTools';
 import { AfkjIcon } from '../components/GameIcons';
 import HubCodesBanner from '../components/HubCodesBanner';
@@ -161,6 +163,48 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
         </div>
       </div>
 
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="AFK Journey"
+        paragraphs={[
+          'AFK Journey rewards tactical account planning across Dream Realm daily boss brackets, Hero Essence dust walls, and Mythic+ EX Weapon ascension breakpoints from Starter Story into Song of Strife seasons. Because raising an S-Level carry like Odie, Marilee, Eironn, or Thoran all the way to Supreme+ requires exactly 8 duplicate copies plus 350 Faction Acorns—while A-Level favorites need 64 copies and 200 Acorns—players carefully configure 40-pull All-Hero and Rate-Up Wishlists so every single Invite Letter advances their core boss and Arena teams.',
+          'Before challenging Skyclops, Snow Stomper, or Necrodrakon in daily Dream Realm runs, strategists test 5v5 hexagonal grid placement to squeeze out +10% to +22% Faction Synergy HP and ATK bonuses while weaving Celestial and Hypogean wildcards into strong dual-faction team lineups. Progression planners also forecast daily AFK Stage Hero Essence income walls (at key level caps like 161, 181, and 201), budget scarce Diamonds for Stargaze Station and Guild Store hero copies, and track seasonal Resonance Synergy upgrades so free-to-play players climb District leaderboards smoothly without ever stalling out.',
+        ]}
+        guideItems={[
+          {
+            goal: 'Draft Mythic+ (+10 EX) boss compositions for Skyclops, Necrodrakon, and Dream Realm brackets:',
+            toolName: 'AFK Journey Dream Realm & Daily Boss Team Planner',
+            path: '/tools/afkj-daily-boss-planner',
+          },
+          {
+            goal: 'Calculate exact hero duplicate sigils and 200 or 350 Faction Acorns to reach Supreme+:',
+            toolName: 'AFK Journey Hero Ascension & Acorn Calculator',
+            path: '/tools/afkj-ascension-planner',
+          },
+          {
+            goal: 'Project AFK Stage Hero Essence dust income and break through Resonance level walls:',
+            toolName: 'AFK Journey Hero Essence (Dust) & Leveling Planner',
+            path: '/tools/afkj-resource-planner',
+          },
+          {
+            goal: 'Plan Invite Letters, 40-pull hard pity cycles, and optimal All-Hero banner Wishlists:',
+            toolName: 'AFK Journey Starlight & Wishlist Gacha Summon Planner',
+            path: '/tools/afkj-summon-planner',
+          },
+          {
+            goal: 'Arrange 5v5 hexagonal grid positioning and unlock up to +22% Faction Synergy bonuses:',
+            toolName: 'AFK Journey 5v5 Tactical Grid Team Builder',
+            path: '/tools/afkj-team-builder',
+          },
+          {
+            goal: 'Track Song of Strife seasonal Resonance milestones, quest resets, and daily District progress:',
+            toolName: 'AFK Journey Season Progression & Quest Tracker',
+            path: '/tools/afkj-season-tracker',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
       {/* Filter and Search Bar */}
       <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -220,6 +264,12 @@ export default function AfkjHubPage({ onNavigate }: AfkjHubPageProps) {
           </div>
         </div>
       </div>
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={afkjTools}
+        onNavigate={onNavigate}
+      />
 
       {/* Tools Grid */}
       <div>

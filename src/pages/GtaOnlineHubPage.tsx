@@ -9,6 +9,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { TOOLS } from '../data/gamesAndTools';
 import { getGameIcon } from '../components/GameIcons';
 import HubCodesBanner from '../components/HubCodesBanner';
@@ -94,6 +96,54 @@ export default function GtaOnlineHubPage({ onNavigate }: GtaOnlineHubPageProps) 
           </div>
         </div>
       </div>
+
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="GTA Online"
+        paragraphs={[
+          "GTA Online's criminal enterprise economy rewards comparing net hourly profit, supply fees, cooldown timers, and business payback periods rather than chasing flashy gross payouts. Under Title Update 1.73 base rates, players choosing where to invest first weigh passive earners like the Nightclub Warehouse—assigning the optimal five technicians while factoring Tony Prince's 10% cut (capped at $100,000)—against active solo staples like the Acid Lab's $351,840 named-product batch ($255,840 net after bought supplies), Bunker stock runs, and Motorcycle Club lockups.",
+          'For active cargo and heist grinding, exact timing and storage brackets decide real GTA$ per hour. Players running CEO Special Cargo track exact 1-to-111 crate sale tiers and warehouse raids, Hangar smugglers stack matching Air Freight cargo bonuses up to 50 crates, and Import/Export drivers keep Top Range Vehicle Cargo high-end sources flowing smoothly. When launching the Cayo Perico Heist or four-player finales, organizers calculate Primary Target plus secondary loot values, Pavel or Lester cuts, solo versus duo cooldown timers (144 minutes vs. 48 minutes), and crew percentage splits before hitting ready.',
+        ]}
+        guideItems={[
+          {
+            goal: "Calculate hourly passive accruals, best 5 technicians, and net profit after Tony's cut:",
+            toolName: 'GTA Online Nightclub Profit Calculator',
+            path: '/tools/gta-online-nightclub-profit-calculator',
+          },
+          {
+            goal: 'Model 160-unit Acid Lab profit with the Equipment Upgrade and named product bonus:',
+            toolName: 'GTA Online Acid Lab Profit Calculator',
+            path: '/tools/gta-online-acid-lab-profit-calculator',
+          },
+          {
+            goal: 'Estimate Cayo Perico solo or squad payouts after fencing fees and Hard Mode:',
+            toolName: 'GTA Online Cayo Perico Payout Calculator',
+            path: '/tools/gta-online-cayo-perico-payout-calculator',
+          },
+          {
+            goal: 'Compare startup costs, payback hours, and ROI across GTA Online businesses:',
+            toolName: 'GTA Online Business ROI / Payback Calculator',
+            path: '/tools/gta-online-business-roi-calculator',
+          },
+          {
+            goal: 'Sync Cayo Perico (144m vs 48m), Nightclub, and heist cooldown schedules:',
+            toolName: 'GTA Online Cooldown Planner',
+            path: '/tools/gta-online-cooldown-planner',
+          },
+          {
+            goal: 'Split finale percentages fairly across 2 to 4 crew members with exact net payouts:',
+            toolName: 'GTA Online Heist Split Calculator',
+            path: '/tools/gta-online-heist-split-calculator',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={gtaTools}
+        onNavigate={onNavigate}
+      />
 
       {/* Search & Tool Directory */}
       <div className="space-y-4">

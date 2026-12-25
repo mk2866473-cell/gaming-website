@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -149,6 +151,48 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
         </div>
       </div>
 
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Baldur's Gate 3"
+        paragraphs={[
+          "Baldur's Gate 3 invites tacticians to stretch D&D 5e rulesets alongside Larian's Honour Mode changes across 12-level multiclass builds, high-AC tank setups, and high-stakes d20 dialogue checks. Because Full Casters add 100% Effective Caster Level while Half Casters (Paladin, Ranger) add 50% and Third Casters add 33%, split builds like Swords Bard Paladins or Sorcadins carefully plan slot tiers around Warlock Short-Rest Pact Magic, Giant Strength Elixir dump-stat respecs with Withers, and Spell Save DC scaling off the last newly added spellcasting class.",
+          'Before stepping into single-save Honour Mode boss encounters (where Haste grants one extra attack and DRS chains are patched out), players model Great Weapon Master and Sharpshooter turn DPR, push Armor Class past 26 with reliable Saving Throw coverage, calculate Advantage or Karmic Dice roll odds against steep DC 20 to 30 checks, and map 3:1 Alchemy ingredient extractions for Bloodlust Elixirs and Haste Spores. Camp planners also check Companion approval dialogue triggers and Origin passives so act-based story quests and character romances never lock unexpectedly during runs.',
+        ]}
+        guideItems={[
+          {
+            goal: 'Plan 12-level class splits, Effective Caster Levels, and Warlock Pact slot progressions:',
+            toolName: 'Multiclass Skill & Spell Slot Builder',
+            path: '/tools/bg3-multiclass-spell-builder',
+          },
+          {
+            goal: 'Calculate exact d20 success odds with Advantage, Guidance, Bardic Inspiration, and Karmic Dice:',
+            toolName: 'Dice Roll Success Probability Calculator',
+            path: '/tools/bg3-dice-probability-calculator',
+          },
+          {
+            goal: 'Compare Great Weapon Master, Sharpshooter, Smite, and Extra Attack damage per round:',
+            toolName: 'Weapon Action & Extra Attack Damage Counter',
+            path: '/tools/bg3-weapon-action-damage-counter',
+          },
+          {
+            goal: 'Optimize 26+ Armor Class thresholds, Shield of Faith buffs, and key Saving Throws:',
+            toolName: 'Armor Class (AC) & Saving Throw Optimizer',
+            path: '/tools/bg3-armor-class-optimizer',
+          },
+          {
+            goal: 'Look up 3:1 Alchemy suspension, salt, essence, and vitriol extractions for potions and elixirs:',
+            toolName: 'Alchemy Crafting Recipe Finder',
+            path: '/tools/bg3-alchemy-recipe-finder',
+          },
+          {
+            goal: 'Track companion approval dialogue choices, romance milestones, and Origin character passives:',
+            toolName: 'Companion Approval & Romance Tracker',
+            path: '/tools/bg3-companion-approval-tracker',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
       {/* Search and Category Filter Section */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
@@ -181,6 +225,12 @@ export default function Bg3HubPage({ onNavigate }: Bg3HubPageProps) {
             ))}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={bg3Tools}
+          onNavigate={onNavigate}
+        />
 
         {/* Tools Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

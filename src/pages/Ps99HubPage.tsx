@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { TOOLS, ToolItem } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
@@ -150,6 +152,48 @@ export default function Ps99HubPage({ onNavigate }: Ps99HubPageProps) {
           </div>
         </div>
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Pet Simulator 99"
+          paragraphs={[
+            'Pet Simulator 99 (PS99) centers on Trading Plaza valuation discipline, AFK diamond farming efficiency, and variant value multiplier math across Huge, Titanic, and Exclusive pets. Because malicious booth sellers routinely inflate Recent Average Price (RAP) via staged alt-account transactions, smart traders cross-verify Win/Fair/Lose (WFL) deal spreads using real market liquidity and community demand ratings rather than raw RAP alone. Crafters and collectors also calculate Golden (1.25×), Rainbow (1.75×), Shiny (1.60×), and Shiny Rainbow (2.80×) value multipliers when fusing stacks or pricing rare Huges.',
+            'In the highest grinding areas, AFK farmers balance Enchant loadouts carefully because equipping multiple copies of identical books triggers sharp diminishing returns—weighing Chest Mimic, Super Magnet, Diamond Gift Hunter, Lucky Eggs, and Treasure Hunter slots to maximize hourly Gems and item drops. Players also forecast passive Diamond income from Exclusive Daycare slots, compute Mastery XP costs to unlock Level 99 Breakables or Pets perks, estimate Clan Battle point contributions, and calculate true odds of hatching Huge or Shiny pets across large egg batches with active Luck boosts.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Verify Win/Fair/Lose trade margins before accepting Huge, Titanic, or Enchant swaps:',
+              toolName: 'PS99 Trade Value & WFL Calculator',
+              path: '/tools/ps99-trade-calculator',
+            },
+            {
+              goal: 'Compare Golden, Rainbow, Shiny, and Shiny Rainbow crafting costs against market value:',
+              toolName: 'Pet Simulator 99 Golden & Rainbow Upgrade Calculator',
+              path: '/tools/ps99-golden-rainbow-calculator',
+            },
+            {
+              goal: 'Optimize your Enchant loadout slots while accounting for diminishing stacking returns:',
+              toolName: 'Enchant Builder & Diminishing Returns Tool',
+              path: '/tools/ps99-enchant-builder',
+            },
+            {
+              goal: 'Calculate hourly and daily passive Diamond payouts from your Exclusive Daycare pets:',
+              toolName: 'Exclusive Daycare Earnings Calculator',
+              path: '/tools/ps99-exclusive-daycare-calculator',
+            },
+            {
+              goal: 'Estimate Huge and Shiny egg hatching probabilities across egg counts and Luck boosts:',
+              toolName: 'Egg Hatching Odds & Shiny Probability Calculator',
+              path: '/tools/ps99-egg-hatching-calculator',
+            },
+            {
+              goal: 'Plan Potion, Fruit, and Enchant combinations to maximize AFK Diamond farming rates:',
+              toolName: 'Diamond/Gem Grind Optimizer',
+              path: '/tools/ps99-diamond-grind-optimizer',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Category Filter Pills */}
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
@@ -166,6 +210,12 @@ export default function Ps99HubPage({ onNavigate }: Ps99HubPageProps) {
             </button>
           ))}
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={ps99Tools}
+          onNavigate={onNavigate}
+        />
 
         {/* Pet Simulator 99 Tools Grid */}
         <div>

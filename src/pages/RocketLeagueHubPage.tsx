@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -143,6 +145,48 @@ export default function RocketLeagueHubPage({ onNavigate }: RocketLeagueHubPageP
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Rocket League"
+          paragraphs={[
+            'Rocket League is driven by pure physics consistency, car hitbox geometry, camera visibility, and boost management across fast-paced 1v1, 2v2, and 3v3 competitive arenas. Because every car body maps to one of six standardized hitbox classes—Octane, Dominus, Breakout, Plank, Hybrid, or Merc—players regularly compare exact collision length, width, height, and ground elevation before picking a main vehicle. Mechanical consistency also depends heavily on dialing in camera FOV, distance, height, angle, and stiffness alongside steering sensitivity, aerial sensitivity, dodge deadzones, and controller input deadzone shapes.',
+            'On the pitch, players time 10-second big 100-boost pad respawns and 4-second small 12-boost pad cycles while reaching supersonic speed (2,200 uu/s) and training consistent shot placement off backboards and open nets. In ranked playlists, grinders closely watch TrueSkill-style Matchmaking Rating (MMR) thresholds—usually shifting 8 to 10 points per evenly matched game—to track exact promotions from Bronze through Supersonic Legend and check where their MMR lands in global percentile distributions. Season grinders also plan daily match XP and challenge bonus rates needed to finish Rocket Pass Pro tiers on time.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Check exact MMR needed for your next rank division or Supersonic Legend promotion:',
+              toolName: 'Rocket League Rank & MMR Calculator',
+              path: '/tools/rocket-league-rank-calculator',
+            },
+            {
+              goal: 'Compare length, width, height, and elevation across all six standardized car hitboxes:',
+              toolName: 'Rocket League Hitbox Comparison & Car Lookup',
+              path: '/tools/rocket-league-hitbox-comparison',
+            },
+            {
+              goal: 'Configure FOV, camera distance, stiffness, and apply pro player camera presets:',
+              toolName: 'Rocket League Camera Settings Builder & Pro Presets',
+              path: '/tools/rocket-league-camera-settings',
+            },
+            {
+              goal: 'Tune steering/aerial sensitivity, dodge deadzone, and controller input deadzones:',
+              toolName: 'Rocket League Sensitivity & Deadzone Calculator',
+              path: '/tools/rocket-league-sensitivity-converter',
+            },
+            {
+              goal: 'See where your playlist MMR sits in the global competitive rank percentile distribution:',
+              toolName: 'Rocket League Rank Distribution & Percentile Calculator',
+              path: '/tools/rocket-league-rank-distribution',
+            },
+            {
+              goal: 'Plan weekly matches and XP bonuses needed to hit your target Rocket Pass tier:',
+              toolName: 'Rocket League XP & Level Calculator',
+              path: '/tools/rocket-league-xp-level-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -163,6 +207,12 @@ export default function RocketLeagueHubPage({ onNavigate }: RocketLeagueHubPageP
             {rocketLeagueTools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={rocketLeagueTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

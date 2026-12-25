@@ -25,6 +25,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { TOOLS } from '../data/gamesAndTools';
 import { MonopolyGoIcon } from '../components/GameIcons';
 import HubCodesBanner from '../components/HubCodesBanner';
@@ -160,6 +162,48 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
         </div>
       </div>
 
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Monopoly GO!"
+        paragraphs={[
+          'Monopoly GO! turns fast-paced board rolls into tightly timed resource management across daily free dice links, 800-Star Wild Sticker vaults, and flash event windows. Because rolling recklessly at high multipliers between tournaments wastes thousands of dice, veteran tycoons synchronize Sticker Boom (+50% extra stickers per pack), Wheel Boost, Mega Heist, and High Roller (+500x multiplier) schedules before burning dice reserves or opening saved vaults. On the trading side, fair Safe Exchange ratios prevent duplicate losses while tracking 4-star, 5-star, and time-limited Golden Blitz stickers needed to close album sets cleanly.',
+          "Every landmark upgrade also forces careful cash math. Leaving large Bank Heist balances idle risks heavy raids, while waiting for Builder's Bash discounts slashes 25-house board completion costs by 30% to 50% and unlocks steady Net Worth milestone rewards. Whether you are claiming verified daily Scopely free dice links, weighing Shutdown shield upkeep against rebuild fees, or budgeting dice needed for solo event milestone tiers and Partner Event token milestones, these Monopoly GO calculators keep every roll and sticker trade working toward full album completion.",
+        ]}
+        guideItems={[
+          {
+            goal: 'Plan dice rolls needed to clear Solo Milestone tiers and Partner Event token checkpoints:',
+            toolName: 'Monopoly GO Dice Goal Calculator',
+            path: '/tools/monopoly-go-dice-goal-calculator',
+          },
+          {
+            goal: 'Claim verified daily Scopely free dice links and track redeemed Partner Event rewards:',
+            toolName: 'Monopoly GO Verified Free Dice Links & Daily Claim Tracker',
+            path: '/tools/mogo-free-dice-links',
+          },
+          {
+            goal: 'Track missing album stickers and time your 800-Star Vault opening with Sticker Boom:',
+            toolName: 'Monopoly GO Album Sticker & Duplicate Vault Tracker',
+            path: '/tools/mogo-sticker-tracker',
+          },
+          {
+            goal: 'Verify 4-star, 5-star, and Golden Blitz star ratios for Safe Exchange sticker trades:',
+            toolName: 'Monopoly GO Safe Exchange Trade Matcher & Value Calculator',
+            path: '/tools/mogo-trade-matching',
+          },
+          {
+            goal: 'Follow live countdowns for High Roller, Wheel Boost, Sticker Boom, and Mega Heist windows:',
+            toolName: 'Monopoly GO Flash Event Timers & Schedule Clock',
+            path: '/tools/mogo-event-timers',
+          },
+          {
+            goal: "Estimate 25-house board cash costs, Builder's Bash discounts, and landmark shield risk:",
+            toolName: 'Monopoly GO Board Upgrade & Net Worth Cost Planner',
+            path: '/tools/mogo-upgrade-cost-planner',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
       {/* Filter and Search Bar */}
       <div className="bg-[rgba(12,18,46,0.6)] border border-[var(--border)] rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -209,6 +253,12 @@ export default function MonopolyGoHubPage({ onNavigate }: MonopolyGoHubPageProps
           </div>
         </div>
       </div>
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={mogoTools}
+        onNavigate={onNavigate}
+      />
 
       {/* Tools Grid */}
       <div>

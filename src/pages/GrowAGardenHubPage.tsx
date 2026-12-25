@@ -9,6 +9,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { TOOLS } from '../data/gamesAndTools';
 import HubCodesBanner from '../components/HubCodesBanner';
 
@@ -93,6 +95,54 @@ export default function GrowAGardenHubPage({ onNavigate }: GrowAGardenHubPagePro
           </div>
         </div>
       </div>
+
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Grow a Garden"
+        paragraphs={[
+          'Grow a Garden on Roblox revolves around multiplicative Sheckle crop valuation, rare environmental weather mutations, and high-stakes pet weight and WFL trade math. Because harvest sell prices scale quadratically with weight ratios (above a 0.95 minimum cap), multiply sharply by Silver, Gold (×20), or Rainbow (×50) variants, and stack inside the environmental mutation bracket sum 1 + Σ(Env − 1)—where Shocked (×100) and Celestial (×120) fuse alongside weather rules like Wet plus Chilled transforming into Frozen (×10)—smart farmers verify exact final multipliers before harvesting prized Candy Blossom or Moon Blossom fruits.',
+          'Beyond lucrative crop harvests, active gardeners compare Egg Hatching drop odds for rare pets like Dragonfly, Red Fox, Queen Bee, or Raccoon, convert Pet Age to projected max Weight breakpoints to evaluate scaling pet passives, time seed and gear shop refreshes every five minutes via live stock timers, and run quick Win-Fair-Lose checks before accepting peer-to-peer item trades. Every Grow a Garden calculator here removes guesswork from mutation stacking, weather fusion multipliers, Friend Boost lobby bonuses, and fair Sheckle pet valuations.',
+        ]}
+        guideItems={[
+          {
+            goal: 'Compute exact Sheckle sell prices using weight ratios, Gold/Rainbow variants, and Friend Boosts:',
+            toolName: 'Grow a Garden Crop Value Calculator',
+            path: '/tools/grow-a-garden-crop-value-calculator',
+          },
+          {
+            goal: 'Stack Shocked, Celestial, Frozen (Wet + Chilled), and multi-weather environmental multipliers:',
+            toolName: 'Grow a Garden Mutation Calculator',
+            path: '/tools/grow-a-garden-mutation-calculator',
+          },
+          {
+            goal: 'Estimate Bug, Mythical, and Night Egg hatch odds plus expected pulls for rare pets:',
+            toolName: 'Grow a Garden Egg Hatching Calculator',
+            path: '/tools/grow-a-garden-egg-hatching-calculator',
+          },
+          {
+            goal: 'Project pet weight growth from Level 1 to 100 and compare huge pet passive scaling:',
+            toolName: 'Grow a Garden Pet Age ↔ Weight Calculator',
+            path: '/tools/grow-a-garden-pet-age-weight-calculator',
+          },
+          {
+            goal: 'Run fast Win-Fair-Lose (WFL) checks before trading high-value pets or mutated crops:',
+            toolName: 'Grow a Garden Trade Calculator (WFL)',
+            path: '/tools/grow-a-garden-trade-calculator',
+          },
+          {
+            goal: 'Watch synchronized Seed Shop, Gear Shop, Egg, and Weather event restock countdowns:',
+            toolName: 'Grow a Garden Stock Timer',
+            path: '/tools/grow-a-garden-stock-timer',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={growTools}
+        onNavigate={onNavigate}
+      />
 
       {/* Search & Tool Directory */}
       <div className="space-y-4">

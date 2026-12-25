@@ -1689,7 +1689,7 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
     );
     const sameHubTools = [...specificSameHub, ...sameGame];
     if (sameHubTools.length >= 4) {
-      return sameHubTools.slice(0, 6);
+      return sameHubTools.slice(0, 10);
     }
 
     const fallbackHubMap: Record<string, string[]> = {

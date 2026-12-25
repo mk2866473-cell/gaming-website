@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -143,6 +145,48 @@ export default function TypeSoulHubPage({ onNavigate }: TypeSoulHubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Roblox Type Soul"
+          paragraphs={[
+            'Roblox Type Soul rewards careful build planning across Soul Reaper, Quincy, and Hollow progression paths from Trainee all the way to 60-point Elite Grade mastery. Because investing 40 or more points into a single stat tree permanently locks you out of 40-plus master skills in every competing tree, players double-check 60-point allocations like 40 Kendo / 20 Speed or 30/30 true hybrids before spending points on Skill Boxes. Grade advancement also demands exact Division Duty completions, Mission Board quotas, 65 Player Grips, and 10 Faction Raid wins.',
+            'Unlocking Shikai, Bankai, or Resurrección Stage 2 turns every fight high-stakes since dying to enemy players can reset your 26 required Player Grips alongside 15 Faction Raid clears and Hollow Parry challenges. Beyond combat progression, grinders roll against steep 0.5% Mythical Clan drop tables hunting Zaraki posture buffs, Kurosaki mobility, or Arrancar Cifer scaling, farm Karakura Town and Clan War chests for 0.1% True Hogyoku drops, and lab true-combo posture breaks before stepping into Hueco Mundo and Soul Society ranked duels.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Plan 60-point Elite Grade builds and catch 40-point Master Tree hybrid lockouts early:',
+              toolName: 'Stat Build Planner & Skill Tree Allocator',
+              path: '/tools/type-soul-stat-planner',
+            },
+            {
+              goal: 'Check exact Division Duty XP, Mission points, Grips, and Raids per Grade rank:',
+              toolName: 'Grade Progression Requirement Calculator',
+              path: '/tools/type-soul-grade-calculator',
+            },
+            {
+              goal: 'Track Shikai, Bankai, and Resurrección Stage 1–3 grips, raids, and parry trials:',
+              toolName: 'Shikai/Bankai/Resurrección Evolution Stage Tracker',
+              path: '/tools/type-soul-evolution-tracker',
+            },
+            {
+              goal: 'Look up True Hogyoku 0.1% raid odds, Skill Box drops, and Clan War double chest rates:',
+              toolName: 'Raid Reward & Item Drop Rate Checker',
+              path: '/tools/type-soul-raid-drop-checker',
+            },
+            {
+              goal: 'Simulate Mythical 0.5% clan reroll odds and compare Zaraki, Kurosaki, or Cifer passives:',
+              toolName: 'Clan Rarity & Buff Simulator',
+              path: '/tools/type-soul-clan-buff-simulator',
+            },
+            {
+              goal: 'Test skill cooldown chains, Reiatsu usage, and posture guard-break combos before duels:',
+              toolName: 'Abilities Combo Gauge',
+              path: '/tools/type-soul-combo-gauge',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Category Filter Section */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -181,6 +225,12 @@ export default function TypeSoulHubPage({ onNavigate }: TypeSoulHubPageProps) {
             ))}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={typeSoulTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Tools Grid */}
         <div className="space-y-4">

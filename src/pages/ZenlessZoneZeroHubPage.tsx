@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -143,6 +145,48 @@ export default function ZenlessZoneZeroHubPage({ onNavigate }: ZenlessZoneZeroHu
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Zenless Zone Zero"
+          paragraphs={[
+            'Zenless Zone Zero revolves around fast-swap Stun burst windows, Anomaly Disorder reaction math, 4-Piece + 2-Piece Drive Disc optimization, and careful Polychrome Signal Search planning for Shiyu Defense and Deadly Assault. During Signal Searches, Proxies track independent 90-pull S-Rank Agent banners (50/50 soft pity ramping around pull 75), 80-pull W-Engine Channels (75/25 featured odds), and strictly free Boopon-only Bangboo Channels that guarantee any chosen S-Rank Bangboo at 80 pulls with zero 50/50 loss risk—preserving valuable Polychromes for must-pull limited S-Rank Agents.',
+            'In endgame combat, squad builders weigh Stun Agents like Qingyi or Von Lycaon—who amplify enemy Stun Damage Multipliers from the base 150% up to 185% or 230%—against Anomaly Disorder comps that detonate lingering Burn, Shock, Assault, or Corruption ticks using high Anomaly Proficiency. Players also compare craftable R5 A-Rank W-Engines against Signature S-Rank weapons, tune Drive Disc Partition IV through VI main stats, pair faction-synergistic Bangboos, and budget daily 240 Battery Charge plus coffee refreshes to climb Inter-Knot levels and clear Hollow Zero farm runs quickly every single week.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Optimize 4-Piece and 2-Piece Drive Disc sets alongside Crit or Anomaly Proficiency targets:',
+              toolName: 'Drive Disc Set & Anomaly Build Optimizer',
+              path: '/tools/zzz-drive-disc-optimizer',
+            },
+            {
+              goal: 'Calculate exact Polychromes and Encrypted Master Tapes needed for S-Rank Agent or W-Engine pity:',
+              toolName: 'Polychrome & Master Tape Banner Pity Calculator',
+              path: '/tools/zzz-polychrome-pity-calculator',
+            },
+            {
+              goal: 'Compute enemy Daze buildup speed and burst damage gains from 150% to 230% Stun Multipliers:',
+              toolName: 'Daze & Stun Multiplier Calculator',
+              path: '/tools/zzz-daze-stun-calculator',
+            },
+            {
+              goal: 'Compare Signature S-Rank W-Engines side-by-side against craftable R5 A-Rank alternatives:',
+              toolName: 'W-Engine Side-by-Side Comparison Tool',
+              path: '/tools/zzz-w-engine-comparison-tool',
+            },
+            {
+              goal: "Match S-Rank and A-Rank Bangboos to your team's active Faction and Attribute requirements:",
+              toolName: 'Bangboo Synergy Selector',
+              path: '/tools/zzz-bangboo-synergy-selector',
+            },
+            {
+              goal: 'Estimate full Agent skill, Chain Attack, and Disorder burst damage or plan Battery Charge XP:',
+              toolName: 'ZZZ Agent Damage Calculator',
+              path: '/tools/zzz-agent-damage-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Category Filter Section */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -181,6 +225,12 @@ export default function ZenlessZoneZeroHubPage({ onNavigate }: ZenlessZoneZeroHu
             ))}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={zzzTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Tools Grid */}
         <div className="space-y-4">

@@ -28,6 +28,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import { TOOLS, ToolItem } from '../data/gamesAndTools';
 import { LethalCompanyIcon } from '../components/GameIcons';
 
@@ -142,6 +144,48 @@ export default function LethalCompanyHubPage({ onNavigate }: LethalCompanyHubPag
         </div>
       </div>
 
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Lethal Company"
+        paragraphs={[
+          'Lethal Company turns every four-day Profit Quota cycle into high-pressure logistics math, Company Building payout timing, and moon risk-reward routing across Experimentation, Titan, and Artifice. Because the Company pays only 30% of scrap value on Day 1, 53% on Day 2, and 77% on Day 3 before jumping to the full 100% buying rate on 0 Days Left (Deadline Day), seasoned crews hoard loot inside the ship all week to maximize payout value and capture the 20% excess scrap overtime cash bonus on surplus hauls.',
+          'Between moon runs, terminal operators compare Moon Indoor and Outdoor Power Caps (from 4 indoor power on Experimentation up to 18 on Titan and a massive 30 on Artifice) against entity spawn weights for Coil-Heads, Jesters, Nutcrackers, and Old Birds before risking heavy two-handed loot hauls. Crews also track daily terminal store item discounts, calculate Ship Upgrade ROI like the $375 Teleporter that eliminates $20 dead crew recovery penalties, predict escalating profit quota targets, and optimize SpookTube viral monster video footage revenue during Content Warning recording runs.',
+        ]}
+        guideItems={[
+          {
+            goal: 'Compute exact scrap to sell on Deadline Day for 100% payout and maximum Overtime Bonus:',
+            toolName: 'Quota Profit Margin Matrix',
+            path: '/tools/lethal-company-quota-margin-matrix',
+          },
+          {
+            goal: 'Compare scrap hauling weights against crew survival odds and next quota escalation:',
+            toolName: 'Scrap Value & Quota Survival Optimization Calculator',
+            path: '/tools/scrap-value-quota-survival-optimization-calculator',
+          },
+          {
+            goal: 'Check Indoor and Outdoor Power Caps plus monster spawn weights across Titan and Artifice:',
+            toolName: 'Monster Spawn Weight & Danger Rating Tool',
+            path: '/tools/lethal-company-monster-danger-rating',
+          },
+          {
+            goal: 'Calculate break-even value for the $375 Teleporter, Loud Horn, and Inverse Teleporter:',
+            toolName: 'Ship Upgrades Return-on-Investment (ROI) Tool',
+            path: '/tools/lethal-company-ship-upgrade-roi',
+          },
+          {
+            goal: 'Plan terminal store purchases around daily rotating item discounts without overspending:',
+            toolName: 'Store Item Discount & Budget Planner',
+            path: '/tools/lethal-company-store-budget-planner',
+          },
+          {
+            goal: 'Estimate Content Warning SpookTube ad revenue and forecast your next Company Quota target:',
+            toolName: 'Lethal Company Next Quota Predictor',
+            path: '/tools/lethal-company-next-quota-predictor',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
       {/* Filter and Search Bar */}
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius)] p-4 space-y-4">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -180,6 +224,12 @@ export default function LethalCompanyHubPage({ onNavigate }: LethalCompanyHubPag
           </div>
         </div>
       </div>
+
+      {/* Popular Tools Section */}
+      <PopularToolsSection
+        tools={lethalTools}
+        onNavigate={onNavigate}
+      />
 
       {/* Tools Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

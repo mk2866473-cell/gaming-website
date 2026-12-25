@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -146,6 +148,48 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
         </div>
       </div>
 
+      {/* Hub Intro & Tool Selection Guide */}
+      <HubIntroAndGuide
+        gameName="Starfield"
+        paragraphs={[
+          "Starfield challenges Settled Systems captains to balance Class A, B, and C starship engineering, Bessel III-b outpost manufacturing chains, and an 82-perk Skill Tree across Shattered Space and New Game+ Unity jumps. Because hitting 100 Mobility alongside 3,500+ Cargo Hold capacity and 40-power reactors (like the Pinch 8Z or SF40 Sheared Flow) requires matching engine maneuvering thrust to ship hull mass, builders verify reactor output, grav jump reach, and 8-officer non-overlapping crew buffs—like Sam Coe's Piloting bonus and Vasco's extra reactor pip—before spending hundreds of thousands of credits at shipyards.",
+          "Down on planetary surfaces, industrialists exploit Bessel III-b's 1:57 Universal Time wait ratio and quad-biome resource intersections to mass-craft Adaptive Frames, Aldumite Drilling Rigs, and Vytinium Fuel Rods using Helium-3 inter-system cargo links. Meanwhile, explorers track biome coastline scans so missing marine fauna never stalls 100% Planet Survey Slates sold for double payout to Vladimir Sall on The Eye, and stealth rifle builds calculate armor penetration against Bethesda's diminishing armor mitigation curve plus sneak-attack weapon mod multipliers before raiding high-level crimson fleet bosses.",
+        ]}
+        guideItems={[
+          {
+            goal: 'Balance reactor class power, engine maneuvering thrust, 100 Mobility, and Cargo Hold mass:',
+            toolName: 'Ship Modules Cost & Cargo Weight Calculator',
+            path: '/tools/starfield-ship-builder-calculator',
+          },
+          {
+            goal: 'Map inter-system Helium-3 freight routes and raw extractor output across planetary outposts:',
+            toolName: 'Outpost Resource Supply Line Planner',
+            path: '/tools/starfield-outpost-supply-planner',
+          },
+          {
+            goal: 'Calculate multi-tier raw materials needed for Adaptive Frames and Vytinium Fuel Rod crafting:',
+            toolName: 'Starfield Outpost Manufacturing Chain Calculator',
+            path: '/tools/starfield-outpost-manufacturing-calculator',
+          },
+          {
+            goal: 'Plan Physical, Social, Combat, Science, and Tech tier unlocks across all 82 Skill Tree nodes:',
+            toolName: 'Skill Tree Allocation Tool',
+            path: '/tools/starfield-skill-tree-allocator',
+          },
+          {
+            goal: 'Model Armor-Piercing rounds, suppressor sneak multipliers, and target armor damage mitigation:',
+            toolName: 'Weapon Modding Damage Multiplier',
+            path: '/tools/starfield-weapon-mod-calculator',
+          },
+          {
+            goal: 'Assign non-overlapping Ship Crew buffs or check coastline flora and fauna for 100% Planet Surveys:',
+            toolName: 'Planet Scan Flora/Fauna Completeness Checklist',
+            path: '/tools/starfield-planet-survey-checklist',
+          },
+        ]}
+        onNavigate={onNavigate}
+      />
+
       {/* Search and Category Filter Section */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
@@ -178,6 +222,12 @@ export default function StarfieldHubPage({ onNavigate }: StarfieldHubPageProps) 
             ))}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={starfieldTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Tools Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

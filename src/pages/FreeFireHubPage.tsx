@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -145,6 +147,48 @@ export default function FreeFireHubPage({ onNavigate }: FreeFireHubPageProps) {
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Free Fire & Free Fire MAX"
+          paragraphs={[
+            'Free Fire and Free Fire MAX demand razor-sharp drag-shot control, fast close-quarters gunplay, and smart Diamond budgeting across frequent in-game events. Since the OB44 update expanded touch sensitivity sliders to a unified 0–200 scale—covering General, Red Dot, 2x Scope, 4x Scope, Sniper Scope, and Free Look without any gyroscope option—players moving between budget 2–4 GB RAM phones, 120 Hz gaming flagships, or older pre-OB44 settings routinely convert and fine-tune slider sensitivity alongside Fire Button sizes (30–60%) to eliminate recoil over-drag or frustrating chest-locking.',
+            'In Clash Squad and Battle Royale ranked matches, weapon balance shifts quickly around vest levels, armor penetration, headshot multipliers, and close-range SMG versus shotgun TTK matchups, prompting competitive squads to check damage numbers before locking loadouts. Outside live combat, players calculate Heroic and Grandmaster rank push schedules, track Battle Royale and Clash Squad K/D stats, budget Evo Gun level 1–7 upgrade tokens, simulate Evo Vault spin probabilities, and optimize Diamond top-up packs in local currency. Custom Unicode nickname and guild name stylers also help competitive squads stand out.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Build an OB44 0–200 six-slider sensitivity profile tailored to your phone RAM and playstyle:',
+              toolName: 'Free Fire & MAX Sensitivity Generator',
+              path: '/tools/free-fire-sensitivity-generator',
+            },
+            {
+              goal: 'Fix missed drag-shots, chest-locks, or overshooting with symptom-based slider tweaks:',
+              toolName: 'Free Fire & MAX Headshot Sensitivity Tuner',
+              path: '/tools/free-fire-headshot-sensitivity-tuner',
+            },
+            {
+              goal: 'Compare gun damage, armor penetration, headshot multipliers, and TTK against vests:',
+              toolName: 'Free Fire & MAX Damage & TTK Calculator',
+              path: '/tools/free-fire-damage-ttk-calculator',
+            },
+            {
+              goal: 'Count exact Evolution Tokens and Diamonds needed to max an Evo Gun from Level 1 to 7:',
+              toolName: 'Free Fire & MAX Evo Gun Token Calculator',
+              path: '/tools/free-fire-evo-gun-token-calculator',
+            },
+            {
+              goal: 'Find the most cost-effective Diamond bundle combinations for Mystery Shop or store offers:',
+              toolName: 'Free Fire & MAX Diamond Pack Optimizer',
+              path: '/tools/free-fire-diamond-pack-optimizer',
+            },
+            {
+              goal: 'Plan your Clash Squad or Battle Royale RP climb toward Heroic and Grandmaster:',
+              toolName: 'Free Fire & MAX Rank Push Planner',
+              path: '/tools/free-fire-rank-push-planner',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Dynamic Count */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -165,6 +209,12 @@ export default function FreeFireHubPage({ onNavigate }: FreeFireHubPageProps) {
             {freeFireTools.length === 1 ? 'tool' : 'tools'}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={freeFireTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Dynamic Tools Grid */}
         <div className="space-y-4">

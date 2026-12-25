@@ -65,51 +65,47 @@ export default function Footer({ onNavigate }: FooterProps) {
             <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text)] mb-3.5 [font-family:var(--font-display)]">
               Game Hubs
             </h4>
-            <ul className="space-y-2.5">
+            <ul className="space-y-2">
+              {[
+                { label: 'Minecraft Tools', path: '/games/minecraft' },
+                { label: 'Roblox Tools', path: '/games/roblox' },
+                { label: 'Fortnite Tools', path: '/games/fortnite' },
+                { label: 'Pokémon GO Tools', path: '/games/pokemongo' },
+                { label: 'Palworld Tools', path: '/games/palworld' },
+                { label: 'Genshin Impact Tools', path: '/games/genshin' },
+                { label: 'League of Legends Tools', path: '/games/league-of-legends' },
+                { label: 'Valorant Tools', path: '/games/valorant' },
+                { label: 'CS2 Tools', path: '/games/cs2' },
+                { label: 'OSRS Tools', path: '/games/osrs' },
+              ].map((hub) => (
+                <li key={hub.path}>
+                  <a
+                    href={hub.path}
+                    onClick={(e) => {
+                      if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                        e.preventDefault();
+                        onNavigate(hub.path);
+                      }
+                    }}
+                    className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left no-underline inline-block"
+                  >
+                    {hub.label}
+                  </a>
+                </li>
+              ))}
               <li>
-                <button onClick={() => onNavigate('/games/minecraft')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
-                  Minecraft Tools
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/games/roblox')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
-                  Roblox Tools
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/games/fortnite')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
-                  Fortnite Tools
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/games/pokemongo')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
-                  Pokémon GO Tools
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/games/palworld')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
-                  Palworld Tools
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/games/coin-master')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
-                  Coin Master Tools
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/games/seven-knights-rebirth')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
-                  Seven Knights Re:BIRTH
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/games/monopoly-go')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
-                  Monopoly GO! Tools
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/games')} className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left">
+                <a
+                  href="/games"
+                  onClick={(e) => {
+                    if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/games');
+                    }
+                  }}
+                  className="text-[var(--muted)] hover:text-[var(--primary-light)] transition-colors text-left no-underline inline-block"
+                >
                   All {GAMES.length} Game Hubs →
-                </button>
+                </a>
               </li>
             </ul>
           </div>

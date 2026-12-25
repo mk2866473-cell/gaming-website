@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { TOOLS } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 import { AdLayout } from '../components/ads/AdLayout';
@@ -144,6 +146,48 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
         {/* Hub Top Banner Ad Slot */}
         <AdLayout.HubTop />
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Once Human"
+          paragraphs={[
+            'Once Human challenges Metas across Nalcott Island to balance permanent Blueprint Star progression, automated Territory power grids, and seasonal Cradle Override combat synergies. Because upgrading a Legendary weapon blueprint from 1-Star to 5-Star requires exactly 29,600 Fragment XP across tiers (with Same-Name weapon fragments granting 160 XP at 2x conversion efficiency), players carefully budget scarce Starchrom and Wish Machine banner pulls across seasons knowing that unlocked Blueprint Stars, Starchrom reserves, and calibrated weapon Mods carry forward permanently across every scenario wipe and server transfer.',
+            'Back at your Territory base, smart builders wire solar, hydraulic, or deviant generators to power automated Polluted Water pumps, Osmosis Purifiers, and Brewing Barrels for continuous Pure Acid production, while keeping combat and territory Deviants happy for fast Deviant Energy recovery. In challenging endgame raids and encounters, Metas align all eight active Cradle Override slots with calibrated Weapon Modifiers, target Memetic Specializations like Combo Chipset or Sulfur Chemist for steady Energy Links, clear Mystical Crate strongholds, and craft Biomass Missiles to shatter Prime War boss shields cleanly.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Calculate exact Fragment XP, Same-Name 2x bonuses, and Starchrom needed for 5-Star Blueprints:',
+              toolName: 'Blueprint Star Upgrade & Fragment XP Calculator',
+              path: '/tools/once-human-blueprint-calculator',
+            },
+            {
+              goal: 'Balance Territory generator wattage, Polluted Water pumps, and Purifiers for passive Pure Acid:',
+              toolName: 'Base Power Grid & Acid Farming Calculator',
+              path: '/tools/once-human-acid-farm-calculator',
+            },
+            {
+              goal: 'Compare Rapid, Precision, Heavy, and Elemental Weapon Calibrations plus Secondary Attributes:',
+              toolName: 'Weapon Calibration & Stat Modifier Tool',
+              path: '/tools/once-human-weapon-calibration-tool',
+            },
+            {
+              goal: 'Plan your 8 active Cradle Override slots to trigger Burn, Shrapnel, Power Surge, or Frost Vortex:',
+              toolName: 'Cradle Override Build Planner',
+              path: '/tools/once-human-cradle-override-planner',
+            },
+            {
+              goal: 'Locate Mystical Crates and Gear Fragment chests across Nalcott Island settlement strongholds:',
+              toolName: 'Interactive Tactical Map & Mystical Crate Checklist',
+              path: '/tools/once-human-mystical-crate-map',
+            },
+            {
+              goal: 'Evaluate Memetic Specialization perks, Deviant mood setups, and Prime War Boss loot drops:',
+              toolName: 'Memetic Specialization & Re-roll Planner',
+              path: '/tools/once-human-memetic-specialization-planner',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Search & Category Filter Navigation */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -182,6 +226,12 @@ export default function OnceHumanHubPage({ onNavigate }: OnceHumanHubPageProps) 
             ))}
           </div>
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={onceHumanTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Tools Grid */}
         <div className="space-y-6">

@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { TOOLS, ToolItem } from '../data/gamesAndTools';
 import ToolCard from '../components/ToolCard';
+import PopularToolsSection from '../components/PopularToolsSection';
+import HubIntroAndGuide from '../components/HubIntroAndGuide';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEOHead from '../components/SEOHead';
 
@@ -116,6 +118,48 @@ export default function MinecraftHubPage({ onNavigate }: MinecraftHubPageProps) 
           </div>
         </div>
 
+        {/* Hub Intro & Tool Selection Guide */}
+        <HubIntroAndGuide
+          gameName="Minecraft"
+          paragraphs={[
+            'Minecraft runs on discrete integer coordinates, strict 20-tick-per-second game loops, and deterministic formulas that reward planning before placing a single block or spending experience levels. In both survival and technical play, a minor calculation error—misaligning a Nether hub by ten blocks, triggering the Anvil "Too Expensive!" 39-level cap, or building a megabase dome one block off-center—wastes hours of mining, crafting, and villager trading.',
+            'Most Minecraft players rely on these utilities for four recurring bottlenecks: plotting curved voxel geometry (circles, spheres, domes, ovals, banners, and pixel or map art) onto a square block grid; linking Overworld and Nether portals across X, Y, and Z using the exact 8:1 horizontal scale; balancing enchanting probabilities, anvil work-penalty ordering, and armor toughness damage reduction across Java and Bedrock parity; and sizing base infrastructure such as full-pyramid beacons, furnace fuel batches, slime chunks, and redstone repeater delays. Whether you are curing librarians for emerald discounts, checking Stronghold triangulation lines, or calculating Elytra firework rocket flight range, checking the math upfront keeps every build exact.',
+          ]}
+          guideItems={[
+            {
+              goal: 'Plan curved towers, wizard roofs, or circular megabases on a voxel grid:',
+              toolName: 'Minecraft Circle Generator',
+              path: '/tools/minecraft-circle-generator',
+            },
+            {
+              goal: 'Link Overworld and Nether portals accurately across X, Y, and Z coordinates:',
+              toolName: 'Minecraft 3D Nether Portal Linker',
+              path: '/tools/minecraft-3d-portal-linker',
+            },
+            {
+              goal: 'Order enchanted books so gear avoids the 39-level Anvil cap:',
+              toolName: 'Minecraft Anvil Cost Calculator',
+              path: '/tools/minecraft-anvil-cost-calculator',
+            },
+            {
+              goal: 'Count iron, gold, diamond, or emerald blocks for multi-beacon pyramids:',
+              toolName: 'Minecraft Beacon Pyramid Planner',
+              path: '/tools/minecraft-pyramid-beacon-planner',
+            },
+            {
+              goal: 'Check exact XP points needed from level 0 to 30 or Mending repair costs:',
+              toolName: 'Minecraft XP & Leveling Calculator',
+              path: '/tools/minecraft-xp-calculator',
+            },
+            {
+              goal: 'Convert redstone ticks, game ticks, and seconds for doors and sorters:',
+              toolName: 'Minecraft Redstone Tick & Clock Calculator',
+              path: '/tools/minecraft-redstone-tick-calculator',
+            },
+          ]}
+          onNavigate={onNavigate}
+        />
+
         {/* Category Filter Pills */}
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
@@ -132,6 +176,12 @@ export default function MinecraftHubPage({ onNavigate }: MinecraftHubPageProps) 
             </button>
           ))}
         </div>
+
+        {/* Popular Tools Section */}
+        <PopularToolsSection
+          tools={minecraftTools}
+          onNavigate={onNavigate}
+        />
 
         {/* Minecraft Tools Grid */}
         <div>
