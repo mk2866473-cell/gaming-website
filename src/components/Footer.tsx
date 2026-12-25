@@ -29,7 +29,7 @@ export default function Footer({ onNavigate }: FooterProps) {
             <p className="text-xs text-[var(--text-soft)] leading-relaxed">
               Precision calculators, voxel generators, breeding simulators, and battle math for Minecraft, Palworld, Genshin Impact, FPS, Roblox, Fortnite, and Pokémon GO. Engineered for instant browser-based execution with zero tracking.
             </p>
-            <div className="flex items-center gap-3 pt-0.5">
+            <div className="flex flex-wrap items-center gap-3 pt-0.5">
               <a
                 href="https://www.pinterest.com/mehrankhan1213"
                 target="_blank"
@@ -53,6 +53,16 @@ export default function Footer({ onNavigate }: FooterProps) {
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                 </svg>
+              </a>
+              <a
+                href="https://twelve.tools"
+                className="inline-flex items-center opacity-85 hover:opacity-100 transition-opacity"
+              >
+                <img
+                  src="https://twelve.tools/badge0-white.svg"
+                  alt="Featured on Twelve Tools"
+                  className="h-8 w-auto"
+                />
               </a>
             </div>
             <div className="text-[11px] text-[var(--muted)] font-mono">
