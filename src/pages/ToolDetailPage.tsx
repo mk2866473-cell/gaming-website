@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Star, Users, Clock, ArrowRight, ArrowLeft, BookOpen, Lightbulb, 
   HelpCircle, ChevronDown, ChevronUp, Share2, Check, Cpu, Binary,
@@ -18,12 +18,7 @@ import ToolCard from '../components/ToolCard';
 import AdLayout from '../components/ads/AdLayout';
 import { getGameIcon } from '../components/GameIcons';
 import { CreatorToolIcon, isCreatorTool } from '../components/CreatorToolIcon';
-import { 
-  getToolWorkedExamples, 
-  getToolDeepDive, 
-  getEnhancedToolFaqs, 
-  getEnhancedToolSeoTitle 
-} from '../utils/toolSeoContent';
+import type { ToolWorkedExample, ToolDeepDive, EnhancedToolFaq } from '../utils/toolSeoContent';
 
 // Tools components
 const MinecraftCircleGenerator = React.lazy(() => import('../components/tools/MinecraftCircleGenerator'));
@@ -1750,11 +1745,40 @@ export default function ToolDetailPage({ tool, onNavigate }: ToolDetailPageProps
     return relatedTools.slice(0, 4);
   }, [tool.gameId, tool.id, relatedTools]);
 
-  // Enhanced SEO Content: Worked Examples, Mechanics Deep-Dive & Verified FAQs
-  const workedExamples = useMemo(() => getToolWorkedExamples(tool), [tool]);
-  const deepDive = useMemo(() => getToolDeepDive(tool), [tool]);
-  const enhancedFaqs = useMemo(() => getEnhancedToolFaqs(tool), [tool]);
-  const enhancedTitle = useMemo(() => getEnhancedToolSeoTitle(tool), [tool]);
+  // Enhanced SEO Content: lazy-loaded asynchronously so the calculator renders immediately
+  const [seoModule, setSeoModule] = useState<typeof import('../utils/toolSeoContent') | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    import('../utils/toolSeoContent').then((mod) => {
+      if (!cancelled) {
+        setSeoModule(mod);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const workedExamples: ToolWorkedExample[] = useMemo(
+    () => (seoModule ? seoModule.getToolWorkedExamples(tool) : []),
+    [seoModule, tool]
+  );
+  const deepDive: ToolDeepDive | null = useMemo(
+    () => (seoModule ? seoModule.getToolDeepDive(tool) : null),
+    [seoModule, tool]
+  );
+  const enhancedFaqs: EnhancedToolFaq[] = useMemo(
+    () => (seoModule ? seoModule.getEnhancedToolFaqs(tool) : tool.faqs || []),
+    [seoModule, tool]
+  );
+  const enhancedTitle = useMemo(() => {
+    if (seoModule) return seoModule.getEnhancedToolSeoTitle(tool);
+    if (tool.seoTitle && tool.seoTitle.includes('–')) return tool.seoTitle;
+    const gamePrefix = game ? `${game.name} ` : '';
+    const cleanName = tool.name.replace(gamePrefix, '').trim();
+    return `${gamePrefix}${cleanName} Calculator – Interactive ${tool.badge || 'Precision'} Utility`;
+  }, [seoModule, tool, game]);
 
   const handleShare = () => {
     if (navigator.clipboard) {

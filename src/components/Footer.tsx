@@ -61,6 +61,10 @@ export default function Footer({ onNavigate }: FooterProps) {
                 <img
                   src="https://twelve.tools/badge0-white.svg"
                   alt="Featured on Twelve Tools"
+                  width={130}
+                  height={32}
+                  loading="lazy"
+                  decoding="async"
                   className="h-8 w-auto"
                 />
               </a>

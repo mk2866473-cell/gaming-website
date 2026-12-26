@@ -24,6 +24,9 @@ export default function BrandLogo({ className = '', size = 'md' }: BrandLogoProp
       <img
         src="/logo.svg"
         alt="GamingToolsHub"
+        width={48}
+        height={48}
+        decoding="async"
         className="w-full h-full object-contain"
       />
     </div>

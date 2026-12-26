@@ -6,7 +6,9 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import SearchModal from './components/SearchModal';
+
+// Code-split SearchModal so it only loads on demand when opened
+const SearchModal = React.lazy(() => import('./components/SearchModal'));
 
 // Code-split pages for instant initial page loads
 const HomePage = React.lazy(() => import('./pages/HomePage'));
@@ -69,8 +71,6 @@ const QaDetailPage = React.lazy(() => import('./pages/QaDetailPage'));
 const ResetTimersPage = React.lazy(() => import('./pages/ResetTimersPage'));
 
 import { getToolBySlug, resolveCanonicalGamePath } from './data/gamesAndTools';
-import { getCodesPageBySlug } from './data/codesData';
-import { getQaEntry } from './data/qaData';
 import AdLayout from './components/ads/AdLayout';
 
 const RETIRED_TOOL_REDIRECTS: Record<string, string> = {
@@ -202,6 +202,18 @@ export default function App() {
       window.removeEventListener('popstate', handleLocationChange);
       window.removeEventListener('hashchange', handleLocationChange);
     };
+  }, []);
+
+  // Global hotkey: Cmd+K / Ctrl+K to toggle instant search modal
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   // Track page views in Google Analytics on route change
@@ -640,9 +652,8 @@ export default function App() {
     }
     if (cleanRoute.startsWith('/codes/')) {
       const slug = cleanRoute.replace('/codes/', '').replace(/\/$/, '');
-      const codesPage = getCodesPageBySlug(slug);
-      if (codesPage) {
-        return <CodesDetailPage pageData={codesPage} onNavigate={navigate} />;
+      if (slug) {
+        return <CodesDetailPage slug={slug} onNavigate={navigate} onOpenSearch={() => setIsSearchOpen(true)} />;
       }
       return <NotFoundPage onNavigate={navigate} onOpenSearch={() => setIsSearchOpen(true)} />;
     }
@@ -659,10 +670,7 @@ export default function App() {
       }
       if (parts.length === 2) {
         const [gameSlug, questionSlug] = parts;
-        const entry = getQaEntry(gameSlug, questionSlug);
-        if (entry) {
-          return <QaDetailPage entry={entry} onNavigate={navigate} />;
-        }
+        return <QaDetailPage gameSlug={gameSlug} questionSlug={questionSlug} onNavigate={navigate} onOpenSearch={() => setIsSearchOpen(true)} />;
       }
       return <NotFoundPage onNavigate={navigate} onOpenSearch={() => setIsSearchOpen(true)} />;
     }
@@ -697,13 +705,17 @@ export default function App() {
       {/* Global Mobile Sticky Anchor Ad */}
       <AdLayout.MobileAnchor currentPath={currentRoute} />
 
-      {/* Global Instant Search Modal */}
-      <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onSelectTool={(slug) => navigate(`/tools/${slug}`)}
-        onNavigate={navigate}
-      />
+      {/* Global Instant Search Modal (lazy-loaded on demand) */}
+      {isSearchOpen && (
+        <React.Suspense fallback={null}>
+          <SearchModal
+            isOpen={isSearchOpen}
+            onClose={() => setIsSearchOpen(false)}
+            onSelectTool={(slug) => navigate(`/tools/${slug}`)}
+            onNavigate={navigate}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 }

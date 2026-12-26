@@ -4,21 +4,29 @@
  */
 
 import React from 'react';
-import { QaEntry, getQaEntriesByGame } from '../data/qaData';
+import { QaEntry, getQaEntriesByGame, getQaEntry } from '../data/qaData';
 import { TOOLS } from '../data/gamesAndTools';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import { getGameIcon } from '../components/GameIcons';
+import NotFoundPage from './NotFoundPage';
 import { 
   HelpCircle, Sparkles, Calculator, ArrowRight, ArrowLeft, CheckCircle2, BookOpen
 } from 'lucide-react';
 
 interface QaDetailPageProps {
-  entry: QaEntry;
+  entry?: QaEntry;
+  gameSlug?: string;
+  questionSlug?: string;
   onNavigate: (path: string) => void;
+  onOpenSearch?: () => void;
 }
 
-export default function QaDetailPage({ entry, onNavigate }: QaDetailPageProps) {
+export default function QaDetailPage({ entry: entryProp, gameSlug, questionSlug, onNavigate, onOpenSearch }: QaDetailPageProps) {
+  const entry = entryProp ?? (gameSlug && questionSlug ? getQaEntry(gameSlug, questionSlug) : undefined);
+  if (!entry) {
+    return <NotFoundPage onNavigate={onNavigate} onOpenSearch={onOpenSearch ?? (() => onNavigate('/tools'))} />;
+  }
   const currentPath = `/qa/${entry.gameSlug}/${entry.slug}`;
 
   // Find related tool data

@@ -239,7 +239,7 @@ export default function RobloxThumbnailResizer() {
                   <div className="space-y-1.5">
                     <div className="aspect-square rounded-lg overflow-hidden border border-rose-500/60 bg-zinc-950">
                       {previewDataUrl && (
-                        <img src={previewDataUrl} alt="Your Roblox icon preview" className="w-full h-full object-cover" />
+                        <img src={previewDataUrl} alt="Your Roblox icon preview" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       )}
                     </div>
                     <p className="text-[11px] font-bold text-white truncate">{experienceTitle || 'Your Experience'}</p>
@@ -260,7 +260,7 @@ export default function RobloxThumbnailResizer() {
                 <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3 space-y-2">
                   <div className="aspect-video rounded-lg overflow-hidden border border-rose-500/60 bg-zinc-950">
                     {previewDataUrl && (
-                      <img src={previewDataUrl} alt="Your Roblox 16:9 thumbnail preview" className="w-full h-full object-cover" />
+                      <img src={previewDataUrl} alt="Your Roblox 16:9 thumbnail preview" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     )}
                   </div>
                   <div className="flex items-center justify-between gap-2">

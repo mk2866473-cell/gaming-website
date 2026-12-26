@@ -4,23 +4,31 @@
  */
 
 import React, { useState } from 'react';
-import { CodesPageData, GameCode, DailyLink } from '../data/codesData';
+import { CodesPageData, GameCode, DailyLink, getCodesPageBySlug } from '../data/codesData';
 import SEOHead from '../components/SEOHead';
 import AdLayout from '../components/ads/AdLayout';
 import { getGameIcon } from '../components/GameIcons';
+import NotFoundPage from './NotFoundPage';
 import { 
   Copy, Check, Clock, ShieldCheck, HelpCircle, 
   ArrowRight, ExternalLink, AlertTriangle, Gift, Sparkles, ChevronDown 
 } from 'lucide-react';
 
 interface CodesDetailPageProps {
-  pageData: CodesPageData;
+  pageData?: CodesPageData;
+  slug?: string;
   onNavigate: (path: string) => void;
+  onOpenSearch?: () => void;
 }
 
-export default function CodesDetailPage({ pageData, onNavigate }: CodesDetailPageProps) {
+export default function CodesDetailPage({ pageData: pageDataProp, slug, onNavigate, onOpenSearch }: CodesDetailPageProps) {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+
+  const pageData = pageDataProp ?? (slug ? getCodesPageBySlug(slug) : undefined);
+  if (!pageData) {
+    return <NotFoundPage onNavigate={onNavigate} onOpenSearch={onOpenSearch ?? (() => onNavigate('/tools'))} />;
+  }
 
   const handleCopy = (code: string) => {
     try {

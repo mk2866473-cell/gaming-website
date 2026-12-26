@@ -22,14 +22,38 @@
         // Fallback or ignore if protected
       }
     </script>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XRBMRCRFM0"></script>
+    <!-- Google tag (gtag.js) - deferred until page load/idle so critical rendering is never blocked -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-
       gtag('config', 'G-XRBMRCRFM0');
+      (function () {
+        var loaded = false;
+        function loadGtag() {
+          if (loaded) return;
+          loaded = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-XRBMRCRFM0';
+          document.head.appendChild(s);
+        }
+        if (document.readyState === 'complete') {
+          if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(loadGtag, { timeout: 2500 });
+          } else {
+            window.setTimeout(loadGtag, 0);
+          }
+        } else {
+          window.addEventListener('load', function () {
+            if ('requestIdleCallback' in window) {
+              window.requestIdleCallback(loadGtag, { timeout: 2500 });
+            } else {
+              window.setTimeout(loadGtag, 0);
+            }
+          }, { once: true });
+        }
+      })();
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -65,10 +89,18 @@
     <meta name="twitter:description" content="High-performance gaming calculators, circle generators, portal math, XP estimators, and randomizers for gamers." />
     <meta name="twitter:image" content="https://gamingtoolshub.com/og-image.png" />
 
-    <!-- Google Fonts: Space Grotesk & Inter -->
+    <!-- Google Fonts: Space Grotesk & Inter (non-render-blocking load) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    </noscript>
     <link rel="canonical" href="https://gamingtoolshub.com/" />
   </head>
   <body class="bg-[#070b19] text-slate-100 min-h-screen antialiased selection:bg-violet-600 selection:text-white">
